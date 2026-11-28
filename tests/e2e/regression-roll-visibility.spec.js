@@ -511,7 +511,10 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             await markMessages(roller.page);
             await statRoll(sheet).click();
             await expect(rollDialog(roller.page)).toBeVisible();
-            await rollDialog(roller.page).locator('[data-action="closeDialog"]').click();
+            // The Cancel button is hidden in these dialogs; Escape inside the dialog is how a user closes it.
+            await rollDialog(roller.page).locator('input[name="situationalModifier"]').focus();
+            await roller.page.keyboard.press('Escape');
+            await expect(rollDialog(roller.page)).toHaveCount(0);
             await roller.page.waitForTimeout(1000);
             expect(await newMessages(roller.page)).toHaveLength(0);
         });
