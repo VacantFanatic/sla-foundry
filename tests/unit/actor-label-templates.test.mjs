@@ -14,14 +14,12 @@ const root = new URL('../../', import.meta.url).pathname;
 const actorDir = join(root, 'templates/actor');
 const en = JSON.parse(readFileSync(join(root, 'lang/en.json'), 'utf8'));
 
-// Legacy partials no sheet renders (only preloaded in helpers/templates.mjs).
-const LEGACY = new Set(['bio-traits-tab.hbs', 'traits.hbs', 'ebb.hbs', 'ebb-drop-zone.hbs']);
 const targets = [
     ...readdirSync(actorDir)
         .filter((f) => f.endsWith('.hbs'))
         .map((f) => [f, join(actorDir, f)]),
     ...readdirSync(join(actorDir, 'parts'))
-        .filter((f) => f.endsWith('.hbs') && !LEGACY.has(f))
+        .filter((f) => f.endsWith('.hbs'))
         .map((f) => [`parts/${f}`, join(actorDir, 'parts', f)])
 ];
 

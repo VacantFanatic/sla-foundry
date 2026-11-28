@@ -13,6 +13,7 @@ section only in the PR that prepares the stable release. See
 
 ### Changed
 
+- **Removed four unused actor-sheet partials and the last inline styles.** `traits.hbs`, `bio-traits-tab.hbs`, `ebb.hbs` and `ebb-drop-zone.hbs` were loaded but never rendered by any sheet (the live Traits and Ebb tabs use `traits-tab.hbs` and `ebb-tab.hbs`), so they were deleted rather than restyled. The remaining inline styles on the main tab, the NPC sheet header and Initiative field, and the Disciplines header moved into the stylesheet. Only render-time gauge widths stay inline.
 - **The combat tracker now shows who has already moved this turn.** A small walking icon (with a tooltip and screen-reader name, no extra text) appears on a combatant's row once their movement is used. The state is stored on the combatant, so every player sees it, not only the one who moved; it clears when the turn or round changes and when a move is undone.
 - **Status effect names are translatable, and Critical has its own icon.** Prone, Stunned, Blind, Burning, Bleeding, Immobile and Critical were bare English strings; they now come from the language file. Critical no longer shares the skull icon with Dead.
 

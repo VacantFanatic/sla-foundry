@@ -702,6 +702,12 @@ The `SLATokenRuler` colors the movement ruler in real-time as a token is dragged
 | Green (`#39ff14`) | Within `move.value`  |
 | Red               | Exceeds `move.value` |
 
+### Template rules
+
+Templates carry no static inline styles (use a class in `src/scss`; only render-time values such as a
+gauge width may stay inline) and every template must be included or loaded by code.
+`tests/unit/template-inline-styles.test.mjs` enforces both.
+
 ### Combat movement lock
 
 If the **Limit movement to once per turn** world setting is active and the actor has already used their movement action this turn, the entire ruler is rendered **red** regardless of distance.

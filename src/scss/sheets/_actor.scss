@@ -2048,3 +2048,36 @@
         color: #000;
     }
 }
+
+/* Layout helpers that used to be inline styles in the actor templates. */
+.sla-sheet .sla-main-skills {
+    flex: 1;
+    min-height: 400px;
+}
+
+.sla-sheet .sla-header-grow {
+    flex: 1;
+}
+
+.threat-header-main {
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.threat-header .header-name {
+    flex: 1;
+}
+
+.threat-body {
+    padding: 5px;
+}
+
+.threat-init-input {
+    width: 50px;
+    border: none;
+    background: transparent;
+    font-size: 1.2em;
+    font-weight: bold;
+    text-align: center;
+}

@@ -2,9 +2,9 @@
 
     {{!-- THREAT HEADER --}}
     <div class="threat-header">
-        <div style="display:flex; align-items:center; flex:1;">
+        <div class="threat-header-main">
             <img class="threat-logo" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" />
-            <div class="header-name" style="flex:1;">
+            <div class="header-name">
                 <input name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'SLA.Label.ThreatName'}}" aria-label="{{localize 'SLA.Label.ThreatName'}}" />
             </div>
         </div>
@@ -12,7 +12,7 @@
     </div>
 
     {{!-- STATS BLOCK --}}
-    <div class="threat-body" style="padding: 5px;">
+    <div class="threat-body">
         <table class="threat-table">
             <thead>
                 <tr class="threat-row-label">
@@ -80,8 +80,7 @@
                 <label>{{localize "SLA.Label.Init"}}</label>
                 <div class="flexrow">
                     {{!-- FIX: Changed from Span to Input --}}
-                    <input type="number" aria-label="{{localize 'SLA.Label.Init'}}" name="system.stats.init.value" value="{{system.stats.init.value}}"
-                        style="font-weight:bold; font-size:1.2em; border:none; background:transparent; text-align:center; width: 50px;" />
+                    <input type="number" aria-label="{{localize 'SLA.Label.Init'}}" name="system.stats.init.value" value="{{system.stats.init.value}}" class="threat-init-input" />
                     <a class="rollable" data-roll-type="init" title="{{localize 'SLA.ActorSheet.RollInitiative'}}" aria-label="{{localize 'SLA.ActorSheet.RollInitiative'}}"><i class="fas fa-dice-d10" aria-hidden="true"></i></a>
                 </div>
             </div>

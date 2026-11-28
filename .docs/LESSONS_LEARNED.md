@@ -988,3 +988,8 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   for other players. If other clients must see a state, store it on a document (a flag), let the user who changed it write
   it, let the active GM clear it, and keep the local copy only as the fast path. Also check that status icons are unique:
   Dead and Critical shared the skull, so colour and icon could not tell them apart.
+- **Check that a template is rendered before you elevate it.** Four actor partials (`traits`, `bio-traits-tab`, `ebb`,
+  `ebb-drop-zone`) looked like the biggest leftover: hard-coded English, dozens of inline styles, raw hex. They were only
+  preloaded in `helpers/templates.mjs` and no sheet included them; two tests even carried a `LEGACY` skip list for them. A
+  grep of `{{> ...}}` includes would have said so in seconds. Dead markup is deleted, not restyled, and
+  `template-inline-styles.test.mjs` now fails on any template nothing references.

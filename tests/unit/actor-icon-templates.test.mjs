@@ -9,9 +9,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const dir = join(new URL('../../', import.meta.url).pathname, 'templates/actor/parts');
-// Legacy partials no sheet renders (only preloaded in helpers/templates.mjs); ignore them here.
-const LEGACY = new Set(['bio-traits-tab.hbs', 'traits.hbs', 'ebb.hbs', 'ebb-drop-zone.hbs']);
-const files = readdirSync(dir).filter((f) => f.endsWith('.hbs') && !LEGACY.has(f));
+const files = readdirSync(dir).filter((f) => f.endsWith('.hbs'));
 
 const sheetDir = join(new URL('../../', import.meta.url).pathname, 'templates/actor');
 const sheetTemplates = readdirSync(sheetDir).filter((f) => f.endsWith('.hbs'));
