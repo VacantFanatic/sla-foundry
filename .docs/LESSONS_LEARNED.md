@@ -759,10 +759,14 @@ actor.createEmbeddedDocuments('Item', [...])`: a probe creating the pair 40 time
 "number" ? "turnStart" : null`, so how an effect was created decides its behaviour. For clock-based
   durations the system treats the default as "no event" (`effectiveExpiry`), normalises it away on copy, and
   runs its own expiry pass. When a symptom depends on how a document was created, probe both creation paths.
-- **Foundry's world calendar is inconsistent with itself, so build date controls on what it displays.**
-  `timeToComponents` shows 29 February in years 7, 11, ... 2203 while `isLeapYear` and `componentsToTime`
-  assume 8, 12, ... 2204, so `timeToComponents(componentsToTime(date))` can land a day off, and a naive form
-  would offer 29 February in the wrong years. Probe a range of years against the live calendar before
+- **Foundry's world calendar was inconsistent with itself (until v14 build 370), so build date controls on
+  what it displays, and never hard-code leap years in e2e tests.** Before build 370 `timeToComponents` showed
+  29 February in years 7, 11, ... 2203 while `isLeapYear` and `componentsToTime` assumed 8, 12, ... 2204. Build
+  370 fixed that (verified live: 2200 and 2204 leap, 2203 not), which silently broke three game-clock e2e tests
+  that hard-coded 2203 as leap (issue #428). The code was fine because it reads the displayed flag; the tests
+  now look up leap/non-leap years from the live calendar. On the old calendar
+  `timeToComponents(componentsToTime(date))` could land a day off, and a naive form would offer 29 February in
+  the wrong years. Probe a range of years against the live calendar before
   trusting any date arithmetic, and verify with a round trip through the real UI. Also, month names in the
   calendar config are localization keys, and `componentsToTime` takes a zero-based day-of-year, not a month and day.
 - **A live "is it overdue" check can hide a missing persistence step in a test.** The first version of the
