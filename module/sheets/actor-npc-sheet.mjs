@@ -10,12 +10,12 @@ export class SlaNPCSheet extends SlaActorSheet {
     static TABS = {
         primary: {
             tabs: [
-                { id: 'combat', label: 'Combat', icon: 'fa-crosshairs' },
-                { id: 'inventory', label: 'Inventory', icon: 'fa-box-open' },
-                { id: 'effects', label: 'Effects', icon: 'fa-bolt' },
-                { id: 'skills', label: 'Skills', icon: 'fa-graduation-cap' },
-                { id: 'ebb', label: 'Ebb', icon: 'fa-hand-sparkles' },
-                { id: 'notes', label: 'Notes', icon: 'fa-book-open' }
+                { id: 'combat', label: 'SLA.SheetTab.combat', icon: 'fa-crosshairs' },
+                { id: 'inventory', label: 'SLA.SheetTab.inventory', icon: 'fa-box-open' },
+                { id: 'effects', label: 'SLA.SheetTab.effects', icon: 'fa-bolt' },
+                { id: 'skills', label: 'SLA.SheetTab.skills', icon: 'fa-graduation-cap' },
+                { id: 'ebb', label: 'SLA.SheetTab.ebb', icon: 'fa-hand-sparkles' },
+                { id: 'notes', label: 'SLA.SheetTab.notes', icon: 'fa-book-open' }
             ],
             initial: 'combat'
         }

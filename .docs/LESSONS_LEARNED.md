@@ -993,3 +993,7 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   preloaded in `helpers/templates.mjs` and no sheet included them; two tests even carried a `LEGACY` skip list for them. A
   grep of `{{> ...}}` includes would have said so in seconds. Dead markup is deleted, not restyled, and
   `template-inline-styles.test.mjs` now fails on any template nothing references.
+- **A fallback literal hides an untranslated label.** The actor tab config carried English labels and the code
+  localized them with `loc !== key ? loc : t.label`, so it looked translated while the config still held English, and the
+  NPC sheet's list was a copy. Put the key in the config and let the lookup be the only path. A scan test for
+  `title:` / `label:` literals found the tab labels and a context-menu entry that a text search for dialog titles missed.

@@ -250,89 +250,89 @@ Hooks.once('init', async function () {
     foundry.documents.collections.Actors.registerSheet('sla-industries', SlaActorSheet, {
         types: ['character'],
         makeDefault: true,
-        label: 'SLA Operative Sheet'
+        label: 'SLA.SheetName.Operative'
     });
     foundry.documents.collections.Actors.registerSheet('sla-industries', SlaNPCSheet, {
         types: ['npc'],
         makeDefault: true,
-        label: 'SLA Threat Sheet'
+        label: 'SLA.SheetName.Threat'
     });
     foundry.documents.collections.Actors.registerSheet('sla-industries', SlaVehicleSheet, {
         types: ['vehicle'],
         makeDefault: true,
-        label: 'SLA Vehicle Sheet'
+        label: 'SLA.SheetName.Vehicle'
     });
 
     foundry.documents.collections.Items.unregisterSheet('core', foundry.appv1.sheets.ItemSheet);
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaGearItemSheet, {
         types: ['item'],
         makeDefault: true,
-        label: 'SLA Gear Sheet'
+        label: 'SLA.SheetName.Gear'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaSkillItemSheet, {
         types: ['skill'],
         makeDefault: true,
-        label: 'SLA Skill Sheet'
+        label: 'SLA.SheetName.Skill'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaTraitItemSheet, {
         types: ['trait'],
         makeDefault: true,
-        label: 'SLA Trait Sheet'
+        label: 'SLA.SheetName.Trait'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaWeaponItemSheet, {
         types: ['weapon'],
         makeDefault: true,
-        label: 'SLA Weapon Sheet'
+        label: 'SLA.SheetName.Weapon'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaExplosiveItemSheet, {
         types: ['explosive'],
         makeDefault: true,
-        label: 'SLA Explosive Sheet'
+        label: 'SLA.SheetName.Explosive'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaArmorItemSheet, {
         types: ['armor'],
         makeDefault: true,
-        label: 'SLA Armor Sheet'
+        label: 'SLA.SheetName.Armor'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaEbbFormulaItemSheet, {
         types: ['ebbFormula'],
         makeDefault: true,
-        label: 'SLA Ebb Formula Sheet'
+        label: 'SLA.SheetName.EbbFormula'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaDisciplineItemSheet, {
         types: ['discipline'],
         makeDefault: true,
-        label: 'SLA Discipline Sheet'
+        label: 'SLA.SheetName.Discipline'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaDrugItemSheet, {
         types: ['drug'],
         makeDefault: true,
-        label: 'SLA Drug Sheet'
+        label: 'SLA.SheetName.Drug'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaToxicantItemSheet, {
         types: ['toxicant'],
         makeDefault: true,
-        label: 'SLA Toxicant Sheet'
+        label: 'SLA.SheetName.Toxicant'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaSpeciesItemSheet, {
         types: ['species'],
         makeDefault: true,
-        label: 'SLA Species Sheet'
+        label: 'SLA.SheetName.Species'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaPackageItemSheet, {
         types: ['package'],
         makeDefault: true,
-        label: 'SLA Package Sheet'
+        label: 'SLA.SheetName.Package'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaBlueprintNewsItemSheet, {
         types: ['blueprintNews'],
         makeDefault: true,
-        label: 'SLA Blueprint News Sheet'
+        label: 'SLA.SheetName.BlueprintNews'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaMagazineItemSheet, {
         types: ['magazine'],
         makeDefault: true,
-        label: 'SLA Magazine Sheet'
+        label: 'SLA.SheetName.Magazine'
     });
 
     game.sla = foundry.utils.mergeObject(game.sla ?? {}, {

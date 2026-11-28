@@ -54,13 +54,13 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     static TABS = {
         primary: {
             tabs: [
-                { id: 'main', label: 'Main', icon: 'fa-id-card' },
-                { id: 'combat', label: 'Combat', icon: 'fa-crosshairs' },
-                { id: 'inventory', label: 'Inventory', icon: 'fa-box-open' },
-                { id: 'effects', label: 'Effects', icon: 'fa-bolt' },
-                { id: 'traits', label: 'Traits', icon: 'fa-user-tag' },
-                { id: 'notes', label: 'Notes', icon: 'fa-book-open' },
-                { id: 'ebb', label: 'Ebb', icon: 'fa-magic' }
+                { id: 'main', label: 'SLA.SheetTab.main', icon: 'fa-id-card' },
+                { id: 'combat', label: 'SLA.SheetTab.combat', icon: 'fa-crosshairs' },
+                { id: 'inventory', label: 'SLA.SheetTab.inventory', icon: 'fa-box-open' },
+                { id: 'effects', label: 'SLA.SheetTab.effects', icon: 'fa-bolt' },
+                { id: 'traits', label: 'SLA.SheetTab.traits', icon: 'fa-user-tag' },
+                { id: 'notes', label: 'SLA.SheetTab.notes', icon: 'fa-book-open' },
+                { id: 'ebb', label: 'SLA.SheetTab.ebb', icon: 'fa-magic' }
             ],
             initial: 'main'
         }
@@ -741,8 +741,8 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             '.item[data-item-id]',
             [
                 {
-                    name: 'add to hotbar',
-                    label: 'add to hotbar',
+                    name: 'SLA.Hotbar.AddTo',
+                    label: 'SLA.Hotbar.AddTo',
                     icon: '<i class="fas fa-th-large"></i>',
                     callback: (target) => {
                         const el = target instanceof HTMLElement ? target : target?.[0];

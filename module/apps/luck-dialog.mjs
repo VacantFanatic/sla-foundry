@@ -56,7 +56,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         {
             tag: 'div',
             position: { width: 400 },
-            window: { title: 'Use Luck', icon: 'fa-solid fa-star' },
+            window: { title: 'SLA.LuckDialog.AriaLabel', icon: 'fa-solid fa-star' },
             classes: ['sla-dialog-window', 'dialog', 'flavor-resource'],
             actions: {
                 rerollSd: LuckDialog.rerollSd,

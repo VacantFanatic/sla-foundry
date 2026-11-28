@@ -708,6 +708,13 @@ Templates carry no static inline styles (use a class in `src/scss`; only render-
 gauge width may stay inline) and every template must be included or loaded by code.
 `tests/unit/template-inline-styles.test.mjs` enforces both.
 
+### Labels in code
+
+Window titles, sheet-registration labels, tab and group labels and context-menu names are language keys
+(`SLA.*`), never English literals; Foundry localizes `title`, `label` and menu `name` itself, and code that
+builds a label at render time uses `t()` from `helpers/chat/text.mjs`. `tests/unit/ui-labels.test.mjs`
+fails on a literal in a `title:` or `label:` position (stat abbreviations and stored fire-mode names are exempt).
+
 ### Combat movement lock
 
 If the **Limit movement to once per turn** world setting is active and the actor has already used their movement action this turn, the entire ruler is rendered **red** regardless of distance.
