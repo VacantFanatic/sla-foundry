@@ -1,13 +1,13 @@
 <div class="sla-chat-card reload-action">
-    <div class="reload-header">RELOAD: {{weaponName}}</div>
-    <div class="reload-content">{{actorName}} reloads their weapon.</div>
-    <div class="reload-details">
-        <strong>Clip:</strong> {{magazineName}}<br>
-        <strong>Ammo Loaded:</strong> {{ammoLoaded}}<br>
+    <div class="reload-header">{{localize "SLA.Chat.Reload.Title" weapon=weaponName}}</div>
+    <div class="reload-content">{{localize "SLA.Chat.Reload.Reloads" actor=actorName}}</div>
+    <dl class="sla-chat-facts reload-details">
+        <div><dt>{{localize "SLA.Chat.Reload.Clip"}}:</dt> <dd>{{magazineName}}</dd></div>
+        <div><dt>{{localize "SLA.Chat.Reload.AmmoLoaded"}}:</dt> <dd>{{ammoLoaded}}</dd></div>
         {{#if magazineDepleted}}
-        <span class="reload-depleted"><strong>Clip Depleted</strong></span>
+        <div class="reload-depleted"><dt>{{localize "SLA.Chat.Reload.Depleted"}}</dt></div>
         {{else}}
-        <strong>Clips Remaining:</strong> {{magazinesRemaining}}
+        <div><dt>{{localize "SLA.Chat.Reload.ClipsRemaining"}}:</dt> <dd>{{magazinesRemaining}}</dd></div>
         {{/if}}
-    </div>
+    </dl>
 </div>

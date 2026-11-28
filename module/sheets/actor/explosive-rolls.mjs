@@ -10,6 +10,7 @@ import {
     resolveExplosiveBlastData
 } from './roll-math.mjs';
 import { notify } from '../../helpers/notify.mjs';
+import { strong, t } from '../../helpers/chat/text.mjs';
 
 function resolveExplosiveSkillContext(sheet, item) {
     const skillName = item.system.skill || 'throw';
@@ -44,17 +45,17 @@ function appendExplosiveRangeNotes(notes, item, strValue, target, token) {
             item.system.blastRadiusInner > 0
                 ? `${item.system.blastRadiusInner}/${item.system.blastRadiusOuter}m`
                 : `${item.system.blastRadiusOuter}m`;
-        notes.push(`<strong>Blast:</strong> ${txt}`);
+        notes.push(`${strong(t('SLA.Chat.Note.Blast'))} ${txt}`);
     }
 
     const effectiveRange = computeExplosiveMaxRange(strValue);
-    notes.push(`<strong>Max Range:</strong> ${effectiveRange}m`);
+    notes.push(`${strong(t('SLA.Chat.Note.MaxRange'))} ${effectiveRange}m`);
 
     if (!token || target == null) return;
     const ray = new foundry.canvas.geometry.Ray(token.center, target);
     const distMeters = (ray.distance / canvas.scene.grid.size) * canvas.scene.grid.distance;
     if (distMeters > effectiveRange) {
-        notes.push(`<strong class='sla-text-warning'>OUT OF RANGE (${Math.round(distMeters)}m)</strong>`);
+        notes.push(strong(t('SLA.Chat.Note.OutOfRange', { m: Math.round(distMeters) }), 'warning'));
     }
 }
 
@@ -140,7 +141,7 @@ function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, t
 
     const allDiceFailed = !isBaseSuccess && skillSuccessCount === 0;
     if (allDiceFailed) {
-        outcomeText = "<strong class='sla-text-danger'>FUMBLE: Detonates on Thrower!</strong>";
+        outcomeText = strong(t('SLA.Chat.Outcome.Fumble'), 'danger');
         outcome = 'fail';
         if (token) {
             finalX = token.center.x;
@@ -151,8 +152,8 @@ function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, t
 
     if (isBaseSuccess && skillSuccessCount > 0) {
         outcomeText = noCanvasTarget
-            ? "<strong class='sla-text-success'>SUCCESS</strong>"
-            : "<strong class='sla-text-success'>LANDS ON TARGET</strong>";
+            ? strong(t('SLA.Chat.Outcome.ThrowSuccess'), 'success')
+            : strong(t('SLA.Chat.Outcome.LandsOnTarget'), 'success');
         outcome = 'success';
         isSuccess = true;
         if (noCanvasTarget) {
@@ -164,8 +165,8 @@ function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, t
 
     const devMeters = isBaseSuccess ? 5 : 10;
     outcomeText = isBaseSuccess
-        ? "<strong class='sla-text-warning'>DEVIATION: 5m</strong>"
-        : "<strong class='sla-text-danger'>DEVIATION: 10m</strong>";
+        ? strong(t('SLA.Chat.Outcome.Deviation', { m: 5 }), 'warning')
+        : strong(t('SLA.Chat.Outcome.Deviation', { m: 10 }), 'danger');
     outcome = isBaseSuccess ? 'warn' : 'fail';
 
     if (noCanvasTarget) {
@@ -369,7 +370,7 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
         const throwCollision = resolveDeviationWallCollision(token.center, target, 2, token.document ?? null);
         if (throwCollision.blocked) {
             resolvedTarget = { x: throwCollision.x, y: throwCollision.y };
-            notes.push('<strong>Throw:</strong> Stopped by wall.');
+            notes.push(`${strong(t('SLA.Chat.Note.Throw'))} ${t('SLA.Chat.Note.StoppedByWall')}`);
             notify.info('SLA.Notify.Explosive.ThrowStopped', { item: item.name });
         }
     }
@@ -414,12 +415,12 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
     const { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked } = deviationData;
 
     if (wallBlocked) {
-        notes.push('<strong>Deviation:</strong> Stopped by wall.');
+        notes.push(`${strong(t('SLA.Chat.Note.DeviationLabel'))} ${t('SLA.Chat.Note.StoppedByWall')}`);
         notify.info('SLA.Notify.Explosive.DeviationStopped', { item: item.name });
     }
 
     if (innerDist > 0) {
-        notes.push(`<br/><strong>Kill Zone (< ${innerDist}m):</strong> +2 Damage`);
+        notes.push(`<br/>${strong(t('SLA.Chat.Note.KillZone', { m: innerDist }))} ${t('SLA.Chat.Note.KillZoneBonus')}`);
     }
 
     if (game.settings.get('sla-industries', 'enableExplosiveThrowAutomation') && target != null) {

@@ -11,6 +11,7 @@ import {
     resolveEbbOutcomeText
 } from './roll-math.mjs';
 import { notify } from '../../helpers/notify.mjs';
+import { strong, t } from '../../helpers/chat/text.mjs';
 
 function resolveEbbContext(sheet, item) {
     const formulaRating = item.system.formulaRating || 7;
@@ -88,7 +89,9 @@ function buildEbbTemplateData(
         successTotal: successTotal,
         tooltip: sheet._generateTooltip(roll, modifier, 0),
         skillDice: skillDiceData,
-        notes: [`<strong>Formula Rating:</strong> ${formulaRating}`, rollModifierNote].filter(Boolean).join(' '),
+        notes: [`${strong(t('SLA.Chat.Note.FormulaRating'))} ${formulaRating}`, rollModifierNote]
+            .filter(Boolean)
+            .join(' '),
         showDamageButton: showDamageButton,
         showRemoveWoundsOnly: showRemoveWoundsOnly,
         dmgFormula: finalDmgFormula,
@@ -144,7 +147,9 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
     const rank = Number(disciplineItem.system.rank) || 0;
     const rollModifierTotal = sheet.actor.system.rollModifier?.total ?? 0;
     const rollModifierNotes = [
-        rollModifierTotal !== 0 ? `Roll Modifier (${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal})` : '',
+        rollModifierTotal !== 0
+            ? t('SLA.Chat.Note.RollModifier', { n: `${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal}` })
+            : '',
         situationalModifier !== 0
             ? `Situational Modifier (${situationalModifier > 0 ? '+' : ''}${situationalModifier})`
             : ''
@@ -188,7 +193,9 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
         ebbEffect,
         isHealRoll
     } = buildEbbDamageFormula(item, isSuccessful, skillSuccesses);
-    const notesText = [`<strong>Formula Rating:</strong> ${formulaRating}`, rollModifierNote].filter(Boolean).join(' ');
+    const notesText = [`${strong(t('SLA.Chat.Note.FormulaRating'))} ${formulaRating}`, rollModifierNote]
+        .filter(Boolean)
+        .join(' ');
     const templateData = buildEbbTemplateData(sheet, {
         item,
         roll,

@@ -1,5 +1,6 @@
 import { calculateRollResult, generateDiceTooltip, createSLARoll } from '../../helpers/dice.mjs';
 import { buildSkillRollFormula, buildSkillRollModifierBreakdown, computeSkillRollModifier } from './roll-math.mjs';
+import { t } from '../../helpers/chat/text.mjs';
 
 /**
  * Execute a skill roll from an embedded skill item (shared by sheet and hotbar flows).
@@ -36,7 +37,9 @@ export async function executeSkillRollFromItem(sheet, item) {
 
     const result = calculateRollResult(roll, baseModifier);
     const rollModifierNote =
-        rollModifierTotal !== 0 ? `Roll Modifier (${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal})` : '';
+        rollModifierTotal !== 0
+            ? t('SLA.Chat.Note.RollModifier', { n: `${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal}` })
+            : '';
 
     const templateData = {
         outcome: result.isSuccess ? 'success' : 'fail',
@@ -53,7 +56,9 @@ export async function executeSkillRollFromItem(sheet, item) {
         mos: {
             isSuccess: result.isSuccess,
             hits: result.skillHits,
-            effect: result.isSuccess ? `Margin of Success: ${result.skillHits}` : 'Failed'
+            effect: result.isSuccess
+                ? t('SLA.Chat.Outcome.Margin', { n: result.skillHits })
+                : t('SLA.Chat.Outcome.Failed')
         }
     };
 

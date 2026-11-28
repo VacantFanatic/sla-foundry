@@ -1,6 +1,7 @@
 import { createSLARoll } from '../../helpers/dice.mjs';
 import { buildSkillRollModifierBreakdown, computeSkillRollModifier, isStatCheckSuccess } from './roll-math.mjs';
 import { buildSlaRollFlags, generateSheetTooltip } from './sheet-helpers.mjs';
+import { t } from '../../helpers/chat/text.mjs';
 
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
@@ -31,7 +32,9 @@ export async function executeStatRoll(sheet, statKey) {
     const finalTotal = roll.terms[0].results[0].result + finalMod;
     const isSuccess = isStatCheckSuccess(finalTotal);
     const rollModifierNote =
-        rollModifierTotal !== 0 ? `Roll Modifier (${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal})` : '';
+        rollModifierTotal !== 0
+            ? t('SLA.Chat.Note.RollModifier', { n: `${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal}` })
+            : '';
 
     const templateData = {
         outcome: isSuccess ? 'success' : 'fail',
@@ -48,7 +51,7 @@ export async function executeStatRoll(sheet, statKey) {
         mos: {
             isSuccess: isSuccess,
             hits: 0,
-            effect: isSuccess ? 'Success' : 'Failure'
+            effect: isSuccess ? t('SLA.Chat.Outcome.StatSuccess') : t('SLA.Chat.Outcome.StatFailure')
         }
     };
 

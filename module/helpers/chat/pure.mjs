@@ -1,4 +1,5 @@
 import { buildWeaponDamageFormula } from '../../sheets/actor/roll-math.mjs';
+import { esc, t, tone } from './text.mjs';
 
 /**
  * Pure chat helpers extracted from SLAChat (unit tested).
@@ -141,26 +142,26 @@ export function resolveTacticalWoundOutcome({ location, wounds, targetName, base
         if (!wounds.lArm) {
             woundUpdates['system.wounds.lArm'] = true;
             woundSuccess = true;
-            flavorText = `<span class="sla-text-danger">Snapped ${targetName}'s Left Arm!</span>`;
+            flavorText = tone(t('SLA.Chat.Flavor.SnappedLeftArm', { name: esc(targetName) }), 'danger');
         } else if (!wounds.rArm) {
             woundUpdates['system.wounds.rArm'] = true;
             woundSuccess = true;
-            flavorText = `<span class="sla-text-danger">Snapped ${targetName}'s Right Arm!</span>`;
+            flavorText = tone(t('SLA.Chat.Flavor.SnappedRightArm', { name: esc(targetName) }), 'danger');
         }
     } else if (location === 'leg') {
         if (!wounds.lLeg) {
             woundUpdates['system.wounds.lLeg'] = true;
             woundSuccess = true;
-            flavorText = `<span class="sla-text-danger">Broken ${targetName}'s Left Leg!</span>`;
+            flavorText = tone(t('SLA.Chat.Flavor.BrokenLeftLeg', { name: esc(targetName) }), 'danger');
         } else if (!wounds.rLeg) {
             woundUpdates['system.wounds.rLeg'] = true;
             woundSuccess = true;
-            flavorText = `<span class="sla-text-danger">Broken ${targetName}'s Right Leg!</span>`;
+            flavorText = tone(t('SLA.Chat.Flavor.BrokenRightLeg', { name: esc(targetName) }), 'danger');
         }
     }
 
     if (!woundSuccess) {
-        flavorText = `<span class="sla-text-warning">Limbs Gone! Reverting to +${bonus} Dmg.</span>`;
+        flavorText = tone(t('SLA.Chat.Flavor.LimbsGone', { bonus }), 'warning');
         rollFormula = `${baseFormula} + ${bonus}`;
     }
 

@@ -708,7 +708,8 @@ $_sla-chat-dark-row-selectors: (
         font-size: 0.9em;
         color: var(--sla-text-muted);
 
-        strong {
+        strong,
+        dt {
             color: var(--sla-text-light);
         }
     }
@@ -738,12 +739,41 @@ $_sla-chat-dark-row-selectors: (
         font-size: 0.9em;
         color: var(--sla-text-muted);
 
-        strong {
+        strong,
+        dt {
             color: var(--sla-text-light);
         }
     }
 
     .reload-depleted {
         color: var(--sla-danger);
+
+        dt {
+            color: inherit;
+        }
+    }
+}
+
+// Label/value pairs in chat cards are definition lists (a screen reader announces each pair); they look the same as
+// the former bold-label-then-value text.
+.sla-chat-card .sla-chat-facts {
+    margin: 0;
+
+    dt {
+        display: inline;
+        font-weight: 700;
+    }
+
+    dd {
+        display: inline;
+        margin: 0;
+    }
+
+    // Rows of the damage card lay their label and value out on one line with the value at the end.
+    .damage-row {
+        dt,
+        dd {
+            display: block;
+        }
     }
 }

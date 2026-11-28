@@ -9,7 +9,8 @@ import { syncEbbCriticalFlux } from '../helpers/ebb-flux.mjs';
 import { resolveEbbResourceLabel } from '../helpers/ebb-resource-label.mjs';
 import { getEbbMosDamageBonus } from '../helpers/ebb-mos.mjs';
 import { normalizeEbbEffect } from '../helpers/items.mjs';
-import { EBB_MOS3_REUSE_TEXT } from '../sheets/actor/roll-math.mjs';
+import { ebbMos3ReuseText } from '../sheets/actor/roll-math.mjs';
+import { esc, strong, t } from '../helpers/chat/text.mjs';
 import { notify } from '../helpers/notify.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
@@ -287,15 +288,17 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             const skillHits = result.skillHits;
             const attackMos = normalizeEbbEffect(flags.ebbEffect) === 'damage';
             const resource = resolveEbbResourceLabel(this.actor.system);
-            mosEffectText = result.isSuccess ? 'Standard Success' : 'Failed';
+            mosEffectText = result.isSuccess ? t('SLA.Chat.Outcome.StandardSuccess') : t('SLA.Chat.Outcome.Failed');
             mosDamageBonus = getEbbMosDamageBonus(result.isSuccess, skillHits, flags.ebbEffect);
             if (result.isSuccess) {
                 if (skillHits === 2) {
-                    mosEffectText = attackMos ? '+1 Damage / Effect' : 'Standard Success';
+                    mosEffectText = attackMos
+                        ? t('SLA.Chat.Outcome.PlusOneDamageEffect')
+                        : t('SLA.Chat.Outcome.StandardSuccess');
                 } else if (skillHits === 3) {
-                    mosEffectText = EBB_MOS3_REUSE_TEXT;
+                    mosEffectText = ebbMos3ReuseText();
                 } else if (skillHits >= 4) {
-                    mosEffectText = `<strong class='sla-text-success'>CRITICAL:</strong> Regain 1 ${resource}`;
+                    mosEffectText = `${strong(t('SLA.Chat.Outcome.Critical'), 'success')} ${t('SLA.Chat.Outcome.CriticalRegain', { resource: esc(resource) })}`;
                 }
             }
         } else {
@@ -308,8 +311,8 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         }
 
         if (result.successThroughExperience) {
-            if (flavorUpdate) flavorUpdate += ' | Success Through Experience';
-            else flavorUpdate = 'Success Through Experience';
+            if (flavorUpdate) flavorUpdate += ` | ${t('SLA.Chat.Outcome.SuccessThroughExperience')}`;
+            else flavorUpdate = t('SLA.Chat.Outcome.SuccessThroughExperience');
         }
 
         const baseDmg = flags.damageBase || '0';

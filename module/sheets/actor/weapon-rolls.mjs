@@ -19,6 +19,7 @@ import {
     resolveWeaponMosOutcome
 } from './roll-math.mjs';
 import { notify } from '../../helpers/notify.mjs';
+import { strong, t } from '../../helpers/chat/text.mjs';
 
 async function rerollDieKeepHighest(currentResult) {
     const newRoll = createSLARoll('1d10');
@@ -45,9 +46,11 @@ async function applyWeaponRofRerolls({ roll, flags, notes }) {
         rofRerollSD = true;
         if (outcome.rerolled) {
             sdTerm.results[0].result = outcome.result;
-            notes.push(`<strong>ROF:</strong> Success Die Improved (${oldValue} ➔ ${outcome.result})`);
+            notes.push(
+                `${strong(t('SLA.Chat.Note.Rof'))} ${t('SLA.Chat.Note.RofSdImproved', { from: oldValue, to: outcome.result })}`
+            );
         } else {
-            notes.push(`<strong>ROF:</strong> Success Die Kept (${oldValue})`);
+            notes.push(`${strong(t('SLA.Chat.Note.Rof'))} ${t('SLA.Chat.Note.RofSdKept', { value: oldValue })}`);
         }
     }
 
@@ -67,9 +70,11 @@ async function applyWeaponRofRerolls({ roll, flags, notes }) {
         }
 
         if (improvedCount > 0) {
-            notes.push(`<strong>ROF:</strong> ${improvedCount} Skill Dice Improved.`);
+            notes.push(
+                `${strong(t('SLA.Chat.Note.Rof'))} ${t('SLA.Chat.Note.RofSkillImproved', { n: improvedCount })}`
+            );
         } else {
-            notes.push(`<strong>ROF:</strong> Skill Dice Kept.`);
+            notes.push(`${strong(t('SLA.Chat.Note.Rof'))} ${t('SLA.Chat.Note.RofSkillKept')}`);
         }
     }
 
@@ -246,15 +251,15 @@ export async function processWeaponRoll(sheet, item, html, isMelee) {
         sheet._applyMeleeModifiers(form, strValue, mods);
 
         if (mods.combatDef > 0) {
-            notes.push(`Defended (Combat Def: -${mods.combatDef})`);
+            notes.push(t('SLA.Chat.Note.DefendedCombat', { n: mods.combatDef }));
         }
         if (mods.acroDef > 0) {
             const pen = mods.acroDef * 2;
-            notes.push(`Defended (Acrobatics: -${pen})`);
+            notes.push(t('SLA.Chat.Note.DefendedAcrobatics', { n: pen }));
         }
         if (mods.targetProne) {
             mods.successDie += 2;
-            notes.push(`Target Prone (+2 SD)`);
+            notes.push(t('SLA.Chat.Note.TargetProne'));
         }
 
         if (mods.reservedDice > rank) {
@@ -262,7 +267,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee) {
             mods.reservedDice = rank;
         }
         if (mods.reservedDice > 0) {
-            notes.push(`Reserved ${mods.reservedDice} Dice.`);
+            notes.push(t('SLA.Chat.Note.ReservedDice', { n: mods.reservedDice }));
         }
     } else {
         const canFire = await sheet._applyRangedModifiers(item, form, mods, notes, flags, {
@@ -280,8 +285,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee) {
         const attackPenalty = Number(item.system.attackPenalty) || 0;
         if (attackPenalty !== 0) {
             mods.allDice += attackPenalty;
-            if (attackPenalty < 0) notes.push(`Powersuit Attack (${attackPenalty})`);
-            else notes.push(`Powersuit Attack (+${attackPenalty})`);
+            notes.push(t('SLA.Chat.Note.Powersuit', { n: attackPenalty > 0 ? `+${attackPenalty}` : attackPenalty }));
         }
     }
 

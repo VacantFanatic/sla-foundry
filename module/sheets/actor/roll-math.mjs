@@ -1,5 +1,6 @@
 import { normalizeEbbEffect, normalizeEbbHealWoundMode } from '../../helpers/items.mjs';
 import { getEbbMosDamageBonus } from '../../helpers/ebb-mos.mjs';
+import { esc, strong, t } from '../../helpers/chat/text.mjs';
 
 /**
  * Pure roll math helpers extracted from SlaActorSheet.
@@ -54,12 +55,12 @@ export function buildSkillRollModifierBreakdown({
 }) {
     const entries = [];
     if (statValue !== 0) entries.push({ label: statLabel, value: statValue });
-    if (rank !== 0) entries.push({ label: 'Rank', value: rank });
-    if (prone) entries.push({ label: 'Prone', value: -1 });
-    if (stunned) entries.push({ label: 'Stunned', value: -1 });
+    if (rank !== 0) entries.push({ label: t('SLA.Chat.Mod.Rank'), value: rank });
+    if (prone) entries.push({ label: t('SLA.Chat.Mod.Prone'), value: -1 });
+    if (stunned) entries.push({ label: t('SLA.Chat.Mod.Stunned'), value: -1 });
     const penalty = applyWoundPenalties ? woundPenalty : 0;
-    if (penalty !== 0) entries.push({ label: 'Wound Penalty', value: -penalty });
-    if (rollModifier !== 0) entries.push({ label: 'Roll Modifier', value: rollModifier });
+    if (penalty !== 0) entries.push({ label: t('SLA.Chat.Mod.WoundPenalty'), value: -penalty });
+    if (rollModifier !== 0) entries.push({ label: t('SLA.Chat.Mod.RollModifier'), value: rollModifier });
     return entries;
 }
 
@@ -121,23 +122,23 @@ export function buildWeaponRollMods(formState) {
  */
 export function resolveWeaponMosOutcome({ isSuccess, successThroughExperience, skillSuccessCount }) {
     let mosDamageBonus = 0;
-    let mosEffectText = isSuccess ? 'Standard Hit' : 'Failed';
+    let mosEffectText = isSuccess ? t('SLA.Chat.Outcome.StandardHit') : t('SLA.Chat.Outcome.Failed');
     let mosChoiceData = { hasChoice: false, choiceType: '', choiceDmg: 0 };
     let shouldApplyHeadWound = false;
 
     if (isSuccess && !successThroughExperience) {
         if (skillSuccessCount === 1) {
             mosDamageBonus = 1;
-            mosEffectText = '+1 Damage';
+            mosEffectText = t('SLA.Chat.Outcome.PlusOneDamage');
         } else if (skillSuccessCount === 2) {
-            mosEffectText = 'MOS 2: Choose Effect';
+            mosEffectText = t('SLA.Chat.Outcome.Mos2');
             mosChoiceData = { hasChoice: true, choiceType: 'arm', choiceDmg: 2 };
         } else if (skillSuccessCount === 3) {
-            mosEffectText = 'MOS 3: Choose Effect';
+            mosEffectText = t('SLA.Chat.Outcome.Mos3');
             mosChoiceData = { hasChoice: true, choiceType: 'leg', choiceDmg: 4 };
         } else if (skillSuccessCount >= 4) {
             mosDamageBonus = 6;
-            mosEffectText = "<strong class='sla-text-danger'>HEAD SHOT</strong> (+6 DMG)";
+            mosEffectText = `${strong(t('SLA.Chat.Outcome.HeadShot'), 'danger')} ${t('SLA.Chat.Outcome.HeadShotBonus')}`;
             shouldApplyHeadWound = true;
         }
     }
@@ -176,7 +177,7 @@ export function applySuccessThroughExperience({ isBaseSuccess, skillSuccessCount
     if (!isBaseSuccess && skillSuccessCount >= threshold) {
         isSuccess = true;
         successThroughExperience = true;
-        note = '<strong>Success Through Experience</strong> (4+ Skill Dice hit).';
+        note = `${strong(t('SLA.Chat.Outcome.SuccessThroughExperience'))} ${t('SLA.Chat.Outcome.SuccessThroughExperienceNote', { n: threshold })}`;
     }
 
     return { isSuccess, successThroughExperience, note };
@@ -350,7 +351,7 @@ export function calculateEbbModifier({
  * dialog's situational modifier). Exported so callers that re-derive Ebb outcome text outside
  * resolveEbbOutcomeText (e.g. luck-dialog.mjs after a reroll) can't drift from this wording.
  */
-export const EBB_MOS3_REUSE_TEXT = 'May use the same Ebb ability again within 5 minutes (+3 to that roll)';
+export const ebbMos3ReuseText = () => t('SLA.Chat.Outcome.Mos3Reuse');
 
 /**
  * @param {boolean} isBaseSuccess
@@ -364,19 +365,21 @@ export function resolveEbbOutcomeText(isBaseSuccess, skillSuccesses, ebbEffectRa
     const ebbEffect = normalizeEbbEffect(ebbEffectRaw);
     const attackMos = ebbEffect === 'damage';
 
-    let mosEffectText = 'Standard Success';
-    let failureConsequence = 'Failed';
+    let mosEffectText = t('SLA.Chat.Outcome.StandardSuccess');
+    let failureConsequence = t('SLA.Chat.Outcome.Failed');
 
     if (isSuccessful) {
         if (skillSuccesses === 2) {
-            mosEffectText = attackMos ? '+1 Damage / Effect' : 'Standard Success';
+            mosEffectText = attackMos
+                ? t('SLA.Chat.Outcome.PlusOneDamageEffect')
+                : t('SLA.Chat.Outcome.StandardSuccess');
         } else if (skillSuccesses === 3) {
-            mosEffectText = EBB_MOS3_REUSE_TEXT;
+            mosEffectText = ebbMos3ReuseText();
         } else if (skillSuccesses >= 4) {
-            mosEffectText = `<strong class='sla-text-success'>CRITICAL:</strong> Regain 1 ${resourceLabel}`;
+            mosEffectText = `${strong(t('SLA.Chat.Outcome.Critical'), 'success')} ${t('SLA.Chat.Outcome.CriticalRegain', { resource: esc(resourceLabel) })}`;
         }
     } else if (allDiceFailed) {
-        failureConsequence = `<strong class='sla-text-danger'>SEVERE FAILURE:</strong> -3 HP & -1 Extra ${resourceLabel}`;
+        failureConsequence = `${strong(t('SLA.Chat.Outcome.SevereFailure'), 'danger')} ${t('SLA.Chat.Outcome.SevereFailureCost', { resource: esc(resourceLabel) })}`;
     }
 
     return { isSuccessful, mosEffectText, failureConsequence };

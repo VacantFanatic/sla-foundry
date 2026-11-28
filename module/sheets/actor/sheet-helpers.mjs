@@ -1,5 +1,6 @@
 import { generateDiceTooltip } from '../../helpers/dice.mjs';
 import { applySuccessThroughExperience, buildSkillDiceResults, computeSuccessDieOutcome } from './roll-math.mjs';
+import { t, tone } from '../../helpers/chat/text.mjs';
 
 export function generateSheetTooltip(roll, baseModifier, successDieMod, breakdown = []) {
     return generateDiceTooltip(roll, baseModifier, 0, successDieMod, breakdown);
@@ -88,20 +89,20 @@ export async function applyHeadshotSideEffect(notes) {
 
     if (targetActor.canUserModify(game.user, 'update')) {
         await applyHeadWoundToActor(targetActor);
-        notes.push(`<span class="sla-text-danger">Head Wound Applied!</span>`);
+        notes.push(tone(t('SLA.Chat.Note.HeadWoundApplied'), 'danger'));
         return;
     }
 
     // The attacker cannot modify the target: ask the active GM's client to apply it.
     if (!game.users.activeGM) {
-        notes.push(`<span class="sla-text-danger">Head Wound not applied: no GM is online to apply it.</span>`);
+        notes.push(tone(t('SLA.Chat.Note.HeadWoundNoGm'), 'danger'));
         return;
     }
     game.socket.emit(HEADSHOT_SOCKET_EVENT, {
         action: HEADSHOT_SOCKET_ACTION,
         actorUuid: targetActor.uuid
     });
-    notes.push(`<span class="sla-text-danger">Head Wound Applied!</span>`);
+    notes.push(tone(t('SLA.Chat.Note.HeadWoundApplied'), 'danger'));
 }
 
 export function buildSkillDiceResultsForSheet(params) {

@@ -15,6 +15,7 @@ import {
 import { getChatMessageId, readDataNumber, readDataString, setButtonDisabled, toggleTooltip } from './dom.mjs';
 import { buildDifficultyNotes, rebuildDifficultyDamageFormula, resolveTacticalWoundOutcome } from './pure.mjs';
 import { notify } from '../notify.mjs';
+import { t, tone } from './text.mjs';
 
 export async function onRollDamage(ev) {
     ev.preventDefault();
@@ -64,7 +65,7 @@ export async function onRollDamage(ev) {
             const bonus = readDataNumber(btn, 'damage-bonus', 0);
 
             if (action === 'damage') {
-                flavorText = `<span class="sla-text-success">Tactical Choice: +${bonus} Damage</span>`;
+                flavorText = tone(t('SLA.Chat.Flavor.TacticalDamage', { bonus }), 'success');
                 rollFormula = `${baseFormula} + ${bonus}`;
             } else if (action === 'wound') {
                 const location = readDataString(btn, 'location');
@@ -93,13 +94,13 @@ export async function onRollDamage(ev) {
                 if (woundSuccess) {
                     rollFormula = baseFormula;
                 } else {
-                    flavorText = `<span class="sla-text-warning">Limbs Gone! Reverting to +${bonus} Dmg.</span>`;
+                    flavorText = tone(t('SLA.Chat.Flavor.LimbsGone', { bonus }), 'warning');
                     rollFormula = `${baseFormula} + ${bonus}`;
                 }
             }
         } else {
             rollFormula = String(readDataString(btn, 'formula') || '0');
-            flavorText = 'Standard Damage Roll';
+            flavorText = t('SLA.Chat.Flavor.StandardDamage');
         }
 
         const isHealRoll = btn.getAttribute('data-is-heal') === 'true';
@@ -475,7 +476,7 @@ async function resolveDifficultyRecalcMos(flags, result, isSuccess, skillSuccess
         if (result.successThroughExperience) {
             return {
                 mosDamageBonus: mos.mosDamageBonus,
-                mosEffectText: 'Success Through Experience',
+                mosEffectText: t('SLA.Chat.Outcome.SuccessThroughExperience'),
                 mosChoiceData: mos.mosChoiceData
             };
         }
@@ -488,7 +489,9 @@ async function resolveDifficultyRecalcMos(flags, result, isSuccess, skillSuccess
 
     return {
         mosDamageBonus: 0,
-        mosEffectText: isSuccess ? `Margin of Success: ${skillSuccessCount}` : 'Failed',
+        mosEffectText: isSuccess
+            ? t('SLA.Chat.Outcome.Margin', { n: skillSuccessCount })
+            : t('SLA.Chat.Outcome.Failed'),
         mosChoiceData: { hasChoice: false, choiceType: '', choiceDmg: 0 }
     };
 }

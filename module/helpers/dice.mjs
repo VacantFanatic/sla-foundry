@@ -1,3 +1,4 @@
+import { strong, t } from './chat/text.mjs';
 /**
  * Helper functions for SLA Industries dice rolling logic.
  */
@@ -74,25 +75,25 @@ export function getMOS(result) {
     const { isSuccess, skillHits, successThroughExperience } = result;
 
     let mosDamageBonus = 0;
-    let mosEffectText = isSuccess ? 'Standard Hit' : 'Failed';
+    let mosEffectText = isSuccess ? t('SLA.Chat.Outcome.StandardHit') : t('SLA.Chat.Outcome.Failed');
     let mosChoiceData = { hasChoice: false, choiceType: '', choiceDmg: 0 };
 
     if (isSuccess && !successThroughExperience) {
         if (skillHits === 1) {
             mosDamageBonus = 1;
-            mosEffectText = '+1 Damage';
+            mosEffectText = t('SLA.Chat.Outcome.PlusOneDamage');
         } else if (skillHits === 2) {
-            mosEffectText = 'MOS 2: Choose Effect';
+            mosEffectText = t('SLA.Chat.Outcome.Mos2');
             mosChoiceData = { hasChoice: true, choiceType: 'arm', choiceDmg: 2 };
         } else if (skillHits === 3) {
-            mosEffectText = 'MOS 3: Choose Effect';
+            mosEffectText = t('SLA.Chat.Outcome.Mos3');
             mosChoiceData = { hasChoice: true, choiceType: 'leg', choiceDmg: 4 };
         } else if (skillHits >= 4) {
             mosDamageBonus = 6;
-            mosEffectText = "<strong class='sla-text-danger'>HEAD SHOT</strong> (+6 DMG)";
+            mosEffectText = `${strong(t('SLA.Chat.Outcome.HeadShot'), 'danger')} ${t('SLA.Chat.Outcome.HeadShotBonus')}`;
         }
     } else if (successThroughExperience) {
-        mosEffectText = 'Success Through Experience';
+        mosEffectText = t('SLA.Chat.Outcome.SuccessThroughExperience');
     }
 
     return {

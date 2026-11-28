@@ -10,6 +10,7 @@ import {
     resolveWeaponAdForDamageRoll
 } from './weapon-gates-pure.mjs';
 import { notify } from '../../helpers/notify.mjs';
+import { esc, t } from '../../helpers/chat/text.mjs';
 
 export { requiresWeaponEquippedForAttack, resolveWeaponAdForDamageRoll };
 
@@ -123,8 +124,8 @@ export async function executeCombatLoadoutDamageRoll(sheet, anchor) {
 
     const flavorText =
         item.type === 'explosive'
-            ? `<span style="color:#D05E1A">${item.name}</span> — Explosive damage`
-            : `<span style="color:#D05E1A">${item.name}</span> — Standard Damage Roll`;
+            ? `<strong>${esc(item.name)}</strong> — ${t('SLA.Chat.Flavor.ExplosiveDamage')}`
+            : `<strong>${esc(item.name)}</strong> — ${t('SLA.Chat.Flavor.StandardDamage')}`;
 
     const parentTargets = Array.from(game.user.targets).map((t) => t.document.uuid);
     const rollData = typeof item.getRollData === 'function' ? item.getRollData() : sheet.actor.getRollData();

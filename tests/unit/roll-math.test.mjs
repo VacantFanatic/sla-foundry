@@ -1,6 +1,7 @@
 /**
  * Unit tests for actor sheet roll math helpers (no Foundry runtime).
  */
+import './support/i18n.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

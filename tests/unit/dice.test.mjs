@@ -1,6 +1,7 @@
 /**
  * Regression tests for SLA dice result helpers (no Foundry runtime).
  */
+import './support/i18n.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateRollResult, generateDiceTooltip, getMOS } from '../../module/helpers/dice.mjs';

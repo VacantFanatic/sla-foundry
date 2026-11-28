@@ -1,6 +1,7 @@
 /**
  * Issue #418: head-wound side effects must respect document permissions.
  */
+import './support/i18n.mjs';
 import { describe, test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

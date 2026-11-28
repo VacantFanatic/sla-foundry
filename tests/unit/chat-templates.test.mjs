@@ -25,6 +25,19 @@ for (const file of templates) {
         assert.doesNotMatch(src, /\sstyle\s*=/i);
     });
 
+    test(`${file} has no hard-coded visible text`, () => {
+        const html = src.replace(/\{\{!--[\s\S]*?--\}\}/g, '').replace(/\{\{\{?[\s\S]*?\}?\}\}/g, '');
+        const text = [...html.matchAll(/>([^<>]+)</g)]
+            .map((m) =>
+                m[1]
+                    .replace(/&[a-z]+;/gi, ' ')
+                    .replace(/[—:()+=-]/g, ' ')
+                    .trim()
+            )
+            .filter((value) => /[A-Za-z]{2,}/.test(value));
+        assert.deepEqual(text, []);
+    });
+
     test(`${file} has no hard-coded hex colours`, () => {
         assert.doesNotMatch(src, /(?<![&\w])#[0-9a-fA-F]{3,8}\b/);
     });

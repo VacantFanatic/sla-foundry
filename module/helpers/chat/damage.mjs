@@ -7,6 +7,7 @@ import {
 } from './pure.mjs';
 import { applyResistanceToPv, computeShieldPieceBonus } from '../../documents/derived/encumbrance.mjs';
 import { notify } from '../notify.mjs';
+import { t, tone } from './text.mjs';
 
 export function resolveDamageDisplay(formula, actor = null) {
     const formulaStr = String(formula ?? '0').trim();
@@ -35,7 +36,7 @@ export async function executeStandardDamageRoll({
     ammoName = null,
     attackType = 'melee',
     minDamage = 0,
-    flavorText = 'Standard Damage Roll',
+    flavorText = t('SLA.Chat.Flavor.StandardDamage'),
     parentTargets = [],
     autoApplyWound = false,
     isHeal = false,
@@ -68,7 +69,7 @@ export async function executeStandardDamageRoll({
     if (finalTotal < minDmg) {
         finalTotal = minDmg;
         if (minDmg > 0) {
-            flavor += `<br/><span class="sla-text-warning">(Raised to Min Damage ${minDmg})</span>`;
+            flavor += `<br/>${tone(t('SLA.Chat.Flavor.RaisedToMin', { min: minDmg }), 'warning')}`;
         }
         if (roll._total !== undefined) roll._total = minDmg;
     }
