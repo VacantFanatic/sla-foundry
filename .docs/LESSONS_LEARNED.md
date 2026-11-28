@@ -875,3 +875,28 @@ the EmbeddedCollection collection` and the GM saw a red toast. The stack ended i
   blaming the environment, and consider pinning the Foundry image tag in CI so a platform build can't change the login form
   under an unrelated PR. Fixed by handling both controls in `fixtures.js` and `ensure-foundry-user.mjs` (PR 426). A throwaway Playwright config outside the repo (`require` the repo config and set
   `launchOptions.executablePath` to `/opt/pw-browsers/chromium`) still avoids editing `playwright.config.js` here.
+- **Issue 420: core's chat-bar visibility already hides SLA rolls, so "native control not working" was the wrong
+  premise.** `tests/e2e/regression-roll-visibility.spec.js` (GM + roller + observer clients) runs the real stat,
+  weapon, Ebb and damage orchestrators in public/gm/blind/self and passes all 16 cases: blind hides the card from
+  the roller and observer, gm/self hide it from the observer. Every site calls `roll.toMessage` with no
+  `messageMode`, so it only follows the global `core.messageMode` setting; the real gaps are no per-roll control and
+  the Luck dialog's `game.dice3d.showForRoll(roll, user, true)` calls (`luck-dialog.mjs`), which pass no
+  whisper/blind and so animate to everyone. DSN is not installed in the sandbox, so animation leaks are untested.
+  Rule: before building a fix for "X is broken", write the two-client repro first; it turned a suspected core bug
+  into a scoped feature plus one confirmed leak.
+- **`createEmbeddedDocuments` does not return documents in input order, so destructuring its result by position is a latent flake.**
+  `regression-roll-visibility.spec.js` created a weapon, a discipline and an Ebb formula in one call and took `[weapon, discipline, ebb]` from
+  the result. The suite passed several times, then failed intermittently, in different tests each run: the weapon gate said "not equipped" and
+  `executeEbbRoll` threw `Cannot read properties of undefined (reading 'toLowerCase')` because an id pointed at the wrong item (a character also
+  gets an auto-created natural weapon, which is one reason the order can shift). Rule: look created items up by name or type (`created.find`),
+  never by array position, and when a spec fails in a different place each run, suspect the setup before the product.
+- **A mutation check can show that a test passes for a different reason than you think.** Disabling the Blind toggle fallback in
+  `resolveRollMode` left the header-toggle test and a hotbar test green, because the click path computes blind on its own before the
+  fallback is reached. Only a test that opens a dialog or calls an executor with no options exercises the fallback. Rule: after writing a
+  test for a fallback, break the fallback and confirm that exact test fails.
+- **Adding a prompt to a click path strands every spec that clicks it, and a hand-picked subset of specs will miss some.** The roll-visibility
+  prompt (issue 420) made a plain stat or skill click wait for a dialog, so four specs that "click STR and expect a chat card" hung
+  (`regression-dialogs`, `regression-roll-dispatch`, `regression-actor-sheets`, `regression-npc-sheet`). A subset chosen by feature name
+  found two; a grep for `data-roll-type="stat"` / `handleSheetRoll` / `.rollable` across `tests/e2e` found the other two. Rule: when a change
+  alters what a shared control does, grep the whole `tests/e2e` tree for that control's selector instead of picking specs by name, and update
+  the tests in the same change. Shift-click is the intended way to skip the prompt in a test that is about something else.

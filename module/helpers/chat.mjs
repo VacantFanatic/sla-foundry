@@ -1,5 +1,6 @@
 import { executeStandardDamageRoll, resolveDamageDisplay } from './chat/damage.mjs';
 import { handlerEvent, setButtonDisabled } from './chat/dom.mjs';
+import { getVisibilityBadge, shouldShowBlindPlaceholder } from './message-mode.mjs';
 import {
     onApplyDamage,
     onApplyEbbEffects,
@@ -117,9 +118,35 @@ export class SLAChat {
         return executeStandardDamageRoll(options);
     }
 
+    /**
+     * GM badge on non-public roll cards, and the "result hidden" placeholder for the roller of a blind roll.
+     * @param {ChatMessage} message
+     * @param {HTMLElement} htmlElement
+     */
+    static applyRollVisibilityMarkers(message, htmlElement) {
+        const badge = getVisibilityBadge(message, game.user);
+        if (badge && !htmlElement.querySelector('.sla-visibility-badge')) {
+            const el = document.createElement('span');
+            el.className = `sla-visibility-badge sla-visibility-badge--${badge}`;
+            el.textContent = game.i18n.localize(`SLA.RollVisibility.Badge.${badge}`);
+            (htmlElement.querySelector('.message-header') ?? htmlElement).appendChild(el);
+        }
+        if (shouldShowBlindPlaceholder(message, game.user)) {
+            const content = htmlElement.querySelector('.message-content');
+            if (content) {
+                const p = document.createElement('p');
+                p.className = 'sla-blind-placeholder';
+                p.textContent = game.i18n.localize('SLA.RollVisibility.BlindPlaceholder');
+                content.replaceChildren(p);
+            }
+        }
+    }
+
     static async onRenderChatMessage(message, html, data) {
         const htmlElement = html instanceof HTMLElement ? html : html[0];
         if (!htmlElement) return;
+
+        SLAChat.applyRollVisibilityMarkers(message, htmlElement);
 
         const ebbBlock = htmlElement.querySelector('.sla-ebb-effect-actions');
         if (ebbBlock) {

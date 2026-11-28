@@ -4,6 +4,14 @@
         <label>Generic Modifier (+/-)</label>
         <input type="number" name="modifier" value="{{modifier}}" placeholder="0" class="sla-dialog-input-sm" />
     </div>
+    <div class="sla-dialog-row sla-dialog-row--modifier">
+        <label>{{localize "SLA.RollVisibility.Label"}}</label>
+        <select name="messageMode" class="sla-dialog-select sla-roll-visibility-select">
+            {{#each visibilityChoices}}
+            <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+    </div>
 
     <hr class="sla-dialog-divider" />
 

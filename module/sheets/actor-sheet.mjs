@@ -121,6 +121,59 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     #sheetItemContextMenu = null;
 
     /**
+     * "Blind GM Roll" toggle in the window header. A per-user client setting: while on, this user's
+     * rolls (sheet, hotbar and dialogs) are blind unless a roll asks for another visibility.
+     * @param {AbortSignal} signal
+     */
+    #injectBlindRollToggle(signal) {
+        const form = this.element instanceof HTMLElement ? this.element : null;
+        const win = form?.closest('.window-app') ?? form?.closest('.application');
+        const header = win?.querySelector('.window-header');
+        if (!header) return;
+
+        header.querySelector('.sla-blind-roll-toggle')?.remove();
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'sla-blind-roll-toggle';
+        const sync = () => {
+            const on = Boolean(game.settings.get('sla-industries', 'blindRollToggle'));
+            button.classList.toggle('is-active', on);
+            button.setAttribute('aria-pressed', String(on));
+            const label = game.i18n.localize(
+                on ? 'SLA.RollVisibility.BlindToggleOn' : 'SLA.RollVisibility.BlindToggleOff'
+            );
+            button.title = label;
+            button.setAttribute('aria-label', label);
+        };
+        button.innerHTML = `<i class="fa-solid fa-eye-slash" aria-hidden="true"></i><span>${game.i18n.localize('SLA.RollVisibility.BlindToggleShort')}</span>`;
+        sync();
+        button.addEventListener(
+            'click',
+            async (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                await game.settings.set(
+                    'sla-industries',
+                    'blindRollToggle',
+                    !game.settings.get('sla-industries', 'blindRollToggle')
+                );
+                sync();
+            },
+            { signal }
+        );
+
+        const toggleControls = this.window?.controls;
+        if (toggleControls instanceof HTMLElement && toggleControls.parentNode instanceof HTMLElement) {
+            toggleControls.parentNode.insertBefore(button, toggleControls);
+        } else {
+            const controls = header.querySelector('.window-controls');
+            if (controls instanceof HTMLElement) header.insertBefore(button, controls);
+            else header.appendChild(button);
+        }
+    }
+
+    /**
      * Edit/Play stat display toggle lives in the window header (outside the form).
      * @param {AbortSignal} signal
      */
@@ -548,6 +601,9 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (this.actor.type === 'character') {
             this.#injectStatSheetHeaderToggle(signal);
         }
+        if (['character', 'npc'].includes(this.actor.type) && this.actor.isOwner) {
+            this.#injectBlindRollToggle(signal);
+        }
 
         // Clicks: rolls / compendium / conditions must work even when the sheet is not editable (v13 often uses !isEditable for "play" sheets).
         root.addEventListener('click', this.#onSheetClick, { signal });
@@ -739,8 +795,8 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         return canProceedWithWeaponAttack(this, item, options);
     }
 
-    async triggerItemRoll(item) {
-        return triggerItemRoll(this, item);
+    async triggerItemRoll(item, options = {}) {
+        return triggerItemRoll(this, item, options);
     }
 
     // --- DIALOG ---
@@ -755,8 +811,8 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         await renderSkillRollDialog(this, item);
     }
 
-    async _executeSkillRollFromItem(item) {
-        return executeSkillRollFromItem(this, item);
+    async _executeSkillRollFromItem(item, options = {}) {
+        return executeSkillRollFromItem(this, item, options);
     }
 
     _generateTooltip(roll, baseModifier, successDieMod) {

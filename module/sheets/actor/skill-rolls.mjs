@@ -1,3 +1,4 @@
+import { evaluateRoll, postRollMessage, resolveRollMode } from '../../helpers/message-mode.mjs';
 import { calculateRollResult, generateDiceTooltip, createSLARoll } from '../../helpers/dice.mjs';
 import {
     buildRollModifierNote,
@@ -11,11 +12,13 @@ import { renderSituationalRollDialog } from './situational-roll-dialog.mjs';
  * Execute a skill roll from an embedded skill item (shared by sheet and hotbar flows).
  * @param {import("../actor-sheet.mjs").SlaActorSheet} sheet
  * @param {Item} item
- * @param {{ situationalModifier?: number }} [overrides] One-off modifier from the pre-roll dialog
+ * @param {{ situationalModifier?: number, messageMode?: string }} [overrides] One-off modifier and chat
+ *   visibility from the pre-roll dialog; the visibility defaults to the chat bar's mode
  */
 export async function executeSkillRollFromItem(sheet, item, overrides = {}) {
     const { situationalModifier = 0 } = overrides;
     if (!item || item.type !== 'skill') return;
+    const messageMode = resolveRollMode(overrides.messageMode);
 
     const actor = sheet.actor;
     const statKey = item.system.stat || 'dex';
@@ -41,7 +44,7 @@ export async function executeSkillRollFromItem(sheet, item, overrides = {}) {
 
     const rollFormula = buildSkillRollFormula(rank);
     const roll = createSLARoll(rollFormula);
-    await roll.evaluate();
+    await evaluateRoll(roll, messageMode);
 
     const result = calculateRollResult(roll, baseModifier);
     const resultColor = result.isSuccess ? '#39ff14' : '#f55';
@@ -73,30 +76,35 @@ export async function executeSkillRollFromItem(sheet, item, overrides = {}) {
         templateData
     );
 
-    await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: chatContent,
-        flags: {
-            sla: sheet._buildSlaRollFlags({
-                baseModifier,
-                itemName: item.name.toUpperCase(),
-                notes: rollModifierNote,
-                tn: 10,
-                extra: {
-                    rofRerollSD: false,
-                    rofRerollSkills: []
-                }
-            })
-        }
-    });
+    await postRollMessage(
+        roll,
+        {
+            speaker: ChatMessage.getSpeaker({ actor }),
+            content: chatContent,
+            flags: {
+                sla: sheet._buildSlaRollFlags({
+                    baseModifier,
+                    itemName: item.name.toUpperCase(),
+                    notes: rollModifierNote,
+                    tn: 10,
+                    extra: {
+                        rofRerollSD: false,
+                        rofRerollSkills: []
+                    }
+                })
+            }
+        },
+        { messageMode }
+    );
 }
 
 /**
  * Pre-roll confirmation dialog for a skill roll, with a one-off situational modifier.
  * @param {import("../actor-sheet.mjs").SlaActorSheet} sheet
  * @param {Item} item
+ * @param {{ altKey?: boolean }} [options] Alt-click preselects Blind in the dialog
  */
-export async function renderSkillRollDialog(sheet, item) {
+export async function renderSkillRollDialog(sheet, item, options = {}) {
     if (!item || item.type !== 'skill') return;
     const statKey = item.system.stat || 'dex';
     const rank = Number(item.system.rank) || 0;
@@ -104,6 +112,8 @@ export async function renderSkillRollDialog(sheet, item) {
         title: `Roll: ${item.name}`,
         summaryLabel: 'Skill',
         summary: `${statKey.toUpperCase()} + Rank ${rank}`,
-        onConfirm: (situationalModifier) => executeSkillRollFromItem(sheet, item, { situationalModifier })
+        initialMode: options.altKey ? 'blind' : undefined,
+        onConfirm: (situationalModifier, messageMode) =>
+            executeSkillRollFromItem(sheet, item, { situationalModifier, messageMode })
     });
 }

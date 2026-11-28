@@ -1,3 +1,10 @@
+import {
+    evaluateRoll,
+    getVisibilityChoices,
+    postRollMessage,
+    readMessageModeFromForm,
+    resolveRollMode
+} from '../../helpers/message-mode.mjs';
 import { SlaSimpleContentDialog } from '../../apps/sla-simple-dialog.mjs';
 import { calculateRollResult, createSLARoll, generateDiceTooltip } from '../../helpers/dice.mjs';
 import { shouldShowMosWoundChoice } from '../../helpers/wound-visibility.mjs';
@@ -181,6 +188,7 @@ export async function renderAttackDialog(sheet, item, isMelee) {
         selectedMode: defaultModeKey,
         rangePenaltyMsg: rangePenaltyMsg,
         modifier: sheet.actor.system.rollModifier?.total ?? 0,
+        visibilityChoices: getVisibilityChoices(),
         recoil: isMelee ? item.system.recoil || 0 : validModes[defaultModeKey]?.recoil || 0,
         canAim: ['pistol', 'rifle'].includes((item.system.skill || '').toLowerCase()),
         aimLimit: (() => {
@@ -211,10 +219,11 @@ export async function renderAttackDialog(sheet, item, isMelee) {
  * @param {HTMLElement | HTMLFormElement} html
  * @param {boolean} isMelee
  */
-export async function processWeaponRoll(sheet, item, html, isMelee) {
+export async function processWeaponRoll(sheet, item, html, isMelee, options = {}) {
     const root = html?.jquery ? html[0] : html;
     const form = root instanceof HTMLFormElement ? root : root?.querySelector?.('form');
     if (!form) return;
+    const messageMode = resolveRollMode(options.messageMode ?? readMessageModeFromForm(form));
 
     const weapon = sheet.actor.items.get(item.id) ?? item;
     if (!sheet._canProceedWithWeaponAttack(weapon, { requireTarget: true })) return;
@@ -293,7 +302,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee) {
     const skillDiceCount = computeWeaponSkillDiceCount(rank, mods);
     const rollFormula = `1d10 + ${skillDiceCount}d10`;
     const roll = createSLARoll(rollFormula);
-    await roll.evaluate();
+    await evaluateRoll(roll, messageMode);
 
     const TN = 10;
     calculateRollResult(roll, baseModifier, TN, {
@@ -384,30 +393,34 @@ export async function processWeaponRoll(sheet, item, html, isMelee) {
         templateData
     );
 
-    await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor: sheet.actor }),
-        content: chatContent,
-        flags: {
-            sla: sheet._buildSlaRollFlags({
-                baseModifier: baseModifier,
-                itemName: item.name.toUpperCase(),
-                notes: notesText,
-                tn: TN,
-                extra: {
-                    rofRerollSD: rofRerollSD,
-                    rofRerollSkills: rofRerollSkills,
-                    targets: Array.from(game.user.targets).map((t) => t.document.uuid),
-                    damageBase: baseDmg,
-                    damageMod: mods.damage,
-                    adValue: adValue,
-                    pvMod: pvMod,
-                    ammoName: ammoName,
-                    attackType: attackType,
-                    autoSkillSuccesses: mods.autoSkillSuccesses,
-                    successDieModifier: mods.successDie,
-                    isWeapon: true
-                }
-            })
-        }
-    });
+    await postRollMessage(
+        roll,
+        {
+            speaker: ChatMessage.getSpeaker({ actor: sheet.actor }),
+            content: chatContent,
+            flags: {
+                sla: sheet._buildSlaRollFlags({
+                    baseModifier: baseModifier,
+                    itemName: item.name.toUpperCase(),
+                    notes: notesText,
+                    tn: TN,
+                    extra: {
+                        rofRerollSD: rofRerollSD,
+                        rofRerollSkills: rofRerollSkills,
+                        targets: Array.from(game.user.targets).map((t) => t.document.uuid),
+                        damageBase: baseDmg,
+                        damageMod: mods.damage,
+                        adValue: adValue,
+                        pvMod: pvMod,
+                        ammoName: ammoName,
+                        attackType: attackType,
+                        autoSkillSuccesses: mods.autoSkillSuccesses,
+                        successDieModifier: mods.successDie,
+                        isWeapon: true
+                    }
+                })
+            }
+        },
+        { messageMode }
+    );
 }

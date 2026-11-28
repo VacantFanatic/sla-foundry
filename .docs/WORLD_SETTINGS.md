@@ -1,6 +1,6 @@
 # SLA Industries: World Settings Reference
 
-All settings are under **Game Settings → System Settings** and are scoped to **world** (GM only).
+All settings are under **Game Settings → System Settings** and are scoped to **world** (GM only), except the per-user client settings under [Roll Visibility](#roll-visibility-per-user-client-settings).
 
 ---
 
@@ -120,6 +120,30 @@ Controls who sees the blast `Region` documents created by explosive automation.
 | `always`   | Any user who can see the scene |
 
 The `always` option aligns with Foundry v14.360+ measured-template visibility behavior. Use it for player-visible blast zones in open combat.
+
+---
+
+## Roll Visibility (per-user client settings)
+
+These settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.
+
+### Show roll visibility in stat and skill roll dialogs
+
+**Key:** `askRollVisibility` | **Default:** on
+
+Clicking a stat or skill roll on a sheet opens a pre-roll dialog with a Situational Modifier and, with this setting on, a **Roll Visibility** select (Public, Private GM, Blind GM or Self), preselected to the chat bar's current mode. **Alt-click** a stat or skill roll to preselect Blind. Turning this setting off removes the select (the dialog and its modifier stay) and the roll uses the default visibility. Hotbar macros open the same dialog. Weapon, explosive and Ebb dialogs always carry a **Roll Visibility** select.
+
+### Hide Dice So Nice dice on rolls you cannot see
+
+**Key:** `hideDiceForHiddenRolls` | **Default:** on
+
+Only matters with the optional **Dice So Nice** module. When on, the system listens for Dice So Nice's `diceSoNiceRollStart` hook and sets `context.blind` on your screen for any roll you are not allowed to see: blind rolls (unless you are a GM), and GM-only or self rolls that were not sent to you. It never un-blinds a roll Dice So Nice already blinded. Turn it off if Dice So Nice already hides those dice for you. The system does **not** change the dice faces to "?"; Dice So Nice documents no way to do that.
+
+### Blind GM Roll toggle
+
+**Key:** `blindRollToggle` | **Default:** off | not listed in the settings window
+
+The **Blind** button in the character and NPC sheet header turns it on and off. While on, every roll that does not ask for a specific visibility (sheet, hotbar, dialogs, toxicant tests) is blind, and dialogs preselect Blind. A roll or dialog that chooses a visibility explicitly wins. The roller of a blind roll sees "Blind roll — result hidden"; the GM sees the result and a Blind / Private GM / Self badge on non-public cards. As in core Foundry, the hiding is client-side.
 
 ---
 

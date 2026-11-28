@@ -40,8 +40,9 @@ export async function useDrugItem(sheet, item) {
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
  * @param {Item} item
+ * @param {{ event?: { altKey?: boolean, shiftKey?: boolean } }} [options] the click that started the roll; omitted for hotbar macros
  */
-export async function triggerItemRoll(sheet, item) {
+export async function triggerItemRoll(sheet, item, options = {}) {
     if (!item || item.actor?.id !== sheet.actor.id) return;
 
     if (item.type === 'weapon') {
@@ -58,7 +59,7 @@ export async function triggerItemRoll(sheet, item) {
     } else if (item.type === 'toxicant') {
         await item.rollInfectionTest();
     } else if (item.type === 'skill') {
-        await renderSkillRollDialog(sheet, item);
+        await renderSkillRollDialog(sheet, item, { altKey: options.event?.altKey });
     } else {
         item.sheet?.render(true);
     }

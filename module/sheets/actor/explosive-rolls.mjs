@@ -1,3 +1,10 @@
+import {
+    evaluateRoll,
+    getVisibilityChoices,
+    postRollMessage,
+    readMessageModeFromForm,
+    resolveRollMode
+} from '../../helpers/message-mode.mjs';
 import { SlaSimpleContentDialog } from '../../apps/sla-simple-dialog.mjs';
 import { createSLARoll } from '../../helpers/dice.mjs';
 import {
@@ -346,7 +353,8 @@ function waitForCanvasClick({ outerDist = 0, innerDist = 0 } = {}) {
     });
 }
 
-async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, innerDist) {
+async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, innerDist, options = {}) {
+    const messageMode = resolveRollMode(options.messageMode);
     const currentQty = item.system.quantity || 0;
     if (currentQty <= 0) {
         return ui.notifications.warn(`You are out of ${item.name}s.`);
@@ -387,7 +395,7 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
     const skillDiceCount = Math.max(0, rank + 1 + mods.rank);
     const rollFormula = `1d10 + ${skillDiceCount}d10`;
     let roll = createSLARoll(rollFormula);
-    await roll.evaluate();
+    await evaluateRoll(roll, messageMode);
 
     const TN = 10;
     const { sdTotal, isBaseSuccess } = computeSuccessDieOutcome({
@@ -460,24 +468,28 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
         templateData
     );
 
-    await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor: sheet.actor }),
-        content: chatContent,
-        flags: {
-            sla: sheet._buildSlaRollFlags({
-                baseModifier: baseModifier,
-                itemName: item.name.toUpperCase(),
-                notes: notesText,
-                tn: 10,
-                extra: {
-                    targets: Array.from(game.user.targets).map((t) => t.document.uuid),
-                    damageBase: baseDmg,
-                    adValue: adValue,
-                    attackType: 'ranged'
-                }
-            })
-        }
-    });
+    await postRollMessage(
+        roll,
+        {
+            speaker: ChatMessage.getSpeaker({ actor: sheet.actor }),
+            content: chatContent,
+            flags: {
+                sla: sheet._buildSlaRollFlags({
+                    baseModifier: baseModifier,
+                    itemName: item.name.toUpperCase(),
+                    notes: notesText,
+                    tn: 10,
+                    extra: {
+                        targets: Array.from(game.user.targets).map((t) => t.document.uuid),
+                        damageBase: baseDmg,
+                        adValue: adValue,
+                        attackType: 'ranged'
+                    }
+                })
+            }
+        },
+        { messageMode }
+    );
 }
 
 /**
@@ -490,6 +502,7 @@ export async function renderExplosiveDialog(sheet, item) {
         validModes: { single: { label: 'Single', active: true, rounds: 1, recoil: 0 } },
         selectedMode: 'single',
         modifier: sheet.actor.system.rollModifier?.total ?? 0,
+        visibilityChoices: getVisibilityChoices(),
         recoil: 0
     };
 
@@ -511,7 +524,7 @@ export async function renderExplosiveDialog(sheet, item) {
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
  */
-export async function processExplosiveRoll(sheet, item, html) {
+export async function processExplosiveRoll(sheet, item, html, options = {}) {
     const root = html?.jquery ? html[0] : html;
     const form = root instanceof HTMLFormElement ? root : root?.querySelector?.('form');
     if (!form) return;
@@ -525,5 +538,8 @@ export async function processExplosiveRoll(sheet, item, html) {
         target = await waitForCanvasClick({ outerDist, innerDist });
         if (!target) return;
     }
-    await resolveExplosiveRoll(sheet, item, rollData, target, outerDist, innerDist);
+    await resolveExplosiveRoll(sheet, item, rollData, target, outerDist, innerDist, {
+        ...options,
+        messageMode: options.messageMode ?? readMessageModeFromForm(form)
+    });
 }

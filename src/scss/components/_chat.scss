@@ -359,3 +359,32 @@ $_sla-chat-dark-row-selectors: (
         }
     }
 }
+
+/* Roll visibility (#420): GM badge on non-public cards and the roller's blind placeholder */
+.sla-visibility-badge {
+    margin-left: auto;
+    padding: 0 0.4rem;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #000;
+    background: var(--sla-accent, #d05e1a);
+
+    &--gm {
+        background: #7fb3ff;
+    }
+
+    &--self {
+        background: #aaa;
+    }
+}
+
+.sla-blind-placeholder {
+    margin: 0;
+    padding: 0.5rem;
+    font-style: italic;
+    text-align: center;
+    color: #aaa;
+}

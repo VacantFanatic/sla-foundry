@@ -1,3 +1,4 @@
+import { evaluateRoll, postRollMessage, resolveRollMode } from '../../helpers/message-mode.mjs';
 import { createSLARoll } from '../../helpers/dice.mjs';
 import {
     buildRollModifierNote,
@@ -11,10 +12,12 @@ import { buildSlaRollFlags, generateSheetTooltip } from './sheet-helpers.mjs';
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
  * @param {string} statKey
- * @param {{ situationalModifier?: number }} [overrides] One-off modifier from the pre-roll dialog
+ * @param {{ situationalModifier?: number, messageMode?: string }} [overrides] One-off modifier and chat
+ *   visibility from the pre-roll dialog; the visibility defaults to the chat bar's mode
  */
 export async function executeStatRoll(sheet, statKey, overrides = {}) {
     const { situationalModifier = 0 } = overrides;
+    const messageMode = resolveRollMode(overrides.messageMode);
     const actor = sheet.actor;
     const normalizedKey = statKey.toLowerCase();
     const statLabel = normalizedKey.toUpperCase();
@@ -35,7 +38,7 @@ export async function executeStatRoll(sheet, statKey, overrides = {}) {
     const modifierBreakdown = buildSkillRollModifierBreakdown({ statLabel, ...modifierParams });
 
     const roll = createSLARoll('1d10');
-    await roll.evaluate();
+    await evaluateRoll(roll, messageMode);
 
     const finalTotal = roll.terms[0].results[0].result + finalMod;
     const isSuccess = isStatCheckSuccess(finalTotal);
@@ -68,31 +71,38 @@ export async function executeStatRoll(sheet, statKey, overrides = {}) {
         templateData
     );
 
-    await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: chatContent,
-        flags: {
-            sla: buildSlaRollFlags({
-                baseModifier: finalMod,
-                itemName: `${statLabel} CHECK`,
-                notes: rollModifierNote,
-                tn: 10
-            })
-        }
-    });
+    await postRollMessage(
+        roll,
+        {
+            speaker: ChatMessage.getSpeaker({ actor }),
+            content: chatContent,
+            flags: {
+                sla: buildSlaRollFlags({
+                    baseModifier: finalMod,
+                    itemName: `${statLabel} CHECK`,
+                    notes: rollModifierNote,
+                    tn: 10
+                })
+            }
+        },
+        { messageMode }
+    );
 }
 
 /**
  * Pre-roll confirmation dialog for a stat check, with a one-off situational modifier.
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
  * @param {string} statKey
+ * @param {{ altKey?: boolean }} [options] Alt-click preselects Blind in the dialog
  */
-export async function renderStatRollDialog(sheet, statKey) {
+export async function renderStatRollDialog(sheet, statKey, options = {}) {
     const normalizedKey = statKey.toLowerCase();
     await renderSituationalRollDialog({
         title: `${normalizedKey.toUpperCase()} Check`,
         summaryLabel: 'Stat check',
         summary: normalizedKey.toUpperCase(),
-        onConfirm: (situationalModifier) => executeStatRoll(sheet, normalizedKey, { situationalModifier })
+        initialMode: options.altKey ? 'blind' : undefined,
+        onConfirm: (situationalModifier, messageMode) =>
+            executeStatRoll(sheet, normalizedKey, { situationalModifier, messageMode })
     });
 }
