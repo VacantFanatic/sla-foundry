@@ -52,10 +52,11 @@ form.application.sla-industries.item h1.charname input[type='text'] {
 .sla-industries.sheet.item .sla-item-root h1.charname input[type='text']:focus,
 form.application.sla-industries.item .sla-item-root h1.charname input[type='text']:focus,
 form.application.sla-industries.item h1.charname input[type='text']:focus {
-    background: var(--sla-gray-900) !important;
-    border: 1px solid var(--sla-type-frame, var(--sla-border)) !important;
-    border-radius: var(--sla-radius);
-    box-shadow: 0 0 0 1px var(--sla-type-accent, var(--sla-accent));
+    /* Underline only: Foundry focuses the name when the sheet opens, and a full box there reads as clutter. */
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0;
+    box-shadow: 0 2px 0 0 var(--sla-type-accent, var(--sla-accent)) !important;
     outline: none;
 }
 

@@ -1003,3 +1003,13 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   colours" included issue references like `#243`. Make the script skip comment and token-definition lines, and read the
   diff for non-code lines before committing. Mapping by value alone is also wrong for greys: the same `#888` is a text
   colour in `color:` and a line colour elsewhere, so the mapping looked at the property.
+- **A `root: true` part loses its wrapper element, and a static render cannot show it.** With `PARTS.body.root: true`
+  Foundry does `element.replaceChildren(...template.children)`, so the template's outer `<div class="sla-item-root
+drug-theme">` never reaches the DOM. Every per-type theme rule written against it (tokens, headers, frames, stripes,
+  tab layout) silently matched nothing in real Foundry, while my static HTML harness, which wrote the theme class on the
+  form by hand, looked perfect. When styling depends on a class from a template's root element, check the live DOM
+  (`item.sheet.element.querySelector(...)`), and add the classes in `_onRender` (`helpers/item-theme.mjs`). The local
+  Foundry is drivable: join `/join` as Gamemaster (no password), create a document, render its sheet.
+- **A colour merge must keep both ends of a gradient and a frame's contrast pair.** Mapping many dark tints to one token
+  flattened every theme gradient (`#2a1810 -> #1a1008` became one flat colour). Gradients and frame colours that carry a
+  theme's identity are kept as exact `--sla-tone-*` tokens instead of being merged.

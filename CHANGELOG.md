@@ -21,6 +21,8 @@ section only in the PR that prepares the stable release. See
 
 ### Fixed
 
+- **Item sheets finally show their per-type theme.** The drug, weapon, armor and other item sheets lost their themed header, frame and stripe because Foundry discards the template's wrapper element (`sla-item-root` / `<type>-theme`) when a sheet part is mounted as the root, so none of the per-type styles could match. The sheet now puts those classes back on its content area after every render. The colour merge had also flattened several theme gradients; their exact colours are restored as `--sla-tone-*` tokens.
+- **The item and actor name fields no longer show a bounding box when the sheet opens.** Focus is shown as an accent underline instead, so keyboard focus stays visible.
 - **Names with markup can no longer inject HTML into chat messages.** Target, item and actor names were placed into chat notes and flavor text without escaping, and the cards print those unescaped. They are now escaped.
 - **The actor sheet can now be used with the keyboard alone.** Rolls, edit, delete, equip, reload, damage, condition toggles, wound slots, compendium links and similar icon actions were `<a>` elements with no `href`, so they could not be reached with Tab or activated with Enter/Space. They are now focusable, announced as buttons, and activated by Enter or Space (with a visible focus ring), and focus returns to the same control after the sheet re-renders. Tab selection state is also now set for read-only viewers. This covers the NPC and vehicle sheets too, where the NPC stat and Initiative dice icons also now have accessible names.
 

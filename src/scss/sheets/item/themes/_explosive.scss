@@ -14,7 +14,7 @@
 form.application.sla-industries.item .explosive-theme .sheet-header {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, var(--sla-ember-bg) 0%, var(--sla-ember-bg) 100%) !important;
+    background: linear-gradient(180deg, var(--sla-tone-2a2410) 0%, var(--sla-tone-1a1608) 100%) !important;
     border-bottom-color: var(--sla-type-frame);
 }
 
@@ -44,7 +44,7 @@ form.application.sla-industries.item .munition-placard {
     padding: 10px;
     background:
         linear-gradient(135deg, rgba(224, 195, 74, 0.08) 0%, transparent 40%),
-        linear-gradient(180deg, var(--sla-ember-bg) 0%, var(--sla-gray-900) 100%);
+        linear-gradient(180deg, var(--sla-tone-1c1808) 0%, var(--sla-tone-121008) 100%);
     border: 2px solid var(--sla-type-frame);
     border-radius: var(--sla-radius);
     box-shadow: inset 0 0 0 1px rgba(224, 195, 74, 0.12);
@@ -58,8 +58,8 @@ form.application.sla-industries.item .munition-placard__stamp {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--sla-ember-bg);
-    background: linear-gradient(180deg, var(--sla-gold) 0%, var(--sla-gold) 100%);
-    border: 2px solid var(--sla-gold-dim);
+    background: linear-gradient(180deg, var(--sla-tone-e8d858) 0%, var(--sla-tone-c0a020) 100%);
+    border: 2px solid var(--sla-tone-806010);
     padding: 4px 12px;
     transform: rotate(-1deg);
     box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.4);

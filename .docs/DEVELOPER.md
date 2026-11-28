@@ -708,6 +708,12 @@ Templates carry no static inline styles (use a class in `src/scss`; only render-
 gauge width may stay inline) and every template must be included or loaded by code.
 `tests/unit/template-inline-styles.test.mjs` enforces both.
 
+### Item sheet theme classes
+
+The item sheet part is mounted with `root: true`, so Foundry drops the template's wrapper `div`. The sheet re-adds
+`sla-item-root` and `<type>-theme` (plus `data-item-type`) to `.window-content` in `_onRender` via
+`helpers/item-theme.mjs`; all `.sla-item-root` / `.<type>-theme` CSS depends on it.
+
 ### Colours
 
 Stylesheets use `var(--sla-*)` tokens from `src/scss/global/_variables.scss` (and the item-theme tokens in

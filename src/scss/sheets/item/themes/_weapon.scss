@@ -12,7 +12,7 @@
 }
 
 form.application.sla-industries.item .weapon-theme .sheet-header {
-    background: linear-gradient(180deg, var(--sla-ember-bg) 0%, var(--sla-ember-bg) 100%) !important;
+    background: linear-gradient(180deg, var(--sla-tone-1a1816) 0%, var(--sla-tone-121010) 100%) !important;
     border-bottom-color: var(--sla-type-frame);
 }
 
@@ -23,7 +23,7 @@ form.application.sla-industries.item .cannon-catalogue {
     padding: 10px;
     background:
         linear-gradient(135deg, rgba(240, 160, 80, 0.04) 0%, transparent 40%),
-        linear-gradient(180deg, var(--sla-ember-bg) 0%, var(--sla-gray-900) 100%);
+        linear-gradient(180deg, var(--sla-tone-141210) 0%, var(--sla-tone-0e0c0a) 100%);
     border: 1px solid rgba(240, 160, 80, 0.15);
     border-radius: var(--sla-radius);
 }
@@ -232,7 +232,7 @@ form.application.sla-industries.item .firing-mode-table input[type='number']:foc
 
 .firing-mode-row input[type='number'] {
     background: rgba(0, 0, 0, 0.5);
-    border: 1px solid var(--sla-border);
+    border: 1px solid var(--sla-tone-444444);
     color: #fff;
     text-align: center;
     border-radius: 3px;

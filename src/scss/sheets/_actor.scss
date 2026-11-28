@@ -108,10 +108,11 @@
 }
 
 .sla-sheet .header-left h1.charname input[type='text']:focus {
-    background: var(--sla-gray-900) !important;
-    border: 1px solid var(--sla-border) !important;
-    border-radius: var(--sla-radius);
-    box-shadow: 0 0 0 1px var(--sla-accent);
+    /* Underline only, matching the item sheet name field */
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0;
+    box-shadow: 0 2px 0 0 var(--sla-accent) !important;
 }
 
 /* Checkboxes: fully custom appearance (appearance: none) rather than styling the native

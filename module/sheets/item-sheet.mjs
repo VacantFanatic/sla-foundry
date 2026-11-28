@@ -21,6 +21,7 @@ import {
     handleSkillDrop,
     handleSkillDelete
 } from '../helpers/drop-handlers.mjs';
+import { applyItemTheme } from '../helpers/item-theme.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -574,6 +575,7 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     /** @override */
     async _onRender(context, options) {
         await super._onRender(context, options);
+        applyItemTheme(this.element?.querySelector?.('.window-content'), this.item?.type);
         this.#bindItemSheetScrollLayout();
         this.#dropListenersAbort?.abort();
 

@@ -16,7 +16,7 @@
 
 .item-catalogue .form-group {
     background: var(--sla-gray-200);
-    border: 1px solid var(--sla-gray-300);
+    border: 1px solid var(--sla-tone-999999);
     padding: 4px;
     display: flex;
     flex-direction: column;
@@ -41,7 +41,7 @@
    the original brushed look – aliased here for compatibility with PR 1. */
 form.application.sla-industries.item .firing-mode-row input[type='number'] {
     background: rgba(0, 0, 0, 0.5) !important;
-    border: 1px solid var(--sla-border) !important;
+    border: 1px solid var(--sla-tone-444444) !important;
     color: #fff !important;
     text-align: center;
     border-radius: 3px;

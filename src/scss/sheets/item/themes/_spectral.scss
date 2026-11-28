@@ -13,7 +13,7 @@
 
 .item.ebbFormula .sheet-header,
 .item.discipline .sheet-header {
-    background: linear-gradient(90deg, var(--sla-ebb-void), var(--sla-ebb-bg)) !important;
+    background: linear-gradient(90deg, var(--sla-tone-1a002a), var(--sla-tone-30004a)) !important;
     border-bottom: 1px solid var(--sla-type-frame, var(--sla-ebb));
 }
 
@@ -114,7 +114,7 @@
 .discipline-drop-zone.is-drag-over,
 .item.ebbFormula .drop-zone.is-drag-over {
     background: rgba(138, 43, 226, 0.25);
-    border-color: var(--sla-ebb-bright);
+    border-color: var(--sla-tone-c084fc);
     box-shadow:
         inset 0 0 0 1px rgba(192, 132, 252, 0.5),
         0 0 10px rgba(138, 43, 226, 0.35);
@@ -133,7 +133,7 @@
     width: 32px !important;
     height: 32px !important;
     object-fit: cover;
-    border: 1px solid var(--sla-ebb);
+    border: 1px solid var(--sla-tone-8a2be2);
     background: #000;
     flex: 0 0 32px;
 }
@@ -225,7 +225,7 @@ form.application.sla-industries.item .spectral-container .sla-field > label {
 .glow-input input,
 .glow-input select {
     background: rgba(0, 0, 0, 0.5) !important;
-    border: 1px solid var(--sla-ebb) !important;
+    border: 1px solid var(--sla-tone-8a2be2) !important;
     color: #fff !important;
     box-shadow: 0 0 5px var(--sla-ebb);
     transition: all 0.3s ease;
@@ -238,7 +238,7 @@ form.application.sla-industries.item .spectral-container .sla-field > label {
 form.application.sla-industries.item .glow-input input:not([type='checkbox']),
 form.application.sla-industries.item .glow-input select {
     background: rgba(0, 0, 0, 0.5) !important;
-    border: 1px solid var(--sla-ebb) !important;
+    border: 1px solid var(--sla-tone-8a2be2) !important;
     color: #fff !important;
     box-shadow: 0 0 5px var(--sla-ebb) !important;
 }
