@@ -1,6 +1,6 @@
 # SLA Industries: World Settings Reference
 
-All settings are under **Game Settings → System Settings** and are scoped to **world** (GM only), except the two per-user client settings under [Roll Visibility](#roll-visibility-per-user-client-settings).
+All settings are under **Game Settings → System Settings** and are scoped to **world** (GM only), except the per-user client settings under [Roll Visibility](#roll-visibility-per-user-client-settings).
 
 ---
 
@@ -125,13 +125,19 @@ The `always` option aligns with Foundry v14.360+ measured-template visibility be
 
 ## Roll Visibility (per-user client settings)
 
-These two settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.
+These settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.
 
 ### Ask for roll visibility on stat and skill rolls
 
 **Key:** `askRollVisibility` | **Default:** on
 
 Clicking a stat or skill roll on a sheet opens a small prompt asking whether the roll is Public, Private GM, Blind GM or Self (preselected to the chat bar's current mode). **Alt-click** rolls blind with no prompt; **Shift-click** skips the prompt and uses the default; turning this setting off removes the prompt for plain clicks. Hotbar macros never prompt. Weapon, explosive and Ebb dialogs always carry a **Roll Visibility** select.
+
+### Hide Dice So Nice dice on rolls you cannot see
+
+**Key:** `hideDiceForHiddenRolls` | **Default:** on
+
+Only matters with the optional **Dice So Nice** module. When on, the system listens for Dice So Nice's `diceSoNiceRollStart` hook and sets `context.blind` on your screen for any roll you are not allowed to see: blind rolls (unless you are a GM), and GM-only or self rolls that were not sent to you. It never un-blinds a roll Dice So Nice already blinded. Turn it off if Dice So Nice already hides those dice for you. The system does **not** change the dice faces to "?"; Dice So Nice documents no way to do that.
 
 ### Blind GM Roll toggle
 

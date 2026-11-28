@@ -401,7 +401,9 @@ Every roll card posts through `postRollMessage()` in `module/helpers/message-mod
 Executors evaluate their roll before `toMessage`, so they call `evaluateRoll(roll, mode)` to keep blind
 rolls non-interactive. A damage roll started from a card inherits that card's mode via
 `getMessageMode(parentMessage)`. Luck rerolls edit the existing message, and their Dice So Nice
-animation is limited to its recipients by `helpers/dice-animation.mjs`.
+animation is limited to its recipients by `helpers/dice-animation.mjs`, which also holds the
+`diceSoNiceRollStart` hook logic (`applyDiceSoNiceVisibility`, behind the `hideDiceForHiddenRolls` client
+setting) that sets `context.blind` for users who may not see a roll.
 
 Where a visibility comes from, in order: the executor's explicit `messageMode` (a dialog's **Roll
 Visibility** select, the stat/skill prompt, Alt-click = blind, or a parent card's mode for damage), then the

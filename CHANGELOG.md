@@ -14,6 +14,7 @@ section only in the PR that prepares the stable release. See
 ### Added
 
 - **Per-roll visibility for every roll** (Public, Private GM, Blind GM, Self). Weapon, explosive and Ebb dialogs get a **Roll Visibility** select that defaults to the chat bar's mode. Clicking a stat or skill roll asks first (a client setting, **Ask for roll visibility on stat and skill rolls**, turns the prompt off); **Alt-click** rolls blind with no prompt and **Shift-click** skips the prompt. A **Blind** toggle in the character and NPC sheet header makes your rolls blind until you switch it off, including hotbar rolls. The roller of a blind roll sees "Blind roll — result hidden"; the GM sees a Blind, Private GM or Self badge on those cards. Toxicant infection tests follow the same visibility. French strings are not translated yet, and as in core Foundry the hiding is client-side.
+- **With Dice So Nice installed, dice are no longer animated on screens that may not see a roll.** Blind rolls are hidden from non-GM players (including the roller) and GM-only or self rolls from everyone they were not sent to. A client setting, **Hide Dice So Nice dice on rolls you cannot see**, turns it off. The dice faces are not changed to "?".
 
 ### Changed
 

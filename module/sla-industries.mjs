@@ -1,3 +1,4 @@
+import { applyDiceSoNiceVisibility } from './helpers/dice-animation.mjs';
 // Import document classes.
 import { BoilerplateActor, SlaActor } from './documents/actor.mjs';
 import { BoilerplateItem, SlaItem } from './documents/item.mjs';
@@ -218,6 +219,15 @@ Hooks.once('init', async function () {
     game.settings.register('sla-industries', 'askRollVisibility', {
         name: 'SLA.RollVisibility.AskSettingName',
         hint: 'SLA.RollVisibility.AskSettingHint',
+        scope: 'client',
+        config: true,
+        type: Boolean,
+        default: true
+    });
+
+    game.settings.register('sla-industries', 'hideDiceForHiddenRolls', {
+        name: 'SLA.RollVisibility.HideDiceSettingName',
+        hint: 'SLA.RollVisibility.HideDiceSettingHint',
         scope: 'client',
         config: true,
         type: Boolean,
@@ -513,6 +523,16 @@ Hooks.once('ready', async function () {
     // 3. Initialize Global Chat Listeners
     SLAChat.init();
     Hooks.on('renderChatMessageHTML', SLAChat.onRenderChatMessage);
+
+    // Dice So Nice (optional): do not animate dice on screens that may not see the roll. A hook name no
+    // module fires is harmless, so this needs no Dice So Nice check.
+    Hooks.on('diceSoNiceRollStart', (messageId, context) => {
+        applyDiceSoNiceVisibility(messageId, context, {
+            getMessage: (id) => game.messages.get(id),
+            user: game.user,
+            enabled: game.settings.get('sla-industries', 'hideDiceForHiddenRolls')
+        });
+    });
 
     registerSlaHotbar();
 

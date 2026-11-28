@@ -671,4 +671,53 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             }
         });
     });
+
+    /**
+     * Dice So Nice is not installed here, so this fires the hook it would fire and checks that our
+     * handler blinds the animation for exactly the users who may not see the roll. What DSN then does
+     * with `context.blind` is DSN's own behaviour and needs a manual check with the module installed.
+     */
+    test.describe('Dice So Nice hook', () => {
+        const fireHook = (page, messageId) =>
+            page.evaluate((id) => {
+                const context = { blind: false };
+                Hooks.callAll('diceSoNiceRollStart', id, context);
+                return context.blind;
+            }, messageId);
+
+        /** [chat mode, roller blinded, observer blinded, GM blinded] */
+        const DSN_MATRIX = [
+            ['public', false, false, false],
+            ['gm', false, true, false],
+            ['blind', true, true, false],
+            ['self', false, true, true]
+        ];
+
+        for (const [mode, rollerBlind, observerBlind, gmBlind] of DSN_MATRIX) {
+            test(`${mode}: roller=${rollerBlind} observer=${observerBlind} GM=${gmBlind}`, async () => {
+                const [{ id }] = await rollInMode(ROLL_TYPES[0], mode);
+                for (const page of [gm, roller.page, observer.page]) {
+                    await page.waitForFunction((m) => game.messages.has(m), id, { timeout: 15_000 });
+                }
+                expect({
+                    roller: await fireHook(roller.page, id),
+                    observer: await fireHook(observer.page, id),
+                    gm: await fireHook(gm, id)
+                }).toEqual({ roller: rollerBlind, observer: observerBlind, gm: gmBlind });
+            });
+        }
+
+        test('the client setting turns the hook off, and API rolls with no message are left alone', async () => {
+            const [{ id }] = await rollInMode(ROLL_TYPES[0], 'blind');
+            await observer.page.waitForFunction((m) => game.messages.has(m), id, { timeout: 15_000 });
+            expect(await fireHook(observer.page, null)).toBe(false);
+            await observer.page.evaluate(() => game.settings.set('sla-industries', 'hideDiceForHiddenRolls', false));
+            try {
+                expect(await fireHook(observer.page, id)).toBe(false);
+            } finally {
+                await observer.page.evaluate(() => game.settings.set('sla-industries', 'hideDiceForHiddenRolls', true));
+            }
+            expect(await fireHook(observer.page, id)).toBe(true);
+        });
+    });
 });

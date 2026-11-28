@@ -436,5 +436,7 @@
     "SLA.RollVisibility.Badge.blind": "Blind",
     "SLA.RollVisibility.Badge.gm": "Private GM",
     "SLA.RollVisibility.Badge.self": "Self",
-    "SLA.RollVisibility.BlindPlaceholder": "Blind roll — result hidden"
+    "SLA.RollVisibility.BlindPlaceholder": "Blind roll — result hidden",
+    "SLA.RollVisibility.HideDiceSettingName": "Hide Dice So Nice dice on rolls you cannot see",
+    "SLA.RollVisibility.HideDiceSettingHint": "With Dice So Nice installed, do not animate dice on your screen for blind, GM-only or self rolls that you are not allowed to see. Turn off if Dice So Nice already hides them and you see doubled behaviour."
 }
