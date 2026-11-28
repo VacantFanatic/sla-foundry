@@ -789,7 +789,7 @@ See **Adding a new migration step** under Migration System above.
   both in place and a live region only announces changes inside it. Error handling goes through `#showError`, which
   uses `fieldForClockError` (`helpers/game-clock-pure.mjs`) to mark the offending input `aria-invalid` and focus it, so a
   new error code from `worldTimeFromFields` must be added to that map (a unit test enforces it). Ids in the template are
-  fixed (`sla-clock-error`, `sla-clock-advance-label`, `sla-clock-rewind-label`) because only one clock window can exist.
+  fixed (`sla-clock-error`, `sla-clock-advance-label`, `sla-clock-rewind-label`) because only one clock window can exist. Preset buttons show `short` text (`SLA.GameClock.Short.*`, e.g. `+10m`) and carry the full wording (`SLA.GameClock.Advance.*` / `Rewind.*`) in `aria-label` and `title`; add a `Short` key whenever a preset is added. Row captions are icons whose words are visually hidden (`.sla-clock-sr`).
 - **No jQuery in new code:** Event delegation uses native DOM (`closest`, `addEventListener`). `AbortController` is used for `_onRender` cleanup.
 - **Active Effects targeting:** Target `system.stats.<key>.bonus` (mode Add), never `.value`, so base stats are not overwritten by effects.
 - **Foundry v14 constants:** Use `CONST.ACTIVE_EFFECT_CHANGE_TYPES` (not deprecated `ACTIVE_EFFECT_MODES`).

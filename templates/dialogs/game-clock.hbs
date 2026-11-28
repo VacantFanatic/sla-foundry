@@ -14,19 +14,27 @@
     <fieldset class="sla-panel sla-dialog-panel">
         <legend class="sla-header-bar-small">{{localize 'SLA.GameClock.MoveHeading'}}</legend>
         <div class="sla-dialog-panel-body sla-dialog-field-stack">
-            <div class="sla-clock-row" role="group" aria-labelledby="sla-clock-advance-label">
-                <span class="sla-clock-row-label" id="sla-clock-advance-label">{{localize 'SLA.GameClock.AdvanceHeading'}}</span>
+            {{!-- Row captions are icons (the words live in the tooltip and the group's accessible name), and the
+                 buttons show compact text such as "+10m": full words did not fit four to a row. --}}
+            <div class="sla-clock-row sla-clock-row--advance" role="group" aria-labelledby="sla-clock-advance-label">
+                <span class="sla-clock-row-icon" title="{{localize 'SLA.GameClock.AdvanceHeading'}}">
+                    <i class="fas fa-forward" aria-hidden="true"></i>
+                    <span class="sla-clock-sr" id="sla-clock-advance-label">{{localize 'SLA.GameClock.AdvanceHeading'}}</span>
+                </span>
                 <div class="sla-clock-presets">
                     {{#each advance}}
-                    <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="shiftTime" data-seconds="{{seconds}}" data-preset="{{id}}">{{label}}</button>
+                    <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="shiftTime" data-seconds="{{seconds}}" data-preset="{{id}}" aria-label="{{label}}" title="{{label}}">{{short}}</button>
                     {{/each}}
                 </div>
             </div>
-            <div class="sla-clock-row" role="group" aria-labelledby="sla-clock-rewind-label">
-                <span class="sla-clock-row-label" id="sla-clock-rewind-label">{{localize 'SLA.GameClock.RewindHeading'}}</span>
+            <div class="sla-clock-row sla-clock-row--rewind" role="group" aria-labelledby="sla-clock-rewind-label">
+                <span class="sla-clock-row-icon" title="{{localize 'SLA.GameClock.RewindHeading'}}">
+                    <i class="fas fa-backward" aria-hidden="true"></i>
+                    <span class="sla-clock-sr" id="sla-clock-rewind-label">{{localize 'SLA.GameClock.RewindHeading'}}</span>
+                </span>
                 <div class="sla-clock-presets">
                     {{#each rewind}}
-                    <button type="button" class="sla-dialog-btn sla-dialog-btn--neutral" data-action="shiftTime" data-seconds="{{seconds}}" data-preset="{{id}}">{{label}}</button>
+                    <button type="button" class="sla-dialog-btn sla-dialog-btn--neutral" data-action="shiftTime" data-seconds="{{seconds}}" data-preset="{{id}}" aria-label="{{label}}" title="{{label}}">{{short}}</button>
                     {{/each}}
                 </div>
             </div>

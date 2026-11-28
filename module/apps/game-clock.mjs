@@ -182,8 +182,14 @@ export class SlaGameClock extends HandlebarsApplicationMixin(ApplicationV2) {
         context.roundLabel = CONFIG.time.roundTime
             ? game.i18n.format('SLA.GameClock.RoundLength', { seconds: CONFIG.time.roundTime })
             : localize('SLA.GameClock.RoundLengthZero');
-        context.advance = buildClockPresetRows('advance').map((row) => ({ ...row, label: label('Advance', row.id) }));
-        context.rewind = buildClockPresetRows('rewind').map((row) => ({ ...row, label: label('Rewind', row.id) }));
+        // `label` is the full wording (tooltip and accessible name); `short` is the compact text shown on the button.
+        const preset = (direction, sign) => (row) => ({
+            ...row,
+            label: label(direction, row.id),
+            short: `${sign}${localize(`SLA.GameClock.Short.${row.id}`)}`
+        });
+        context.advance = buildClockPresetRows('advance').map(preset('Advance', '+'));
+        context.rewind = buildClockPresetRows('rewind').map(preset('Rewind', '\u2212'));
         context.fields = fields;
         context.maxDay = monthLength(calendar, fields.year, fields.month - 1);
         context.maxHour = calendar.days.hoursPerDay - 1;

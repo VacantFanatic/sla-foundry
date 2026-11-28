@@ -881,3 +881,8 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   that changes most), so a screen-reader user advancing time heard nothing for the time. Wrap the whole reading in one
   `role="status"` element with `aria-atomic="true"`. Likewise an error shown in a separate `role="alert"` paragraph does
   not tell the user which field caused it: mark that field `aria-invalid` and move focus to it.
+- **Check a control's text at its real width in the real font before widening or wrapping it.** The Game Clock preset
+  labels ("+8 hours") did not fit four to a row in the uppercase, letter-spaced header font. Letting them wrap (the first
+  fix) left one two-line button among one-line ones and looked worse than the original. The fix that works is to change
+  what the control says, not how it wraps: compact visible text (`+8h`) with the full wording in `aria-label`/`title`, and
+  icons instead of row captions.

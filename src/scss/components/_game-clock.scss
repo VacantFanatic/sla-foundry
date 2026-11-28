@@ -51,28 +51,46 @@
 
     .sla-clock-row {
         display: grid;
-        grid-template-columns: 76px 1fr;
+        grid-template-columns: 28px 1fr;
         align-items: center;
         gap: 8px;
     }
 
-    .sla-clock-row-label {
-        font-size: 0.8125rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+    // The row caption is an icon; its words are the tooltip and the group's accessible name (.sla-clock-sr).
+    .sla-clock-row-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        cursor: default;
+    }
+
+    .sla-clock-row--advance .sla-clock-row-icon {
+        color: var(--sla-dialog-accent-text, var(--sla-dialog-accent));
+    }
+
+    .sla-clock-row--rewind .sla-clock-row-icon {
         color: var(--sla-text-muted);
+    }
+
+    .sla-clock-sr {
+        @include element-invisible;
     }
 
     .sla-clock-presets {
         display: grid;
-        // Wrap instead of overflowing when a translation makes the labels longer than "+10 min".
-        grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+        grid-template-columns: repeat(4, 1fr);
         gap: 6px;
 
+        // Compact, quiet numerals: sentence case and no letter-spacing, so "+10m" always fits on one line.
         .sla-dialog-btn {
-            padding-inline: 4px;
-            overflow-wrap: break-word;
+            min-height: 32px;
+            padding-inline: 2px;
+            font-size: 1rem;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0;
+            text-transform: none;
+            white-space: nowrap;
         }
     }
 

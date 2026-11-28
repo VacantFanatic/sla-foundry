@@ -625,5 +625,9 @@
     "SLA.ItemSheet.Weapon.ModeEnableFor": "Enable {mode}",
     "SLA.ItemSheet.Weapon.ModeRoundsFor": "{mode} rounds",
     "SLA.ItemSheet.Weapon.ModeRecoilFor": "{mode} recoil",
-    "SLA.ItemSheet.ChangeImage": "Change image"
+    "SLA.ItemSheet.ChangeImage": "Change image",
+    "SLA.GameClock.Short.minutes10": "10m",
+    "SLA.GameClock.Short.hour1": "1h",
+    "SLA.GameClock.Short.hours8": "8h",
+    "SLA.GameClock.Short.day1": "1d"
 }
