@@ -1,4 +1,5 @@
 <div class="xp-dialog sla-dialog standard-form" role="dialog" aria-label="{{#if isGM}}{{localize 'SLA.XPDialog.AriaLabelGM'}}{{else}}{{localize 'SLA.XPDialog.AriaLabelPlayer'}}{{/if}}">
+    <div class="xp-dialog-body">
     {{#if isGM}}
     {{!-- GM MODE: Simple XP Add/Remove --}}
     <fieldset class="sla-panel sla-dialog-panel">
@@ -187,6 +188,8 @@
         </div>
     </fieldset>
     {{/if}}
+
+    </div>
 
     <div class="xp-dialog-actions sla-simple-dialog-footer">
         <button type="button" class="sla-dialog-btn sla-dialog-btn--neutral" data-action="xpCancel">

@@ -7,17 +7,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { stripTemplateSyntax } from './support/hbs-text.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const dir = join(root, 'templates/dialogs');
 const en = JSON.parse(readFileSync(join(root, 'lang/en.json'), 'utf8'));
 const files = readdirSync(dir).filter((f) => f.endsWith('.hbs'));
 
-const strip = (src) =>
-    src
-        .replace(/\{\{!--[\s\S]*?--\}\}/g, '')
-        .replace(/<!--[\s\S]*?-->/g, '')
-        .replace(/\{\{\{?[\s\S]*?\}?\}\}/g, '');
+const strip = stripTemplateSyntax;
 
 for (const file of files) {
     const src = readFileSync(join(dir, file), 'utf8');

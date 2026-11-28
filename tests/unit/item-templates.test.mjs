@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { stripTemplateSyntax } from './support/hbs-text.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const itemDir = join(root, 'templates/item');
@@ -21,11 +22,7 @@ const targets = [
         .map((f) => [`parts/${f}`, join(itemDir, 'parts', f)])
 ];
 
-const strip = (src) =>
-    src
-        .replace(/\{\{!--[\s\S]*?--\}\}/g, '')
-        .replace(/<!--[\s\S]*?-->/g, '')
-        .replace(/\{\{\{?[\s\S]*?\}?\}\}/g, '');
+const strip = stripTemplateSyntax;
 
 for (const [file, path] of targets) {
     const src = readFileSync(path, 'utf8');

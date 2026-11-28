@@ -18,7 +18,8 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     static PARTS = {
         body: {
             template: 'systems/sla-industries/templates/dialogs/xp-dialog.hbs',
-            scrollable: ['']
+            // Only the panels scroll; the Cancel/Commit footer stays pinned below them (see _dialog.scss).
+            scrollable: ['.xp-dialog-body']
         }
     };
 
@@ -238,9 +239,11 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             {
                 window: {
                     title: game.i18n.localize(isGM ? 'SLA.XPDialog.TitleGM' : 'SLA.XPDialog.TitlePlayer'),
-                    icon: 'fa-solid fa-star'
+                    icon: 'fa-solid fa-star',
+                    resizable: true
                 },
-                position: { width: 650, height: isGM ? 500 : 650 },
+                // Never taller than the viewport, so the footer is on screen even on a small window.
+                position: { width: 650, height: Math.min(isGM ? 500 : 650, Math.max(360, window.innerHeight - 80)) },
                 classes: ['sla-dialog-window', 'dialog', 'xp-dialog-window', 'flavor-resource']
             },
             templateData

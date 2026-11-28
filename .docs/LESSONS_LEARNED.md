@@ -1032,3 +1032,13 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   (`regression-item-sheets.spec.js`) is what proves the Ebb rule applies.
 - **A visible fade must not come from opacity alone.** Faded icon buttons at 0.55 opacity dropped to 2.2-2.6:1 against the
   black loadout rows; draining the colour to `--sla-text-dim` at rest reads as receded and stays at 4.5:1.
+- **Never replace a range between two anchors in a stylesheet.** Swapping the stat-mode banner rule for a new one, I cut
+  from its start to the next selector I remembered (`.sla-wound-summary`); the 129 lines between them were the whole
+  Status & wounds layout (health row, HP bar, wound diagram, encumbrance warning). It passed format and unit tests and
+  was only found from a screenshot. Remove exactly the rule you mean (match its closing brace), read the diff for
+  deleted lines you did not intend (`git diff --stat` and a scan of `-` lines), and keep a required-selectors test
+  (`tests/unit/scss-required-rules.test.mjs`) for layout nothing else covers.
+- **Put dialog actions outside the scrolling part.** `PARTS.body.scrollable: ['']` made the whole dialog scroll, so the
+  Commit button was just the last row of a long list and vanished on short windows; ApplicationV2 windows are also not
+  resizable unless `window.resizable: true`. Wrap the long content in its own scroll container, pin the footer, and
+  clamp the opening height to the viewport (`xp-dialog.mjs`, `_dialog.scss`). Other tall dialogs should follow it.
