@@ -51,6 +51,12 @@ import {
     toggleItemEquipped
 } from './helpers/sla-hotbar.mjs';
 import { notify } from './helpers/notify.mjs';
+import {
+    MOVED_FLAG,
+    SYSTEM_ID as MOVED_SYSTEM_ID,
+    buildMovedResetUpdates,
+    decorateTracker
+} from './helpers/combat-movement.mjs';
 
 const movementActionState = new Map();
 
@@ -132,6 +138,13 @@ function isMovementActionUsed(tokenLike) {
         return false;
     }
     return entry.movementUsed === true;
+}
+
+/** Mirror the movement state onto the combatant so every client's tracker can show it. */
+async function mirrorMovedFlag(combatant, used) {
+    if (!combatant?.canUserModify?.(game.user, 'update')) return;
+    if ((combatant.getFlag(MOVED_SYSTEM_ID, MOVED_FLAG) === true) === used) return;
+    await combatant.setFlag(MOVED_SYSTEM_ID, MOVED_FLAG, used);
 }
 
 function canTokenMoveThisTurn(tokenLike) {
@@ -423,6 +436,18 @@ Hooks.once('ready', async function () {
         const activeCombatant = combat.combatant;
         if (!activeCombatant?.id) return;
         resetMovementActionForTurn(combat, activeCombatant);
+        if (game.user?.isActiveGM) {
+            const updates = buildMovedResetUpdates(combat.combatants);
+            if (updates.length) combat.updateEmbeddedDocuments('Combatant', updates);
+        }
+    });
+
+    Hooks.on('renderCombatTracker', (app, html) => {
+        const root = html instanceof HTMLElement ? html : html?.[0];
+        decorateTracker(root, app.viewed ?? game.combat, game.i18n.localize('SLA.Combat.HasMoved'));
+    });
+    Hooks.on('updateCombatant', (combatant, changed) => {
+        if (foundry.utils.hasProperty(changed, `flags.${MOVED_SYSTEM_ID}.${MOVED_FLAG}`)) ui.combat?.render();
     });
 
     Hooks.on('deleteCombat', (combat) => {
@@ -447,10 +472,12 @@ Hooks.once('ready', async function () {
         if (!isMoveUpdate) return;
         if (isUndoMovement(options)) {
             resetMovementActionUsed(tokenDocument);
+            mirrorMovedFlag(getCombatAndCombatantForToken(tokenDocument).combatant, false);
             notify.info('SLA.Notify.Movement.Undone');
             return;
         }
         markMovementActionUsed(tokenDocument);
+        mirrorMovedFlag(getCombatAndCombatantForToken(tokenDocument).combatant, true);
     });
 
     // Stunned: act at the lowest initiative in the encounter — clamp to current minimum when initiative updates

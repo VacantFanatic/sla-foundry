@@ -12,3 +12,10 @@
         border: none;
     }
 }
+
+// Combat tracker: "has moved this turn" marker (icon only; the name is the tooltip)
+.sla-moved-marker {
+    color: var(--sla-accent-text);
+    font-size: 0.9rem;
+    margin-inline-end: var(--sla-space-1, 4px);
+}

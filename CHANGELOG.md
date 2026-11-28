@@ -11,6 +11,11 @@ section only in the PR that prepares the stable release. See
 
 ## [Unreleased]
 
+### Changed
+
+- **The combat tracker now shows who has already moved this turn.** A small walking icon (with a tooltip and screen-reader name, no extra text) appears on a combatant's row once their movement is used. The state is stored on the combatant, so every player sees it, not only the one who moved; it clears when the turn or round changes and when a move is undone.
+- **Status effect names are translatable, and Critical has its own icon.** Prone, Stunned, Blind, Burning, Bleeding, Immobile and Critical were bare English strings; they now come from the language file. Critical no longer shares the skull icon with Dead.
+
 ### Fixed
 
 - **Names with markup can no longer inject HTML into chat messages.** Target, item and actor names were placed into chat notes and flavor text without escaping, and the cards print those unescaped. They are now escaped.

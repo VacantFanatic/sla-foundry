@@ -983,3 +983,8 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
 - **When a merge brings in a refactor of the code you just changed, redo the change on top of it, do not pick a side.**
   Main replaced the inline roll-modifier note in the stat, skill and Ebb rolls with one shared `buildRollModifierNote`;
   keeping my localized inline copies would have localized dead code. Take the refactor, then localize the shared function.
+- **State that only lives in one client's memory cannot be shown to anyone else.** The once-per-turn movement lock was a
+  `Map` in each browser, which is enough to block a move but made a "has moved" marker in the combat tracker impossible
+  for other players. If other clients must see a state, store it on a document (a flag), let the user who changed it write
+  it, let the active GM clear it, and keep the local copy only as the fast path. Also check that status icons are unique:
+  Dead and Critical shared the skull, so colour and icon could not tell them apart.

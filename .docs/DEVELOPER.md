@@ -245,21 +245,22 @@ Source: `module/migration.mjs`
 
 ## Hooks Used
 
-| Hook                     | Where                | Purpose                                                           |
-| ------------------------ | -------------------- | ----------------------------------------------------------------- |
-| `init`                   | `sla-industries.mjs` | Register data models, sheets, settings, Handlebars helpers        |
-| `ready`                  | `sla-industries.mjs` | Run migration, init chat listeners, register hotbar hook          |
-| `getSceneControlButtons` | `sla-industries.mjs` | Add the GM-only game-clock button to the token controls           |
-| `updateWorldTime`        | `game-clock.mjs`     | Re-render the open game-clock window when world time changes      |
-| `updateActiveEffect`     | `sla-industries.mjs` | Switch a drug off once all its timed effects have expired         |
-| `updateCombat`           | `sla-industries.mjs` | Reset per-turn movement state on turn/round change                |
-| `deleteCombat`           | `sla-industries.mjs` | Prune movement state map for the deleted combat                   |
-| `preUpdateToken`         | `sla-industries.mjs` | Block movement if lock is active and action is used               |
-| `updateToken`            | `sla-industries.mjs` | Mark movement used, or undo if options flag is set                |
-| `updateCombatant`        | `sla-industries.mjs` | Clamp stunned combatant initiative to current minimum             |
-| `hotbarDrop`             | `sla-hotbar.mjs`     | Create macros from embedded actor item drops                      |
-| `renderChatMessage`      | `chat.mjs`           | Apply heal/wound mutual-exclusion lock state to re-rendered cards |
-| `renderChatMessageHTML`  | `sla-industries.mjs` | Delegate to `SLAChat.onRenderChatMessage`                         |
+| Hook                     | Where                | Purpose                                                            |
+| ------------------------ | -------------------- | ------------------------------------------------------------------ |
+| `init`                   | `sla-industries.mjs` | Register data models, sheets, settings, Handlebars helpers         |
+| `ready`                  | `sla-industries.mjs` | Run migration, init chat listeners, register hotbar hook           |
+| `getSceneControlButtons` | `sla-industries.mjs` | Add the GM-only game-clock button to the token controls            |
+| `updateWorldTime`        | `game-clock.mjs`     | Re-render the open game-clock window when world time changes       |
+| `updateActiveEffect`     | `sla-industries.mjs` | Switch a drug off once all its timed effects have expired          |
+| `updateCombat`           | `sla-industries.mjs` | Reset per-turn movement state on turn/round change                 |
+| `deleteCombat`           | `sla-industries.mjs` | Prune movement state map for the deleted combat                    |
+| `preUpdateToken`         | `sla-industries.mjs` | Block movement if lock is active and action is used                |
+| `updateToken`            | `sla-industries.mjs` | Mark movement used, or undo if options flag is set                 |
+| `renderCombatTracker`    | `sla-industries.mjs` | Draw the "has moved" icon on rows whose combatant carries the flag |
+| `updateCombatant`        | `sla-industries.mjs` | Clamp stunned combatant initiative to current minimum              |
+| `hotbarDrop`             | `sla-hotbar.mjs`     | Create macros from embedded actor item drops                       |
+| `renderChatMessage`      | `chat.mjs`           | Apply heal/wound mutual-exclusion lock state to re-rendered cards  |
+| `renderChatMessageHTML`  | `sla-industries.mjs` | Delegate to `SLAChat.onRenderChatMessage`                          |
 
 ---
 
@@ -704,6 +705,15 @@ The `SLATokenRuler` colors the movement ruler in real-time as a token is dragged
 ### Combat movement lock
 
 If the **Limit movement to once per turn** world setting is active and the actor has already used their movement action this turn, the entire ruler is rendered **red** regardless of distance.
+
+The lock itself is per-client memory, so it is also mirrored onto the combatant as the flag
+`flags.sla-industries.movementUsed` (`helpers/combat-movement.mjs`). The user who moved writes it, the
+active GM clears it on turn/round change, and the `renderCombatTracker` hook draws a
+`.sla-moved-marker` icon (tooltip and `aria-label` from `SLA.Combat.HasMoved`) so every client sees
+who has moved. The flag is display only; the block still uses the in-memory state.
+
+Status effect names (`SLA.statusEffects` in `config.mjs`) are language keys (`SLA.Status.*`), and each
+status has its own icon (a test enforces unique icons).
 
 ---
 

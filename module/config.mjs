@@ -129,13 +129,13 @@ SLA.combatInitiative = {
 // 6. STATUS EFFECTS
 SLA.statusEffects = [
     { id: 'dead', name: 'EFFECT.StatusDead', img: 'icons/svg/skull.svg' },
-    { id: 'prone', name: 'Prone', img: 'icons/svg/falling.svg' },
-    { id: 'stunned', name: 'Stunned', img: 'icons/svg/daze.svg' },
-    { id: 'blind', name: 'Blind', img: 'icons/svg/blind.svg' },
-    { id: 'burning', name: 'Burning', img: 'icons/svg/fire.svg' },
-    { id: 'bleeding', name: 'Bleeding', img: 'icons/svg/blood.svg' },
-    { id: 'immobile', name: 'Immobile', img: 'icons/svg/net.svg' },
-    { id: 'critical', name: 'Critical', img: 'icons/svg/skull.svg' }
+    { id: 'prone', name: 'SLA.Status.Prone', img: 'icons/svg/falling.svg' },
+    { id: 'stunned', name: 'SLA.Status.Stunned', img: 'icons/svg/daze.svg' },
+    { id: 'blind', name: 'SLA.Status.Blind', img: 'icons/svg/blind.svg' },
+    { id: 'burning', name: 'SLA.Status.Burning', img: 'icons/svg/fire.svg' },
+    { id: 'bleeding', name: 'SLA.Status.Bleeding', img: 'icons/svg/blood.svg' },
+    { id: 'immobile', name: 'SLA.Status.Immobile', img: 'icons/svg/net.svg' },
+    { id: 'critical', name: 'SLA.Status.Critical', img: 'icons/svg/degen.svg' }
 ];
 
 // 7. TRACKABLE ATTRIBUTES (Bars)
