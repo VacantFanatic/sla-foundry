@@ -215,6 +215,23 @@ Hooks.once('init', async function () {
         default: true
     });
 
+    game.settings.register('sla-industries', 'askRollVisibility', {
+        name: 'SLA.RollVisibility.AskSettingName',
+        hint: 'SLA.RollVisibility.AskSettingHint',
+        scope: 'client',
+        config: true,
+        type: Boolean,
+        default: true
+    });
+
+    game.settings.register('sla-industries', 'blindRollToggle', {
+        name: 'Blind GM Roll (internal)',
+        scope: 'client',
+        config: false,
+        type: Boolean,
+        default: false
+    });
+
     game.settings.register('sla-industries', 'enableLongRangeFeature', {
         name: 'Enable Long Range Feature',
         hint: "When enabled, ranged attacks beyond half the weapon's maximum range apply a -1 Skill Die penalty.",

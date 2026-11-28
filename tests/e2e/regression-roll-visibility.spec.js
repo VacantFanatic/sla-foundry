@@ -152,7 +152,8 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
                     ownership: { default: 0, [rollerUser.id]: 3 },
                     system: { stats: { str: { value: 5 }, flux: { value: 5, max: 6 }, luck: { value: 5, max: 5 } } }
                 });
-                const [weapon, discipline, ebb] = await actor.createEmbeddedDocuments('Item', [
+                // Look items up by name: the returned array is not guaranteed to match the input order.
+                const created = await actor.createEmbeddedDocuments('Item', [
                     {
                         name: names.weapon,
                         type: 'weapon',
@@ -165,6 +166,8 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
                         system: { cost: 0, formulaRating: 7, discipline: 'E2E Vis Discipline', damage: '1d10' }
                     }
                 ]);
+                const weapon = created.find((i) => i.name === names.weapon);
+                const ebb = created.find((i) => i.name === names.ebb);
                 return {
                     originalTarget,
                     actorId: actor.id,
@@ -179,6 +182,12 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
         originalTargetSetting = setup.originalTarget;
         roller = await joinAs(browser, ROLLER, baseURL);
         observer = await joinAs(browser, OBSERVER, baseURL);
+        // The weapon gate reads `equipped` on the roller's own copy; make sure that copy is settled.
+        await roller.page.waitForFunction(
+            ({ a, w }) => game.actors.get(a)?.items.get(w)?.system.equipped === true,
+            { a: setup.actorId, w: setup.weaponId },
+            { timeout: 15_000 }
+        );
     });
 
     test.afterAll(async () => {
@@ -354,4 +363,312 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             await gm.evaluate(() => game.settings.set('core', 'messageMode', 'public'));
         });
     }
+
+    /* ------------------------------------------------------------------ */
+    /*  Phase 2: the real controls (dialogs, prompt, header toggle, cards)  */
+    /* ------------------------------------------------------------------ */
+
+    const NEW_MESSAGES_FN = () => {
+        window.__visBefore = new Set(game.messages.map((x) => x.id));
+    };
+    const markMessages = (page) => page.evaluate(NEW_MESSAGES_FN);
+    const newMessages = (page) =>
+        page.evaluate(() =>
+            game.messages
+                .filter((x) => !window.__visBefore.has(x.id))
+                .map((x) => ({ id: x.id, blind: x.blind, whisper: x.whisper.length }))
+        );
+    const resetClientSettings = () =>
+        roller.page.evaluate(async () => {
+            await game.settings.set('core', 'messageMode', 'public');
+            await game.settings.set('sla-industries', 'blindRollToggle', false);
+            await game.settings.set('sla-industries', 'askRollVisibility', true);
+            for (const app of foundry.applications.instances.values()) {
+                if (app.options?.classes?.includes('sla-dialog-window')) await app.close();
+            }
+        });
+    const openRollerSheet = async () => {
+        await roller.page.evaluate((id) => game.actors.get(id).sheet.render(true), setup.actorId);
+        const sheet = roller.page.locator('.application', {
+            has: roller.page.locator('a.rollable[data-roll-type="stat"][data-key="know"]')
+        });
+        await expect(sheet.first()).toBeVisible({ timeout: 15_000 });
+        return sheet.first();
+    };
+    const statRoll = (sheet) => sheet.locator('a.rollable[data-roll-type="stat"][data-key="know"]').first();
+
+    test.describe('Phase 2 controls', () => {
+        test.afterEach(async () => {
+            await resetClientSettings();
+        });
+
+        test('weapon attack dialog has a Roll Visibility select that posts the chosen mode', async () => {
+            await roller.page.evaluate(
+                async ({ actorId, weaponId }) => {
+                    const actor = game.actors.get(actorId);
+                    await actor.sheet._renderAttackDialog(actor.items.get(weaponId), true);
+                },
+                { actorId: setup.actorId, weaponId: setup.weaponId }
+            );
+            const dialog = roller.page.locator('.sla-dialog-window', {
+                has: roller.page.locator('select[name="messageMode"]')
+            });
+            const select = dialog.locator('select[name="messageMode"]');
+            await expect(select).toBeVisible();
+            // Four choices; "Public as Character" is hidden. Defaults to the chat bar's mode.
+            await expect(select.locator('option')).toHaveCount(4);
+            await expect(select.locator('option[value="ic"]')).toHaveCount(0);
+            await expect(select).toHaveValue('public');
+
+            await markMessages(roller.page);
+            await select.selectOption('blind');
+            await dialog.locator('[data-action="confirmDialog"]').click();
+            await roller.page.waitForFunction(
+                () => game.messages.size > 0 && [...game.messages].some((m) => !window.__visBefore.has(m.id))
+            );
+            const created = await newMessages(roller.page);
+            expect(created.length).toBeGreaterThan(0);
+            for (const m of created) expect(m.blind).toBe(true);
+        });
+
+        test('Ebb cast dialog has a Roll Visibility select that posts the chosen mode', async () => {
+            await roller.page.evaluate(
+                async ({ actorId, ebbId }) => {
+                    const actor = game.actors.get(actorId);
+                    await actor.sheet._executeEbbRoll(actor.items.get(ebbId));
+                },
+                { actorId: setup.actorId, ebbId: setup.ebbId }
+            );
+            const dialog = roller.page.locator('.sla-dialog-window', {
+                has: roller.page.locator('select[name="messageMode"]')
+            });
+            const select = dialog.locator('select[name="messageMode"]');
+            await expect(select).toBeVisible();
+            await markMessages(roller.page);
+            await select.selectOption('gm');
+            await dialog.locator('[data-action="confirmDialog"]').click();
+            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+            const created = await newMessages(roller.page);
+            for (const m of created) {
+                expect(m.blind).toBe(false);
+                expect(m.whisper).toBeGreaterThan(0);
+            }
+        });
+
+        test('explosive throw dialog has a Roll Visibility select', async () => {
+            const explosiveId = await gm.evaluate(async (actorId) => {
+                const [item] = await game.actors
+                    .get(actorId)
+                    .createEmbeddedDocuments('Item', [{ name: 'E2E Vis Grenade', type: 'explosive', system: {} }]);
+                return item.id;
+            }, setup.actorId);
+            await roller.page.waitForFunction(
+                ({ a, i }) => game.actors.get(a).items.has(i),
+                { a: setup.actorId, i: explosiveId },
+                { timeout: 15_000 }
+            );
+            await roller.page.evaluate(
+                async ({ actorId, id }) => {
+                    const actor = game.actors.get(actorId);
+                    await actor.sheet._renderExplosiveDialog(actor.items.get(id));
+                },
+                { actorId: setup.actorId, id: explosiveId }
+            );
+            const select = roller.page.locator('.sla-dialog-window select[name="messageMode"]');
+            await expect(select).toBeVisible();
+            await expect(select.locator('option')).toHaveCount(4);
+        });
+
+        test('a plain stat click prompts for visibility and posts the chosen mode', async () => {
+            const sheet = await openRollerSheet();
+            await markMessages(roller.page);
+            await expect(statRoll(sheet)).toBeVisible();
+            await statRoll(sheet).click();
+            const prompt = roller.page.locator('.sla-roll-visibility-prompt select[name="messageMode"]');
+            await expect(prompt).toBeVisible();
+            await prompt.selectOption('gm');
+            await roller.page.locator('.sla-roll-visibility-prompt button[data-action="ok"]').click();
+            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+            const created = await newMessages(roller.page);
+            expect(created).toHaveLength(1);
+            expect(created[0].blind).toBe(false);
+            expect(created[0].whisper).toBeGreaterThan(0);
+        });
+
+        test('closing the stat prompt rolls nothing', async () => {
+            const sheet = await openRollerSheet();
+            await markMessages(roller.page);
+            await statRoll(sheet).click();
+            const prompt = roller.page.locator('.sla-roll-visibility-prompt');
+            await expect(prompt).toBeVisible();
+            await roller.page.evaluate(async () => {
+                for (const app of foundry.applications.instances.values()) {
+                    if (app.options?.classes?.includes('sla-roll-visibility-prompt')) await app.close();
+                }
+            });
+            await roller.page.waitForTimeout(1000);
+            expect(await newMessages(roller.page)).toHaveLength(0);
+        });
+
+        test('Alt-click rolls blind without a prompt; Shift-click skips the prompt', async () => {
+            const sheet = await openRollerSheet();
+            await markMessages(roller.page);
+            await statRoll(sheet).click({ modifiers: ['Alt'] });
+            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
+            let created = await newMessages(roller.page);
+            expect(created).toHaveLength(1);
+            expect(created[0].blind).toBe(true);
+
+            await markMessages(roller.page);
+            await statRoll(sheet).click({ modifiers: ['Shift'] });
+            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
+            created = await newMessages(roller.page);
+            expect(created).toHaveLength(1);
+            expect(created[0].blind).toBe(false);
+            expect(created[0].whisper).toBe(0);
+        });
+
+        test('turning the ask setting off removes the prompt', async () => {
+            await roller.page.evaluate(() => game.settings.set('sla-industries', 'askRollVisibility', false));
+            const sheet = await openRollerSheet();
+            await markMessages(roller.page);
+            await statRoll(sheet).click();
+            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
+        });
+
+        test('the Blind GM Roll header toggle is visible, toggles, and makes stat rolls blind', async () => {
+            const sheet = await openRollerSheet();
+            const toggle = sheet.locator('.sla-blind-roll-toggle');
+            await expect(toggle).toBeVisible();
+            await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+            await toggle.click();
+            await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+            expect(await roller.page.evaluate(() => game.settings.get('sla-industries', 'blindRollToggle'))).toBe(true);
+
+            await markMessages(roller.page);
+            await statRoll(sheet).click(); // no prompt while the toggle is on
+            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
+            const created = await newMessages(roller.page);
+            expect(created).toHaveLength(1);
+            expect(created[0].blind).toBe(true);
+
+            await toggle.click();
+            await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+        });
+
+        test('with the toggle on, a hotbar skill roll is blind and never prompts', async () => {
+            const skillUuid = await gm.evaluate(async (actorId) => {
+                const [item] = await game.actors
+                    .get(actorId)
+                    .createEmbeddedDocuments('Item', [
+                        { name: 'E2E Vis Skill', type: 'skill', system: { rank: '2', stat: 'know' } }
+                    ]);
+                return item.uuid;
+            }, setup.actorId);
+            await roller.page.waitForFunction((uuid) => fromUuidSync(uuid, { strict: false }), skillUuid, {
+                timeout: 15_000
+            });
+            await roller.page.evaluate(() => game.settings.set('sla-industries', 'blindRollToggle', true));
+            await markMessages(roller.page);
+            // No click event: this is the path a hotbar macro takes.
+            await roller.page.evaluate((uuid) => game.sla.rollOwnedItem(uuid), skillUuid);
+            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
+            const created = await newMessages(roller.page);
+            expect(created).toHaveLength(1);
+            expect(created[0].blind).toBe(true);
+
+            // And the toggle off again: the same macro follows the chat bar (public).
+            await roller.page.evaluate(() => game.settings.set('sla-industries', 'blindRollToggle', false));
+            await markMessages(roller.page);
+            await roller.page.evaluate((uuid) => game.sla.rollOwnedItem(uuid), skillUuid);
+            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+            expect((await newMessages(roller.page))[0].blind).toBe(false);
+        });
+
+        test('with the toggle on, roll dialogs preselect Blind and a bare roll posts blind', async () => {
+            await roller.page.evaluate(() => game.settings.set('sla-industries', 'blindRollToggle', true));
+            await roller.page.evaluate(
+                async ({ actorId, weaponId }) => {
+                    const actor = game.actors.get(actorId);
+                    await actor.sheet._renderAttackDialog(actor.items.get(weaponId), true);
+                },
+                { actorId: setup.actorId, weaponId: setup.weaponId }
+            );
+            await expect(roller.page.locator('.sla-dialog-window select[name="messageMode"]')).toHaveValue('blind');
+
+            // An executor called with no options (the loadout damage button, macros) follows the toggle.
+            const created = await roller.page.evaluate(async (actorId) => {
+                const before = new Set(game.messages.map((x) => x.id));
+                const { executeStatRoll } = await import('/systems/sla-industries/module/sheets/actor/stat-rolls.mjs');
+                await executeStatRoll({ actor: game.actors.get(actorId) }, 'know');
+                return game.messages.filter((x) => !before.has(x.id)).map((x) => x.blind);
+            }, setup.actorId);
+            expect(created).toEqual([true]);
+        });
+
+        test('the GM sees a badge, the roller sees the blind placeholder, the observer sees neither', async () => {
+            const [{ id }] = await rollInMode(ROLL_TYPES[0], 'blind');
+            for (const page of [gm, roller.page, observer.page]) {
+                await page.waitForFunction((m) => game.messages.has(m), id, { timeout: 15_000 });
+            }
+            await roller.page.waitForTimeout(1000);
+            const card = (page) => page.locator(`#chat .chat-message[data-message-id="${id}"]`);
+            await expect(card(gm).locator('.sla-visibility-badge')).toHaveText('Blind');
+            await expect(card(roller.page).locator('.sla-blind-placeholder')).toHaveText('Blind roll — result hidden');
+            await expect(card(roller.page).locator('.sla-visibility-badge')).toHaveCount(0);
+            await expect(card(observer.page).locator('.sla-visibility-badge')).toHaveCount(0);
+            await expect(card(observer.page).locator('.sla-blind-placeholder')).toHaveCount(0);
+
+            const [{ id: gmId }] = await rollInMode(ROLL_TYPES[0], 'gm');
+            await gm.waitForFunction((m) => game.messages.has(m), gmId, { timeout: 15_000 });
+            await roller.page.waitForTimeout(1000);
+            await expect(card(gm).locator('.sla-visibility-badge').last()).toBeVisible();
+            await expect(gm.locator(`#chat .chat-message[data-message-id="${gmId}"] .sla-visibility-badge`)).toHaveText(
+                'Private GM'
+            );
+
+            const [{ id: publicId }] = await rollInMode(ROLL_TYPES[0], 'public');
+            await gm.waitForFunction((m) => game.messages.has(m), publicId, { timeout: 15_000 });
+            await roller.page.waitForTimeout(1000);
+            await expect(
+                gm.locator(`#chat .chat-message[data-message-id="${publicId}"] .sla-visibility-badge`)
+            ).toHaveCount(0);
+        });
+
+        test('a toxicant infection test follows the chat bar mode', async () => {
+            const toxicantId = await gm.evaluate(async (actorId) => {
+                const [item] = await game.actors
+                    .get(actorId)
+                    .createEmbeddedDocuments('Item', [
+                        { name: 'E2E Vis Toxicant', type: 'toxicant', system: { infectionRating: 10 } }
+                    ]);
+                return item.id;
+            }, setup.actorId);
+            await roller.page.waitForFunction(
+                ({ a, i }) => game.actors.get(a).items.has(i),
+                { a: setup.actorId, i: toxicantId },
+                { timeout: 15_000 }
+            );
+            await markMessages(roller.page);
+            await roller.page.evaluate(
+                async ({ actorId, id }) => {
+                    await game.settings.set('core', 'messageMode', 'gm');
+                    await game.actors.get(actorId).items.get(id).rollInfectionTest();
+                },
+                { actorId: setup.actorId, id: toxicantId }
+            );
+            const created = await newMessages(roller.page);
+            expect(created.length).toBeGreaterThan(0);
+            await observer.page.waitForTimeout(1000);
+            for (const m of created) {
+                expect(m.whisper).toBeGreaterThan(0);
+                expect(await cardText(observer.page, m.id)).toBe('');
+            }
+        });
+    });
 });

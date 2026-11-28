@@ -1,4 +1,10 @@
-import { evaluateRoll, postRollMessage, resolveRollMode } from '../../helpers/message-mode.mjs';
+import {
+    evaluateRoll,
+    getVisibilityChoices,
+    postRollMessage,
+    readMessageModeFromForm,
+    resolveRollMode
+} from '../../helpers/message-mode.mjs';
 import { SlaSimpleContentDialog } from '../../apps/sla-simple-dialog.mjs';
 import { createSLARoll } from '../../helpers/dice.mjs';
 import {
@@ -496,6 +502,7 @@ export async function renderExplosiveDialog(sheet, item) {
         validModes: { single: { label: 'Single', active: true, rounds: 1, recoil: 0 } },
         selectedMode: 'single',
         modifier: sheet.actor.system.rollModifier?.total ?? 0,
+        visibilityChoices: getVisibilityChoices(),
         recoil: 0
     };
 
@@ -531,5 +538,8 @@ export async function processExplosiveRoll(sheet, item, html, options = {}) {
         target = await waitForCanvasClick({ outerDist, innerDist });
         if (!target) return;
     }
-    await resolveExplosiveRoll(sheet, item, rollData, target, outerDist, innerDist, options);
+    await resolveExplosiveRoll(sheet, item, rollData, target, outerDist, innerDist, {
+        ...options,
+        messageMode: options.messageMode ?? readMessageModeFromForm(form)
+    });
 }

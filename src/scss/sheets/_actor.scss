@@ -2024,3 +2024,27 @@
 }
 
 @import 'actor/index';
+
+/* "Blind GM Roll" toggle in the sheet window header (#420) */
+.window-app .window-header .sla-blind-roll-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 0 0 auto;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 0.35rem 0 0 !important;
+    padding: 0.1rem 0.45rem !important;
+    border: 1px solid #555 !important;
+    border-radius: 3px;
+    background: transparent !important;
+    color: #aaa;
+    font-size: 0.75rem;
+    cursor: pointer;
+
+    &.is-active {
+        border-color: var(--sla-accent, #d05e1a) !important;
+        background: var(--sla-accent, #d05e1a) !important;
+        color: #000;
+    }
+}

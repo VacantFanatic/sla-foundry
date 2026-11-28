@@ -1,3 +1,4 @@
+import { chooseStatSkillVisibility } from '../../helpers/roll-visibility.mjs';
 import { describeDrugDuration } from '../../documents/derived/effect-duration.mjs';
 
 /**
@@ -39,8 +40,9 @@ export async function useDrugItem(sheet, item) {
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
  * @param {Item} item
+ * @param {{ event?: { altKey?: boolean, shiftKey?: boolean } }} [options] the click that started the roll; omitted for hotbar macros
  */
-export async function triggerItemRoll(sheet, item) {
+export async function triggerItemRoll(sheet, item, options = {}) {
     if (!item || item.actor?.id !== sheet.actor.id) return;
 
     if (item.type === 'weapon') {
@@ -57,7 +59,9 @@ export async function triggerItemRoll(sheet, item) {
     } else if (item.type === 'toxicant') {
         await item.rollInfectionTest();
     } else if (item.type === 'skill') {
-        await sheet._executeSkillRollFromItem(item);
+        const choice = await chooseStatSkillVisibility(options.event);
+        if (choice.cancelled) return;
+        await sheet._executeSkillRollFromItem(item, { messageMode: choice.messageMode });
     } else {
         item.sheet?.render(true);
     }

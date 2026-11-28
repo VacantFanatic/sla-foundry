@@ -424,5 +424,17 @@
     "SLA.GameClock.Error.invalid-day": "That month does not have that day in that year.",
     "SLA.GameClock.Error.invalid-hour": "Enter an hour from 0 to 23.",
     "SLA.GameClock.Error.invalid-minute": "Enter a minute from 0 to 59.",
-    "SLA.GameClock.Error.unreachable-date": "The calendar never shows that date."
+    "SLA.GameClock.Error.unreachable-date": "The calendar never shows that date.",
+    "SLA.RollVisibility.Label": "Roll Visibility",
+    "SLA.RollVisibility.PromptTitle": "Roll Visibility",
+    "SLA.RollVisibility.PromptRoll": "Roll",
+    "SLA.RollVisibility.AskSettingName": "Ask for roll visibility on stat and skill rolls",
+    "SLA.RollVisibility.AskSettingHint": "Show a visibility prompt before stat and skill rolls. Alt-click rolls blind with no prompt; Shift-click skips the prompt.",
+    "SLA.RollVisibility.BlindToggleShort": "Blind",
+    "SLA.RollVisibility.BlindToggleOn": "Blind GM Roll is on: your rolls are hidden from players. Click to turn it off.",
+    "SLA.RollVisibility.BlindToggleOff": "Blind GM Roll is off. Click to make your rolls blind.",
+    "SLA.RollVisibility.Badge.blind": "Blind",
+    "SLA.RollVisibility.Badge.gm": "Private GM",
+    "SLA.RollVisibility.Badge.self": "Self",
+    "SLA.RollVisibility.BlindPlaceholder": "Blind roll — result hidden"
 }

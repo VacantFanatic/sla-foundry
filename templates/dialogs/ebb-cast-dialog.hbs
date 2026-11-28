@@ -12,6 +12,15 @@
             style="background:#333; color:#fff; border:1px solid #555; text-align:center; width:50px; height: 28px;" />
     </div>
 
+    <div class="sla-dialog-row sla-dialog-row--modifier">
+        <label>{{localize "SLA.RollVisibility.Label"}}</label>
+        <select name="messageMode" class="sla-dialog-select sla-roll-visibility-select">
+            {{#each visibilityChoices}}
+            <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+    </div>
+
     <div style="font-size:0.8em; color:#aaa; font-style:italic;">
         Apply any one-off modifier to this roll — e.g. +3 for a MOS-3 Ebb reuse (rulebook: -3
         Formula Rating, equivalent to +3 here), or -2 for choking.

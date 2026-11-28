@@ -11,6 +11,10 @@ section only in the PR that prepares the stable release. See
 
 ## [Unreleased]
 
+### Added
+
+- **Per-roll visibility for every roll** (Public, Private GM, Blind GM, Self). Weapon, explosive and Ebb dialogs get a **Roll Visibility** select that defaults to the chat bar's mode. Clicking a stat or skill roll asks first (a client setting, **Ask for roll visibility on stat and skill rolls**, turns the prompt off); **Alt-click** rolls blind with no prompt and **Shift-click** skips the prompt. A **Blind** toggle in the character and NPC sheet header makes your rolls blind until you switch it off, including hotbar rolls. The roller of a blind roll sees "Blind roll — result hidden"; the GM sees a Blind, Private GM or Self badge on those cards. Toxicant infection tests follow the same visibility. French strings are not translated yet, and as in core Foundry the hiding is client-side.
+
 ### Changed
 
 - **Damage rolled from a roll card now keeps that card's visibility** (public, GM-only, blind or self) instead of following whatever the chat bar is set to when the button is clicked. A blind attack no longer produces a public damage roll.

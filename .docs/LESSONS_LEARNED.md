@@ -853,3 +853,13 @@ the EmbeddedCollection collection` and the GM saw a red toast. The stack ended i
   whisper/blind and so animate to everyone. DSN is not installed in the sandbox, so animation leaks are untested.
   Rule: before building a fix for "X is broken", write the two-client repro first; it turned a suspected core bug
   into a scoped feature plus one confirmed leak.
+- **`createEmbeddedDocuments` does not return documents in input order, so destructuring its result by position is a latent flake.**
+  `regression-roll-visibility.spec.js` created a weapon, a discipline and an Ebb formula in one call and took `[weapon, discipline, ebb]` from
+  the result. The suite passed several times, then failed intermittently, in different tests each run: the weapon gate said "not equipped" and
+  `executeEbbRoll` threw `Cannot read properties of undefined (reading 'toLowerCase')` because an id pointed at the wrong item (a character also
+  gets an auto-created natural weapon, which is one reason the order can shift). Rule: look created items up by name or type (`created.find`),
+  never by array position, and when a spec fails in a different place each run, suspect the setup before the product.
+- **A mutation check can show that a test passes for a different reason than you think.** Disabling the Blind toggle fallback in
+  `resolveRollMode` left the header-toggle test and a hotbar test green, because the click path computes blind on its own before the
+  fallback is reached. Only a test that opens a dialog or calls an executor with no options exercises the fallback. Rule: after writing a
+  test for a fallback, break the fallback and confirm that exact test fails.

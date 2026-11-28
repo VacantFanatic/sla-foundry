@@ -1,6 +1,6 @@
 # SLA Industries: World Settings Reference
 
-All settings are under **Game Settings → System Settings** and are scoped to **world** (GM only).
+All settings are under **Game Settings → System Settings** and are scoped to **world** (GM only), except the two per-user client settings under [Roll Visibility](#roll-visibility-per-user-client-settings).
 
 ---
 
@@ -120,6 +120,24 @@ Controls who sees the blast `Region` documents created by explosive automation.
 | `always`   | Any user who can see the scene |
 
 The `always` option aligns with Foundry v14.360+ measured-template visibility behavior. Use it for player-visible blast zones in open combat.
+
+---
+
+## Roll Visibility (per-user client settings)
+
+These two settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.
+
+### Ask for roll visibility on stat and skill rolls
+
+**Key:** `askRollVisibility` | **Default:** on
+
+Clicking a stat or skill roll on a sheet opens a small prompt asking whether the roll is Public, Private GM, Blind GM or Self (preselected to the chat bar's current mode). **Alt-click** rolls blind with no prompt; **Shift-click** skips the prompt and uses the default; turning this setting off removes the prompt for plain clicks. Hotbar macros never prompt. Weapon, explosive and Ebb dialogs always carry a **Roll Visibility** select.
+
+### Blind GM Roll toggle
+
+**Key:** `blindRollToggle` | **Default:** off | not listed in the settings window
+
+The **Blind** button in the character and NPC sheet header turns it on and off. While on, every roll that does not ask for a specific visibility (sheet, hotbar, dialogs, toxicant tests) is blind, and dialogs preselect Blind. A roll or dialog that chooses a visibility explicitly wins. The roller of a blind roll sees "Blind roll — result hidden"; the GM sees the result and a Blind / Private GM / Self badge on non-public cards. As in core Foundry, the hiding is client-side.
 
 ---
 

@@ -4,10 +4,15 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    applyBlindToggle,
+    buildVisibilityChoices,
     evaluateRoll,
     getMessageMode,
+    getVisibilityBadge,
+    planStatSkillRoll,
     postRollMessage,
-    resolveMessageMode
+    resolveMessageMode,
+    shouldShowBlindPlaceholder
 } from '../../module/helpers/message-mode.mjs';
 
 const MODES = { public: {}, gm: {}, blind: {}, self: {}, ic: {} };
@@ -96,5 +101,122 @@ describe('postRollMessage', () => {
         const data = { content: 'x' };
         assert.equal(await postRollMessage(roll, data, { messageMode: 'gm' }), message);
         assert.deepEqual(calls, [[data, { messageMode: 'gm' }]]);
+    });
+});
+
+describe('buildVisibilityChoices', () => {
+    const modes = {
+        public: { label: 'CHAT.Public' },
+        gm: { label: 'CHAT.GM' },
+        blind: { label: 'CHAT.Blind' },
+        self: { label: 'CHAT.Self' },
+        ic: { label: 'CHAT.IC' }
+    };
+    const localize = (key) => `L(${key})`;
+
+    test('lists every mode except Public as Character', () => {
+        const values = buildVisibilityChoices(modes, localize, 'public').map((c) => c.value);
+        assert.deepEqual(values, ['public', 'gm', 'blind', 'self']);
+    });
+
+    test('localizes labels and marks only the selected mode', () => {
+        const choices = buildVisibilityChoices(modes, localize, 'blind');
+        assert.equal(choices[2].label, 'L(CHAT.Blind)');
+        assert.deepEqual(
+            choices.map((c) => c.selected),
+            [false, false, true, false]
+        );
+    });
+
+    test('falls back to the key when a mode has no label', () => {
+        const [choice] = buildVisibilityChoices({ public: {} }, localize, 'public');
+        assert.equal(choice.label, 'public');
+    });
+
+    test('a selected mode that is hidden selects nothing', () => {
+        const choices = buildVisibilityChoices(modes, localize, 'ic');
+        assert.ok(choices.every((c) => !c.selected));
+    });
+});
+
+describe('applyBlindToggle', () => {
+    test('an explicit mode always wins', () => {
+        assert.equal(applyBlindToggle('gm', true), 'gm');
+    });
+
+    test('the toggle makes an unspecified roll blind', () => {
+        assert.equal(applyBlindToggle(undefined, true), 'blind');
+    });
+
+    test('with the toggle off nothing changes', () => {
+        assert.equal(applyBlindToggle(undefined, false), undefined);
+    });
+});
+
+describe('planStatSkillRoll', () => {
+    const base = { altKey: false, shiftKey: false, askSetting: true, blindToggle: false };
+
+    test('a plain click asks', () => {
+        assert.deepEqual(planStatSkillRoll(base), { prompt: true, messageMode: undefined });
+    });
+
+    test('alt-click rolls blind without asking', () => {
+        assert.deepEqual(planStatSkillRoll({ ...base, altKey: true }), { prompt: false, messageMode: 'blind' });
+    });
+
+    test('shift-click skips the prompt and uses the default', () => {
+        assert.deepEqual(planStatSkillRoll({ ...base, shiftKey: true }), { prompt: false, messageMode: undefined });
+    });
+
+    test('alt beats shift', () => {
+        assert.deepEqual(planStatSkillRoll({ ...base, altKey: true, shiftKey: true }), {
+            prompt: false,
+            messageMode: 'blind'
+        });
+    });
+
+    test('the setting off never asks', () => {
+        assert.deepEqual(planStatSkillRoll({ ...base, askSetting: false }), { prompt: false, messageMode: undefined });
+    });
+
+    test('the blind toggle never asks and rolls blind', () => {
+        assert.deepEqual(planStatSkillRoll({ ...base, blindToggle: true }), { prompt: false, messageMode: 'blind' });
+    });
+
+    test('no event (hotbar) never asks', () => {
+        assert.deepEqual(planStatSkillRoll({ ...base, hasEvent: false }), { prompt: false, messageMode: undefined });
+    });
+});
+
+describe('getVisibilityBadge', () => {
+    const gm = { isGM: true, id: 'gm1' };
+    const player = { isGM: false, id: 'p1' };
+
+    test('GMs see the mode on non-public cards', () => {
+        assert.equal(getVisibilityBadge({ blind: true, whisper: ['gm1'] }, gm), 'blind');
+        assert.equal(getVisibilityBadge({ blind: false, whisper: ['gm1', 'gm2'], author: { id: 'p1' } }, gm), 'gm');
+        assert.equal(getVisibilityBadge({ blind: false, whisper: ['p1'], author: { id: 'p1' } }, gm), 'self');
+    });
+
+    test('public cards get no badge', () => {
+        assert.equal(getVisibilityBadge({ blind: false, whisper: [] }, gm), null);
+    });
+
+    test('players never get a badge', () => {
+        assert.equal(getVisibilityBadge({ blind: true, whisper: ['gm1'] }, player), null);
+    });
+});
+
+describe('shouldShowBlindPlaceholder', () => {
+    test('shown to the non-GM author of a blind message', () => {
+        const message = { blind: true, author: { id: 'p1' } };
+        assert.equal(shouldShowBlindPlaceholder(message, { id: 'p1', isGM: false }), true);
+    });
+
+    test('not shown to the GM, other users, or for other modes', () => {
+        const message = { blind: true, author: { id: 'p1' } };
+        assert.equal(shouldShowBlindPlaceholder(message, { id: 'gm1', isGM: true }), false);
+        assert.equal(shouldShowBlindPlaceholder(message, { id: 'p2', isGM: false }), false);
+        assert.equal(shouldShowBlindPlaceholder({ blind: false, author: { id: 'p1' } }, { id: 'p1' }), false);
     });
 });

@@ -1,4 +1,10 @@
-import { evaluateRoll, postRollMessage, resolveRollMode } from '../../helpers/message-mode.mjs';
+import {
+    evaluateRoll,
+    getVisibilityChoices,
+    postRollMessage,
+    readMessageModeFromForm,
+    resolveRollMode
+} from '../../helpers/message-mode.mjs';
 import { normalizeEbbEffect, normalizeEbbHealWoundMode } from '../../helpers/items.mjs';
 import { syncEbbCriticalFlux } from '../../helpers/ebb-flux.mjs';
 import { resolveEbbResourceLabel } from '../../helpers/ebb-resource-label.mjs';
@@ -274,7 +280,7 @@ export async function confirmEbbCast(sheet, item, html) {
     const root = html?.jquery ? html[0] : html;
     const form = root instanceof HTMLFormElement ? root : root?.querySelector?.('form');
     const situationalModifier = Number(form?.elements?.situationalModifier?.value) || 0;
-    await executeEbbRoll(sheet, item, { situationalModifier });
+    await executeEbbRoll(sheet, item, { situationalModifier, messageMode: readMessageModeFromForm(form) });
 }
 
 /**
@@ -292,7 +298,8 @@ export async function renderEbbCastDialog(sheet, item) {
         item,
         formulaRating,
         fluxCost,
-        resourceLabel: resolveEbbResourceLabel(sheet.actor.system)
+        resourceLabel: resolveEbbResourceLabel(sheet.actor.system),
+        visibilityChoices: getVisibilityChoices()
     };
 
     const content = await foundry.applications.handlebars.renderTemplate(

@@ -33,7 +33,8 @@ sla-industries/
 │   │   └── chat/               # Chat split: pure.mjs, dom.mjs, damage.mjs, handlers.mjs
 │   │   ├── dice.mjs            # Roll helpers: calculateRollResult, getMOS, createSLARoll
 │   │   ├── dice-animation.mjs  # Dice So Nice args that follow a message's visibility (Luck rerolls)
-│   │   ├── message-mode.mjs    # Roll visibility: resolveRollMode, evaluateRoll, postRollMessage, getMessageMode
+│   │   ├── message-mode.mjs    # Roll visibility: resolveRollMode, evaluateRoll, postRollMessage, getMessageMode, badge/placeholder rules
+│   │   ├── roll-visibility.mjs # Stat/skill visibility prompt (Alt/Shift-click rules), DialogV2 UI
 │   │   ├── drop-handlers.mjs   # Item drop linking (weapon→magazine, skill→weapon, etc.)
 │   │   ├── ebb-flux.mjs        # Critical Ebb flux regain/revoke
 │   │   ├── ebb-mos.mjs         # Ebb MOS damage bonus (pure function)
@@ -400,8 +401,17 @@ Every roll card posts through `postRollMessage()` in `module/helpers/message-mod
 Executors evaluate their roll before `toMessage`, so they call `evaluateRoll(roll, mode)` to keep blind
 rolls non-interactive. A damage roll started from a card inherits that card's mode via
 `getMessageMode(parentMessage)`. Luck rerolls edit the existing message, and their Dice So Nice
-animation is limited to its recipients by `helpers/dice-animation.mjs`. Spec:
-`tests/e2e/regression-roll-visibility.spec.js` (three clients).
+animation is limited to its recipients by `helpers/dice-animation.mjs`.
+
+Where a visibility comes from, in order: the executor's explicit `messageMode` (a dialog's **Roll
+Visibility** select, the stat/skill prompt, Alt-click = blind, or a parent card's mode for damage), then the
+per-user **Blind GM Roll** toggle (`blindRollToggle` client setting, header button on character/NPC sheets),
+then the chat bar. `resolveRollMode()` implements the last two, so any code path that passes no mode (hotbar
+macros, the loadout damage button, toxicant tests) honours the toggle. Dialogs build their select with
+`getVisibilityChoices()` (drops "Public as Character") and read it back with `readMessageModeFromForm()`.
+`SLAChat.applyRollVisibilityMarkers` adds the GM badge and the roller's "Blind roll — result hidden"
+placeholder on render. Settings: [WORLD_SETTINGS.md](WORLD_SETTINGS.md#roll-visibility-per-user-client-settings).
+Spec: `tests/e2e/regression-roll-visibility.spec.js` (three clients).
 
 ### Step 4 — Damage application
 
