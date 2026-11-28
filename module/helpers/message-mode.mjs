@@ -61,26 +61,17 @@ export function buildVisibilityChoices(modes, localize, selected) {
 }
 
 /**
- * Visibility choices from Foundry's live configuration, preselecting the mode a roll would use now.
+ * Visibility choices from Foundry's live configuration.
  *
+ * @param {string} [selected] mode to preselect; defaults to the mode a roll would use now
  * @returns {{ value: string, label: string, selected: boolean }[]}
  */
-export function getVisibilityChoices() {
-    return buildVisibilityChoices(CONFIG.ChatMessage.modes, (key) => game.i18n.localize(key), resolveRollMode());
-}
-
-/**
- * Decide how a stat or skill roll gets its visibility. Alt-click rolls blind with no prompt;
- * Shift-click skips the prompt; the "ask" setting off skips it; the Blind toggle rolls blind. A roll
- * with no click event (hotbar macro) never prompts.
- *
- * @param {{ altKey?: boolean, shiftKey?: boolean, askSetting: boolean, blindToggle: boolean, hasEvent?: boolean }} input
- * @returns {{ prompt: boolean, messageMode: 'blind' | undefined }}
- */
-export function planStatSkillRoll({ altKey, shiftKey, askSetting, blindToggle, hasEvent = true }) {
-    if (altKey || blindToggle) return { prompt: false, messageMode: 'blind' };
-    if (!hasEvent || shiftKey || !askSetting) return { prompt: false, messageMode: undefined };
-    return { prompt: true, messageMode: undefined };
+export function getVisibilityChoices(selected) {
+    return buildVisibilityChoices(
+        CONFIG.ChatMessage.modes,
+        (key) => game.i18n.localize(key),
+        resolveRollMode(selected)
+    );
 }
 
 /**

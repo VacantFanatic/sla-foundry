@@ -479,67 +479,73 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             await expect(select.locator('option')).toHaveCount(4);
         });
 
-        test('a plain stat click prompts for visibility and posts the chosen mode', async () => {
+        /** The stat/skill roll dialog (situational modifier + roll visibility), as opened by a real click. */
+        const rollDialog = (page) =>
+            page.locator('.sla-dialog-window', { has: page.locator('input[name="situationalModifier"]') }).last();
+        const confirmRollDialog = (dialog) => dialog.locator('[data-action="confirmDialog"]').click();
+        const waitForNewMessage = (page) =>
+            page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+
+        test('a plain stat click opens one dialog with a Roll Visibility select and posts the chosen mode', async () => {
             const sheet = await openRollerSheet();
             await markMessages(roller.page);
             await expect(statRoll(sheet)).toBeVisible();
             await statRoll(sheet).click();
-            const prompt = roller.page.locator('.sla-roll-visibility-prompt select[name="messageMode"]');
-            await expect(prompt).toBeVisible();
-            await prompt.selectOption('gm');
-            await roller.page.locator('.sla-roll-visibility-prompt button[data-action="ok"]').click();
-            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
+            const dialog = rollDialog(roller.page);
+            await expect(dialog.locator('input[name="situationalModifier"]')).toBeVisible();
+            const select = dialog.locator('select[name="messageMode"]');
+            await expect(select).toBeVisible();
+            await expect(select.locator('option')).toHaveCount(4);
+            await expect(select).toHaveValue('public');
+            await select.selectOption('gm');
+            await confirmRollDialog(dialog);
+            await waitForNewMessage(roller.page);
             const created = await newMessages(roller.page);
             expect(created).toHaveLength(1);
             expect(created[0].blind).toBe(false);
             expect(created[0].whisper).toBeGreaterThan(0);
         });
 
-        test('closing the stat prompt rolls nothing', async () => {
+        test('closing the stat roll dialog rolls nothing', async () => {
             const sheet = await openRollerSheet();
             await markMessages(roller.page);
             await statRoll(sheet).click();
-            const prompt = roller.page.locator('.sla-roll-visibility-prompt');
-            await expect(prompt).toBeVisible();
-            await roller.page.evaluate(async () => {
-                for (const app of foundry.applications.instances.values()) {
-                    if (app.options?.classes?.includes('sla-roll-visibility-prompt')) await app.close();
-                }
-            });
+            await expect(rollDialog(roller.page)).toBeVisible();
+            await rollDialog(roller.page).locator('[data-action="closeDialog"]').click();
             await roller.page.waitForTimeout(1000);
             expect(await newMessages(roller.page)).toHaveLength(0);
         });
 
-        test('Alt-click rolls blind without a prompt; Shift-click skips the prompt', async () => {
+        test('Alt-click preselects Blind in the stat roll dialog and posts blind', async () => {
             const sheet = await openRollerSheet();
             await markMessages(roller.page);
             await statRoll(sheet).click({ modifiers: ['Alt'] });
-            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
-            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
-            let created = await newMessages(roller.page);
+            const dialog = rollDialog(roller.page);
+            await expect(dialog.locator('select[name="messageMode"]')).toHaveValue('blind');
+            await confirmRollDialog(dialog);
+            await waitForNewMessage(roller.page);
+            const created = await newMessages(roller.page);
             expect(created).toHaveLength(1);
             expect(created[0].blind).toBe(true);
+        });
 
+        test('turning the ask setting off hides the select but the stat roll still works', async () => {
+            await roller.page.evaluate(() => game.settings.set('sla-industries', 'askRollVisibility', false));
+            const sheet = await openRollerSheet();
             await markMessages(roller.page);
-            await statRoll(sheet).click({ modifiers: ['Shift'] });
-            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
-            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
-            created = await newMessages(roller.page);
+            await statRoll(sheet).click();
+            const dialog = rollDialog(roller.page);
+            await expect(dialog.locator('input[name="situationalModifier"]')).toBeVisible();
+            await expect(dialog.locator('select[name="messageMode"]')).toHaveCount(0);
+            await confirmRollDialog(dialog);
+            await waitForNewMessage(roller.page);
+            const created = await newMessages(roller.page);
             expect(created).toHaveLength(1);
             expect(created[0].blind).toBe(false);
             expect(created[0].whisper).toBe(0);
         });
 
-        test('turning the ask setting off removes the prompt', async () => {
-            await roller.page.evaluate(() => game.settings.set('sla-industries', 'askRollVisibility', false));
-            const sheet = await openRollerSheet();
-            await markMessages(roller.page);
-            await statRoll(sheet).click();
-            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
-            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
-        });
-
-        test('the Blind GM Roll header toggle is visible, toggles, and makes stat rolls blind', async () => {
+        test('the Blind GM Roll header toggle is visible, toggles, and preselects Blind in the stat roll dialog', async () => {
             const sheet = await openRollerSheet();
             const toggle = sheet.locator('.sla-blind-roll-toggle');
             await expect(toggle).toBeVisible();
@@ -549,9 +555,11 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             expect(await roller.page.evaluate(() => game.settings.get('sla-industries', 'blindRollToggle'))).toBe(true);
 
             await markMessages(roller.page);
-            await statRoll(sheet).click(); // no prompt while the toggle is on
-            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
-            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
+            await statRoll(sheet).click();
+            const dialog = rollDialog(roller.page);
+            await expect(dialog.locator('select[name="messageMode"]')).toHaveValue('blind');
+            await confirmRollDialog(dialog);
+            await waitForNewMessage(roller.page);
             const created = await newMessages(roller.page);
             expect(created).toHaveLength(1);
             expect(created[0].blind).toBe(true);
@@ -560,7 +568,7 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             await expect(toggle).toHaveAttribute('aria-pressed', 'false');
         });
 
-        test('with the toggle on, a hotbar skill roll is blind and never prompts', async () => {
+        test('with the toggle on, a hotbar skill roll dialog preselects Blind', async () => {
             const skillUuid = await gm.evaluate(async (actorId) => {
                 const [item] = await game.actors
                     .get(actorId)
@@ -576,18 +584,13 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             await markMessages(roller.page);
             // No click event: this is the path a hotbar macro takes.
             await roller.page.evaluate((uuid) => game.sla.rollOwnedItem(uuid), skillUuid);
-            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
-            await expect(roller.page.locator('.sla-roll-visibility-prompt')).toHaveCount(0);
+            const dialog = rollDialog(roller.page);
+            await expect(dialog.locator('select[name="messageMode"]')).toHaveValue('blind');
+            await confirmRollDialog(dialog);
+            await waitForNewMessage(roller.page);
             const created = await newMessages(roller.page);
             expect(created).toHaveLength(1);
             expect(created[0].blind).toBe(true);
-
-            // And the toggle off again: the same macro follows the chat bar (public).
-            await roller.page.evaluate(() => game.settings.set('sla-industries', 'blindRollToggle', false));
-            await markMessages(roller.page);
-            await roller.page.evaluate((uuid) => game.sla.rollOwnedItem(uuid), skillUuid);
-            await roller.page.waitForFunction(() => [...game.messages].some((m) => !window.__visBefore.has(m.id)));
-            expect((await newMessages(roller.page))[0].blind).toBe(false);
         });
 
         test('with the toggle on, roll dialogs preselect Blind and a bare roll posts blind', async () => {

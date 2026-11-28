@@ -1,6 +1,5 @@
-import { chooseStatSkillVisibility } from '../../helpers/roll-visibility.mjs';
-import { executeSkillRollFromItem } from './skill-rolls.mjs';
-import { executeStatRoll } from './stat-rolls.mjs';
+import { renderSkillRollDialog } from './skill-rolls.mjs';
+import { renderStatRollDialog } from './stat-rolls.mjs';
 import { triggerItemRoll } from './item-actions.mjs';
 
 /**
@@ -21,19 +20,14 @@ export async function handleSheetRoll(sheet, event, rollTarget) {
     }
 
     if (dataset.rollType === 'stat') {
-        const choice = await chooseStatSkillVisibility(event);
-        if (choice.cancelled) return;
-        await executeStatRoll(sheet, dataset.key, { messageMode: choice.messageMode });
+        await renderStatRollDialog(sheet, dataset.key, { altKey: event.altKey });
         return;
     }
 
     if (dataset.rollType === 'skill') {
         const itemId = element.closest('.item')?.dataset.itemId;
         const item = itemId ? sheet.actor.items.get(itemId) : null;
-        if (!item) return;
-        const choice = await chooseStatSkillVisibility(event);
-        if (choice.cancelled) return;
-        await executeSkillRollFromItem(sheet, item, { messageMode: choice.messageMode });
+        if (item) await renderSkillRollDialog(sheet, item, { altKey: event.altKey });
         return;
     }
 

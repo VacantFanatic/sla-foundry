@@ -9,7 +9,6 @@ import {
     evaluateRoll,
     getMessageMode,
     getVisibilityBadge,
-    planStatSkillRoll,
     postRollMessage,
     resolveMessageMode,
     shouldShowBlindPlaceholder
@@ -150,41 +149,6 @@ describe('applyBlindToggle', () => {
 
     test('with the toggle off nothing changes', () => {
         assert.equal(applyBlindToggle(undefined, false), undefined);
-    });
-});
-
-describe('planStatSkillRoll', () => {
-    const base = { altKey: false, shiftKey: false, askSetting: true, blindToggle: false };
-
-    test('a plain click asks', () => {
-        assert.deepEqual(planStatSkillRoll(base), { prompt: true, messageMode: undefined });
-    });
-
-    test('alt-click rolls blind without asking', () => {
-        assert.deepEqual(planStatSkillRoll({ ...base, altKey: true }), { prompt: false, messageMode: 'blind' });
-    });
-
-    test('shift-click skips the prompt and uses the default', () => {
-        assert.deepEqual(planStatSkillRoll({ ...base, shiftKey: true }), { prompt: false, messageMode: undefined });
-    });
-
-    test('alt beats shift', () => {
-        assert.deepEqual(planStatSkillRoll({ ...base, altKey: true, shiftKey: true }), {
-            prompt: false,
-            messageMode: 'blind'
-        });
-    });
-
-    test('the setting off never asks', () => {
-        assert.deepEqual(planStatSkillRoll({ ...base, askSetting: false }), { prompt: false, messageMode: undefined });
-    });
-
-    test('the blind toggle never asks and rolls blind', () => {
-        assert.deepEqual(planStatSkillRoll({ ...base, blindToggle: true }), { prompt: false, messageMode: 'blind' });
-    });
-
-    test('no event (hotbar) never asks', () => {
-        assert.deepEqual(planStatSkillRoll({ ...base, hasEvent: false }), { prompt: false, messageMode: undefined });
     });
 });
 

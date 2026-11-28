@@ -127,11 +127,11 @@ The `always` option aligns with Foundry v14.360+ measured-template visibility be
 
 These settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.
 
-### Ask for roll visibility on stat and skill rolls
+### Show roll visibility in stat and skill roll dialogs
 
 **Key:** `askRollVisibility` | **Default:** on
 
-Clicking a stat or skill roll on a sheet opens a small prompt asking whether the roll is Public, Private GM, Blind GM or Self (preselected to the chat bar's current mode). **Alt-click** rolls blind with no prompt; **Shift-click** skips the prompt and uses the default; turning this setting off removes the prompt for plain clicks. Hotbar macros never prompt. Weapon, explosive and Ebb dialogs always carry a **Roll Visibility** select.
+Clicking a stat or skill roll on a sheet opens a pre-roll dialog with a Situational Modifier and, with this setting on, a **Roll Visibility** select (Public, Private GM, Blind GM or Self), preselected to the chat bar's current mode. **Alt-click** a stat or skill roll to preselect Blind. Turning this setting off removes the select (the dialog and its modifier stay) and the roll uses the default visibility. Hotbar macros open the same dialog. Weapon, explosive and Ebb dialogs always carry a **Roll Visibility** select.
 
 ### Hide Dice So Nice dice on rolls you cannot see
 

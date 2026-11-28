@@ -1,5 +1,5 @@
-import { chooseStatSkillVisibility } from '../../helpers/roll-visibility.mjs';
 import { describeDrugDuration } from '../../documents/derived/effect-duration.mjs';
+import { renderSkillRollDialog } from './skill-rolls.mjs';
 
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
@@ -59,9 +59,7 @@ export async function triggerItemRoll(sheet, item, options = {}) {
     } else if (item.type === 'toxicant') {
         await item.rollInfectionTest();
     } else if (item.type === 'skill') {
-        const choice = await chooseStatSkillVisibility(options.event);
-        if (choice.cancelled) return;
-        await sheet._executeSkillRollFromItem(item, { messageMode: choice.messageMode });
+        await renderSkillRollDialog(sheet, item, { altKey: options.event?.altKey });
     } else {
         item.sheet?.render(true);
     }

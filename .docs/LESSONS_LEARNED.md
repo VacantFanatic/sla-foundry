@@ -9,6 +9,33 @@ entries below: concrete, evidenced by a specific file/commit, and generalized in
 rule for next time. Do this even if the session's main task was something else — this file is
 only useful if it stays current.
 
+- **A bare `<form>` inside an ApplicationV2 dialog submits natively on Enter and reloads the
+  whole Foundry page.** Issue #429: the Ebb cast dialog (`templates/dialogs/ebb-cast-dialog.hbs`)
+  is a `<form>` with one number input and no submit button, so Enter triggered the browser's
+  implicit submission, a GET to `?situationalModifier=3`. ApplicationV2 (unlike `DialogV2`) does
+  not intercept it, and it shipped in #380 unnoticed because every test clicked the confirm
+  button. `bindEnterToConfirm` (`module/helpers/dialog-keyboard.mjs`, bound in
+  `SlaSimpleContentDialog._onRender`) now maps Enter in a text/number input to confirm and
+  cancels native `submit`. The e2e tests set a `window` marker before pressing Enter and assert it
+  survives, because a reload also discards the page's state. Any new dialog form should be
+  exercised with the keyboard, not only the mouse.
+- **A new module or template isn't served to a running Foundry until `dist/` is rebuilt and
+  re-installed, and a missing file looks like a broken feature, not a stale install.** Issue
+  #422: the new `situational-roll-dialog.mjs` and `roll-modifier-dialog.hbs` returned HTTP 404
+  from the already-running Foundry (it serves the `dist/` copy installed at session start), so
+  every new e2e test failed with "dialog never appeared" — including ones that looked unrelated.
+  `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:30000/systems/sla-industries/<path>`
+  tells you immediately. Re-install with `FOUNDRY_DATA_DIR=/root/foundry-data bash
+scripts/cloud-foundry.sh prepare` (without the variable it installs into
+  `/home/ubuntu/foundry-data`, which the container doesn't mount). Also: a test that passes alone
+  but fails in a batch usually means state leaked from the previous test.
+- **An e2e assertion on "a chat message matching X exists" can pass for the wrong reason.**
+  `regression-actor-sheets.spec.js`'s "stat roll posts to chat" polled `game.messages` for any
+  `STR CHECK` card and stayed green after stat rolls gained a confirm dialog and the test never
+  confirmed it — an earlier test in the same shared world had already posted a matching card.
+  When a roll's UX changes, assert on a message count taken immediately before the click (as
+  `regression-roll-dispatch.spec.js` does) rather than on message content that earlier tests may
+  have left behind.
 - **A template `name="system.xxx"` binding that doesn't match the schema fails silently, and it
   can happen more than once.** Issue #348: `templates/actor/parts/header-card.hbs`'s LAD checkbox
   was bound to `name="system.bio.lad"` / `{{checked system.bio.lad}}`, but `SlaCharacterData`
@@ -732,10 +759,14 @@ actor.createEmbeddedDocuments('Item', [...])`: a probe creating the pair 40 time
 "number" ? "turnStart" : null`, so how an effect was created decides its behaviour. For clock-based
   durations the system treats the default as "no event" (`effectiveExpiry`), normalises it away on copy, and
   runs its own expiry pass. When a symptom depends on how a document was created, probe both creation paths.
-- **Foundry's world calendar is inconsistent with itself, so build date controls on what it displays.**
-  `timeToComponents` shows 29 February in years 7, 11, ... 2203 while `isLeapYear` and `componentsToTime`
-  assume 8, 12, ... 2204, so `timeToComponents(componentsToTime(date))` can land a day off, and a naive form
-  would offer 29 February in the wrong years. Probe a range of years against the live calendar before
+- **Foundry's world calendar was inconsistent with itself (until v14 build 370), so build date controls on
+  what it displays, and never hard-code leap years in e2e tests.** Before build 370 `timeToComponents` showed
+  29 February in years 7, 11, ... 2203 while `isLeapYear` and `componentsToTime` assumed 8, 12, ... 2204. Build
+  370 fixed that (verified live: 2200 and 2204 leap, 2203 not), which silently broke three game-clock e2e tests
+  that hard-coded 2203 as leap (issue #428). The code was fine because it reads the displayed flag; the tests
+  now look up leap/non-leap years from the live calendar. On the old calendar
+  `timeToComponents(componentsToTime(date))` could land a day off, and a naive form would offer 29 February in
+  the wrong years. Probe a range of years against the live calendar before
   trusting any date arithmetic, and verify with a round trip through the real UI. Also, month names in the
   calendar config are localization keys, and `componentsToTime` takes a zero-based day-of-year, not a month and day.
 - **A live "is it overdue" check can hide a missing persistence step in a test.** The first version of the
