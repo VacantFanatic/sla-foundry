@@ -15,7 +15,7 @@
             {{#each weapons as |item|}}
             <div class="item sla-combat-row" data-item-id="{{item._id}}">
                 <div class="sla-combat-name item-name">
-                    {{#if (eq item.system.attackType "ranged")}}<i class="fas fa-crosshairs sla-combat-weapon-icon" aria-hidden="true"></i>{{else}}<i class="fas fa-hand-fist sla-combat-weapon-icon" aria-hidden="true"></i>{{/if}}
+                    {{#if (eq item.system.attackType "ranged")}}<i class="fas fa-gun sla-combat-weapon-icon" aria-hidden="true"></i>{{else}}<i class="fas fa-hand-fist sla-combat-weapon-icon" aria-hidden="true"></i>{{/if}}
                     <a class="item-edit">{{item.name}}</a>
                 </div>
                 <div class="sla-combat-stat-dmg" title="Damage: {{item.system.damage}}">
@@ -57,7 +57,7 @@
                         {{#if item.system.equipped}}
                         <i class="fas fa-check-circle sla-combat-equipped" aria-hidden="true"></i>
                         {{else}}
-                        <i class="fas fa-circle sla-combat-unequipped" aria-hidden="true"></i>
+                        <i class="far fa-circle sla-combat-unequipped" aria-hidden="true"></i>
                         {{/if}}
                     </a>
                 </div>
@@ -104,7 +104,7 @@
                         {{#if item.system.equipped}}
                         <i class="fas fa-check-circle sla-combat-equipped" aria-hidden="true"></i>
                         {{else}}
-                        <i class="fas fa-circle sla-combat-unequipped" aria-hidden="true"></i>
+                        <i class="far fa-circle sla-combat-unequipped" aria-hidden="true"></i>
                         {{/if}}
                     </a>
                 </div>

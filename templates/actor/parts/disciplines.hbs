@@ -2,7 +2,7 @@
 
     <div class="sla-header-bar flexrow">
         <span style="flex:1">{{localize "SLA.EbbDisciplinesHeader"}}</span>
-        <a class="item-create" data-type="discipline" title="{{localize "SLA.EbbCreateDiscipline"}}"><i class="fas fa-plus"></i></a>
+        <a class="item-create" data-type="discipline" title="{{localize "SLA.EbbCreateDiscipline"}}" aria-label="{{localize "SLA.EbbCreateDiscipline"}}"><i class="fas fa-plus" aria-hidden="true"></i></a>
     </div>
 
     <div class="scroll-list sla-ebb-disciplines-scroll">
@@ -12,8 +12,8 @@
                 <span class="sla-ebb-discipline-card__name">{{discipline.name}}</span>
                 <span class="sla-ebb-discipline-card__rank" title="{{localize "SLA.DisciplineRank"}}">{{discipline.system.rank}}</span>
                 <span class="sla-ebb-discipline-card__controls item-controls">
-                    <a class="item-edit" title="{{localize "SLA.EditDiscipline"}}"><i class="fas fa-edit"></i></a>
-                    <a class="item-delete" title="{{localize "SLA.DeleteDiscipline"}}"><i class="fas fa-trash"></i></a>
+                    <a class="item-edit" title="{{localize "SLA.EditDiscipline"}}" aria-label="{{localize "SLA.EditDiscipline"}}"><i class="fas fa-edit" aria-hidden="true"></i></a>
+                    <a class="item-delete" title="{{localize "SLA.DeleteDiscipline"}}" aria-label="{{localize "SLA.DeleteDiscipline"}}"><i class="fas fa-trash" aria-hidden="true"></i></a>
                 </span>
             </div>
             {{#if discipline.formulas.length}}
@@ -21,7 +21,7 @@
                 {{#each discipline.formulas as |formula|}}
                 <li class="sla-ebb-formula-row item formula-row" data-item-id="{{formula._id}}">
                     <span class="sla-ebb-formula-row__main">
-                        <i class="fas fa-angle-right sla-ebb-formula-row__chev"></i>
+                        <i class="fas fa-angle-right sla-ebb-formula-row__chev" aria-hidden="true"></i>
                         <span class="item-name rollable" data-roll-type="item">{{formula.name}}</span>
                     </span>
                     <span class="sla-ebb-formula-row__badges">
@@ -33,10 +33,10 @@
                     </span>
                     <span class="sla-ebb-formula-row__cost">{{formula.system.cost}} {{localize "SLA.EbbFluxShort"}}</span>
                     <span class="item-controls sla-ebb-formula-row__controls">
-                        <a class="item-control item-rollable" data-roll-type="item" title="{{localize "SLA.UseFormula"}}"><i
-                                class="fas fa-bolt"></i></a>
-                        <a class="item-edit" title="{{localize "SLA.EditFormula"}}"><i class="fas fa-edit"></i></a>
-                        <a class="item-delete" title="{{localize "SLA.DeleteFormula"}}"><i class="fas fa-trash"></i></a>
+                        <a class="item-control item-rollable" data-roll-type="item" title="{{localize "SLA.UseFormula"}}" aria-label="{{localize "SLA.UseFormula"}}"><i
+                                class="fas fa-bolt" aria-hidden="true"></i></a>
+                        <a class="item-edit" title="{{localize "SLA.EditFormula"}}" aria-label="{{localize "SLA.EditFormula"}}"><i class="fas fa-edit" aria-hidden="true"></i></a>
+                        <a class="item-delete" title="{{localize "SLA.DeleteFormula"}}" aria-label="{{localize "SLA.DeleteFormula"}}"><i class="fas fa-trash" aria-hidden="true"></i></a>
                     </span>
                 </li>
                 {{/each}}

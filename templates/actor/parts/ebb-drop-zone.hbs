@@ -11,12 +11,12 @@
                     <img src="icons/svg/item-bag.svg" title="Default"/>
                 {{/if}}
                 <span class="linked-name">{{system.discipline}}</span>
-                <a class="remove-discipline" title="Remove Link"><i class="fas fa-times"></i></a>
+                <a class="remove-discipline" title="Remove Link"><i class="fas fa-times" aria-hidden="true"></i></a>
             </div>
         {{else}}
             {{!-- STATE: Empty --}}
             <div class="drop-placeholder">
-                <i class="fas fa-download"></i> Drop Discipline Item Here
+                <i class="fas fa-download" aria-hidden="true"></i> Drop Discipline Item Here
             </div>
         {{/if}}
 

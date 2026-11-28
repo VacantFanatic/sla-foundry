@@ -14,7 +14,7 @@ section only in the PR that prepares the stable release. See
 ### Changed
 
 - **Chat cards share one look and are easier to read.** Roll, damage, reload, drug and toxicant cards now use the same frame, header and button styles, driven by theme colours instead of inline styles. Muted text is brighter (it failed contrast on the black chat rows), Luck is a quiet secondary button instead of the loudest element, and each card has one clear main action. The roll total is now a real button with a chevron that opens the dice breakdown, and works with the keyboard. Chat card labels (Success Die, Skill Dice, Tactical Choice, Luck, difficulty names) are localizable. Cards already in the chat log keep their old markup.
-- **The actor sheet's tab icons are colour-coded** (Combat red, Inventory blue, Effects amber, Traits green, Ebb purple) with a visible keyboard focus ring, so the icon-only rail is easier to scan without adding labels.
+- **Actor sheet icons are clearer without adding any text.** Tab icons are colour-coded (Combat red, Inventory blue, Effects amber, Traits green, Ebb purple). Combat row actions have their own tones (Attack orange, Damage red, Reload blue or amber when empty), and Damage and Reload fade until you hover the row. Equipped is now a filled check versus a hollow circle, and the weapon-type icon no longer repeats the Attack crosshair. Condition icons are dimmed versions of their own colour at rest, with a ring when active, and the automatic Critical indicator has a dashed border so it does not look clickable. Resting greys that failed contrast were replaced, row-action hit areas grow to 24px, decorative icons are hidden from screen readers, and Ebb rows gained accessible names.
 
 ### Fixed
 

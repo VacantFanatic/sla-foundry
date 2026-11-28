@@ -24,8 +24,8 @@
                         <td style="text-align: center;">{{trait.system.type}}</td>
                         <td style="text-align: center;">{{trait.system.xpCost}}</td>
                         <td class="item-controls">
-                            <a class="item-edit"><i class="fas fa-edit"></i></a>
-                            <a class="item-delete"><i class="fas fa-trash"></i></a>
+                            <a class="item-edit"><i class="fas fa-edit" aria-hidden="true"></i></a>
+                            <a class="item-delete"><i class="fas fa-trash" aria-hidden="true"></i></a>
                         </td>
                     </tr>
                     {{/each}}
@@ -40,7 +40,7 @@
             <span style="flex:1;">INFECTIONS</span>
             {{#if editable}}
             <div class="item-controls" style="float:none;">
-                <a class="item-create" data-type="toxicant" title="Add toxicant"><i class="fas fa-plus"></i></a>
+                <a class="item-create" data-type="toxicant" title="Add toxicant"><i class="fas fa-plus" aria-hidden="true"></i></a>
             </div>
             {{/if}}
         </div>
