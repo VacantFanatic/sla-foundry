@@ -1021,3 +1021,9 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   `tests/unit/item-theme-headers.test.mjs` pins the header contract and ratchets the remaining legacy selectors (23).
 - **A visible fade must not come from opacity alone.** Faded icon buttons at 0.55 opacity dropped to 2.2-2.6:1 against the
   black loadout rows; draining the colour to `--sla-text-dim` at rest reads as receded and stays at 4.5:1.
+- **Never replace a range between two anchors in a stylesheet.** Swapping the stat-mode banner rule for a new one, I cut
+  from its start to the next selector I remembered (`.sla-wound-summary`); the 129 lines between them were the whole
+  Status & wounds layout (health row, HP bar, wound diagram, encumbrance warning). It passed format and unit tests and
+  was only found from a screenshot. Remove exactly the rule you mean (match its closing brace), read the diff for
+  deleted lines you did not intend (`git diff --stat` and a scan of `-` lines), and keep a required-selectors test
+  (`tests/unit/scss-required-rules.test.mjs`) for layout nothing else covers.

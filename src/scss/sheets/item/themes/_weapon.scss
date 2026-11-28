@@ -12,8 +12,28 @@
 }
 
 form.application.sla-industries.item .weapon-theme .sheet-header {
-    background: linear-gradient(180deg, var(--sla-tone-1a1816) 0%, var(--sla-tone-121010) 100%) !important;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--sla-tone-3a2a1c) 0%, var(--sla-tone-1c140e) 100%) !important;
     border-bottom-color: var(--sla-type-frame);
+}
+
+/* Picatinny-rail motif — a row of slots along the bottom-right edge, pure CSS */
+form.application.sla-industries.item .weapon-theme .sheet-header::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 96px;
+    height: 16px;
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(240, 160, 80, 0.55) 0,
+        rgba(240, 160, 80, 0.55) 6px,
+        transparent 6px,
+        transparent 12px
+    );
+    pointer-events: none;
 }
 
 form.application.sla-industries.item .cannon-catalogue {

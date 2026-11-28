@@ -22,6 +22,8 @@ section only in the PR that prepares the stable release. See
 
 ### Fixed
 
+- **The Status & wounds panel layout is back.** A stylesheet edit in this release cycle removed the health-row layout, the HP bar, the wound diagram and the encumbrance warning rules, so the panel stacked into one tall column with a stretched HP field, no HP bar and no body diagram. They are restored, and a test now fails if any of those layout rules disappears.
+- **Weapon sheets now have a themed header like the other item types.** The header was an almost-black gradient with no motif; it now has a warm steel tint and a rail-slot motif along the bottom edge.
 - **Item sheet headers are consistent again.** Species, Training Package and Blueprint News had a flat black header with a thinner frame, and the Ebb Formula and Ebb Discipline headers had no tint at all (their rule targeted a class the sheet never carries). Every item header now has the same height, a 4px frame and a themed gradient; only the tint and motif differ.
 - **The Blueprint News card is easier to read.** The tall colour-code side rail (which truncated the colour name and left a large empty block) is now a compact strip under the masthead with the colour code and rating side by side, the colour shown as the strip's edge and named in words. The two reference panels stack so their headings no longer wrap, and the flags and reward fields line up in the footer.
 - **Damage and reload buttons in the combat loadout visibly recede.** At rest they take the neutral dim tone and regain their colour when the row is hovered or focused. The previous opacity fade was too faint to notice; fading the colour keeps them at 4.5:1 contrast.
