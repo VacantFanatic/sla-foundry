@@ -43,7 +43,7 @@
     }
 
     .window-header {
-        background: #111;
+        background: var(--sla-gray-800);
         border-bottom: $border-width-thick solid var(--sla-dialog-accent);
         color: #fff;
         @include font-header;
@@ -79,7 +79,7 @@
     textarea:focus-visible {
         box-shadow: var(--sla-dialog-ring);
         border-color: var(--sla-dialog-accent);
-        background: #111;
+        background: var(--sla-gray-800);
         outline: none;
     }
 
@@ -343,7 +343,7 @@
     display: flex;
     align-items: center;
     cursor: pointer;
-    background: #222;
+    background: var(--sla-gray-700);
 
     &.is-disabled {
         opacity: 0.5;
@@ -585,27 +585,27 @@ label.sla-dialog-field {
         padding: 3px 6px;
         border-radius: 3px;
         font-size: 0.85em;
-        background: #4a4a58;
+        background: var(--sla-gray-500);
         color: #fff;
 
         &--add {
-            background: #0b7a45;
+            background: var(--sla-heal);
         }
 
         &--remove {
-            background: #a50;
+            background: var(--sla-gold-dim);
         }
 
         &--stat {
-            background: #2a7fd6;
+            background: var(--sla-info-mid);
         }
 
         &--skill {
-            background: #8a3fe0;
+            background: var(--sla-ebb);
         }
 
         &--discipline {
-            background: #cfaaf5;
+            background: var(--sla-ebb-text);
             color: #000;
         }
     }

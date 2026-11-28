@@ -50,12 +50,12 @@ form.application.sla-industries.item .bulletin-masthead {
     justify-content: space-between;
     padding: 8px 14px;
     border: 2px solid var(--sla-type-frame);
-    background: linear-gradient(180deg, #a8caee 0%, #5a9bd4 100%);
+    background: linear-gradient(180deg, var(--sla-info-text) 0%, var(--sla-info-mid) 100%);
     box-shadow: 1px 3px 6px rgba(0, 0, 0, 0.4);
 }
 
 form.application.sla-industries.item .bulletin-masthead__title {
-    color: #0d2438;
+    color: var(--sla-info-bg);
     font-family: var(--sla-font-header);
     font-weight: 700;
     font-size: 1.1rem;
@@ -64,7 +64,7 @@ form.application.sla-industries.item .bulletin-masthead__title {
 }
 
 form.application.sla-industries.item .bulletin-masthead__icon {
-    color: #0d2438;
+    color: var(--sla-info-bg);
     opacity: 0.7;
 }
 
@@ -106,7 +106,7 @@ form.application.sla-industries.item .bulletin-sidebar {
     gap: 10px;
     padding: 10px 8px;
     background: var(--bpn-colour-bg, var(--sla-type-frame));
-    color: var(--bpn-colour-fg, #0d1420);
+    color: var(--bpn-colour-fg, var(--sla-info-bg));
     border-radius: var(--sla-radius);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
 }

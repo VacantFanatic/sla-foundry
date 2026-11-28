@@ -117,7 +117,7 @@ form.application.sla-industries.item .sheet-body.single-view .sheet-description 
 
 .sheet-body.single-view .sheet-description .editor {
     flex: 1;
-    border: 1px solid #333;
+    border: 1px solid var(--sla-gray-600);
     border-radius: 4px;
     background: rgba(0, 0, 0, 0.2);
     min-height: 0;
@@ -130,9 +130,9 @@ form.application.sla-industries.item .sheet-body.single-view .sheet-description 
     min-height: 0;
     display: flex;
     flex-direction: column;
-    border: 1px solid #333;
+    border: 1px solid var(--sla-gray-600);
     border-radius: 4px;
-    background: #202030;
+    background: var(--sla-gray-700);
 }
 
 /* Discipline single-view: rank card + description side by side */

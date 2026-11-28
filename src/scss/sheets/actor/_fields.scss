@@ -45,13 +45,13 @@
     }
 
     &.sla-field--finance-credits input {
-        color: #39ff14 !important;
+        color: var(--sla-success) !important;
         font-weight: 700;
         text-align: right;
     }
 
     &.sla-field--finance-debt input {
-        color: #ff5555 !important;
+        color: var(--sla-danger) !important;
         text-align: right;
     }
 }
@@ -59,7 +59,7 @@
 .sla-sheet .sla-section-hint {
     margin: 0 0 6px;
     font-size: 0.75rem;
-    color: var(--sla-text-muted, #999);
+    color: var(--sla-text-muted, var(--sla-gray-300));
     font-style: italic;
 }
 
@@ -68,7 +68,7 @@
     border-collapse: collapse;
 
     thead th {
-        background: #111;
+        background: var(--sla-gray-800);
         color: var(--sla-accent);
         border-bottom: 1px solid var(--sla-border);
         padding: 4px 8px;
@@ -78,7 +78,7 @@
     }
 
     tbody tr {
-        border-bottom: 1px solid #333;
+        border-bottom: 1px solid var(--sla-gray-600);
     }
 
     .skill-group-header td {
@@ -91,7 +91,7 @@
 
     .sla-table-empty td {
         text-align: center;
-        color: #555;
+        color: var(--sla-gray-500);
         font-style: italic;
         padding: 12px;
     }
@@ -100,7 +100,7 @@
 .sla-sheet .sla-empty-state {
     padding: 20px;
     text-align: center;
-    color: #666;
+    color: var(--sla-text-dim);
     font-style: italic;
     font-size: 0.875rem;
 }

@@ -52,7 +52,7 @@ form.application.sla-industries.item h1.charname input[type='text'] {
 .sla-industries.sheet.item .sla-item-root h1.charname input[type='text']:focus,
 form.application.sla-industries.item .sla-item-root h1.charname input[type='text']:focus,
 form.application.sla-industries.item h1.charname input[type='text']:focus {
-    background: #0a0a0a !important;
+    background: var(--sla-gray-900) !important;
     border: 1px solid var(--sla-type-frame, var(--sla-border)) !important;
     border-radius: var(--sla-radius);
     box-shadow: 0 0 0 1px var(--sla-type-accent, var(--sla-accent));
@@ -79,7 +79,7 @@ form.application.sla-industries.item textarea {
 form.application.sla-industries.item input:not([type='checkbox']):not([type='hidden']):not([type='radio']):focus,
 form.application.sla-industries.item select:focus,
 form.application.sla-industries.item textarea:focus {
-    background: #0a0a0a !important;
+    background: var(--sla-gray-900) !important;
     border-color: var(--sla-type-frame, var(--sla-border)) !important;
     box-shadow: 0 0 0 1px var(--sla-type-accent, var(--sla-accent)) !important;
     outline: none;
@@ -91,7 +91,7 @@ form.application.sla-industries.item .item-catalogue select {
     color: #000;
     background: transparent !important;
     border: none !important;
-    border-bottom: 1px solid #999 !important;
+    border-bottom: 1px solid var(--sla-gray-300) !important;
     border-radius: 0;
 }
 

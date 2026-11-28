@@ -708,6 +708,13 @@ Templates carry no static inline styles (use a class in `src/scss`; only render-
 gauge width may stay inline) and every template must be included or loaded by code.
 `tests/unit/template-inline-styles.test.mjs` enforces both.
 
+### Colours
+
+Stylesheets use `var(--sla-*)` tokens from `src/scss/global/_variables.scss` (and the item-theme tokens in
+`sheets/item/_tokens.scss`); a raw hex is only allowed there, plus pure `#000` / `#fff`. Surfaces and lines use the
+neutral ramp (`--sla-gray-900` darkest to `-200`), text uses `--sla-text-*`. Pick the nearest existing token before adding
+one. `tests/unit/scss-colors.test.mjs` fails on any other hex.
+
 ### Labels in code
 
 Window titles, sheet-registration labels, tab and group labels and context-menu names are language keys

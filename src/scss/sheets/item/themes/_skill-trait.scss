@@ -20,7 +20,7 @@
 form.application.sla-industries.item .skill-theme .sheet-header {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #1a2438 0%, #101828 100%) !important;
+    background: linear-gradient(180deg, var(--sla-info-bg) 0%, var(--sla-info-bg) 100%) !important;
     border-bottom-color: var(--sla-type-frame);
 }
 
@@ -46,7 +46,7 @@ form.application.sla-industries.item .skill-theme .sheet-header::after {
 form.application.sla-industries.item .trait-theme .sheet-header {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #2a2418 0%, #1a1810 100%) !important;
+    background: linear-gradient(180deg, var(--sla-ember-bg) 0%, var(--sla-ember-bg) 100%) !important;
     border-bottom-color: var(--sla-type-frame);
 }
 
@@ -77,7 +77,7 @@ form.application.sla-industries.item .field-manual {
             rgba(134, 180, 255, 0.06) 23px,
             rgba(134, 180, 255, 0.06) 24px
         ),
-        linear-gradient(180deg, #101828 0%, #0c1220 100%);
+        linear-gradient(180deg, var(--sla-info-bg) 0%, var(--sla-info-bg) 100%);
     border: 1px solid rgba(134, 180, 255, 0.2);
     border-radius: var(--sla-radius);
 }
@@ -89,8 +89,8 @@ form.application.sla-industries.item .field-manual__stamp {
     font-size: 0.8rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #e8f0ff;
-    background: linear-gradient(180deg, #5a88c8 0%, #4a78c0 100%);
+    color: var(--sla-text-bright);
+    background: linear-gradient(180deg, var(--sla-info-mid) 0%, var(--sla-info-mid) 100%);
     border: 2px solid var(--sla-type-frame);
     padding: 4px 12px;
     transform: rotate(-1deg);
@@ -110,7 +110,7 @@ form.application.sla-industries.item .personnel-annotation {
     padding: 12px;
     background:
         linear-gradient(135deg, rgba(212, 184, 120, 0.06) 0%, transparent 50%),
-        linear-gradient(180deg, #1a1810 0%, #121008 100%);
+        linear-gradient(180deg, var(--sla-ember-bg) 0%, var(--sla-gray-900) 100%);
     border: 1px solid rgba(212, 184, 120, 0.25);
     border-radius: var(--sla-radius);
     box-shadow: inset 40px 0 0 rgba(212, 184, 120, 0.04);
@@ -123,8 +123,8 @@ form.application.sla-industries.item .personnel-annotation__stamp {
     font-size: 0.78rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #2a2010;
-    background: linear-gradient(180deg, #e8dcc0 0%, #d4b878 100%);
+    color: var(--sla-ember-bg);
+    background: linear-gradient(180deg, var(--sla-parchment) 0%, var(--sla-parchment) 100%);
     border: 2px solid var(--sla-type-frame);
     padding: 4px 10px;
     transform: rotate(-2deg);

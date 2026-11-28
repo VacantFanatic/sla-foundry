@@ -211,7 +211,7 @@
 
     .sla-chat-die {
         padding: 1px var(--sla-space-1);
-        background: #111;
+        background: var(--sla-gray-800);
         border: $border-width solid var(--sla-border);
         border-radius: $border-radius-sm;
         color: var(--sla-text-muted);
@@ -253,7 +253,7 @@
 
     .sla-chat-tooltip__die {
         padding: 1px var(--sla-space-1);
-        background: #111;
+        background: var(--sla-gray-800);
         border: $border-width solid var(--sla-border);
         border-radius: $border-radius-sm;
 
@@ -322,7 +322,7 @@
         margin: 0;
         border: $border-width solid var(--sla-border);
         border-radius: var(--sla-radius);
-        background: #1c1c26;
+        background: var(--sla-gray-700);
         color: var(--sla-text-light);
         font-family: inherit;
         font-size: 13px;
@@ -335,7 +335,7 @@
             color $transition-fast;
 
         &:hover:not(:disabled) {
-            background: #2a2a38;
+            background: var(--sla-gray-600);
             border-color: var(--sla-text-dim);
         }
 
@@ -355,18 +355,18 @@
             color: #000;
 
             &:hover:not(:disabled) {
-                background: #e67326;
-                border-color: #e67326;
+                background: var(--sla-ember);
+                border-color: var(--sla-ember);
             }
         }
 
         &--danger {
             background: var(--sla-danger-bg);
             border-color: var(--sla-danger);
-            color: #ffd0d0;
+            color: var(--sla-danger-text);
 
             &:hover:not(:disabled) {
-                background: #4a0a0a;
+                background: var(--sla-danger-bg-strong);
                 border-color: var(--sla-danger);
             }
         }
@@ -377,8 +377,8 @@
             color: #000;
 
             &:hover:not(:disabled) {
-                background: #ff7070;
-                border-color: #ff7070;
+                background: var(--sla-danger-text);
+                border-color: var(--sla-danger-text);
             }
         }
 
@@ -388,7 +388,7 @@
             color: var(--sla-heal-text);
 
             &:hover:not(:disabled) {
-                background: #245c43;
+                background: var(--sla-heal-bg);
                 border-color: var(--sla-heal);
             }
         }
@@ -407,10 +407,10 @@
         &--info {
             background: var(--sla-info-bg);
             border-color: var(--sla-info);
-            color: #bfe0ff;
+            color: var(--sla-info-text);
 
             &:hover:not(:disabled) {
-                background: #00314f;
+                background: var(--sla-info-bg);
                 border-color: var(--sla-info);
             }
         }
@@ -421,7 +421,7 @@
             color: var(--sla-ebb-text);
 
             &:hover:not(:disabled) {
-                background: #3d2766;
+                background: var(--sla-ebb-bg);
                 border-color: var(--sla-ebb);
             }
         }
@@ -448,7 +448,7 @@
             padding: 2px var(--sla-space-2);
             font-size: 12px;
             text-transform: uppercase;
-            background: #111;
+            background: var(--sla-gray-800);
             color: var(--sla-text-muted);
         }
     }
@@ -525,9 +525,9 @@ $_sla-chat-dark-row-selectors: (
         .dice-roll {
             .dice-formula,
             .dice-total {
-                background: #1a1a1a !important;
+                background: var(--sla-gray-800) !important;
                 color: var(--sla-text-light) !important;
-                border-color: #444 !important;
+                border-color: var(--sla-border) !important;
             }
         }
     }
@@ -546,12 +546,12 @@ $_sla-chat-dark-row-selectors: (
 .chat-log .chat-message .sla-chat-card .drug-content,
 .chat-popout .chat-log .chat-message .sla-chat-card p,
 .chat-popout .chat-log .chat-message .sla-chat-card .drug-content {
-    color: #d8d8d8;
+    color: var(--sla-text-light);
 }
 
 .chat-log .chat-message .sla-chat-card .drug-content strong,
 .chat-popout .chat-log .chat-message .sla-chat-card .drug-content strong {
-    color: #f0f0f0;
+    color: var(--sla-text-bright);
 }
 
 // ---- Per-card content (frame comes from .sla-chat-card + modifier) -------------------------
@@ -564,10 +564,10 @@ $_sla-chat-dark-row-selectors: (
         @include font-header;
         margin: calc(var(--sla-space-2) * -1) calc(var(--sla-space-2) * -1) var(--sla-space-2);
         padding: var(--sla-space-2) 10px;
-        background: #2a1418;
+        background: var(--sla-ember-bg);
         border-bottom: $border-width solid var(--sla-border);
         border-radius: 3px 3px 0 0;
-        color: #ffb3c1;
+        color: var(--sla-danger-text);
         font-size: 1.05em;
     }
 
@@ -662,15 +662,15 @@ $_sla-chat-dark-row-selectors: (
 
     .undo-damage-btn {
         padding: 3px 10px;
-        background: #1a0e0e;
-        border: $border-width solid #833;
+        background: var(--sla-ember-bg);
+        border: $border-width solid var(--sla-danger-deep);
         border-radius: $border-radius;
-        color: #f88;
+        color: var(--sla-danger-text);
         font-size: 0.85em;
         cursor: pointer;
 
         &:hover:not(:disabled) {
-            background: #2a1414;
+            background: var(--sla-ember-bg);
             border-color: var(--sla-danger);
         }
 
@@ -788,14 +788,14 @@ $_sla-chat-dark-row-selectors: (
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #000;
-    background: var(--sla-accent, #d05e1a);
+    background: var(--sla-accent, var(--sla-accent));
 
     &--gm {
-        background: #7fb3ff;
+        background: var(--sla-info-text);
     }
 
     &--self {
-        background: #aaa;
+        background: var(--sla-gray-200);
     }
 }
 
@@ -804,5 +804,5 @@ $_sla-chat-dark-row-selectors: (
     padding: 0.5rem;
     font-style: italic;
     text-align: center;
-    color: #aaa;
+    color: var(--sla-text-muted);
 }

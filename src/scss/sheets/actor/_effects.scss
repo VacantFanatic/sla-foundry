@@ -27,7 +27,7 @@
     border: 1px solid var(--sla-border);
     border-radius: var(--sla-radius);
     background: transparent;
-    color: var(--sla-text-muted, #888);
+    color: var(--sla-text-muted, var(--sla-gray-300));
     cursor: pointer;
     line-height: 1;
     font-size: 0.65rem;
@@ -110,7 +110,7 @@
             margin: 0;
             padding: 4px;
             cursor: pointer;
-            color: var(--sla-text-muted, #aaa);
+            color: var(--sla-text-muted, var(--sla-gray-200));
             line-height: 1;
 
             &:hover {
@@ -128,7 +128,7 @@
 .sla-sheet .sla-effects-empty {
     padding: 16px;
     text-align: center;
-    color: var(--sla-text-muted, #666);
+    color: var(--sla-text-muted, var(--sla-gray-400));
     font-style: italic;
     font-size: 0.8125rem;
 }
@@ -137,5 +137,5 @@
     margin: 0;
     padding: 0 8px 4px;
     font-size: 0.8125rem;
-    color: var(--sla-text-muted, #999);
+    color: var(--sla-text-muted, var(--sla-gray-300));
 }

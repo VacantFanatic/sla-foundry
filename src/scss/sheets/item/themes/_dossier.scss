@@ -104,9 +104,9 @@ form.application.sla-industries.item .dossier-stamp--confidential {
 }
 
 form.application.sla-industries.item .dossier-stamp--training {
-    color: #1a3018;
+    color: var(--sla-heal-bg);
     border: 3px solid var(--sla-type-frame);
-    background: linear-gradient(180deg, #a8e0a8 0%, #6fc46f 100%);
+    background: linear-gradient(180deg, var(--sla-heal-text) 0%, var(--sla-heal-text) 100%);
     box-shadow: 1px 3px 6px rgba(0, 0, 0, 0.4);
 }
 
@@ -195,11 +195,11 @@ form.application.sla-industries.item .dossier-grants .delete-grant {
     font: inherit;
     line-height: 1;
     cursor: pointer;
-    color: #f44;
+    color: var(--sla-danger);
 }
 
 form.application.sla-industries.item .dossier-grants .delete-grant:hover {
-    color: #f88;
+    color: var(--sla-danger-text);
 }
 
 form.application.sla-industries.item .empty-dossier-text,
@@ -207,7 +207,7 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
     width: 100%;
     text-align: center;
     font-style: italic;
-    color: #888;
+    color: var(--sla-text-dim);
     font-size: 0.9em;
 }
 
@@ -245,7 +245,7 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
 
 .paper-row label {
     font-weight: bold;
-    color: #ccc;
+    color: var(--sla-text-soft);
 }
 
 .stat-limits-grid {
@@ -291,9 +291,9 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
     font: inherit;
     line-height: 1;
     cursor: pointer;
-    color: #f00;
+    color: var(--sla-critical);
 }
 
 .granted-skill-chip .delete-grant:hover {
-    color: #f88;
+    color: var(--sla-danger-text);
 }

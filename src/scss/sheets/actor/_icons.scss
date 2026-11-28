@@ -6,7 +6,7 @@
  *  - every icon keeps a distinct glyph, an aria-label and a tooltip, and state changes
  *    (equipped, active condition, read-only) also change glyph or border, not just hue;
  *  - resting icons use --sla-text-muted / --sla-text-dim (>= 3:1 on the dark panels) instead of
- *    the old #444/#555 greys (~2.2:1);
+ *    the old var(--sla-border)/var(--sla-gray-500) greys (~2.2:1);
  *  - secondary actions are quieter until the row is hovered or focused.
  * Loaded after _density so these rules win over the older per-widget colours.
  */

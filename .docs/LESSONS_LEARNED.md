@@ -997,3 +997,9 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   localized them with `loc !== key ? loc : t.label`, so it looked translated while the config still held English, and the
   NPC sheet's list was a copy. Put the key in the config and let the lookup be the only path. A scan test for
   `title:` / `label:` literals found the tab labels and a context-menu entry that a text search for dialog titles missed.
+
+- **A bulk find-and-replace over stylesheets must skip comments and definitions.** The first colour pass rewrote hex
+  values inside `//` comments (a contrast note became `var(--sla-gray-800) on var(--sla-bg-panel)`) and a count of "hex
+  colours" included issue references like `#243`. Make the script skip comment and token-definition lines, and read the
+  diff for non-code lines before committing. Mapping by value alone is also wrong for greys: the same `#888` is a text
+  colour in `color:` and a line colour elsewhere, so the mapping looked at the property.

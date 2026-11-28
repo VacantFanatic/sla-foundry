@@ -20,7 +20,7 @@
 
     // Supporting text. Both meet WCAG AA against the near-black chat rows and --sla-bg-dark.
     --sla-text-muted: #a8a8b8;
-    --sla-text-dim: #8e8e9e;
+    --sla-text-dim: #9494a4;
     --sla-warning: #d9a441;
     // Borders of interactive controls (inputs, outline buttons) need 3:1 against the dark panels; --sla-border is decorative.
     --sla-border-strong: #6b6b80;
@@ -42,6 +42,45 @@
     --sla-ebb: #8a2be2;
     --sla-ebb-bg: #2d1b4e;
     --sla-ebb-text: #c4b5fd;
+
+    // Caution (amber, brighter than --sla-warning) and soft body text
+    --sla-caution: #ffaa00;
+    --sla-text-soft: #cccccc;
+
+    // Neutral ramp for surfaces and lines (darkest to lightest). Text uses the --sla-text-* tokens instead.
+    --sla-gray-900: #0a0a0a;
+    --sla-gray-800: #161616;
+    --sla-gray-700: #222222;
+    --sla-gray-600: #333333;
+    --sla-gray-500: #555555;
+    --sla-gray-400: #666666;
+    --sla-gray-300: #888888;
+    --sla-gray-200: #aaaaaa;
+
+    // Status and condition colours
+    --sla-critical: #ff0000;
+    --sla-cond-stunned: #ffff00;
+    --sla-cond-immobile: #00ccff;
+    --sla-danger-bg-strong: #4a0a0a;
+    --sla-danger-text: #ff8888;
+    --sla-danger-deep: #8b0000;
+
+    // Ebb tints
+    --sla-ebb-pale: #e9d5ff;
+    --sla-ebb-bright: #a78bfa;
+    --sla-ebb-void: #1a002a;
+
+    // Info (blue) tints
+    --sla-info-text: #93c5fd;
+    --sla-info-mid: #5a88c8;
+
+    // Warm accents used by item themes and the sheet chrome
+    --sla-parchment: #e8dcc8;
+    --sla-gold: #ffd700;
+    --sla-gold-dim: #b8860b;
+    --sla-ember: #e67326;
+    --sla-ember-bg: #2a1810;
+    --sla-text-bright: #f0f0f0;
 
     // Card scale
     --sla-space-1: 4px;

@@ -22,7 +22,7 @@
 
 .item .sheet-header,
 form.application.sla-industries.item .sheet-header {
-    background: #222 !important;
+    background: var(--sla-gray-700) !important;
     color: #fff !important;
     border-bottom: 4px solid var(--sla-type-frame, var(--sla-accent));
     padding: 10px;

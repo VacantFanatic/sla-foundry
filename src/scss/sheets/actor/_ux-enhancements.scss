@@ -10,21 +10,21 @@
     text-align: center;
 
     &.sla-stat-buffed {
-        color: #39ff14;
+        color: var(--sla-success);
     }
 
     &.sla-stat-debuffed {
-        color: #ff5555;
+        color: var(--sla-danger);
     }
 
     &.sla-stat-neutral {
-        color: #eee;
+        color: var(--sla-text-light);
     }
 }
 
 .sla-sheet .sla-stat-play-base-label {
     font-size: 0.85em;
-    color: #888;
+    color: var(--sla-text-dim);
 }
 
 .sla-sheet .stat-box.sla-stat-box-mode-play .sla-stat-play-hit {
@@ -48,16 +48,16 @@
     border-radius: var(--sla-radius);
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid var(--sla-border);
-    color: var(--sla-text-muted, #aaa);
+    color: var(--sla-text-muted, var(--sla-gray-200));
 
     &.is-play {
         border-color: rgba(57, 255, 20, 0.35);
-        color: #9fdf9f;
+        color: var(--sla-heal-text);
     }
 
     &.is-edit {
         border-color: rgba(208, 94, 26, 0.45);
-        color: #e0b090;
+        color: var(--sla-parchment);
     }
 }
 
@@ -78,7 +78,7 @@
     border-right: 1px solid var(--sla-border);
 
     &.is-critical-hp .compact-row label {
-        color: #ff8888;
+        color: var(--sla-danger-text);
     }
 }
 
@@ -100,8 +100,8 @@
 .sla-sheet .sla-hp-bar__track {
     height: 8px;
     border-radius: 4px;
-    background: #111;
-    border: 1px solid #333;
+    background: var(--sla-gray-800);
+    border: 1px solid var(--sla-gray-600);
     overflow: hidden;
 }
 
@@ -110,15 +110,15 @@
     transition: width 0.2s ease;
 
     &.is-healthy {
-        background: linear-gradient(90deg, #2a8f2a, #39ff14);
+        background: linear-gradient(90deg, var(--sla-heal), var(--sla-success));
     }
 
     &.is-warning {
-        background: linear-gradient(90deg, #b8860b, #ffd700);
+        background: linear-gradient(90deg, var(--sla-gold-dim), var(--sla-gold));
     }
 
     &.is-critical {
-        background: linear-gradient(90deg, #8b0000, #ff5555);
+        background: linear-gradient(90deg, var(--sla-danger-deep), var(--sla-danger));
     }
 
     &.is-empty {
@@ -128,13 +128,13 @@
 
 /* Encumbrance warning */
 .sla-sheet .sla-encumbrance-warning .sla-input-mini {
-    color: #ffd700 !important;
-    border-color: #b8860b !important;
+    color: var(--sla-gold) !important;
+    border-color: var(--sla-gold-dim) !important;
 }
 
 .sla-sheet .sla-encumbrance-over .sla-input-mini {
-    color: #ff5555 !important;
-    border-color: #8b0000 !important;
+    color: var(--sla-danger) !important;
+    border-color: var(--sla-danger-deep) !important;
 }
 
 /* Wounds + conditions row */
@@ -161,7 +161,7 @@
 
 .sla-sheet .sla-wound-diagram__slot {
     fill: rgba(255, 255, 255, 0.04);
-    stroke: #555;
+    stroke: var(--sla-gray-500);
     stroke-width: 1.5;
     cursor: pointer;
     transition:
@@ -170,7 +170,7 @@
 
     &:hover {
         fill: rgba(255, 255, 255, 0.1);
-        stroke: #999;
+        stroke: var(--sla-gray-300);
     }
 
     &:focus-visible {
@@ -180,12 +180,12 @@
 
     &.is-wounded {
         fill: rgba(255, 85, 85, 0.28);
-        stroke: #ff5555;
+        stroke: var(--sla-danger);
         stroke-width: 1.5;
 
         &:hover {
             fill: rgba(255, 85, 85, 0.45);
-            stroke: #ff8888;
+            stroke: var(--sla-danger-text);
         }
     }
 }
@@ -226,9 +226,9 @@
 .sla-sheet .sla-combat-empty {
     padding: 16px;
     text-align: center;
-    color: #666;
+    color: var(--sla-text-dim);
     font-style: italic;
-    border: 2px dashed #444;
+    border: 2px dashed var(--sla-border);
     border-radius: var(--sla-radius);
     margin: 8px;
 }
@@ -247,7 +247,7 @@
     text-transform: uppercase;
     border-radius: 3px;
     background: rgba(57, 255, 20, 0.15);
-    color: #39ff14;
+    color: var(--sla-success);
     border: 1px solid rgba(57, 255, 20, 0.35);
 }
 
@@ -347,8 +347,8 @@
     gap: 4px;
     min-height: 28px;
     padding: 2px 8px;
-    border: 1px solid #555;
-    background: #222;
+    border: 1px solid var(--sla-gray-500);
+    background: var(--sla-gray-700);
     border-radius: var(--sla-radius);
     color: var(--sla-accent);
     cursor: pointer;
@@ -372,17 +372,17 @@
 
     .sla-table thead th {
         background: rgba(0, 0, 0, 0.05);
-        color: #800000;
+        color: var(--sla-danger-deep);
     }
 
     .skill-group-header td {
-        color: #800000;
+        color: var(--sla-danger-deep);
         background: rgba(0, 0, 0, 0.05);
-        border-color: #800000;
+        border-color: var(--sla-danger-deep);
     }
 
     .item-name {
-        color: #111 !important;
+        color: var(--sla-gray-800) !important;
     }
 }
 
@@ -432,7 +432,7 @@
     margin-top: 1px;
     font-size: 0.75rem;
     line-height: 1.2;
-    color: var(--sla-text-muted, #aaa);
+    color: var(--sla-text-muted, var(--sla-gray-200));
 }
 
 .sla-sheet .sla-effect-row .is-expired .sla-effect-name {
@@ -442,28 +442,28 @@
 .sla-sheet .sla-effect-expired-badge {
     margin-left: 6px;
     padding: 1px 6px;
-    border: 1px solid var(--sla-warning, #d9a441);
+    border: 1px solid var(--sla-warning, var(--sla-warning));
     border-radius: var(--sla-radius);
     font-size: 0.6875rem;
     font-weight: 400;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--sla-warning, #d9a441);
+    color: var(--sla-warning, var(--sla-warning));
     opacity: 1;
 }
 
 .sla-sheet .sla-effect-expired-icon {
-    color: var(--sla-warning, #d9a441);
+    color: var(--sla-warning, var(--sla-warning));
 }
 
 .sla-sheet .sla-effect-on {
-    color: #39ff14;
+    color: var(--sla-success);
 }
 
 .sla-sheet .sla-effect-source {
     text-align: right;
     font-size: 0.8em;
-    color: #aaa;
+    color: var(--sla-text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
 }
@@ -478,8 +478,8 @@
 }
 
 .sla-sheet .sla-armor-pv {
-    color: #39ff14 !important;
-    border-color: #39ff14 !important;
+    color: var(--sla-success) !important;
+    border-color: var(--sla-success) !important;
 }
 
 .sla-sheet .element-invisible {

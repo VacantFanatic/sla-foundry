@@ -14,7 +14,7 @@
     flex-direction: row;
     margin-bottom: 10px;
     border: 2px solid var(--sla-border);
-    background: #111;
+    background: var(--sla-gray-800);
 }
 
 .header-grid {
@@ -31,11 +31,11 @@
     background: var(--sla-bg-panel);
     border-right: 2px solid var(--sla-border);
     padding: 8px;
-    color: #e0e0e0;
+    color: var(--sla-text-light);
 }
 
 .header-section-title {
-    background: #111;
+    background: var(--sla-gray-800);
     color: var(--sla-accent);
     font-family: var(--sla-font-header);
     font-weight: 700;
@@ -64,7 +64,7 @@
         flex: 0 0 70px;
         font-weight: 700;
         font-family: var(--sla-font-header);
-        color: #ccc;
+        color: var(--sla-text-soft);
         font-size: 13px;
         text-transform: uppercase;
     }
@@ -88,7 +88,7 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    color: #e0e0e0;
+    color: var(--sla-text-light);
     font-family: var(--sla-font-header);
     font-weight: 700;
 }
@@ -108,7 +108,7 @@
 }
 
 .sla-sheet .header-left h1.charname input[type='text']:focus {
-    background: #0a0a0a !important;
+    background: var(--sla-gray-900) !important;
     border: 1px solid var(--sla-border) !important;
     border-radius: var(--sla-radius);
     box-shadow: 0 0 0 1px var(--sla-accent);
@@ -184,12 +184,12 @@
     flex: 1;
     background: var(--sla-bg-panel);
     padding: 0;
-    color: #e0e0e0;
+    color: var(--sla-text-light);
     display: flex;
     flex-direction: column;
 
     .finance-header {
-        color: #ccc;
+        color: var(--sla-text-soft);
         font-weight: 700;
         font-family: var(--sla-font-header);
         font-size: 11px;
@@ -230,7 +230,7 @@
         width: 24px;
         height: 24px;
         object-fit: cover;
-        border: 1px solid #555;
+        border: 1px solid var(--sla-gray-500);
         background: #000;
         margin: 0;
     }
@@ -243,16 +243,16 @@
 }
 
 .chip-delete {
-    color: #d00;
+    color: var(--sla-critical);
     cursor: pointer;
     padding: 0 5px;
 }
 
 .chip-placeholder {
     flex: 1;
-    background: #111;
-    color: #888;
-    border: 1px dashed #555;
+    background: var(--sla-gray-800);
+    color: var(--sla-text-dim);
+    border: 1px dashed var(--sla-gray-500);
     text-align: center;
     font-style: italic;
     height: 30px;
@@ -308,7 +308,7 @@
     height: 1.25rem;
     min-height: 1.25rem;
     /* Visible against black window chrome (core default track was effectively invisible) */
-    background: #3a3a48;
+    background: var(--sla-border);
     border: 1px solid var(--sla-border);
     border-radius: 999px;
     overflow: hidden;
@@ -334,11 +334,11 @@
 }
 
 .window-app .window-header .sla-header-stat-switch.is-edit .sla-header-stat-switch-label--left {
-    color: #0a0a0a;
+    color: var(--sla-gray-900);
 }
 
 .window-app .window-header .sla-header-stat-switch.is-play .sla-header-stat-switch-label--right {
-    color: #0a0a0a;
+    color: var(--sla-gray-900);
 }
 
 .window-app .window-header .sla-header-stat-switch-thumb {
@@ -396,7 +396,7 @@
 
 .sla-sheet .sla-stat-effective-hint {
     font-size: 0.75em;
-    color: #39ff14;
+    color: var(--sla-success);
     white-space: nowrap;
 }
 
@@ -414,7 +414,7 @@
 
 .sla-sheet .sla-stat-play-base-label {
     font-size: 0.7em;
-    color: #666;
+    color: var(--sla-text-dim);
     white-space: nowrap;
 }
 
@@ -459,7 +459,7 @@
 .rating-label {
     font-weight: 700;
     font-family: var(--sla-font-header);
-    color: #bbb;
+    color: var(--sla-text-soft);
     font-size: 0.8em;
 }
 
@@ -486,7 +486,7 @@
     label {
         flex: 0 0 50px;
         background: var(--sla-bg-panel) !important;
-        color: #e0e0e0;
+        color: var(--sla-text-light);
         font-weight: 700;
         font-family: var(--sla-font-header);
         font-size: 0.8em;
@@ -510,7 +510,7 @@
 
     .rollable,
     .stat-row .rollable {
-        color: #777;
+        color: var(--sla-text-dim);
         cursor: pointer;
 
         &:hover {
@@ -535,7 +535,7 @@
 
     label {
         display: block;
-        color: #bbb;
+        color: var(--sla-text-soft);
         font-size: 0.7em;
         font-family: var(--sla-font-header);
         font-weight: 700;
@@ -558,7 +558,7 @@
         box-shadow: 0 0 5px var(--sla-accent-faint);
 
         &:hover {
-            background: #ff5722 !important;
+            background: var(--sla-ember) !important;
             box-shadow: 0 0 15px var(--sla-accent);
         }
 
@@ -667,12 +667,12 @@
 
 .sla-header-bar-small {
     background-color: rgba(208, 94, 26, 0.2);
-    color: #ddd;
+    color: var(--sla-text-light);
     font-family: var(--sla-font-header);
     padding: 2px 5px;
     font-weight: 700;
     font-size: 0.8em;
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--sla-gray-600);
     text-transform: uppercase;
     letter-spacing: 1px;
 }
@@ -689,12 +689,12 @@
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-group-header {
-    background: #111;
-    color: #d05e1a;
+    background: var(--sla-gray-800);
+    color: var(--sla-accent);
     font-size: 0.85em;
     padding: 2px 8px;
     font-weight: bold;
-    border-bottom: 1px solid #444;
+    border-bottom: 1px solid var(--sla-border);
     letter-spacing: 1px;
 }
 
@@ -709,16 +709,16 @@
     align-items: center;
     column-gap: 10px;
     padding: 4px 8px;
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--sla-gray-600);
 }
 
 .sla-sheet .sla-combat-loadout .combat-list .sla-combat-colhead {
-    background: #161616;
+    background: var(--sla-gray-800);
     font-size: 0.7em;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #888;
+    color: var(--sla-text-dim);
     padding-top: 3px;
     padding-bottom: 3px;
 }
@@ -741,7 +741,7 @@
 
 .sla-sheet .sla-combat-loadout .sla-combat-name {
     font-weight: bold;
-    color: #e0e0e0;
+    color: var(--sla-text-light);
     min-width: 0;
 
     a.item-edit {
@@ -764,12 +764,12 @@
     gap: 8px;
     min-height: 22px;
     font-size: 0.9em;
-    color: #888;
+    color: var(--sla-text-dim);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-ammo.is-empty,
 .sla-sheet .sla-combat-loadout .sla-combat-qty.is-empty {
-    color: #ff5555;
+    color: var(--sla-danger);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-resistance {
@@ -781,7 +781,7 @@
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-resistance-icon {
-    color: #8a2be2;
+    color: var(--sla-ebb);
     font-size: 0.8em;
 }
 
@@ -789,13 +789,13 @@
     width: 30px;
     height: 20px;
     text-align: center;
-    background: #222;
-    border: 1px solid #555;
+    background: var(--sla-gray-700);
+    border: 1px solid var(--sla-gray-500);
     color: #fff;
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-resistance-max {
-    color: #aaa;
+    color: var(--sla-text-muted);
     white-space: nowrap;
 }
 
@@ -815,7 +815,7 @@
     width: 22px;
     text-align: center;
     cursor: pointer;
-    color: #aaa;
+    color: var(--sla-text-muted);
 
     &:hover {
         color: #fff;
@@ -823,27 +823,27 @@
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-action .fa-crosshairs {
-    color: #d05e1a;
+    color: var(--sla-accent);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-action .fa-droplet {
-    color: #ff4444;
+    color: var(--sla-danger);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-reload-empty {
-    color: #d05e1a;
+    color: var(--sla-accent);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-reload-ready {
-    color: #aaa;
+    color: var(--sla-text-muted);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-equipped {
-    color: #39ff14;
+    color: var(--sla-success);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-unequipped {
-    color: #444;
+    color: var(--sla-text-dim);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-action-spacer {
@@ -859,16 +859,16 @@
     display: flex;
     border-bottom: 2px solid var(--sla-accent);
     margin-bottom: 5px;
-    background: #1a1a25;
+    background: var(--sla-bg-dark);
     flex: 0 0 auto;
 
     .item {
         padding: 5px 15px;
-        color: #bbb;
+        color: var(--sla-text-soft);
         font-family: var(--sla-font-header);
         font-weight: 700;
         text-transform: uppercase;
-        border-right: 1px solid #333;
+        border-right: 1px solid var(--sla-gray-600);
         cursor: pointer;
 
         &:hover {
@@ -895,7 +895,7 @@
     padding: 6px 4px;
     margin: 0;
     margin-bottom: 0;
-    background: #111;
+    background: var(--sla-gray-800);
     border: 1px solid var(--sla-border);
     border-top: 2px solid var(--sla-accent);
     border-radius: var(--sla-radius);
@@ -927,7 +927,7 @@
     transform: translateY(-50%);
     margin-right: 8px;
     padding: 2px 8px;
-    background: #1a1a25;
+    background: var(--sla-bg-dark);
     border: 1px solid var(--sla-border);
     color: var(--sla-text-light);
     font-family: var(--sla-font-mono);
@@ -950,7 +950,7 @@
 /* PROSEMIRROR EDITOR STYLING */
 .sla-editor-container .editor {
     background: #000;
-    color: #e0e0e0;
+    color: var(--sla-text-light);
     height: 100%;
     min-height: 200px;
 }
@@ -965,7 +965,7 @@
     min-width: 0;
     width: 100%;
     background: #000;
-    color: #e0e0e0;
+    color: var(--sla-text-light);
 }
 
 /* Core / sheet flex rules can force editor toggles to full width (#12197); keep control compact */
@@ -978,7 +978,7 @@
 
 /* Toggle Button (The magic wand/edit button) */
 .editor-edit {
-    background: #222 !important;
+    background: var(--sla-gray-700) !important;
     color: var(--sla-accent) !important;
     border: 1px solid var(--sla-accent) !important;
     box-shadow: 0 0 5px #000;
@@ -997,8 +997,8 @@
 */
 .sla-sheet .prosemirror-menu,
 .prosemirror-menu {
-    background: #1a1a1a !important;
-    border-bottom: 1px solid #333 !important;
+    background: var(--sla-gray-800) !important;
+    border-bottom: 1px solid var(--sla-gray-600) !important;
     padding: 2px !important;
     border-radius: 4px 4px 0 0;
 }
@@ -1007,7 +1007,7 @@
 .sla-sheet .prosemirror-menu button,
 .prosemirror-menu button {
     background-color: transparent !important;
-    color: #e0e0e0 !important;
+    color: var(--sla-text-light) !important;
     border: 1px solid transparent !important;
     cursor: pointer !important;
     width: 24px !important;
@@ -1026,8 +1026,8 @@
 .prosemirror-menu button svg,
 .sla-sheet .prosemirror-menu button svg path,
 .prosemirror-menu button svg path {
-    color: #e0e0e0 !important;
-    fill: #e0e0e0 !important;
+    color: var(--sla-text-light) !important;
+    fill: var(--sla-text-light) !important;
     stroke: none !important;
     filter: none !important;
     opacity: 1 !important;
@@ -1038,8 +1038,8 @@
 /* HOVER STATE */
 .sla-sheet .prosemirror-menu button:hover,
 .prosemirror-menu button:hover {
-    background-color: #333 !important;
-    border-color: #555 !important;
+    background-color: var(--sla-gray-600) !important;
+    border-color: var(--sla-gray-500) !important;
     color: #fff !important;
 }
 
@@ -1080,8 +1080,8 @@
 .editor button,
 .editor .prosemirror-menu > *,
 .prosemirror-menu [data-action] {
-    color: #e0e0e0 !important;
-    fill: #e0e0e0 !important;
+    color: var(--sla-text-light) !important;
+    fill: var(--sla-text-light) !important;
     text-shadow: none !important;
     opacity: 1 !important;
     visibility: visible !important;
@@ -1092,19 +1092,19 @@
 .editor button svg path,
 .prosemirror-menu [data-action] i,
 .prosemirror-menu [data-action] svg path {
-    color: #e0e0e0 !important;
-    fill: #e0e0e0 !important;
+    color: var(--sla-text-light) !important;
+    fill: var(--sla-text-light) !important;
     filter: none !important;
 }
 
 /* Catch Dropdowns if used */
 .prosemirror-menu .pm-dropdown {
-    background: #1a1a1a !important;
-    color: #e0e0e0 !important;
+    background: var(--sla-gray-800) !important;
+    color: var(--sla-text-light) !important;
 }
 
 .prosemirror-menu .pm-dropdown span {
-    color: #e0e0e0 !important;
+    color: var(--sla-text-light) !important;
 }
 
 /* ==========================================
@@ -1119,7 +1119,7 @@
     a {
         width: 18px;
         text-align: center;
-        color: #aaa;
+        color: var(--sla-text-muted);
         cursor: pointer;
 
         &:hover {
@@ -1128,15 +1128,15 @@
     }
 
     .item-delete:hover {
-        color: #f00;
+        color: var(--sla-critical);
     }
 }
 
 .item-chip {
     flex: 1;
     height: 100%;
-    background: #222;
-    border: 1px solid #39ff14;
+    background: var(--sla-gray-700);
+    border: 1px solid var(--sla-success);
     display: flex;
     align-items: center;
     padding: 2px;
@@ -1146,7 +1146,7 @@
         height: 24px !important;
         width: 24px !important;
         margin-right: 5px;
-        border: 1px solid #555;
+        border: 1px solid var(--sla-gray-500);
         background: #000;
         object-fit: cover;
     }
@@ -1154,7 +1154,7 @@
     .chip-name {
         flex: 1;
         font-weight: bold;
-        color: #39ff14;
+        color: var(--sla-success);
     }
 }
 
@@ -1169,7 +1169,7 @@
         height: 24px !important;
         width: 24px !important;
         margin-right: 5px;
-        border: 1px solid #555;
+        border: 1px solid var(--sla-gray-500);
         background: #000;
         object-fit: cover;
     }
@@ -1224,7 +1224,7 @@
 }
 
 .condition-toggle {
-    background: #1a1a25;
+    background: var(--sla-bg-dark);
     border: 1px solid var(--sla-border);
     width: 40px;
     height: 40px;
@@ -1232,7 +1232,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #555;
+    color: var(--sla-gray-500);
     cursor: pointer;
     transition: all 0.2s ease;
     font-size: 1.5em;
@@ -1240,52 +1240,52 @@
     &:hover {
         border-color: var(--sla-text-light);
         color: var(--sla-text-light);
-        background: #222;
+        background: var(--sla-gray-700);
     }
 
     /* Condition Colors */
     &.active {
-        background: #333;
+        background: var(--sla-gray-600);
         color: var(--sla-accent);
         border-color: var(--sla-accent);
         box-shadow: 0 0 8px var(--sla-accent-faint);
     }
 
     &[data-condition='bleeding'].active {
-        color: #ff4444;
-        border-color: #ff4444;
-        text-shadow: 0 0 5px #ff4444;
+        color: var(--sla-danger);
+        border-color: var(--sla-danger);
+        text-shadow: 0 0 5px var(--sla-danger);
     }
 
     &[data-condition='burning'].active {
-        color: #ffaa00;
-        border-color: #ffaa00;
-        text-shadow: 0 0 5px #ffaa00;
+        color: var(--sla-caution);
+        border-color: var(--sla-caution);
+        text-shadow: 0 0 5px var(--sla-caution);
     }
 
     &[data-condition='stunned'].active {
-        color: #ffff00;
-        border-color: #ffff00;
-        text-shadow: 0 0 5px #ffff00;
+        color: var(--sla-cond-stunned);
+        border-color: var(--sla-cond-stunned);
+        text-shadow: 0 0 5px var(--sla-cond-stunned);
     }
 
     &[data-condition='immobile'].active {
-        color: #00ccff;
-        border-color: #00ccff;
-        text-shadow: 0 0 5px #00ccff;
+        color: var(--sla-cond-immobile);
+        border-color: var(--sla-cond-immobile);
+        text-shadow: 0 0 5px var(--sla-cond-immobile);
     }
 
     &[data-condition='prone'].active {
-        color: #39ff14;
-        border-color: #39ff14;
-        text-shadow: 0 0 5px #39ff14;
+        color: var(--sla-success);
+        border-color: var(--sla-success);
+        text-shadow: 0 0 5px var(--sla-success);
     }
 
     &[data-condition='critical'].active,
     &.condition-automatic.active {
-        color: #ff0000;
-        border-color: #ff0000;
-        background: #330000 !important;
+        color: var(--sla-critical);
+        border-color: var(--sla-critical);
+        background: var(--sla-danger-bg) !important;
     }
 
     &.condition-automatic {
@@ -1293,14 +1293,14 @@
 
         &:hover {
             border-color: var(--sla-border);
-            color: #555;
-            background: #1a1a25;
+            color: var(--sla-gray-500);
+            background: var(--sla-bg-dark);
         }
 
         &.active:hover {
-            color: #ff0000;
-            border-color: #ff0000;
-            background: #330000 !important;
+            color: var(--sla-critical);
+            border-color: var(--sla-critical);
+            background: var(--sla-danger-bg) !important;
         }
     }
 }
@@ -1314,9 +1314,9 @@
     gap: 5px;
     align-items: center;
     padding: 2px 4px;
-    background: #111;
-    border-bottom: 1px solid #333;
-    color: #888;
+    background: var(--sla-gray-800);
+    border-bottom: 1px solid var(--sla-gray-600);
+    color: var(--sla-text-dim);
     font-family: var(--sla-font-header);
     font-weight: 700;
     font-size: 0.75em;
@@ -1329,7 +1329,7 @@
     gap: 5px;
     align-items: center;
     padding: 4px;
-    border-bottom: 1px solid #222;
+    border-bottom: 1px solid var(--sla-gray-700);
     transition: background 0.2s;
     min-height: 30px;
 
@@ -1354,7 +1354,7 @@
         width: 100% !important;
         font-size: 0.9em;
         background: #000 !important;
-        border: 1px solid #444 !important;
+        border: 1px solid var(--sla-border) !important;
         text-align: center;
         color: #fff !important;
         border-radius: 3px;
@@ -1594,7 +1594,7 @@
 .stat-col {
     flex: 1;
     background: rgba(0, 0, 0, 0.2);
-    border: 1px solid #333;
+    border: 1px solid var(--sla-gray-600);
     border-radius: 4px;
     padding: 4px;
     display: flex;
@@ -1603,8 +1603,8 @@
 }
 
 .rating-header {
-    background: #222;
-    border: 1px solid #444;
+    background: var(--sla-gray-700);
+    border: 1px solid var(--sla-border);
     border-radius: 4px;
     padding: 2px 4px;
     display: flex;
@@ -1615,7 +1615,7 @@
 
 .rating-label {
     font-weight: bold;
-    color: #f90;
+    color: var(--sla-caution);
     font-size: 0.9em;
 }
 
@@ -1624,14 +1624,14 @@
     text-align: center;
     background: transparent;
     border: none;
-    border-bottom: 1px solid #555;
-    color: #f90;
+    border-bottom: 1px solid var(--sla-gray-500);
+    color: var(--sla-caution);
     font-weight: bold;
 }
 
 .stat-box {
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid #333;
+    border: 1px solid var(--sla-gray-600);
     border-radius: 3px;
     padding: 4px;
     text-align: center;
@@ -1639,7 +1639,7 @@
     label {
         display: block;
         font-size: 0.8em;
-        color: #aaa;
+        color: var(--sla-text-muted);
         margin-bottom: 2px;
         text-transform: uppercase;
     }
@@ -1653,8 +1653,8 @@
 }
 
 .side-box {
-    background: #111;
-    border: 1px solid #444;
+    background: var(--sla-gray-800);
+    border: 1px solid var(--sla-border);
     border-radius: 4px;
     padding: 4px;
     text-align: center;
@@ -1662,7 +1662,7 @@
     label {
         display: block;
         font-size: 0.75em;
-        color: #f90;
+        color: var(--sla-caution);
     }
 
     input {
@@ -1680,7 +1680,7 @@
    16. SLA SPECIFIC WIDGETS (Movement/Vitals)
    ========================================== */
 .sla-box {
-    border: 1px solid #777;
+    border: 1px solid var(--sla-gray-300);
     border-radius: 4px;
     padding: 5px;
     margin-bottom: 5px;
@@ -1693,8 +1693,8 @@
         font-weight: 700;
         font-size: 0.8em;
         text-transform: uppercase;
-        color: #aab;
-        border-bottom: 1px solid #555;
+        color: var(--sla-text-muted);
+        border-bottom: 1px solid var(--sla-gray-500);
         margin-bottom: 5px;
         letter-spacing: 0.5px;
     }
@@ -1707,7 +1707,7 @@
 
         label {
             font-size: 0.85em;
-            color: #ccc;
+            color: var(--sla-text-soft);
         }
     }
 
@@ -1723,7 +1723,7 @@
         font-weight: bold;
         min-width: 2.25rem;
         text-align: center;
-        color: #eee;
+        color: var(--sla-text-light);
         line-height: 1.2;
     }
 }
@@ -1732,8 +1732,8 @@
     width: 45px !important;
     height: 22px !important;
     border-radius: 3px !important;
-    background: #111 !important;
-    border: 1px solid #555 !important;
+    background: var(--sla-gray-800) !important;
+    border: 1px solid var(--sla-gray-500) !important;
     color: #fff !important;
     text-align: center;
     font-weight: bold;
@@ -1751,7 +1751,7 @@
 .skill-grant-area {
     min-height: 40px;
     background: rgba(0, 0, 0, 0.2);
-    border: 1px dashed #555;
+    border: 1px dashed var(--sla-gray-500);
     padding: 5px;
     border-radius: 4px;
     display: flex;
@@ -1761,7 +1761,7 @@
 }
 
 .skill-grant-area.filled {
-    border: 1px solid #444;
+    border: 1px solid var(--sla-border);
     /* Solid border when populated */
     background: rgba(0, 0, 0, 0.4);
 }
@@ -1802,7 +1802,7 @@
 }
 
 .granted-skill-chip .delete-grant {
-    color: #ff5555;
+    color: var(--sla-danger);
     cursor: pointer;
     font-size: 1em;
     opacity: 0.8;
@@ -1878,7 +1878,7 @@
 .sla-ebb-discipline-card__name {
     flex: 1;
     font-weight: 700;
-    color: #e9d5ff;
+    color: var(--sla-ebb-pale);
     font-family: var(--sla-font-header);
     letter-spacing: 0.03em;
 }
@@ -1918,11 +1918,11 @@
 .sla-ebb-formula-row__main {
     flex: 1 1 140px;
     min-width: 0;
-    color: #d4d4d8;
+    color: var(--sla-text-light);
 }
 
 .sla-ebb-formula-row__chev {
-    color: #a78bfa;
+    color: var(--sla-ebb-bright);
     margin-right: 4px;
     font-size: 0.85em;
 }
@@ -1935,7 +1935,7 @@
 }
 
 .sla-ebb-formula-row__cost {
-    color: #a1a1aa;
+    color: var(--sla-text-muted);
     font-size: 0.85em;
     font-variant-numeric: tabular-nums;
 }
@@ -1957,19 +1957,19 @@
 
 .sla-ebb-badge--target {
     background: rgba(59, 130, 246, 0.25);
-    color: #93c5fd;
+    color: var(--sla-info-text);
     border: 1px solid rgba(59, 130, 246, 0.4);
 }
 
 .sla-ebb-badge--effect {
     background: rgba(34, 197, 94, 0.2);
-    color: #86efac;
+    color: var(--sla-heal-text);
     border: 1px solid rgba(34, 197, 94, 0.35);
 }
 
 .sla-ebb-badge--wounds {
     background: rgba(248, 113, 113, 0.2);
-    color: #fca5a5;
+    color: var(--sla-danger-text);
     border: 1px solid rgba(248, 113, 113, 0.35);
 }
 
@@ -1991,11 +1991,11 @@
     flex: 1 1 160px;
     min-width: 0;
     font-weight: 700;
-    color: #f5f3ff;
+    color: var(--sla-ebb-pale);
 }
 
 .sla-ebb-formula-card__icon {
-    color: #a78bfa;
+    color: var(--sla-ebb-bright);
     margin-right: 6px;
 }
 
@@ -2006,7 +2006,7 @@
 }
 
 .sla-ebb-formula-card__cost {
-    color: #a1a1aa;
+    color: var(--sla-text-muted);
     font-size: 0.88em;
     font-variant-numeric: tabular-nums;
 }
@@ -2018,7 +2018,7 @@
 
 .sla-ebb-empty {
     text-align: center;
-    color: #71717a;
+    color: var(--sla-text-dim);
     font-style: italic;
     padding: 16px 8px;
 }
@@ -2035,16 +2035,16 @@
     height: auto !important;
     margin: 0 0.35rem 0 0 !important;
     padding: 0.1rem 0.45rem !important;
-    border: 1px solid #555 !important;
+    border: 1px solid var(--sla-gray-500) !important;
     border-radius: 3px;
     background: transparent !important;
-    color: #aaa;
+    color: var(--sla-text-muted);
     font-size: 0.75rem;
     cursor: pointer;
 
     &.is-active {
-        border-color: var(--sla-accent, #d05e1a) !important;
-        background: var(--sla-accent, #d05e1a) !important;
+        border-color: var(--sla-accent, var(--sla-accent)) !important;
+        background: var(--sla-accent, var(--sla-accent)) !important;
         color: #000;
     }
 }
