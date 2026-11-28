@@ -13,7 +13,7 @@ section only in the PR that prepares the stable release. See
 
 ### Fixed
 
-- **The actor sheet can now be used with the keyboard alone.** Rolls, edit, delete, equip, reload, damage, condition toggles, wound slots, compendium links and similar icon actions were `<a>` elements with no `href`, so they could not be reached with Tab or activated with Enter/Space. They are now focusable, announced as buttons, and activated by Enter or Space (with a visible focus ring), and focus returns to the same control after the sheet re-renders. Tab selection state is also now set for read-only viewers.
+- **The actor sheet can now be used with the keyboard alone.** Rolls, edit, delete, equip, reload, damage, condition toggles, wound slots, compendium links and similar icon actions were `<a>` elements with no `href`, so they could not be reached with Tab or activated with Enter/Space. They are now focusable, announced as buttons, and activated by Enter or Space (with a visible focus ring), and focus returns to the same control after the sheet re-renders. Tab selection state is also now set for read-only viewers. This covers the NPC and vehicle sheets too, where the NPC stat and Initiative dice icons also now have accessible names.
 
 ### Changed
 

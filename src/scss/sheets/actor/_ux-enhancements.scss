@@ -269,6 +269,10 @@
         --sla-tab-tone: var(--sla-text-light);
     }
 
+    &[data-tab='skills'] {
+        --sla-tab-tone: var(--sla-text-light);
+    }
+
     &[data-tab='combat'] {
         --sla-tab-tone: var(--sla-danger);
     }

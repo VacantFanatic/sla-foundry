@@ -146,4 +146,44 @@ test.describe('SLA accessibility — keyboard-only regression', () => {
         await page.keyboard.press('Space');
         await expect.poll(readProne).toBe(false);
     });
+    test('NPC sheet — stat and initiative rolls are named, Tab-reachable and keyboard-activatable', async ({
+        page
+    }) => {
+        const actorId = await createTestActor(page, {}, 'npc');
+        const sheet = await openActorSheet(page, actorId);
+
+        const statRolls = sheet.locator('th a.rollable[data-roll-type="stat"]');
+        expect(await statRolls.count()).toBe(6);
+        for (let i = 0; i < 6; i++) {
+            const roll = statRolls.nth(i);
+            await expect(roll).toHaveAttribute('tabindex', '0');
+            await expect(roll).toHaveAttribute('role', 'button');
+            expect(((await roll.getAttribute('aria-label')) ?? '').trim().length).toBeGreaterThan(0);
+        }
+
+        const messagesBefore = await page.evaluate(() => game.messages.size);
+        await statRolls.first().focus();
+        await page.keyboard.press('Enter');
+        await expect.poll(() => page.evaluate(() => game.messages.size)).toBeGreaterThan(messagesBefore);
+    });
+
+    test('vehicle sheet — weapon roll and edit/delete controls are keyboard-reachable', async ({ page }) => {
+        const actorId = await createTestActor(page, {}, 'vehicle');
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('Item', [{ name: 'E2E Cannon', type: 'weapon' }]);
+        }, actorId);
+        const sheet = await openActorSheet(page, actorId);
+
+        for (const selector of ['.item-name.rollable', 'a.item-edit', 'a.item-delete']) {
+            const control = sheet.locator(`.threat-item ${selector}`).first();
+            await expect(control).toHaveAttribute('tabindex', '0');
+            await expect(control).toHaveAttribute('role', 'button');
+        }
+
+        await sheet.locator('.threat-item .item-name.rollable').first().focus();
+        await page.keyboard.press('Enter');
+        await expect
+            .poll(() => page.evaluate(() => game.messages.size > 0 || document.querySelector('.sla-dialog-window')))
+            .toBeTruthy();
+    });
 });

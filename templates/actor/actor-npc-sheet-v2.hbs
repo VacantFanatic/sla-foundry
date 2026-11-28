@@ -16,18 +16,18 @@
         <table class="threat-table">
             <thead>
                 <tr class="threat-row-label">
-                    <th>STR <a class="rollable" data-roll-type="stat" data-key="str" data-label="Strength"><i
-                                class="fas fa-dice-d10"></i></a></th>
-                    <th>DEX <a class="rollable" data-roll-type="stat" data-key="dex" data-label="Dexterity"><i
-                                class="fas fa-dice-d10"></i></a></th>
-                    <th>KNOW <a class="rollable" data-roll-type="stat" data-key="know" data-label="Knowledge"><i
-                                class="fas fa-dice-d10"></i></a></th>
-                    <th>CONC <a class="rollable" data-roll-type="stat" data-key="conc" data-label="Concentration"><i
-                                class="fas fa-dice-d10"></i></a></th>
-                    <th>CHA <a class="rollable" data-roll-type="stat" data-key="cha" data-label="Charisma"><i
-                                class="fas fa-dice-d10"></i></a></th>
-                    <th>COOL <a class="rollable" data-roll-type="stat" data-key="cool" data-label="Cool"><i
-                                class="fas fa-dice-d10"></i></a></th>
+                    <th>STR <a class="rollable" data-roll-type="stat" data-key="str" data-label="Strength" title="{{localize 'SLA.ActorSheet.RollStatStr'}}" aria-label="{{localize 'SLA.ActorSheet.RollStatStr'}}"><i
+                                class="fas fa-dice-d10" aria-hidden="true"></i></a></th>
+                    <th>DEX <a class="rollable" data-roll-type="stat" data-key="dex" data-label="Dexterity" title="{{localize 'SLA.ActorSheet.RollStatDex'}}" aria-label="{{localize 'SLA.ActorSheet.RollStatDex'}}"><i
+                                class="fas fa-dice-d10" aria-hidden="true"></i></a></th>
+                    <th>KNOW <a class="rollable" data-roll-type="stat" data-key="know" data-label="Knowledge" title="{{localize 'SLA.ActorSheet.RollStatKnow'}}" aria-label="{{localize 'SLA.ActorSheet.RollStatKnow'}}"><i
+                                class="fas fa-dice-d10" aria-hidden="true"></i></a></th>
+                    <th>CONC <a class="rollable" data-roll-type="stat" data-key="conc" data-label="Concentration" title="{{localize 'SLA.ActorSheet.RollStatConc'}}" aria-label="{{localize 'SLA.ActorSheet.RollStatConc'}}"><i
+                                class="fas fa-dice-d10" aria-hidden="true"></i></a></th>
+                    <th>CHA <a class="rollable" data-roll-type="stat" data-key="cha" data-label="Charisma" title="{{localize 'SLA.ActorSheet.RollStatCha'}}" aria-label="{{localize 'SLA.ActorSheet.RollStatCha'}}"><i
+                                class="fas fa-dice-d10" aria-hidden="true"></i></a></th>
+                    <th>COOL <a class="rollable" data-roll-type="stat" data-key="cool" data-label="Cool" title="{{localize 'SLA.ActorSheet.RollStatCool'}}" aria-label="{{localize 'SLA.ActorSheet.RollStatCool'}}"><i
+                                class="fas fa-dice-d10" aria-hidden="true"></i></a></th>
                 </tr>
             </thead>
             <tbody>
@@ -82,7 +82,7 @@
                     {{!-- FIX: Changed from Span to Input --}}
                     <input type="number" name="system.stats.init.value" value="{{system.stats.init.value}}"
                         style="font-weight:bold; font-size:1.2em; border:none; background:transparent; text-align:center; width: 50px;" />
-                    <a class="rollable" data-roll-type="init"><i class="fas fa-dice-d10"></i></a>
+                    <a class="rollable" data-roll-type="init" title="{{localize 'SLA.ActorSheet.RollInitiative'}}" aria-label="{{localize 'SLA.ActorSheet.RollInitiative'}}"><i class="fas fa-dice-d10" aria-hidden="true"></i></a>
                 </div>
             </div>
             <div class="threat-box">
