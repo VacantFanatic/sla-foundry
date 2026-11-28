@@ -11,6 +11,8 @@ section only in the PR that prepares the stable release. See
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-11-28
+
 ### Added
 
 - **Per-roll visibility for every roll** (Public, Private GM, Blind GM, Self). Weapon, explosive and Ebb dialogs get a **Roll Visibility** select that defaults to the chat bar's mode. The stat and skill roll dialogs get the same select (a client setting, **Show roll visibility in stat and skill roll dialogs**, hides it), and **Alt-clicking** a stat or skill roll preselects Blind. A **Blind** toggle in the character and NPC sheet header makes your rolls blind until you switch it off, including hotbar rolls. The roller of a blind roll sees "Blind roll — result hidden"; the GM sees a Blind, Private GM or Self badge on those cards. Toxicant infection tests follow the same visibility. French strings are not translated yet, and as in core Foundry the hiding is client-side.
