@@ -11,6 +11,8 @@ section only in the PR that prepares the stable release. See
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-11-28
+
 ### Added
 
 - **Skill rolls and stat checks now ask for a one-off Situational Modifier (+/-) before rolling** (issue #422), the same way Ebb casts and attacks already confirm first. Use it for good or bad conditions, GM-granted bonuses or choking instead of editing the actor's Roll Modifier or making a temporary Active Effect. The value is added on top of stat, rank, conditions, wounds and Roll Modifier, shows on the chat card as `Situational Modifier (+N)` when non-zero, and is kept in the roll so Luck re-rolls use the same total. The dialog opens from sheet rolls and from hotbar skill macros.
