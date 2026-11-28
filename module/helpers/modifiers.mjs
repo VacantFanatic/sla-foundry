@@ -1,4 +1,5 @@
 import { isMagazineEmpty } from '../sheets/actor/weapon-gates-pure.mjs';
+import { notify } from './notify.mjs';
 
 /**
  * Helper functions for calculating attack modifiers (melee and ranged).
@@ -67,7 +68,7 @@ export async function applyRangedModifiers(item, form, mods, notes, flags, optio
 
     // 0. EMPTY MAGAZINE: always blocks the attack, independent of world settings
     if (isMagazineEmpty(item)) {
-        ui.notifications.error(`${item.name} is out of ammo. Reload before firing.`);
+        notify.warn('SLA.Notify.Ammo.OutOfAmmo', { item: item.name });
         return false;
     }
 
@@ -80,9 +81,7 @@ export async function applyRangedModifiers(item, form, mods, notes, flags, optio
         if (currentAmmo < roundsUsed) {
             // Rule B: Only allow if this is the lowest mode
             if (roundsUsed > minDeviceRounds) {
-                ui.notifications.error(
-                    `Not enough ammo for ${modeSelect.text().split('(')[0].trim()}. Switch to a lower mode.`
-                );
+                notify.warn('SLA.Notify.Ammo.NotEnoughForMode', { mode: modeSelect.text().split('(')[0].trim() });
                 return false; // STOP THE ROLL
             }
 

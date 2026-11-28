@@ -49,6 +49,7 @@ import {
     reloadWeapon,
     toggleItemEquipped
 } from './helpers/sla-hotbar.mjs';
+import { notify } from './helpers/notify.mjs';
 
 const movementActionState = new Map();
 
@@ -153,9 +154,9 @@ function validatePackagesCompendium(value) {
     if (!id) return;
     const pack = game.packs.get(id);
     if (!pack) {
-        ui.notifications.warn(game.i18n.format('SLA.Settings.packagesCompendiumId.notFound', { id }));
+        notify.warn('SLA.Settings.packagesCompendiumId.notFound', { id });
     } else if (pack.documentName !== 'Item') {
-        ui.notifications.warn(game.i18n.format('SLA.Settings.packagesCompendiumId.wrongType', { id }));
+        notify.warn('SLA.Settings.packagesCompendiumId.wrongType', { id });
     }
 }
 
@@ -426,7 +427,7 @@ Hooks.once('ready', async function () {
         if (isUndoMovement(options)) return true;
         if (canTokenMoveThisTurn(tokenDocument)) return true;
 
-        ui.notifications.warn('Movement action already used this turn.');
+        notify.warn('SLA.Notify.Movement.AlreadyMoved');
         return false;
     });
 
@@ -435,7 +436,7 @@ Hooks.once('ready', async function () {
         if (!isMoveUpdate) return;
         if (isUndoMovement(options)) {
             resetMovementActionUsed(tokenDocument);
-            ui.notifications.info('Movement undo detected: movement action reset for this turn.');
+            notify.info('SLA.Notify.Movement.Undone');
             return;
         }
         markMovementActionUsed(tokenDocument);

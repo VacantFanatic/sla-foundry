@@ -1,4 +1,5 @@
 import { resolveEbbResourceLabel } from './ebb-resource-label.mjs';
+import { notify } from './notify.mjs';
 
 /**
  * Apply Ebb critical (MOS 4+): regain 1 FLUX, capped at max.
@@ -29,11 +30,11 @@ export async function syncEbbCriticalFlux(message, actor, flags, isSuccess, skil
         await actor.update({ 'system.stats.flux.value': next });
         await message.update({ 'flags.sla.ebbFluxRegainApplied': true });
         if (next > cur) {
-            ui.notifications.info(game.i18n.format('SLA.EbbCriticalFluxRegained', { name: actor.name, resource }));
+            notify.info('SLA.EbbCriticalFluxRegained', { name: actor.name, resource });
         }
     } else if (!shouldHave && applied) {
         await actor.update({ 'system.stats.flux.value': Math.max(0, cur - 1) });
         await message.update({ 'flags.sla.ebbFluxRegainApplied': false });
-        ui.notifications.info(game.i18n.format('SLA.EbbCriticalFluxRevoked', { name: actor.name, resource }));
+        notify.info('SLA.EbbCriticalFluxRevoked', { name: actor.name, resource });
     }
 }

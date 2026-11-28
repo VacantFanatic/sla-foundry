@@ -7,6 +7,7 @@ import {
     getWeaponMigrationData,
     getSpeciesMigrationData
 } from './migration/pure.mjs';
+import { notify } from './helpers/notify.mjs';
 
 /** * module/migration.mjs
  * Schema version is stored in game.settings ("sla-industries", "schemaVersion") as a plain integer.
@@ -50,7 +51,7 @@ async function downloadMigrationWorldBackup() {
     if (foundry.documents.Setting) docClasses.push(foundry.documents.Setting);
 
     try {
-        ui.notifications.info('SLA Industries: Preparing migration backup download…', { permanent: false });
+        notify.info('SLA.Notify.Migration.BackupPreparing', undefined, { permanent: false });
 
         const collections = {};
         for (const DocClass of docClasses) {
@@ -79,13 +80,10 @@ async function downloadMigrationWorldBackup() {
         const filename = `sla-migration-backup_${safeWorld}_${stamp}.json`;
         foundry.utils.saveDataToFile(json, 'application/json', filename);
 
-        ui.notifications.info(`SLA Industries: Migration backup downloaded (${filename}).`, { permanent: false });
+        notify.info('SLA.Notify.Migration.BackupDownloaded', { file: filename }, { permanent: false });
     } catch (err) {
         console.error('SLA | Migration backup failed:', err);
-        ui.notifications.error(
-            'SLA Industries: Migration backup failed; continuing migration. See the console (F12).',
-            { permanent: true }
-        );
+        notify.error('SLA.Notify.Migration.BackupFailed', undefined, { permanent: true });
     }
 }
 
@@ -100,10 +98,7 @@ function getEbbFormulaMigrationEmbedded(item) {
  * Main Entry Point
  */
 export async function migrateWorld() {
-    ui.notifications.info(
-        `SLA Industries System: Applying data model migration (schema v${DATA_MODEL_VERSION}). Please wait...`,
-        { permanent: true }
-    );
+    notify.info('SLA.Notify.Migration.Applying', { version: DATA_MODEL_VERSION }, { permanent: true });
 
     await downloadMigrationWorldBackup();
 
@@ -312,7 +307,7 @@ export async function migrateWorld() {
     // 4. Update the Setting so it doesn't run again
     await game.settings.set('sla-industries', 'schemaVersion', DATA_MODEL_VERSION);
 
-    ui.notifications.info('SLA Industries System: Migration Complete!', { permanent: false });
+    notify.info('SLA.Notify.Migration.Complete', undefined, { permanent: false });
 }
 
 /**
@@ -457,11 +452,7 @@ export async function notifyAmmoTypeReloadNeeded() {
     if (!game.user.isGM) return;
     if (game.settings.get('sla-industries', 'ammoReloadNoticeShown')) return;
 
-    ui.notifications.warn(
-        "SLA Industries 2.8.6 update: existing loaded weapons won't apply ammo-type bonuses " +
-            '(HE/AP/Shotgun Slug) until reloaded again. Re-run Reload on any weapon that should carry a special ammo type.',
-        { permanent: true }
-    );
+    notify.warn('SLA.Notify.Migration.AmmoTypeReload', undefined, { permanent: true });
 
     await game.settings.set('sla-industries', 'ammoReloadNoticeShown', true);
 }

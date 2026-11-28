@@ -892,3 +892,11 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   When disabled", and `.docs/WORLD_SETTINGS.md` had no entry at all for `packagesCompendiumId`. Put settings in a data
   table, register from it, and test the table against the language file and the doc so a new setting cannot ship
   half-described. Display names may change; keys may not (worlds store values under the key).
+- **Toast text is user interface, so it needs the same rules as the rest of the UI, and it needs one door.** About
+  100 of 120 notifications were English literals with a mix of "SLA |" prefixes, "See console for details", and
+  inconsistent severity (running out of ammo was an error, hitting a stat requirement an error, an unequipped weapon
+  plain info even though the action was blocked). Because each call site chose its own wording and level, there was
+  nothing to test. Route every toast through one helper that takes a language key, then a unit test can scan the source
+  for direct `ui.notifications` calls, check every key exists, check each `{placeholder}` is supplied, and enforce wording
+  rules. A message-catalog script (parse each call, map it to a key and rewrite) turned a 120-site edit into a reviewable
+  table instead of 120 hand edits.

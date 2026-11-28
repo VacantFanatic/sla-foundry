@@ -9,12 +9,13 @@ import {
     shouldOfferEndCombat,
     worldTimeFromFields
 } from '../helpers/game-clock-pure.mjs';
+import { notify } from '../helpers/notify.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
 const gmOnly = () => {
     if (game.user?.isGM) return false;
-    ui.notifications.warn(game.i18n.localize('SLA.GameClock.GmOnly'));
+    notify.warn('SLA.GameClock.GmOnly');
     return true;
 };
 
@@ -51,7 +52,7 @@ export async function advanceTime(seconds) {
     if (gmOnly()) return null;
     const delta = parseAdvanceSeconds(seconds);
     if (delta === null) {
-        ui.notifications.warn(game.i18n.localize('SLA.GameClock.InvalidAmount'));
+        notify.warn('SLA.GameClock.InvalidAmount');
         return null;
     }
     return game.time.advance(delta);
@@ -83,7 +84,7 @@ export async function setDate(fields) {
     if (gmOnly()) return null;
     const result = await applyDate({ hour: 0, minute: 0, ...fields });
     if (!result.ok) {
-        ui.notifications.warn(game.i18n.localize(`SLA.GameClock.Error.${result.error}`));
+        notify.warn(`SLA.GameClock.Error.${result.error}`);
         return null;
     }
     return result.seconds;

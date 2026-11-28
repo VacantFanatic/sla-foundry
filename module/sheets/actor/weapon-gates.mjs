@@ -9,18 +9,16 @@ import {
     getLoadedAmmoNameForWeapon as _getLoadedAmmoName,
     resolveWeaponAdForDamageRoll
 } from './weapon-gates-pure.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 export { requiresWeaponEquippedForAttack, resolveWeaponAdForDamageRoll };
 
-const UNEQUIPPED_WEAPON_LINES = [
-    'That hardware is still stowed—you need it in hand, not in inventory. Equip it first, operative.',
-    "You can't mug a Carrien with pocket lint. Equip the weapon, then we'll talk dice.",
-    "Bane's watching, and even he expects the barrel to leave the holster before you roll. Equip it.",
-    "Nice commitment to the bit, but mime combat doesn't bypass armor. Toggle that weapon to equipped."
-];
+/** How many `SLA.Notify.Unequipped.<n>` lines exist in the language file (tests keep this in step). */
+export const UNEQUIPPED_WEAPON_LINE_COUNT = 4;
 
 export function notifyUnequippedWeaponHumor() {
-    ui.notifications.info(UNEQUIPPED_WEAPON_LINES[Math.floor(Math.random() * UNEQUIPPED_WEAPON_LINES.length)]);
+    // The action was blocked, so this is a warning; the in-world voice is a deliberate part of the system.
+    notify.warn(`SLA.Notify.Unequipped.${1 + Math.floor(Math.random() * UNEQUIPPED_WEAPON_LINE_COUNT)}`);
 }
 
 export function canProceedWithWeaponAttack(sheet, item, { requireTarget = false } = {}) {
@@ -34,7 +32,7 @@ export function canProceedWithWeaponAttack(sheet, item, { requireTarget = false 
         game.settings.get('sla-industries', 'enableTargetRequiredFeatures') &&
         game.user.targets.size === 0
     ) {
-        ui.notifications.warn('You must select a target to attack.');
+        notify.warn('SLA.Notify.Attack.NeedTarget');
         return false;
     }
 
@@ -97,7 +95,7 @@ export async function executeCombatLoadoutDamageRoll(sheet, anchor) {
     const item = itemId ? sheet.actor.items.get(itemId) : null;
     if (!item || (item.type !== 'weapon' && item.type !== 'explosive')) return;
     if (!sheet.actor.isOwner) {
-        ui.notifications.warn('You do not own this actor.');
+        notify.warn('SLA.Notify.Common.NotOwner');
         return;
     }
     if (!canProceedWithWeaponAttack(sheet, item, { requireTarget: false })) return;
@@ -145,6 +143,6 @@ export async function executeCombatLoadoutDamageRoll(sheet, anchor) {
         });
     } catch (err) {
         console.error('SLA | Combat loadout damage roll failed:', err);
-        ui.notifications.error('SLA | Failed to roll damage. See console for details.');
+        notify.error('SLA.Notify.Chat.RollDamageFailed');
     }
 }

@@ -1,5 +1,6 @@
 import { SlaSimpleContentDialog } from '../../apps/sla-simple-dialog.mjs';
 import { buildReloadWeaponUpdate, resolveReloadCapacity } from './reload-pure.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 /**
  * Embedded `magazine` items on `actor` that can reload `weapon` — linked by name
@@ -65,7 +66,7 @@ export async function onReloadWeapon(sheet, event, reloadEl) {
     const candidates = findLinkedMagazineCandidates(sheet.actor, weapon);
 
     if (candidates.length === 0) {
-        ui.notifications.warn(`No clips found linked to: '${weaponName}'`);
+        notify.warn('SLA.Notify.Reload.NoClips', { weapon: weaponName });
         return false;
     }
 

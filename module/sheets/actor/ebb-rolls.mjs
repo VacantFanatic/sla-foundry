@@ -10,6 +10,7 @@ import {
     resolveEbbDisciplineName,
     resolveEbbOutcomeText
 } from './roll-math.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 function resolveEbbContext(sheet, item) {
     const formulaRating = item.system.formulaRating || 7;
@@ -130,13 +131,13 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
     );
     const resourceLabel = resolveEbbResourceLabel(sheet.actor.system);
     if (currentFlux < fluxCost) {
-        ui.notifications.error(`Insufficient ${resourceLabel}.`);
+        notify.warn('SLA.Notify.Ebb.InsufficientResource', { resource: resourceLabel });
         return;
     }
     await sheet.actor.update({ 'system.stats.flux.value': Math.max(0, currentFlux - fluxCost) });
 
     if (!disciplineItem) {
-        ui.notifications.warn(`Missing Discipline Item: ${resolvedDisciplineName}`);
+        notify.warn('SLA.Notify.Ebb.MissingDiscipline', { discipline: resolvedDisciplineName });
         return;
     }
 

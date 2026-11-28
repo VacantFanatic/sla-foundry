@@ -9,6 +9,7 @@ import {
     readExplosiveRollForm,
     resolveExplosiveBlastData
 } from './roll-math.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 function resolveExplosiveSkillContext(sheet, item) {
     const skillName = item.system.skill || 'throw';
@@ -349,7 +350,7 @@ function waitForCanvasClick({ outerDist = 0, innerDist = 0 } = {}) {
 async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, innerDist) {
     const currentQty = item.system.quantity || 0;
     if (currentQty <= 0) {
-        return ui.notifications.warn(`You are out of ${item.name}s.`);
+        return notify.warn('SLA.Notify.Explosive.OutOf', { item: item.name });
     }
 
     const newQty = currentQty - 1;
@@ -369,7 +370,7 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
         if (throwCollision.blocked) {
             resolvedTarget = { x: throwCollision.x, y: throwCollision.y };
             notes.push('<strong>Throw:</strong> Stopped by wall.');
-            ui.notifications.info(`${item.name} hit a wall before reaching the target point.`);
+            notify.info('SLA.Notify.Explosive.ThrowStopped', { item: item.name });
         }
     }
 
@@ -414,7 +415,7 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
 
     if (wallBlocked) {
         notes.push('<strong>Deviation:</strong> Stopped by wall.');
-        ui.notifications.info(`${item.name} deviation hit a wall.`);
+        notify.info('SLA.Notify.Explosive.DeviationStopped', { item: item.name });
     }
 
     if (innerDist > 0) {
@@ -520,7 +521,7 @@ export async function processExplosiveRoll(sheet, item, html) {
     const automateThrow = game.settings.get('sla-industries', 'enableExplosiveThrowAutomation');
     let target = null;
     if (automateThrow) {
-        ui.notifications.info('Select target position...');
+        notify.info('SLA.Notify.Explosive.PickPosition');
         target = await waitForCanvasClick({ outerDist, innerDist });
         if (!target) return;
     }

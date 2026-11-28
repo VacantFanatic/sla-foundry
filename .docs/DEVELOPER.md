@@ -797,6 +797,14 @@ See **Adding a new migration step** under Migration System above.
   handler in `SETTING_CHANGE_HANDLERS`. `tests/unit/settings-definitions.test.mjs` fails if any of those is missing.
   Names state the effect and do not start with "Enable"; hints lead with what the setting does and what turning it
   off does (no "When enabled / When disabled" boilerplate). Never rename a key: worlds store values under it.
+- **Notifications:** show every toast with `notify.info|warn|error('SLA.Notify.<Area>.<Name>', { placeholders })` from
+  `module/helpers/notify.mjs`, never `ui.notifications` directly and never literal text. Add the message to
+  `lang/en.json`. Level: `info` confirms something that happened, `warn` means the action was not done and the user can
+  fix it (rules block it, no permission, nothing selected), `error` is for an unexpected failure (also
+  `console.error` the details). Wording: sentence case, ends with a full stop, says what happened and what to do, no
+  "SLA |" prefix and no "see the console". The unit test `tests/unit/notify.test.mjs` enforces all of this and checks
+  that every `{placeholder}` is supplied. Dynamic keys (`SLA.Notify.Unequipped.<n>`, `SLA.GameClock.Error.<code>`,
+  the undo reasons) must have all their variants in the language file.
 - **No jQuery in new code:** Event delegation uses native DOM (`closest`, `addEventListener`). `AbortController` is used for `_onRender` cleanup.
 - **Active Effects targeting:** Target `system.stats.<key>.bonus` (mode Add), never `.value`, so base stats are not overwritten by effects.
 - **Foundry v14 constants:** Use `CONST.ACTIVE_EFFECT_CHANGE_TYPES` (not deprecated `ACTIVE_EFFECT_MODES`).

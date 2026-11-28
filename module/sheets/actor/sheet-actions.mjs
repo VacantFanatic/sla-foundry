@@ -7,12 +7,13 @@ import { executeCombatLoadoutDamageRoll } from './weapon-gates.mjs';
 import { clampHpValue } from './sheet-ux-pure.mjs';
 import { buildSpeciesRemovalUpdates } from './sheet-actions-pure.mjs';
 import { handleSheetRoll } from './sheet-rolls.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 /** @param {import('../actor-sheet.mjs').SlaActorSheet} sheet */
 export async function openActorImagePicker(sheet) {
     const Picker = foundry.applications.apps?.FilePicker ?? globalThis.FilePicker;
     if (!Picker) {
-        ui.notifications?.error?.('FilePicker is unavailable.');
+        notify.error('SLA.Notify.Common.FilePickerUnavailable');
         return;
     }
     const fp = new Picker({
@@ -100,7 +101,7 @@ export async function handleSheetClick(sheet, event) {
         if (pack) {
             pack.render(true);
         } else {
-            ui.notifications.warn(game.i18n.localize('SLA.Notification.PackagesCompendiumNotConfigured'));
+            notify.warn('SLA.Notification.PackagesCompendiumNotConfigured');
         }
         return;
     }

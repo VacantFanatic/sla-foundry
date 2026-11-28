@@ -9,6 +9,7 @@ import {
     focusInitialControl,
     restoreReturnFocus
 } from '../helpers/dialog-keyboard.mjs';
+import { notify } from '../helpers/notify.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -252,7 +253,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     _increaseStat(event) {
         const statKey = event.currentTarget.dataset.stat;
         if (this.pendingUpgrades.stats[statKey] && this.pendingUpgrades.stats[statKey] >= 1) {
-            ui.notifications.warn(game.i18n.localize('SLA.XPDialog.WarnOneRank'));
+            notify.warn('SLA.XPDialog.WarnOneRank');
             return;
         }
         this.pendingUpgrades.stats[statKey] = 1;
@@ -475,7 +476,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 root.querySelector("input[name='xpReason']")?.value || game.i18n.localize('SLA.XPDialog.GMAdjustment');
 
             if (xpChange === 0) {
-                ui.notifications.warn(game.i18n.localize('SLA.XPDialog.WarnNoChange'));
+                notify.warn('SLA.XPDialog.WarnNoChange');
                 return false;
             }
 
@@ -484,9 +485,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
             const actualChange = newXP - currentXP;
             if (actualChange !== xpChange && xpChange < 0) {
-                ui.notifications.warn(
-                    game.i18n.format('SLA.XPDialog.WarnNegative', { from: xpChange, to: actualChange })
-                );
+                notify.warn('SLA.XPDialog.WarnNegative', { from: xpChange, to: actualChange });
             }
 
             const ledgerEntry = {
@@ -504,12 +503,10 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             });
 
             if (actualChange !== 0) {
-                ui.notifications.info(
-                    game.i18n.format(actualChange > 0 ? 'SLA.XPDialog.InfoAdded' : 'SLA.XPDialog.InfoRemoved', {
-                        n: Math.abs(actualChange),
-                        reason
-                    })
-                );
+                notify.info(actualChange > 0 ? 'SLA.XPDialog.InfoAdded' : 'SLA.XPDialog.InfoRemoved', {
+                    n: Math.abs(actualChange),
+                    reason
+                });
             }
             return true;
         }
@@ -517,7 +514,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const { totalXP, totalCredits } = this._calculateCosts();
 
         if (totalXP === 0 && totalCredits === 0) {
-            ui.notifications.warn(game.i18n.localize('SLA.XPDialog.WarnNoUpgrades'));
+            notify.warn('SLA.XPDialog.WarnNoUpgrades');
             return false;
         }
 
@@ -525,7 +522,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const currentCredits = this.actor.system.finance?.credits || 0;
 
         if (currentXP < totalXP || currentCredits < totalCredits) {
-            ui.notifications.error(game.i18n.localize('SLA.XPDialog.ErrInsufficient'));
+            notify.error('SLA.XPDialog.ErrInsufficient');
             return false;
         }
 
@@ -628,7 +625,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
         const newXP = Math.max(0, currentXP - totalXP);
         if (newXP !== currentXP - totalXP) {
-            ui.notifications.error(game.i18n.localize('SLA.XPDialog.ErrOverspend'));
+            notify.error('SLA.XPDialog.ErrOverspend');
             return false;
         }
         updates['system.xp.value'] = newXP;
@@ -645,12 +642,10 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             await item.update(update);
         }
 
-        ui.notifications.info(
-            game.i18n.format(totalCredits > 0 ? 'SLA.XPDialog.InfoCommittedCredits' : 'SLA.XPDialog.InfoCommitted', {
-                xp: totalXP,
-                credits: totalCredits
-            })
-        );
+        notify.info(totalCredits > 0 ? 'SLA.XPDialog.InfoCommittedCredits' : 'SLA.XPDialog.InfoCommitted', {
+            xp: totalXP,
+            credits: totalCredits
+        });
         return true;
     }
 }

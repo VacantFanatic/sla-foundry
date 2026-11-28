@@ -1,3 +1,4 @@
+import { notify } from './notify.mjs';
 /**
  * Helper functions for handling item drop operations.
  */
@@ -41,12 +42,12 @@ export async function handleWeaponDrop(event, targetItem) {
 
     const item = await parseDropData(event);
     if (!item || item.type !== 'weapon') {
-        ui.notifications.warn('Only Weapons can be linked to a Magazine.');
+        notify.warn('SLA.Notify.Link.WeaponsOnly');
         return false;
     }
 
     await targetItem.update({ 'system.linkedWeapon': item.name });
-    ui.notifications.info(`Linked Magazine to: ${item.name}`);
+    notify.info('SLA.Notify.Link.ClipLinked', { weapon: item.name });
     return true;
 }
 
@@ -61,7 +62,7 @@ export async function handleWeaponSkillDrop(event, targetItem) {
 
     const item = await parseDropData(event);
     if (!item || item.type !== 'skill') {
-        ui.notifications.warn("Only 'Skill' items can be linked.");
+        notify.warn('SLA.Notify.Link.SkillsOnly');
         return false;
     }
 
@@ -81,7 +82,7 @@ export async function handleDisciplineDrop(event, targetItem) {
 
     const item = await parseDropData(event);
     if (!item || item.type !== 'discipline') {
-        ui.notifications.warn("Only 'Discipline' items can be linked here.");
+        notify.warn('SLA.Notify.Link.DisciplinesOnly');
         return false;
     }
 
@@ -125,7 +126,7 @@ export async function handleSkillDrop(event, targetItem) {
 
     const item = await parseDropData(event);
     if (!item || item.type !== 'skill') {
-        ui.notifications.warn('Only Skills can be added to this list.');
+        notify.warn('SLA.Notify.Link.SkillListOnly');
         return false;
     }
 
@@ -143,7 +144,7 @@ export async function handleSkillDrop(event, targetItem) {
 
     // Check for duplicates
     if (cleanSkills.some((s) => s.name === newSkill.name)) {
-        ui.notifications.warn(`${newSkill.name} is already in the list.`);
+        notify.warn('SLA.Notify.Link.SkillAlreadyListed', { skill: newSkill.name });
         return false;
     }
 

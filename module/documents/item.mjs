@@ -7,6 +7,7 @@ import {
     isToxicantImmuneThisEncounter,
     setToxicantImmunityThisEncounter
 } from '../helpers/toxicant-scope.mjs';
+import { notify } from '../helpers/notify.mjs';
 
 /** Serializes each item's effect syncs (delete stale copies, then create) so overlapping triggers can't double-create. */
 const effectSyncQueue = createKeyedQueue();
@@ -110,10 +111,10 @@ export class SlaItem extends Item {
         await this.effectsSettled();
         if (newState) {
             if (this.effects?.size > 0) {
-                ui.notifications.info(`${this.name} applied.`);
+                notify.info('SLA.Notify.Item.Applied', { item: this.name });
             }
         } else {
-            ui.notifications.info(`${this.name} removed.`);
+            notify.info('SLA.Notify.Item.Removed', { item: this.name });
         }
     }
 
@@ -124,7 +125,7 @@ export class SlaItem extends Item {
         if (this.type !== 'toxicant') return;
         const actor = this.actor;
         if (!actor) {
-            ui.notifications.warn('Toxicant must be on an actor sheet to test infection.');
+            notify.warn('SLA.Notify.Item.ToxicantNeedsActor');
             return;
         }
 
@@ -179,7 +180,7 @@ export class SlaItem extends Item {
             await setToxicantImmunityThisEncounter(actor, itemUuid);
         } else {
             await this.syncEffects(actor, 'manual', { duration: null });
-            ui.notifications.warn(`${actor.name} is infected: ${this.name}`);
+            notify.warn('SLA.Notify.Item.Infected', { actor: actor.name, toxicant: this.name });
         }
     }
 
@@ -196,7 +197,7 @@ export class SlaItem extends Item {
                 if (newRank > maxRank) {
                     changed.system.rank = maxRank;
                     if (typeof ui !== 'undefined') {
-                        ui.notifications.warn(`${this.name} Rank capped at ${maxRank}.`);
+                        notify.warn('SLA.Notify.Item.RankCapped', { item: this.name, max: maxRank });
                     }
                 }
             }

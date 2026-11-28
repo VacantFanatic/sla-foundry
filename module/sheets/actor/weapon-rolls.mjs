@@ -18,6 +18,7 @@ import {
     readWeaponRollFormState,
     resolveWeaponMosOutcome
 } from './roll-math.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 async function rerollDieKeepHighest(currentResult) {
     const newRoll = createSLARoll('1d10');
@@ -235,7 +236,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee) {
     });
     if (!aimResult) {
         const totalAim = mods.aimSd + mods.aimAuto;
-        ui.notifications.warn(`Total Aiming rounds (${totalAim}) cannot exceed Skill Rank (${rank}).`);
+        notify.warn('SLA.Notify.Attack.AimExceedsRank', { aim: totalAim, rank });
         return;
     }
 
@@ -257,9 +258,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee) {
         }
 
         if (mods.reservedDice > rank) {
-            ui.notifications.warn(
-                `Cannot reserve more dice (${mods.reservedDice}) than Skill Rank (${rank}). Reduced to ${rank}.`
-            );
+            notify.warn('SLA.Notify.Attack.ReserveExceedsRank', { reserved: mods.reservedDice, rank });
             mods.reservedDice = rank;
         }
         if (mods.reservedDice > 0) {

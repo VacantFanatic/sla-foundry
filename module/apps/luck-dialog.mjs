@@ -10,6 +10,7 @@ import { resolveEbbResourceLabel } from '../helpers/ebb-resource-label.mjs';
 import { getEbbMosDamageBonus } from '../helpers/ebb-mos.mjs';
 import { normalizeEbbEffect } from '../helpers/items.mjs';
 import { EBB_MOS3_REUSE_TEXT } from '../sheets/actor/roll-math.mjs';
+import { notify } from '../helpers/notify.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -40,7 +41,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const checked = this.element.querySelectorAll("input[name='rerollSelect']:checked");
         const indices = Array.from(checked).map((el) => Number(el.value));
         if (indices.length === 0) {
-            ui.notifications.warn('Select at least one die to reroll.');
+            notify.warn('SLA.Notify.Luck.SelectDie');
             return;
         }
         await this._applyRerollSkill(indices);
@@ -125,9 +126,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const message = game.messages.get(messageId);
         const flags = message.flags.sla || {};
         if (flags.luckSpent) {
-            ui.notifications.warn(
-                'SLA | Luck has already been spent on this roll. Only one option may be applied per roll.'
-            );
+            notify.warn('SLA.Notify.Chat.LuckAlreadySpent');
             return null;
         }
 
@@ -177,7 +176,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     async _deductLuck(cost) {
         const current = this.actor.system.stats.luck.value;
         if (current < cost) {
-            ui.notifications.error('Not enough Luck!');
+            notify.warn('SLA.Notify.Luck.NotEnough');
             return false;
         }
         await this.actor.update({ 'system.stats.luck.value': current - cost });
