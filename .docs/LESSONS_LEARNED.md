@@ -850,3 +850,11 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   use a real `<button>`, or run it through `action-keyboard.mjs`; verify by tabbing to it and pressing Enter/Space.
   Also: SVG elements have no `.click()` method, so synthesize `new MouseEvent('click', { bubbles: true })`; and a
   sheet re-render after an action drops focus to the body, so restore it or keyboard users lose their place.
+
+- **Contrast fixes need the same selector specificity as the rule they override, and a stale rule can hide behind a
+  higher one.** Empty-state text stayed at #555 (2.8:1) after a `.sla-empty-state` override because the real rule was
+  `.sla-sheet .sla-table .sla-table-empty td`, more specific. Measure the rendered page instead of trusting the
+  stylesheet: compute each text node's size and contrast against its effective background (the NPC skills table
+  turned out to be `#800000`/`#111` on dark, a light-theme leftover). Brand-accent colours that pass as a frame fail
+  as small text, so keep a separate lightened `--sla-*-text` token. Rendering real templates in a bare page also
+  gives false 1:1 results for text that inherits Foundry's base colour; check those against the live app.

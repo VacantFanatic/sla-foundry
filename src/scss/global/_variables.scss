@@ -23,6 +23,14 @@
     --sla-text-dim: #8e8e9e;
     --sla-warning: #d9a441;
 
+    // Accent-coloured TEXT (field labels, headings). The frame accents above are too dark for small text on
+    // the sheet panels (3.6:1 and 2.4:1); these are lightened to >= 4.5:1 on --sla-bg-panel.
+    --sla-accent-text: #d97e48;
+    --sla-threat-accent-text: #ce7b8d;
+
+    // Smallest size used for any label or badge (below this, Josefin Sans stops being legible).
+    --sla-text-label-min: 0.6875rem;
+
     // Heal (green, distinct from the neon success/luck green)
     --sla-heal: #40916c;
     --sla-heal-bg: #1b4332;

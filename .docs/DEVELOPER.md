@@ -761,6 +761,14 @@ See **Adding a new migration step** under Migration System above.
   activation the next render restores focus to the same control (keyed by action class, item id and identity
   attributes). **When you add a new clickable sheet control, add its selector to `SHEET_ACTION_PARTS`** (or use a real
   `<button>`); derived read-only indicators (e.g. `.condition-automatic`) must stay out of it.
+- **Actor sheet text labels** (`src/scss/sheets/actor/_labels.scss`, loaded last): three roles. _Field label_ =
+  accent text (`--sla-accent-text`, or `--sla-threat-accent-text` on `.threat-sheet`; never the frame accent
+  `--sla-accent` for small text), _meta text_ (hints, empty states, column heads, base-value captions) =
+  `--sla-text-muted`, _badge_ = no smaller than `--sla-text-label-min` (11px). Visible text in
+  `templates/actor/**` must come from `lang/en.json` (`SLA.Label.*` for sheet labels), abbreviations use
+  `<abbr title="{{localize ...}}">`, and every `<input>` needs an `aria-label` (or a wrapping `<label>`/`for`+`id`;
+  avoid fixed ids, which collide when two sheets are open). Both rules are enforced by
+  `tests/unit/actor-label-templates.test.mjs`. Only `en.json` was extended: other languages fall back to English.
 - **No jQuery in new code:** Event delegation uses native DOM (`closest`, `addEventListener`). `AbortController` is used for `_onRender` cleanup.
 - **Active Effects targeting:** Target `system.stats.<key>.bonus` (mode Add), never `.value`, so base stats are not overwritten by effects.
 - **Foundry v14 constants:** Use `CONST.ACTIVE_EFFECT_CHANGE_TYPES` (not deprecated `ACTIVE_EFFECT_MODES`).
