@@ -58,7 +58,8 @@ test.describe('SLA NPC/Threat sheet UI — regression', () => {
         const actorId = await createTestActor(page, { stats: { str: { value: 6 } } }, 'npc');
         const sheet = await openActorSheet(page, actorId);
 
-        await sheet.locator('a.rollable[data-roll-type="stat"][data-key="str"]').click();
+        // Shift-click skips the roll-visibility prompt a plain click now opens (see regression-roll-visibility.spec.js).
+        await sheet.locator('a.rollable[data-roll-type="stat"][data-key="str"]').click({ modifiers: ['Shift'] });
 
         await expect
             .poll(

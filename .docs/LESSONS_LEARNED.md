@@ -863,3 +863,9 @@ the EmbeddedCollection collection` and the GM saw a red toast. The stack ended i
   `resolveRollMode` left the header-toggle test and a hotbar test green, because the click path computes blind on its own before the
   fallback is reached. Only a test that opens a dialog or calls an executor with no options exercises the fallback. Rule: after writing a
   test for a fallback, break the fallback and confirm that exact test fails.
+- **Adding a prompt to a click path strands every spec that clicks it, and a hand-picked subset of specs will miss some.** The roll-visibility
+  prompt (issue 420) made a plain stat or skill click wait for a dialog, so four specs that "click STR and expect a chat card" hung
+  (`regression-dialogs`, `regression-roll-dispatch`, `regression-actor-sheets`, `regression-npc-sheet`). A subset chosen by feature name
+  found two; a grep for `data-roll-type="stat"` / `handleSheetRoll` / `.rollable` across `tests/e2e` found the other two. Rule: when a change
+  alters what a shared control does, grep the whole `tests/e2e` tree for that control's selector instead of picking specs by name, and update
+  the tests in the same change. Shift-click is the intended way to skip the prompt in a test that is about something else.

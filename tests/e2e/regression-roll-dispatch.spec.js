@@ -127,7 +127,9 @@ test.describe('GM: handleSheetRoll dispatch (document API)', () => {
 
             const before = game.messages.size;
             const { handleSheetRoll } = await import('/systems/sla-industries/module/sheets/actor/sheet-rolls.mjs');
-            await handleSheetRoll({ actor }, { preventDefault: () => {}, currentTarget: el });
+            // shiftKey skips the roll-visibility prompt that a plain stat click now opens; the prompt
+            // itself is covered by regression-roll-visibility.spec.js.
+            await handleSheetRoll({ actor }, { preventDefault: () => {}, currentTarget: el, shiftKey: true });
             const after = game.messages.size;
 
             await actor.delete();

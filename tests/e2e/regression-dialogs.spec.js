@@ -72,7 +72,11 @@ test.describe('SLA dialogs UI — regression', () => {
         const actorId = await createTestActor(page, { stats: { str: { value: 5 }, luck: { value: 3, max: 5 } } });
         const sheet = await openActorSheet(page, actorId);
 
-        await sheet.locator('.stat-box a.rollable[data-roll-type="stat"][data-key="str"]:has(.fa-dice-d20)').click();
+        // Shift-click skips the roll-visibility prompt a plain stat click now opens (that prompt is
+        // covered by regression-roll-visibility.spec.js); this test is about the Luck dialog.
+        await sheet
+            .locator('.stat-box a.rollable[data-roll-type="stat"][data-key="str"]:has(.fa-dice-d20)')
+            .click({ modifiers: ['Shift'] });
         await expect
             .poll(
                 async () =>

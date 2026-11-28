@@ -101,7 +101,8 @@ test.describe('SLA actor sheet UI — regression', () => {
         });
         const sheet = await openActorSheet(page, actorId);
 
-        await sheet.locator('a.rollable.sla-stat-play-hit[data-key="str"]').click();
+        // Shift-click skips the roll-visibility prompt a plain click now opens (see regression-roll-visibility.spec.js).
+        await sheet.locator('a.rollable.sla-stat-play-hit[data-key="str"]').click({ modifiers: ['Shift'] });
 
         await expect
             .poll(
