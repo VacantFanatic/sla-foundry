@@ -68,7 +68,8 @@ pre-release workflow regardless of branch, so there is no need to land on `main`
 `CHANGELOG.md` entries under `## [Unreleased]`), then tag the branch tip. Merge only after the RC
 checks out. CI-only or test-only PRs don't need an RC. Full steps:
 [.docs/RELEASE.md](.docs/RELEASE.md). If tag pushes are blocked in a cloud session, say so and hand
-over the exact `git tag` / `git push` command plus a locally built zip instead of merging first.
+over the exact `git tag` / `git push` command instead of merging first. Do not build or send a local
+zip: the owner installs release candidates from the pre-release workflow.
 
 ## Code style & TDD
 
