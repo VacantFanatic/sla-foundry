@@ -11,6 +11,10 @@ section only in the PR that prepares the stable release. See
 
 ## [Unreleased]
 
+### Added
+
+- **Skill rolls and stat checks now ask for a one-off Situational Modifier (+/-) before rolling** (issue #422), the same way Ebb casts and attacks already confirm first. Use it for good or bad conditions, GM-granted bonuses or choking instead of editing the actor's Roll Modifier or making a temporary Active Effect. The value is added on top of stat, rank, conditions, wounds and Roll Modifier, shows on the chat card as `Situational Modifier (+N)` when non-zero, and is kept in the roll so Luck re-rolls use the same total. The dialog opens from sheet rolls and from hotbar skill macros.
+
 ### Fixed
 
 - **Ebb "Heal Rank 1: Heal Wound" now shows the Remove Wounds button** on a successful cast. A Heal formula with **Wounds to Remove** set and no HP formula posted a card with no buttons, so the wound could not be removed. Heal Injury, Healing Touch (`or`), Advanced Heal (`and`) and wounds-only Effect formulas are unchanged.
