@@ -53,7 +53,7 @@ function appendExplosiveRangeNotes(notes, item, strValue, target, token) {
     const ray = new foundry.canvas.geometry.Ray(token.center, target);
     const distMeters = (ray.distance / canvas.scene.grid.size) * canvas.scene.grid.distance;
     if (distMeters > effectiveRange) {
-        notes.push(`<strong style='color:#ffa500'>OUT OF RANGE (${Math.round(distMeters)}m)</strong>`);
+        notes.push(`<strong class='sla-text-warning'>OUT OF RANGE (${Math.round(distMeters)}m)</strong>`);
     }
 }
 
@@ -131,7 +131,7 @@ function resolveDeviationWallCollision(start, end, epsilon = 2, source = null) {
 function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, token }) {
     const noCanvasTarget = target == null;
     let outcomeText = '';
-    let resultColor = '#f55';
+    let outcome = 'fail';
     let isSuccess = false;
     let finalX = noCanvasTarget ? 0 : target.x;
     let finalY = noCanvasTarget ? 0 : target.y;
@@ -139,33 +139,33 @@ function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, t
 
     const allDiceFailed = !isBaseSuccess && skillSuccessCount === 0;
     if (allDiceFailed) {
-        outcomeText = "<strong style='color:#ff0000; font-size:1.1em;'>FUMBLE: Detonates on Thrower!</strong>";
-        resultColor = '#ff0000';
+        outcomeText = "<strong class='sla-text-danger'>FUMBLE: Detonates on Thrower!</strong>";
+        outcome = 'fail';
         if (token) {
             finalX = token.center.x;
             finalY = token.center.y;
         }
-        return { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked };
+        return { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked };
     }
 
     if (isBaseSuccess && skillSuccessCount > 0) {
         outcomeText = noCanvasTarget
-            ? "<strong style='color:#39ff14'>SUCCESS</strong>"
-            : "<strong style='color:#39ff14'>LANDS ON TARGET</strong>";
-        resultColor = '#39ff14';
+            ? "<strong class='sla-text-success'>SUCCESS</strong>"
+            : "<strong class='sla-text-success'>LANDS ON TARGET</strong>";
+        outcome = 'success';
         isSuccess = true;
         if (noCanvasTarget) {
             finalX = 0;
             finalY = 0;
         }
-        return { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked };
+        return { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked };
     }
 
     const devMeters = isBaseSuccess ? 5 : 10;
     outcomeText = isBaseSuccess
-        ? "<strong style='color:#ffa500'>DEVIATION: 5m</strong>"
-        : "<strong style='color:#ff5555'>DEVIATION: 10m</strong>";
-    resultColor = isBaseSuccess ? '#ffa500' : '#ff5555';
+        ? "<strong class='sla-text-warning'>DEVIATION: 5m</strong>"
+        : "<strong class='sla-text-danger'>DEVIATION: 10m</strong>";
+    outcome = isBaseSuccess ? 'warn' : 'fail';
 
     if (noCanvasTarget) {
         const originX = token?.center?.x ?? 0;
@@ -180,7 +180,7 @@ function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, t
             finalX = originX;
             finalY = originY;
         }
-        return { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked: false };
+        return { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked: false };
     }
 
     const devPixels = (devMeters / canvas.scene.grid.distance) * canvas.scene.grid.size;
@@ -193,7 +193,7 @@ function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, t
     finalY = wallCollision.y;
     wallBlocked = wallCollision.blocked;
 
-    return { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked };
+    return { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked };
 }
 
 async function placeExplosiveTemplates({ item, blastRadius, innerDist, finalX, finalY, isSuccess }) {
@@ -410,7 +410,7 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
         target: resolvedTarget,
         token
     });
-    const { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked } = deviationData;
+    const { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked } = deviationData;
 
     if (wallBlocked) {
         notes.push('<strong>Deviation:</strong> Stopped by wall.');
@@ -431,9 +431,7 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
     const notesText = notes.join(' ');
     const templateData = {
         actorUuid: sheet.actor.uuid,
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome,
         itemName: item.name.toUpperCase(),
         successTotal: sdTotal,
         tooltip: sheet._generateTooltip(roll, baseModifier, mods.successDie),

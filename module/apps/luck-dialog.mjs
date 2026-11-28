@@ -285,7 +285,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 } else if (skillHits === 3) {
                     mosEffectText = EBB_MOS3_REUSE_TEXT;
                 } else if (skillHits >= 4) {
-                    mosEffectText = `<strong style='color:#39ff14'>CRITICAL:</strong> Regain 1 ${resource}`;
+                    mosEffectText = `<strong class='sla-text-success'>CRITICAL:</strong> Regain 1 ${resource}`;
                 }
             }
         } else {
@@ -315,9 +315,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const showButton = result.isSuccess && finalDmgFormula && finalDmgFormula !== '0';
 
         const templateData = {
-            borderColor: result.isSuccess ? '#39ff14' : '#f55',
-            headerColor: result.isSuccess ? '#39ff14' : '#f55',
-            resultColor: result.isSuccess ? '#39ff14' : '#f55',
+            outcome: result.isSuccess ? 'success' : 'fail',
             itemName: flags.itemName || 'SKILL',
             successTotal: result.total,
             tooltip: generateDiceTooltip(roll, baseModifier, luckBonus),

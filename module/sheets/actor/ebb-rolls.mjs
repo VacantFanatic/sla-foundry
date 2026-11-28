@@ -48,7 +48,7 @@ function buildEbbTemplateData(
         item,
         roll,
         modifier,
-        resultColor,
+        outcome,
         successTotal,
         skillDiceData,
         formulaRating,
@@ -81,9 +81,7 @@ function buildEbbTemplateData(
         Math.max(0, Math.min(6, Math.floor(Number(item.system.removeWounds) || 0))) > 0
     );
     return {
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome,
         actorUuid: sheet.actor.uuid,
         itemName: item.name.toUpperCase(),
         successTotal: successTotal,
@@ -167,7 +165,7 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
         successDieModifier: 0,
         targetNumber: formulaRating
     });
-    const resultColor = isBaseSuccess ? '#39ff14' : '#f55';
+    const outcome = isBaseSuccess ? 'success' : 'fail';
 
     const { skillDiceData, skillSuccessCount: skillSuccesses } = buildSkillDiceResults({
         roll,
@@ -194,7 +192,7 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
         item,
         roll,
         modifier,
-        resultColor,
+        outcome,
         successTotal,
         skillDiceData,
         formulaRating,

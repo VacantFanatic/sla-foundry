@@ -1,48 +1,39 @@
-<div class="sla-chat-card" data-actor-uuid="{{actorUuid}}"
-    style="background:#222; border:1px solid {{borderColor}}; padding:5px;">
+<div class="sla-chat-card sla-chat-card--roll{{#if outcome}} is-{{outcome}}{{/if}}" data-actor-uuid="{{actorUuid}}">
 
     {{!-- HEADER --}}
-    <h3 style="color:{{headerColor}}; border-bottom:1px solid #555; margin:0 0 5px 0; font-size:1.1em;">
-        {{itemName}} CHECK
-    </h3>
+    <h3>{{itemName}} {{localize "SLA.Chat.Check"}}</h3>
     {{#if ammoName}}
-    <div style="font-size:0.75em; color:#888; text-align:center; margin:-3px 0 5px;">Ammo: {{ammoName}}</div>
+    <div class="sla-chat-meta">{{localize "SLA.Chat.Ammo" name=ammoName}}</div>
     {{/if}}
     {{#if ebbFormulaRoll}}
     {{#if mos.isSuccess}}
-    <div style="font-size:0.75em; color:#a78bfa; text-align:center; margin-bottom:6px;">
+    <div class="sla-chat-meta sla-chat-meta--ebb">
         {{ebbTargetLabel}} · {{ebbEffectLabel}}{{#if (gt removeWoundsCount 0)}} · {{localize "SLA.EbbRemoveWoundsTag"}} ({{removeWoundsCount}}){{#if showEbbHealWoundModeHint}} · {{ebbHealWoundModeLabel}}{{/if}}{{/if}}
     </div>
     {{/if}}
     {{/if}}
 
-    {{!-- RESULT BOX --}}
-    <div
-        style="display:flex; justify-content:space-between; background:rgba(0,0,0,0.3); padding:5px; align-items:center;">
-        <span style="font-size:0.9em; color:#aaa;">SUCCESS DIE</span>
-        <div style="text-align:right;">
-            {{!-- UPDATE: Added 'roll-toggle' class, pointer cursor, and title --}}
-            <span class="roll-toggle {{#if sdIsReroll}}dice-rerolled{{/if}}"
-                style="font-size:1.5em; font-weight:bold; color:{{resultColor}}; cursor:pointer; text-decoration:underline; text-decoration-style:dotted;"
-                title="Click to Toggle Dice Breakdown">
-                {{successTotal}}
-            </span>
-        </div>
+    {{!-- RESULT BOX: the total is a button that expands the dice breakdown --}}
+    <div class="sla-chat-result">
+        <span class="sla-chat-label">{{localize "SLA.Chat.SuccessDie"}}</span>
+        <button type="button" class="roll-toggle {{#if sdIsReroll}}dice-rerolled{{/if}}" aria-expanded="false"
+            aria-label="{{localize 'SLA.Chat.DiceBreakdown'}}: {{successTotal}}"
+            title="{{localize 'SLA.Chat.DiceBreakdown'}}">
+            {{successTotal}}
+            <i class="fas fa-chevron-down sla-chat-chevron" aria-hidden="true"></i>
+        </button>
     </div>
 
-    {{!-- TOOLTIP (Hidden by default, standard Foundry behavior) --}}
+    {{!-- Dice breakdown (hidden until the total is clicked) --}}
     {{{tooltip}}}
 
     {{!-- SKILL DICE RESULTS --}}
     {{#if skillDice.length}}
-    <div style="margin-top:5px; font-size:0.85em;">
-        <div style="color:#aaa; border-bottom:1px dotted #444;">SKILL DICE</div>
-        <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:2px;">
+    <div class="sla-chat-section">
+        <div class="sla-chat-label sla-chat-section__label">{{localize "SLA.Chat.SkillDice"}}</div>
+        <div class="sla-chat-dice">
             {{#each skillDice as |die|}}
-            <span class="{{#if die.isReroll}}dice-rerolled{{/if}}"
-                style="border:1px solid {{die.borderColor}}; color:{{die.textColor}}; padding:1px 4px; background:#111;">
-                {{die.total}}
-            </span>
+            <span class="sla-chat-die{{#if die.isHit}} is-hit{{/if}}{{#if die.isReroll}} dice-rerolled{{/if}}">{{die.total}}</span>
             {{/each}}
         </div>
     </div>
@@ -50,117 +41,103 @@
 
     {{!-- MOS / EFFECT TEXT (failed Ebb formula: no outcome line — success die missed the rating) --}}
     {{#unless (and ebbFormulaRoll (not mos.isSuccess))}}
-    <div style="margin-top:8px; padding:4px; background:rgba(255,255,255,0.05); font-size:0.9em;">
-        {{{mos.effect}}}
-    </div>
+    <div class="sla-chat-effect">{{{mos.effect}}}</div>
     {{/unless}}
 
     {{!-- CRITICAL: MOS CHOICE BUTTONS --}}
     {{#if mos.hasChoice}}
-    <div class="mos-choice-container" style="margin-top:8px; border-top:1px solid #555; padding-top:5px;">
-        <div style="font-weight:bold; color:#D05E1A; margin-bottom:4px;">TACTICAL CHOICE:</div>
-        <div style="display:flex; gap:5px;">
-            {{!-- Button 1: Inflict Wound --}}
+    <div class="mos-choice-container sla-chat-actions sla-chat-actions--divided">
+        <div class="sla-chat-actions__title">{{localize "SLA.Chat.TacticalChoice"}}</div>
+        <div class="sla-chat-actions sla-chat-actions--row">
             {{#if mos.showWoundChoice}}
-            <button class="chat-btn-wound" data-action="wound" data-location="{{mos.choiceType}}"
+            <button type="button" class="chat-btn-wound sla-chat-btn sla-chat-btn--danger" data-action="wound" data-location="{{mos.choiceType}}"
                 data-damage-bonus="{{mos.choiceDmg}}" data-base-formula="{{dmgFormula}}" data-ad="{{adValue}}"
                 data-pv-mod="{{pvMod}}" data-ammo-name="{{ammoName}}" data-attack-type="{{attackType}}">
-                Inflict {{capitalize mos.choiceType}} Wound
+                {{localize "SLA.Chat.InflictWound" location=(capitalize mos.choiceType)}}
             </button>
             {{/if}}
 
-            {{!-- Button 2: Extra Damage --}}
-            <button class="chat-btn-damage" data-action="damage" data-damage-bonus="{{mos.choiceDmg}}"
+            <button type="button" class="chat-btn-damage sla-chat-btn sla-chat-btn--success" data-action="damage" data-damage-bonus="{{mos.choiceDmg}}"
                 data-base-formula="{{dmgFormula}}" data-ad="{{adValue}}" data-pv-mod="{{pvMod}}"
                 data-ammo-name="{{ammoName}}" data-attack-type="{{attackType}}">
-                +{{mos.choiceDmg}} Damage
+                {{localize "SLA.Chat.ExtraDamage" bonus=mos.choiceDmg}}
             </button>
         </div>
     </div>
     {{/if}}
 
-    {{!-- LUCK BUTTON --}}
-    {{#if (and canUseLuck (not luckSpent))}}
-    <div style="margin-top:8px; text-align:center; border-top:1px solid #555; padding-top:5px;">
-        <button class="chat-btn-luck"
-            style="background:#39ff14; color:#000; border:1px solid #005500; font-weight:bold;">
-            <i class="fas fa-clover"></i> USE LUCK ({{luckValue}})
-        </button>
-    </div>
-    {{/if}}
-
-    {{!-- DAMAGE / HEAL ROLL (Ebb) --}}
+    {{!-- DAMAGE / HEAL ROLL (the single solid primary action) --}}
     {{#if showDamageButton}}
-    <div style="margin-top:8px; text-align:center;">
-        <div style="font-size:0.8em; color:#aaa; margin-bottom:2px;">{{#if isHealRoll}}{{localize "SLA.EbbHealRollLabel"}}{{else}}{{localize "SLA.EbbDamageRollLabel"}}{{/if}}</div>
-        <button class="damage-roll" data-formula="{{dmgFormula}}" data-ad="{{adValue}}" data-pv-mod="{{pvMod}}"
+    <div class="sla-chat-actions sla-chat-actions--divided">
+        <div class="sla-chat-actions__label">{{#if isHealRoll}}{{localize "SLA.EbbHealRollLabel"}}{{else}}{{localize "SLA.EbbDamageRollLabel"}}{{/if}}</div>
+        <button type="button" class="damage-roll sla-chat-btn {{#if isHealRoll}}sla-chat-btn--heal{{else}}sla-chat-btn--damage{{/if}}"
+            data-formula="{{dmgFormula}}" data-ad="{{adValue}}" data-pv-mod="{{pvMod}}"
             data-ammo-name="{{ammoName}}"
             data-attack-type="{{attackType}}"
             data-min="{{minDamage}}"
             data-is-heal="{{#if isHealRoll}}true{{else}}false{{/if}}"
             data-remove-wounds-count="{{removeWoundsBundledWithHpRoll}}"
-            data-ebb-target="{{ebbTarget}}"
-            style="{{#if isHealRoll}}background:#2d6a4f; color:#e9ffef; border:1px solid #40916c;{{else}}background:#ff4444; color:#000; border:1px solid #990000;{{/if}} font-weight:bold;">
-            <i class="fas {{#if isHealRoll}}fa-heart{{else}}fa-droplet{{/if}}"></i> {{#if dmgDisplay}}{{dmgDisplay}}{{else}}{{dmgFormula}}{{/if}}
+            data-ebb-target="{{ebbTarget}}">
+            <i class="fas {{#if isHealRoll}}fa-heart{{else}}fa-droplet{{/if}}" aria-hidden="true"></i> {{#if dmgDisplay}}{{dmgDisplay}}{{else}}{{dmgFormula}}{{/if}}
         </button>
     </div>
     {{/if}}
 
     {{#if showRemoveWoundsOnly}}
-    <div style="margin-top:8px; text-align:center;">
-        <button type="button" class="sla-ebb-remove-wounds-btn" data-ebb-target="{{ebbTarget}}"
-            style="background:#1e3a5f; color:#93c5fd; border:1px solid #3b82f6; font-weight:bold;">
-            <i class="fas fa-band-aid"></i> {{localize "SLA.EbbRemoveWoundsButton"}}
+    <div class="sla-chat-actions">
+        <button type="button" class="sla-ebb-remove-wounds-btn sla-chat-btn sla-chat-btn--info" data-ebb-target="{{ebbTarget}}">
+            <i class="fas fa-band-aid" aria-hidden="true"></i> {{localize "SLA.EbbRemoveWoundsButton"}}
         </button>
     </div>
     {{/if}}
 
     {{#if showEbbEffectSelfButton}}
-    <div class="sla-ebb-effect-actions" style="margin-top:8px; border-top:1px dashed #8a2be2; padding-top:6px;">
-        <div style="font-size:0.8em; color:#c4b5fd; margin-bottom:4px; text-align:center;">{{localize "SLA.EbbFormulaEffectsGM"}}</div>
-        <button type="button" class="sla-ebb-apply-effect-btn" data-target="self"
-            style="background:#2d1b4e; border:1px solid #8a2be2; color:#e9d5ff; width:100%;">
-            <i class="fas fa-user"></i> {{localize "SLA.EbbApplyEffectsCaster"}}
+    <div class="sla-ebb-effect-actions sla-chat-actions sla-chat-actions--ebb">
+        <div class="sla-chat-actions__label">{{localize "SLA.EbbFormulaEffectsGM"}}</div>
+        <button type="button" class="sla-ebb-apply-effect-btn sla-chat-btn sla-chat-btn--ebb sla-chat-btn--block" data-target="self">
+            <i class="fas fa-user" aria-hidden="true"></i> {{localize "SLA.EbbApplyEffectsCaster"}}
         </button>
     </div>
     {{/if}}
 
     {{#if showEbbEffectButtons}}
-    <div class="sla-ebb-effect-actions" style="margin-top:8px; border-top:1px dashed #8a2be2; padding-top:6px;">
-        <div style="font-size:0.8em; color:#c4b5fd; margin-bottom:4px; text-align:center;">{{localize "SLA.EbbFormulaEffectsGM"}}</div>
-        <div style="display:flex; flex-direction:column; gap:4px;">
-            <button type="button" class="sla-ebb-apply-effect-btn" data-target="target"
-                style="background:#2d1b4e; border:1px solid #8a2be2; color:#e9d5ff;">
-                <i class="fas fa-crosshairs"></i> {{localize "SLA.EbbApplyEffectsTarget"}}
-            </button>
-            <button type="button" class="sla-ebb-apply-effect-btn" data-target="selected"
-                style="background:#2d1b4e; border:1px solid #8a2be2; color:#e9d5ff;">
-                <i class="fas fa-expand"></i> {{localize "SLA.EbbApplyEffectsSelected"}}
-            </button>
-        </div>
+    <div class="sla-ebb-effect-actions sla-chat-actions sla-chat-actions--ebb">
+        <div class="sla-chat-actions__label">{{localize "SLA.EbbFormulaEffectsGM"}}</div>
+        <button type="button" class="sla-ebb-apply-effect-btn sla-chat-btn sla-chat-btn--ebb" data-target="target">
+            <i class="fas fa-crosshairs" aria-hidden="true"></i> {{localize "SLA.EbbApplyEffectsTarget"}}
+        </button>
+        <button type="button" class="sla-ebb-apply-effect-btn sla-chat-btn sla-chat-btn--ebb" data-target="selected">
+            <i class="fas fa-expand" aria-hidden="true"></i> {{localize "SLA.EbbApplyEffectsSelected"}}
+        </button>
+    </div>
+    {{/if}}
+
+    {{!-- LUCK: quiet secondary action --}}
+    {{#if (and canUseLuck (not luckSpent))}}
+    <div class="sla-chat-actions sla-chat-actions--divided">
+        <button type="button" class="chat-btn-luck sla-chat-btn sla-chat-btn--ghost">
+            <i class="fas fa-clover sla-icon--luck" aria-hidden="true"></i> {{localize "SLA.Chat.UseLuck" value=luckValue}}
+        </button>
     </div>
     {{/if}}
 
     {{!-- DIFFICULTY ADJUSTMENT (Skills Only) - Difficulty is Fixed 10 for Combat and Formula Rating for Ebb --}}
     {{#unless (or isWeapon isEbb)}}
-    <div class="sla-difficulty-select" style="margin-top:8px; border-top:1px dashed #555; padding-top:4px;">
-        <div style="font-size:0.8em; color:#aaa; margin-bottom:2px; text-align:center;">ADJUST DIFFICULTY (TN)</div>
-        <div style="display:flex; gap:2px; justify-content:center;">
-            <button class="diff-btn sla-diff-btn" data-tn="4" title="Simple">4</button>
-            <button class="diff-btn sla-diff-btn" data-tn="7" title="Challenging">7</button>
-            <button class="diff-btn sla-diff-btn" data-tn="10" title="Complex">10</button>
-            <button class="diff-btn sla-diff-btn" data-tn="13" title="Strenuous">13</button>
-            <button class="diff-btn sla-diff-btn" data-tn="16" title="Insane">16</button>
+    <div class="sla-difficulty-select sla-chat-actions sla-chat-actions--divided">
+        <div class="sla-chat-actions__label">{{localize "SLA.Chat.AdjustDifficulty"}}</div>
+        <div class="sla-chat-actions sla-chat-actions--row">
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="4" title="{{localize 'SLA.Chat.Difficulty.4'}}" aria-label="TN 4: {{localize 'SLA.Chat.Difficulty.4'}}">4</button>
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="7" title="{{localize 'SLA.Chat.Difficulty.7'}}" aria-label="TN 7: {{localize 'SLA.Chat.Difficulty.7'}}">7</button>
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="10" title="{{localize 'SLA.Chat.Difficulty.10'}}" aria-label="TN 10: {{localize 'SLA.Chat.Difficulty.10'}}">10</button>
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="13" title="{{localize 'SLA.Chat.Difficulty.13'}}" aria-label="TN 13: {{localize 'SLA.Chat.Difficulty.13'}}">13</button>
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="16" title="{{localize 'SLA.Chat.Difficulty.16'}}" aria-label="TN 16: {{localize 'SLA.Chat.Difficulty.16'}}">16</button>
         </div>
     </div>
     {{/unless}}
 
     {{!-- NOTES --}}
     {{#if notes}}
-    <div
-        style="margin-top:5px; font-size:0.8em; color:#aaa; font-style:italic; border-top:1px solid #444; padding-top:2px;">
-        {{{notes}}}
-    </div>
+    <div class="sla-chat-notes">{{{notes}}}</div>
     {{/if}}
 
 </div>

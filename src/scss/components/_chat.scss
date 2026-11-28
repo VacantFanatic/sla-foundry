@@ -1,96 +1,490 @@
 /**
  * Chat Card Styling
- * Optimized with mixins and variables
+ *
+ * One card system for every SLA chat card. Templates carry NO inline styles: a card is
+ * `.sla-chat-card` plus a state modifier (`is-success`, `is-fail`, `is-warn`, `is-heal`) that
+ * sets `--sla-chat-accent`, which drives the frame, header and result colour. Colours come from
+ * the `--sla-*` tokens in global/_variables.scss, never from hex strings passed in from JS.
  */
 
 @import '../utils/mixins';
 @import '../utils/variables';
 
 .sla-chat-card {
+    --sla-chat-accent: var(--sla-accent);
+
+    box-sizing: border-box;
+    padding: var(--sla-space-2);
+    border: $border-width solid var(--sla-chat-accent);
+    border-left-width: 4px;
+    border-radius: var(--sla-radius);
+    box-shadow: var(--sla-shadow-card);
     font-family: var(--sla-font-mono);
     font-size: 14px;
-    color: #eee;
+    color: var(--sla-text-light);
+
+    &.is-success {
+        --sla-chat-accent: var(--sla-success);
+    }
+
+    &.is-fail {
+        --sla-chat-accent: var(--sla-danger);
+    }
+
+    &.is-warn {
+        --sla-chat-accent: var(--sla-warning);
+    }
+
+    &.is-heal {
+        --sla-chat-accent: var(--sla-heal);
+    }
 
     h3 {
         @include font-header;
-        margin: 0 0 $padding-sm 0;
-        border-bottom: $border-width solid #555;
+        margin: 0 0 var(--sla-space-2) 0;
+        padding-bottom: 2px;
+        border-bottom: $border-width solid var(--sla-border);
+        color: var(--sla-chat-accent);
+        font-size: 1.1em;
     }
 
-    // New Class for Rerolled Dice
     .dice-rerolled {
         border-style: dotted;
         text-decoration-style: dotted;
     }
 
-    // Difficulty Adjustment Buttons
-    .sla-diff-btn {
-        padding: 2px 6px;
-        border: $border-width solid #444;
-        border-radius: $border-radius-sm;
-        cursor: pointer;
-        font-family: var(--sla-font-mono);
-        font-size: 0.9em;
-        transition: all $transition-base;
-        text-transform: uppercase;
-        font-weight: bold;
-        background: #111;
-        border-color: #444;
-        color: #aaa;
+    // ---- Text roles ---------------------------------------------------------------------
 
-        &:hover {
-            background: #333;
-            border-color: #888;
-            color: #fff;
-            box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
-        }
+    .sla-chat-meta {
+        margin: calc(var(--sla-space-1) * -1) 0 var(--sla-space-2);
+        font-size: 12px;
+        text-align: center;
+        color: var(--sla-text-dim);
 
-        &:focus {
-            outline: none;
-            box-shadow: 0 0 5px var(--sla-accent);
+        &--ebb {
+            color: var(--sla-ebb-text);
         }
     }
 
-    // Tactical Choice Buttons
-    .mos-choice-container {
-        button {
-            padding: 4px 8px;
-            border: $border-width solid;
-            border-radius: $border-radius-sm;
-            cursor: pointer;
-            font-family: var(--sla-font-mono);
-            font-size: 0.9em;
-            transition: all $transition-base;
-            text-transform: uppercase;
-            font-weight: bold;
+    .sla-chat-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--sla-text-muted);
+    }
 
-            &:focus {
-                outline: none;
-                box-shadow: 0 0 5px var(--sla-accent);
+    .sla-chat-notes {
+        margin-top: var(--sla-space-2);
+        padding-top: var(--sla-space-1);
+        border-top: $border-width solid var(--sla-border);
+        font-size: 12px;
+        font-style: italic;
+        text-align: center;
+        color: var(--sla-text-dim);
+    }
+
+    .sla-text-success {
+        color: var(--sla-success);
+    }
+
+    .sla-text-warning {
+        color: var(--sla-warning);
+    }
+
+    .sla-text-danger {
+        color: var(--sla-danger);
+    }
+
+    .sla-text-info {
+        color: var(--sla-info);
+    }
+
+    // ---- Result box ---------------------------------------------------------------------
+
+    .sla-chat-result {
+        @include flex-between;
+        padding: var(--sla-space-2);
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: var(--sla-radius);
+    }
+
+    // The total is a real button (keyboard + AT reachable); a chevron signals it expands.
+    .roll-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--sla-space-1);
+        padding: 2px var(--sla-space-2);
+        border: $border-width solid transparent;
+        border-radius: var(--sla-radius);
+        background: transparent;
+        color: var(--sla-chat-accent);
+        font-family: inherit;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        transition:
+            background-color $transition-fast,
+            border-color $transition-fast;
+
+        .sla-chat-chevron {
+            font-size: 12px;
+            color: var(--sla-text-dim);
+            transition: transform $transition-fast;
+        }
+
+        &[aria-expanded='true'] .sla-chat-chevron {
+            transform: rotate(180deg);
+        }
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--sla-focus-ring);
+        }
+    }
+
+    .sla-chat-effect {
+        margin-top: var(--sla-space-2);
+        padding: var(--sla-space-1) var(--sla-space-2);
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: var(--sla-radius);
+        font-size: 0.9em;
+    }
+
+    // Stat tiles on the damage-roll card
+    .sla-chat-tiles {
+        display: flex;
+        gap: var(--sla-space-1);
+        margin-bottom: var(--sla-space-3);
+    }
+
+    .sla-chat-tile {
+        flex: 0 0 60px;
+        padding: var(--sla-space-1);
+        text-align: center;
+        background: rgba(255, 255, 255, 0.04);
+        border: $border-width solid var(--sla-border);
+        border-radius: var(--sla-radius);
+
+        &--main {
+            flex: 1;
+        }
+    }
+
+    .sla-chat-tile__value {
+        font-size: 1.8em;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #fff;
+
+        &.is-accent {
+            color: var(--sla-accent);
+        }
+
+        &.is-info {
+            color: var(--sla-info);
+        }
+    }
+
+    // ---- Skill dice ---------------------------------------------------------------------
+
+    .sla-chat-section {
+        margin-top: var(--sla-space-2);
+        font-size: 0.85em;
+    }
+
+    .sla-chat-section__label {
+        padding-bottom: 2px;
+        border-bottom: 1px dotted var(--sla-border);
+    }
+
+    .sla-chat-dice {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sla-space-1);
+        margin-top: var(--sla-space-1);
+    }
+
+    .sla-chat-die {
+        padding: 1px var(--sla-space-1);
+        background: #111;
+        border: $border-width solid var(--sla-border);
+        border-radius: $border-radius-sm;
+        color: var(--sla-text-muted);
+
+        &.is-hit {
+            border-color: var(--sla-success);
+            color: var(--sla-success);
+        }
+    }
+
+    // Dice breakdown (generated by helpers/dice.mjs, toggled by .roll-toggle)
+    .dice-tooltip {
+        margin-top: var(--sla-space-3);
+        padding-top: var(--sla-space-1);
+        border-top: $border-width solid var(--sla-border);
+        font-size: 12px;
+        color: var(--sla-text-muted);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .sla-chat-tooltip__breakdown {
+        color: var(--sla-text-dim);
+    }
+
+    .sla-chat-tooltip__heading {
+        margin-top: 2px;
+        border-top: 1px dashed var(--sla-border);
+    }
+
+    .sla-chat-tooltip__dice {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sla-space-1);
+        margin-top: 2px;
+    }
+
+    .sla-chat-tooltip__die {
+        padding: 1px var(--sla-space-1);
+        background: #111;
+        border: $border-width solid var(--sla-border);
+        border-radius: $border-radius-sm;
+
+        &.is-auto {
+            border-color: var(--sla-success);
+            color: var(--sla-success);
+            font-weight: 600;
+        }
+    }
+
+    // ---- Action groups ------------------------------------------------------------------
+
+    .sla-chat-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--sla-space-1);
+        margin-top: var(--sla-space-2);
+
+        &--divided {
+            padding-top: var(--sla-space-2);
+            border-top: $border-width solid var(--sla-border);
+        }
+
+        &--ebb {
+            padding-top: var(--sla-space-2);
+            border-top: 1px dashed var(--sla-ebb);
+        }
+
+        &--row {
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    }
+
+    .sla-chat-actions__label {
+        font-size: 12px;
+        text-align: center;
+        color: var(--sla-text-muted);
+    }
+
+    .sla-chat-actions__title {
+        font-weight: 600;
+        color: var(--sla-accent);
+    }
+
+    .sla-chat-check {
+        display: flex;
+        align-items: center;
+        gap: var(--sla-space-1);
+        font-size: 12px;
+        color: var(--sla-text-muted);
+    }
+
+    // ---- Buttons ------------------------------------------------------------------------
+    // One base + variants. At most one `--primary` per card state; everything else is quieter.
+
+    .sla-chat-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sla-space-1);
+        min-height: 28px;
+        padding: var(--sla-space-1) var(--sla-space-3);
+        margin: 0;
+        border: $border-width solid var(--sla-border);
+        border-radius: var(--sla-radius);
+        background: #1c1c26;
+        color: var(--sla-text-light);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        transition:
+            background-color $transition-fast,
+            border-color $transition-fast,
+            color $transition-fast;
+
+        &:hover:not(:disabled) {
+            background: #2a2a38;
+            border-color: var(--sla-text-dim);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--sla-focus-ring);
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        &--primary {
+            background: var(--sla-accent);
+            border-color: var(--sla-accent);
+            color: #000;
+
+            &:hover:not(:disabled) {
+                background: #e67326;
+                border-color: #e67326;
             }
         }
 
-        .chat-btn-wound {
-            background: #330000;
-            border-color: #ff4444;
-            color: #ffcccc;
+        &--danger {
+            background: var(--sla-danger-bg);
+            border-color: var(--sla-danger);
+            color: #ffd0d0;
 
-            &:hover {
-                background: #550000;
-                box-shadow: 0 0 5px rgba(255, 68, 68, 0.4);
+            &:hover:not(:disabled) {
+                background: #4a0a0a;
+                border-color: var(--sla-danger);
             }
         }
 
-        .chat-btn-damage {
+        &--damage {
+            background: var(--sla-danger);
+            border-color: var(--sla-danger);
+            color: #000;
+
+            &:hover:not(:disabled) {
+                background: #ff7070;
+                border-color: #ff7070;
+            }
+        }
+
+        &--heal {
+            background: var(--sla-heal-bg);
+            border-color: var(--sla-heal);
+            color: var(--sla-heal-text);
+
+            &:hover:not(:disabled) {
+                background: #245c43;
+                border-color: var(--sla-heal);
+            }
+        }
+
+        &--success {
             background: #000;
-            border-color: #39ff14;
-            color: #39ff14;
+            border-color: var(--sla-success);
+            color: var(--sla-success);
 
-            &:hover {
-                background: #002200;
-                box-shadow: 0 0 5px rgba(57, 255, 20, 0.4);
+            &:hover:not(:disabled) {
+                background: var(--sla-success-bg);
+                border-color: var(--sla-success);
             }
         }
+
+        &--info {
+            background: var(--sla-info-bg);
+            border-color: var(--sla-info);
+            color: #bfe0ff;
+
+            &:hover:not(:disabled) {
+                background: #00314f;
+                border-color: var(--sla-info);
+            }
+        }
+
+        &--ebb {
+            background: var(--sla-ebb-bg);
+            border-color: var(--sla-ebb);
+            color: var(--sla-ebb-text);
+
+            &:hover:not(:disabled) {
+                background: #3d2766;
+                border-color: var(--sla-ebb);
+            }
+        }
+
+        // Quiet secondary action (Luck, apply-to-selected, ...)
+        &--ghost {
+            background: transparent;
+            border-color: var(--sla-border);
+            color: var(--sla-text-muted);
+
+            &:hover:not(:disabled) {
+                background: rgba(255, 255, 255, 0.06);
+                color: var(--sla-text-light);
+            }
+        }
+
+        &--block {
+            width: 100%;
+        }
+
+        // Compact chips (difficulty selector)
+        &--chip {
+            min-height: 24px;
+            padding: 2px var(--sla-space-2);
+            font-size: 12px;
+            text-transform: uppercase;
+            background: #111;
+            color: var(--sla-text-muted);
+        }
+    }
+
+    // Icon colour coding: meaning by colour, never by colour alone (every icon keeps its glyph
+    // and the button keeps its name).
+    .sla-icon--attack {
+        color: var(--sla-accent);
+    }
+
+    .sla-icon--damage {
+        color: var(--sla-danger);
+    }
+
+    .sla-icon--heal {
+        color: var(--sla-heal-text);
+    }
+
+    .sla-icon--luck {
+        color: var(--sla-success);
+    }
+
+    .sla-icon--ebb {
+        color: var(--sla-ebb-text);
+    }
+
+    .sla-icon--info {
+        color: var(--sla-info);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sla-chat-card .roll-toggle,
+    .sla-chat-card .roll-toggle .sla-chat-chevron,
+    .sla-chat-card .sla-chat-btn {
+        transition: none;
     }
 }
 
@@ -116,7 +510,7 @@ $_sla-chat-dark-row-selectors: (
         }
 
         .message-metadata {
-            color: #aaa;
+            color: var(--sla-text-muted);
         }
 
         .message-content {
@@ -139,13 +533,13 @@ $_sla-chat-dark-row-selectors: (
     }
 }
 
+// Foundry paints its own card background; keep SLA cards black without !important on the color.
 .chat-log .chat-message .sla-chat-card,
 .chat-popout .chat-log .chat-message .sla-chat-card,
 #chat .chat-log .chat-message .sla-chat-card {
-    box-sizing: border-box;
-    background: #000 !important;
-    background-image: none !important;
-    color: var(--sla-text-light) !important;
+    background: #000;
+    background-image: none;
+    color: var(--sla-text-light);
 }
 
 .chat-log .chat-message .sla-chat-card p,
@@ -160,46 +554,47 @@ $_sla-chat-dark-row-selectors: (
     color: #f0f0f0;
 }
 
+// ---- Per-card content (frame comes from .sla-chat-card + modifier) -------------------------
+
 // Toxicant infection card (reuses .drug-header / .drug-content; not wrapped by .drug-use)
 .sla-chat-card.toxicant-infection {
-    padding: 8px;
-    border-radius: $border-radius;
-    border: $border-width solid #8b2942;
-    border-left: 4px solid #8b2942;
-    box-shadow: 0 0 5px rgba(139, 41, 66, 0.25);
+    --sla-chat-accent: var(--sla-threat-accent);
 
     .drug-header {
-        background: #2a1418;
-        color: #ffb3c1;
         @include font-header;
-        font-size: 1.05em;
-        border-bottom: $border-width solid #555;
-        margin: -8px -8px 8px -8px;
-        padding: 8px 10px;
+        margin: calc(var(--sla-space-2) * -1) calc(var(--sla-space-2) * -1) var(--sla-space-2);
+        padding: var(--sla-space-2) 10px;
+        background: #2a1418;
+        border-bottom: $border-width solid var(--sla-border);
         border-radius: 3px 3px 0 0;
+        color: #ffb3c1;
+        font-size: 1.05em;
     }
 
     .drug-content {
         font-size: 0.95em;
     }
+
+    .toxicant-scope {
+        opacity: 0.85;
+    }
 }
 
 /* Damage Result Card */
 .sla-chat-card.damage-result {
-    padding: 8px;
-    border-radius: $border-radius;
-    background: #000;
-    border: $border-width solid #d00;
-    border-left: 4px solid #d00;
-    box-shadow: 0 0 5px rgba(221, 0, 0, 0.2);
+    --sla-chat-accent: var(--sla-danger);
+
+    &.is-heal {
+        --sla-chat-accent: var(--sla-heal);
+    }
 
     .damage-header {
-        color: #ff3333;
         @include font-header;
-        font-size: 1.1em;
-        border-bottom: $border-width solid #500;
         margin-bottom: 6px;
         padding-bottom: 2px;
+        border-bottom: $border-width solid var(--sla-border);
+        color: var(--sla-chat-accent);
+        font-size: 1.1em;
     }
 
     .damage-row {
@@ -208,7 +603,7 @@ $_sla-chat-dark-row-selectors: (
         font-size: 0.95em;
 
         &.reduction {
-            color: #daa;
+            color: var(--sla-text-muted);
             font-style: italic;
             font-size: 0.9em;
         }
@@ -216,14 +611,17 @@ $_sla-chat-dark-row-selectors: (
         &.final {
             margin-top: 6px;
             padding-top: 4px;
-            border-top: 1px dashed #500;
+            border-top: 1px dashed var(--sla-border);
             font-size: 1.1em;
         }
 
         .final-value {
-            color: #ff5555;
+            color: var(--sla-danger);
             font-size: 1.2em;
-            text-shadow: 0 0 5px #500;
+
+            &.heal-value {
+                color: var(--sla-heal-text);
+            }
         }
     }
 
@@ -231,37 +629,30 @@ $_sla-chat-dark-row-selectors: (
         text-align: right;
         margin-top: 8px;
         padding-top: 4px;
-        border-top: $border-width solid #333;
+        border-top: $border-width solid var(--sla-border);
         font-size: 0.9em;
-        color: #bbb;
+        color: var(--sla-text-muted);
 
         strong {
             color: #fff;
         }
     }
 
-    .damage-armor {
-        font-size: 0.85em;
-        color: #888;
-        margin-top: 4px;
+    .damage-armor,
+    .damage-ammo {
         @include flex-center;
         gap: $padding-sm;
-
-        i {
-            color: #666;
-        }
+        margin-top: 4px;
+        font-size: 0.85em;
+        color: var(--sla-text-dim);
     }
 
-    .damage-ammo {
-        font-size: 0.85em;
-        color: #888;
-        margin-top: 4px;
-        @include flex-center;
-        gap: $padding-sm;
+    .damage-armor i {
+        color: var(--sla-text-dim);
+    }
 
-        i {
-            color: #3ab0ff;
-        }
+    .damage-ammo i {
+        color: var(--sla-info);
     }
 
     .damage-undo-row {
@@ -270,17 +661,22 @@ $_sla-chat-dark-row-selectors: (
     }
 
     .undo-damage-btn {
+        padding: 3px 10px;
         background: #1a0e0e;
         border: $border-width solid #833;
         border-radius: $border-radius;
         color: #f88;
         font-size: 0.85em;
-        padding: 3px 10px;
         cursor: pointer;
 
         &:hover:not(:disabled) {
             background: #2a1414;
-            border-color: #d00;
+            border-color: var(--sla-danger);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--sla-focus-ring);
         }
 
         &:disabled {
@@ -292,70 +688,62 @@ $_sla-chat-dark-row-selectors: (
 
 /* Drug Use Card */
 .sla-chat-card.drug-use {
-    padding: 8px;
-    border-radius: $border-radius;
-    background: #000;
-    border: $border-width solid var(--sla-accent);
-    border-left: 4px solid var(--sla-accent);
-    box-shadow: 0 0 5px rgba(208, 94, 26, 0.2);
-
     .drug-header {
-        color: var(--sla-accent);
         @include font-header;
-        font-size: 1.1em;
-        border-bottom: $border-width solid #555;
         margin-bottom: 6px;
         padding-bottom: 2px;
+        border-bottom: $border-width solid var(--sla-border);
+        color: var(--sla-accent);
+        font-size: 1.1em;
     }
 
     .drug-content {
-        font-size: 0.95em;
         margin-bottom: 8px;
+        font-size: 0.95em;
     }
 
     .drug-details {
-        font-size: 0.9em;
-        color: #aaa;
         padding-top: 6px;
-        border-top: 1px dashed #444;
+        border-top: 1px dashed var(--sla-border);
+        font-size: 0.9em;
+        color: var(--sla-text-muted);
 
         strong {
-            color: #ccc;
+            color: var(--sla-text-light);
         }
     }
 }
 
 /* Reload Action Card */
 .sla-chat-card.reload-action {
-    padding: 8px;
-    border-radius: $border-radius;
-    background: #000;
-    border: $border-width solid #39ff14;
-    border-left: 4px solid #39ff14;
-    box-shadow: 0 0 5px rgba(57, 255, 20, 0.2);
+    --sla-chat-accent: var(--sla-success);
 
     .reload-header {
-        color: #39ff14;
         @include font-header;
-        font-size: 1.1em;
-        border-bottom: $border-width solid #555;
         margin-bottom: 6px;
         padding-bottom: 2px;
+        border-bottom: $border-width solid var(--sla-border);
+        color: var(--sla-success);
+        font-size: 1.1em;
     }
 
     .reload-content {
-        font-size: 0.95em;
         margin-bottom: 8px;
+        font-size: 0.95em;
     }
 
     .reload-details {
-        font-size: 0.9em;
-        color: #aaa;
         padding-top: 6px;
-        border-top: 1px dashed #444;
+        border-top: 1px dashed var(--sla-border);
+        font-size: 0.9em;
+        color: var(--sla-text-muted);
 
         strong {
-            color: #ccc;
+            color: var(--sla-text-light);
         }
+    }
+
+    .reload-depleted {
+        color: var(--sla-danger);
     }
 }

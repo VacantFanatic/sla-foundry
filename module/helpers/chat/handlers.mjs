@@ -65,7 +65,7 @@ export async function onRollDamage(ev) {
             const bonus = readDataNumber(btn, 'damage-bonus', 0);
 
             if (action === 'damage') {
-                flavorText = `<span style="color:#39ff14">Tactical Choice: +${bonus} Damage</span>`;
+                flavorText = `<span class="sla-text-success">Tactical Choice: +${bonus} Damage</span>`;
                 rollFormula = `${baseFormula} + ${bonus}`;
             } else if (action === 'wound') {
                 const location = readDataString(btn, 'location');
@@ -94,7 +94,7 @@ export async function onRollDamage(ev) {
                 if (woundSuccess) {
                     rollFormula = baseFormula;
                 } else {
-                    flavorText = `<span style="color:orange">Limbs Gone! Reverting to +${bonus} Dmg.</span>`;
+                    flavorText = `<span class="sla-text-warning">Limbs Gone! Reverting to +${bonus} Dmg.</span>`;
                     rollFormula = `${baseFormula} + ${bonus}`;
                 }
             }
@@ -408,6 +408,7 @@ export function onToggleRoll(ev) {
     const card = btn.closest('.sla-chat-card');
     const tooltip = card?.querySelector('.dice-tooltip');
     toggleTooltip(tooltip);
+    if (tooltip) btn.setAttribute('aria-expanded', String(!tooltip.hasAttribute('hidden')));
 }
 
 export async function onLuck(ev) {
@@ -531,15 +532,12 @@ export async function onChangeDifficulty(ev) {
         const finalDmgFormula = rebuildDifficultyDamageFormula(flags.damageBase, flags.damageMod, mosDamageBonus);
 
         const showButton = isSuccess && finalDmgFormula && finalDmgFormula !== '0';
-        const resultColor = isSuccess ? '#39ff14' : '#f55';
         const finalNotes = buildDifficultyNotes(flags.notes, flags.tn || 10, newTN);
 
         const actor = await fromUuid(readDataString(card, 'actor-uuid'));
         const templateData = {
             actorUuid: readDataString(card, 'actor-uuid'),
-            borderColor: resultColor,
-            headerColor: resultColor,
-            resultColor: resultColor,
+            outcome: isSuccess ? 'success' : 'fail',
             itemName: flags.itemName,
             successTotal: result.total,
             tooltip: generateDiceTooltip(roll, flags.baseModifier, 0, flags.successDieModifier || 0),

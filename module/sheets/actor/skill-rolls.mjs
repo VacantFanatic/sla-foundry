@@ -35,14 +35,11 @@ export async function executeSkillRollFromItem(sheet, item) {
     await roll.evaluate();
 
     const result = calculateRollResult(roll, baseModifier);
-    const resultColor = result.isSuccess ? '#39ff14' : '#f55';
     const rollModifierNote =
         rollModifierTotal !== 0 ? `Roll Modifier (${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal})` : '';
 
     const templateData = {
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome: result.isSuccess ? 'success' : 'fail',
         actorUuid: actor.uuid,
         itemName: item.name.toUpperCase(),
         successTotal: result.total,

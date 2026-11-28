@@ -259,6 +259,57 @@
     }
 }
 
+/* Tab rail — one tone per tab so the icon-only rail is scannable without labels.
+   Colour is never the only signal: every tab keeps a distinct glyph, an aria-label and a tooltip. */
+.sla-sheet .sheet-tabs.sla-sheet-tab-rail .sla-tab-rail-btn.item {
+    --sla-tab-tone: var(--sla-text-muted);
+    color: var(--sla-tab-tone);
+
+    &[data-tab='main'] {
+        --sla-tab-tone: var(--sla-text-light);
+    }
+
+    &[data-tab='combat'] {
+        --sla-tab-tone: var(--sla-danger);
+    }
+
+    &[data-tab='inventory'] {
+        --sla-tab-tone: var(--sla-info);
+    }
+
+    &[data-tab='effects'] {
+        --sla-tab-tone: var(--sla-warning);
+    }
+
+    &[data-tab='traits'] {
+        --sla-tab-tone: var(--sla-heal-text);
+    }
+
+    &[data-tab='ebb'] {
+        --sla-tab-tone: var(--sla-ebb-text);
+    }
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    &.active {
+        color: var(--sla-tab-tone);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--sla-tab-tone);
+    }
+
+    &[data-tab='ebb'].active {
+        border-color: var(--sla-ebb);
+        box-shadow: 0 0 6px var(--sla-ebb);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--sla-focus-ring);
+    }
+}
+
 .sla-sheet .sheet-body > .tab[role='tabpanel'] {
     min-height: 0;
 }

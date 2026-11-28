@@ -88,20 +88,20 @@ export async function applyHeadshotSideEffect(notes) {
 
     if (targetActor.canUserModify(game.user, 'update')) {
         await applyHeadWoundToActor(targetActor);
-        notes.push(`<span style="color:#ff5555">Head Wound Applied!</span>`);
+        notes.push(`<span class="sla-text-danger">Head Wound Applied!</span>`);
         return;
     }
 
     // The attacker cannot modify the target: ask the active GM's client to apply it.
     if (!game.users.activeGM) {
-        notes.push(`<span style="color:#ff5555">Head Wound not applied: no GM is online to apply it.</span>`);
+        notes.push(`<span class="sla-text-danger">Head Wound not applied: no GM is online to apply it.</span>`);
         return;
     }
     game.socket.emit(HEADSHOT_SOCKET_EVENT, {
         action: HEADSHOT_SOCKET_ACTION,
         actorUuid: targetActor.uuid
     });
-    notes.push(`<span style="color:#ff5555">Head Wound Applied!</span>`);
+    notes.push(`<span class="sla-text-danger">Head Wound Applied!</span>`);
 }
 
 export function buildSkillDiceResultsForSheet(params) {

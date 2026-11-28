@@ -826,3 +826,20 @@ the EmbeddedCollection collection` and the GM saw a red toast. The stack ended i
   GM can write everywhere, so nothing fails on its client); `regression-head-wound-permissions.spec.js` logs in a
   second, passwordless PLAYER client (`joinAs` in `fixtures.js`), covers all six wound locations, the relay and the
   no-GM branch, and fails with the `_onUpdate` guard removed.
+- **A colour passed from JS as a hex string defeats theming, and an `!important` override hides the mess.** The chat
+  cards were styled by ~55 inline `style=` attributes plus `resultColor`/`borderColor`/`textColor` hex strings built
+  in seven roll files, while `_chat.scss` forced `background:#000 !important` over the top. Result: two different
+  frames, greys at ~2.3-4.4:1 contrast, and `--sla-text-muted` / `--sla-warning` referenced with fallbacks in 17
+  places but never defined. Rule: pass a state (`outcome`, `isHit`) from JS and style it in SCSS from tokens; define a
+  token before using it with a fallback. `tests/unit/chat-templates.test.mjs` now fails on any inline `style=`, hex
+  colour, missing localization key or `<button>` without `type="button"` in `templates/chat/`. It caught an untyped
+  Undo button on its first run.
+- **Stored chat messages keep their old markup.** `message.content` is baked HTML, so restyling a template only
+  changes new cards; old messages still carry inline styles and the old class names. Keep old class names harmless
+  when removing a rule, and don't assume a visual change reaches the existing chat log.
+- **Playwright in this cloud image can ask for a different Chromium build than the one installed.** `npx playwright
+test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" while 1243 was present. Don't run
+  `playwright install`; point a throwaway config's `launchOptions.executablePath` at `/opt/pw-browsers/chromium`.
+  Run `FOUNDRY_DATA_DIR=/root/foundry-data bash scripts/cloud-foundry.sh prepare` (the session hook's data dir) to
+  deploy a build into the running Foundry; without it the script writes to `/home/ubuntu/foundry-data`, which the
+  container does not read.

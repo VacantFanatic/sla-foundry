@@ -40,8 +40,7 @@ export function calculateRollResult(roll, baseModifier, tn = 10, options = {}) {
             skillDiceData.push({
                 raw: r.result,
                 total: val,
-                borderColor: isHit ? '#39ff14' : '#555',
-                textColor: isHit ? '#39ff14' : '#ccc'
+                isHit
             });
         });
     }
@@ -90,7 +89,7 @@ export function getMOS(result) {
             mosChoiceData = { hasChoice: true, choiceType: 'leg', choiceDmg: 4 };
         } else if (skillHits >= 4) {
             mosDamageBonus = 6;
-            mosEffectText = "<strong style='color:#ff5555'>HEAD SHOT</strong> (+6 DMG)";
+            mosEffectText = "<strong class='sla-text-danger'>HEAD SHOT</strong> (+6 DMG)";
         }
     } else if (successThroughExperience) {
         mosEffectText = 'Success Through Experience';
@@ -119,11 +118,11 @@ export function generateDiceTooltip(roll, baseModifier, luckBonus = 0, successDi
     const sdRaw = roll.terms[0] && roll.terms[0].results[0] ? roll.terms[0].results[0].result : 0;
     const sdTotal = sdRaw + baseModifier + luckBonus + successDieMod;
 
-    let html = `<div class="dice-tooltip" hidden style="margin-top:10px; padding-top:5px; border-top:1px solid #444; font-size:0.8em; color:#ccc;">`;
+    let html = `<div class="dice-tooltip" hidden>`;
     html += `<div><strong>Success Die:</strong> Raw ${sdRaw} + Base ${baseModifier}`;
     if (breakdown.length) {
         const parts = breakdown.map((entry) => `${entry.label} ${entry.value > 0 ? '+' : ''}${entry.value}`);
-        html += ` <span style="color:#999;">(${parts.join(', ')})</span>`;
+        html += ` <span class="sla-chat-tooltip__breakdown">(${parts.join(', ')})</span>`;
     }
     if (luckBonus > 0) html += ` + Luck ${luckBonus}`;
     if (successDieMod !== 0) html += ` + Mod ${successDieMod}`;
@@ -131,20 +130,20 @@ export function generateDiceTooltip(roll, baseModifier, luckBonus = 0, successDi
 
     if ((roll.terms.length > 2 && roll.terms[2].results) || roll.autoSkillSuccesses > 0) {
         // Check for auto hits too
-        html += `<div style="border-top:1px dashed #444; margin-top:2px;"><strong>Skill Dice (Base ${baseModifier}):</strong></div>`;
-        html += `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:2px;">`;
+        html += `<div class="sla-chat-tooltip__heading"><strong>Skill Dice (Base ${baseModifier}):</strong></div>`;
+        html += `<div class="sla-chat-tooltip__dice">`;
 
         // Render Rolled Dice
         if (roll.terms.length > 2 && roll.terms[2].results) {
             roll.terms[2].results.forEach((r) => {
-                html += `<span style="background:#222; border:1px solid #555; padding:1px 4px;">${r.result} + ${baseModifier} = <strong>${r.result + baseModifier}</strong></span>`;
+                html += `<span class="sla-chat-tooltip__die">${r.result} + ${baseModifier} = <strong>${r.result + baseModifier}</strong></span>`;
             });
         }
 
         // Render Auto Successes (Green Plus)
         const autoHits = roll.autoSkillSuccesses || 0;
         for (let i = 0; i < autoHits; i++) {
-            html += `<span style="background:#222; border:1px solid #39ff14; color:#39ff14; padding:1px 4px; font-weight:bold;">+ Auto</span>`;
+            html += `<span class="sla-chat-tooltip__die is-auto">+ Auto</span>`;
         }
 
         html += `</div>`;

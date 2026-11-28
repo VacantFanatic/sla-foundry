@@ -735,6 +735,17 @@ See **Adding a new migration step** under Migration System above.
   takes `flavor` as a constructor option (default `'action'`); `LuckDialog`/`XPDialog` are always `resource`. Reuse
   the shared `.sla-dialog-row`/`.sla-dialog-btn`/`.sla-dialog-checks` classes for a new dialog's body instead of
   inline `style="..."` attributes — see any of the four templates under `templates/dialogs/` for the pattern.
+- **Chat cards:** every card is `.sla-chat-card` plus a state modifier (`is-success`, `is-fail`, `is-warn`,
+  `is-heal`) that sets `--sla-chat-accent` (see `src/scss/components/_chat.scss`). Templates under
+  `templates/chat/` carry **no `style=` attributes and no hex colours** (`tests/unit/chat-templates.test.mjs`
+  fails otherwise). Roll code passes a state flag (`outcome: 'success' | 'fail' | 'warn'`; skill dice carry
+  `isHit`), never a colour string. Buttons use `.sla-chat-btn` plus one variant (`--primary`, `--damage`,
+  `--heal`, `--danger`, `--success`, `--info`, `--ebb`, `--ghost`, `--chip`); keep one solid action per card
+  state. Inline emphasis in generated HTML uses `.sla-text-success|warning|danger|info`. Theme tokens
+  (`--sla-text-muted`, `--sla-text-dim`, `--sla-heal*`, `--sla-ebb*`, `--sla-warning`, `--sla-focus-ring`) live in
+  `src/scss/global/_variables.scss`. The roll total is a `<button class="roll-toggle" aria-expanded>`;
+  `onToggleRoll` keeps `aria-expanded` in sync. Icon colour coding uses the same tokens, and colour is never
+  the only signal (every icon keeps its glyph and name).
 - **No jQuery in new code:** Event delegation uses native DOM (`closest`, `addEventListener`). `AbortController` is used for `_onRender` cleanup.
 - **Active Effects targeting:** Target `system.stats.<key>.bonus` (mode Add), never `.value`, so base stats are not overwritten by effects.
 - **Foundry v14 constants:** Use `CONST.ACTIVE_EFFECT_CHANGE_TYPES` (not deprecated `ACTIVE_EFFECT_MODES`).

@@ -137,7 +137,7 @@ export function resolveWeaponMosOutcome({ isSuccess, successThroughExperience, s
             mosChoiceData = { hasChoice: true, choiceType: 'leg', choiceDmg: 4 };
         } else if (skillSuccessCount >= 4) {
             mosDamageBonus = 6;
-            mosEffectText = "<strong style='color:#ff5555'>HEAD SHOT</strong> (+6 DMG)";
+            mosEffectText = "<strong class='sla-text-danger'>HEAD SHOT</strong> (+6 DMG)";
             shouldApplyHeadWound = true;
         }
     }
@@ -206,8 +206,7 @@ export function buildSkillDiceResults({
             const dieData = {
                 raw: result.result,
                 total: total,
-                borderColor: isHit ? '#39ff14' : '#555',
-                textColor: isHit ? '#39ff14' : '#ccc'
+                isHit
             };
             if (includeRerollFlag) {
                 dieData.isReroll = rerollIndexSet.has(index);
@@ -218,7 +217,7 @@ export function buildSkillDiceResults({
 
     skillSuccessCount += autoSuccesses;
     for (let i = 0; i < autoSuccesses; i++) {
-        skillDiceData.push({ raw: '-', total: 'Auto', borderColor: '#39ff14', textColor: '#39ff14' });
+        skillDiceData.push({ raw: '-', total: 'Auto', isHit: true });
     }
 
     return { skillDiceData, skillSuccessCount };
@@ -374,10 +373,10 @@ export function resolveEbbOutcomeText(isBaseSuccess, skillSuccesses, ebbEffectRa
         } else if (skillSuccesses === 3) {
             mosEffectText = EBB_MOS3_REUSE_TEXT;
         } else if (skillSuccesses >= 4) {
-            mosEffectText = `<strong style='color:#39ff14'>CRITICAL:</strong> Regain 1 ${resourceLabel}`;
+            mosEffectText = `<strong class='sla-text-success'>CRITICAL:</strong> Regain 1 ${resourceLabel}`;
         }
     } else if (allDiceFailed) {
-        failureConsequence = `<strong style='color:#ff5555'>SEVERE FAILURE:</strong> -3 HP & -1 Extra ${resourceLabel}`;
+        failureConsequence = `<strong class='sla-text-danger'>SEVERE FAILURE:</strong> -3 HP & -1 Extra ${resourceLabel}`;
     }
 
     return { isSuccessful, mosEffectText, failureConsequence };

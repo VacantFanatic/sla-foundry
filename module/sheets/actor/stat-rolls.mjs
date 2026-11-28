@@ -30,14 +30,11 @@ export async function executeStatRoll(sheet, statKey) {
 
     const finalTotal = roll.terms[0].results[0].result + finalMod;
     const isSuccess = isStatCheckSuccess(finalTotal);
-    const resultColor = isSuccess ? '#39ff14' : '#f55';
     const rollModifierNote =
         rollModifierTotal !== 0 ? `Roll Modifier (${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal})` : '';
 
     const templateData = {
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome: isSuccess ? 'success' : 'fail',
         actorUuid: actor.uuid,
         itemName: `${statLabel} CHECK`,
         successTotal: finalTotal,

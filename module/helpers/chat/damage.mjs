@@ -67,7 +67,7 @@ export async function executeStandardDamageRoll({
     if (finalTotal < minDmg) {
         finalTotal = minDmg;
         if (minDmg > 0) {
-            flavor += `<br/><span style="color:orange; font-size:0.9em;">(Raised to Min Damage ${minDmg})</span>`;
+            flavor += `<br/><span class="sla-text-warning">(Raised to Min Damage ${minDmg})</span>`;
         }
         if (roll._total !== undefined) roll._total = minDmg;
     }
@@ -82,10 +82,10 @@ export async function executeStandardDamageRoll({
                 ammoName,
                 attackType
             });
-            flavor += `<br/><span style="color:#9cf;font-size:0.9em;">${game.i18n.localize('SLA.EbbAppliedToCaster')}</span>`;
+            flavor += `<br/><span class="sla-text-info">${game.i18n.localize('SLA.EbbAppliedToCaster')}</span>`;
         } catch (err) {
             console.error('SLA | Ebb self-apply:', err);
-            flavor += `<br/><span style="color:#f66;font-size:0.9em;">${game.i18n.localize('SLA.EbbApplyToCasterFailed')}</span>`;
+            flavor += `<br/><span class="sla-text-danger">${game.i18n.localize('SLA.EbbApplyToCasterFailed')}</span>`;
         }
     }
 

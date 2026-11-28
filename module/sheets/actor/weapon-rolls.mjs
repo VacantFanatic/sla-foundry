@@ -90,7 +90,6 @@ function buildWeaponRollTemplateData(
         baseModifier,
         notesText,
         successDieModifier,
-        resultColor,
         sdTotal,
         skillDiceData,
         showDamageButton,
@@ -115,9 +114,7 @@ function buildWeaponRollTemplateData(
 
     return {
         actorUuid: sheet.actor.uuid,
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome: isSuccess ? 'success' : 'fail',
         itemName: item.name.toUpperCase(),
         successTotal: sdTotal,
         tooltip: generateDiceTooltip(roll, baseModifier, 0, successDieModifier),
@@ -325,7 +322,6 @@ export async function processWeaponRoll(sheet, item, html, isMelee) {
 
     const isSuccess = ste.isSuccess;
     const successThroughExperience = ste.successThroughExperience;
-    const resultColor = isSuccess ? '#39ff14' : '#f55';
 
     const { mosDamageBonus, mosEffectText, mosChoiceData, shouldApplyHeadWound } = resolveWeaponMosOutcome({
         isSuccess,
@@ -363,7 +359,6 @@ export async function processWeaponRoll(sheet, item, html, isMelee) {
         baseModifier,
         notesText,
         successDieModifier: mods.successDie,
-        resultColor,
         sdTotal,
         skillDiceData,
         showDamageButton: showButton,

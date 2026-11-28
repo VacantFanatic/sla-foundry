@@ -141,26 +141,26 @@ export function resolveTacticalWoundOutcome({ location, wounds, targetName, base
         if (!wounds.lArm) {
             woundUpdates['system.wounds.lArm'] = true;
             woundSuccess = true;
-            flavorText = `<span style="color:#ff4444">Snapped ${targetName}'s Left Arm!</span>`;
+            flavorText = `<span class="sla-text-danger">Snapped ${targetName}'s Left Arm!</span>`;
         } else if (!wounds.rArm) {
             woundUpdates['system.wounds.rArm'] = true;
             woundSuccess = true;
-            flavorText = `<span style="color:#ff4444">Snapped ${targetName}'s Right Arm!</span>`;
+            flavorText = `<span class="sla-text-danger">Snapped ${targetName}'s Right Arm!</span>`;
         }
     } else if (location === 'leg') {
         if (!wounds.lLeg) {
             woundUpdates['system.wounds.lLeg'] = true;
             woundSuccess = true;
-            flavorText = `<span style="color:#ff4444">Broken ${targetName}'s Left Leg!</span>`;
+            flavorText = `<span class="sla-text-danger">Broken ${targetName}'s Left Leg!</span>`;
         } else if (!wounds.rLeg) {
             woundUpdates['system.wounds.rLeg'] = true;
             woundSuccess = true;
-            flavorText = `<span style="color:#ff4444">Broken ${targetName}'s Right Leg!</span>`;
+            flavorText = `<span class="sla-text-danger">Broken ${targetName}'s Right Leg!</span>`;
         }
     }
 
     if (!woundSuccess) {
-        flavorText = `<span style="color:orange">Limbs Gone! Reverting to +${bonus} Dmg.</span>`;
+        flavorText = `<span class="sla-text-warning">Limbs Gone! Reverting to +${bonus} Dmg.</span>`;
         rollFormula = `${baseFormula} + ${bonus}`;
     }
 

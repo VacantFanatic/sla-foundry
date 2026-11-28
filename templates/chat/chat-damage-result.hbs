@@ -1,4 +1,4 @@
-<div class="sla-chat-card damage-result">
+<div class="sla-chat-card damage-result{{#if isHeal}} is-heal{{/if}}">
     {{#if isHeal}}
     <div class="damage-header heal">
         {{victimName}} — {{localize "SLA.HealResultHeader"}}
@@ -13,9 +13,9 @@
         HP: {{hpData.old}} &rarr; <strong>{{hpData.new}}</strong>
     </div>
     <div class="damage-undo-row">
-        <button class="undo-damage-btn" data-victim-uuid="{{undo.victimUuid}}"
+        <button type="button" class="undo-damage-btn" data-victim-uuid="{{undo.victimUuid}}"
                 {{#if undo.undone}}disabled title="{{localize 'SLA.DamageAlreadyUndone'}}"{{/if}}>
-            <i class="fas fa-undo"></i> {{localize "SLA.UndoDamage"}}
+            <i class="fas fa-undo" aria-hidden="true"></i> {{localize "SLA.UndoDamage"}}
         </button>
     </div>
     {{else}}
@@ -53,9 +53,9 @@
     {{/if}}
 
     <div class="damage-undo-row">
-        <button class="undo-damage-btn" data-victim-uuid="{{undo.victimUuid}}"
+        <button type="button" class="undo-damage-btn" data-victim-uuid="{{undo.victimUuid}}"
                 {{#if undo.undone}}disabled title="{{localize 'SLA.DamageAlreadyUndone'}}"{{/if}}>
-            <i class="fas fa-undo"></i> {{localize "SLA.UndoDamage"}}
+            <i class="fas fa-undo" aria-hidden="true"></i> {{localize "SLA.UndoDamage"}}
         </button>
     </div>
     {{/if}}

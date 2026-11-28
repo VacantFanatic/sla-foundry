@@ -18,6 +18,29 @@
     --sla-info: #4fa8ff;
     --sla-info-bg: #001f33;
 
+    // Supporting text. Both meet WCAG AA against the near-black chat rows and --sla-bg-dark.
+    --sla-text-muted: #a8a8b8;
+    --sla-text-dim: #8e8e9e;
+    --sla-warning: #d9a441;
+
+    // Heal (green, distinct from the neon success/luck green)
+    --sla-heal: #40916c;
+    --sla-heal-bg: #1b4332;
+    --sla-heal-text: #95d5b2;
+
+    // Ebb (purple) identity: Ebb buttons, tab icon, meta text
+    --sla-ebb: #8a2be2;
+    --sla-ebb-bg: #2d1b4e;
+    --sla-ebb-text: #c4b5fd;
+
+    // Card scale
+    --sla-space-1: 4px;
+    --sla-space-2: 8px;
+    --sla-space-3: 12px;
+    --sla-space-4: 16px;
+    --sla-shadow-card: 0 0 6px rgba(0, 0, 0, 0.5);
+    --sla-focus-ring: 0 0 0 2px var(--sla-bg-dark), 0 0 0 4px var(--sla-accent);
+
     // Threat/vehicle sheet identity: a distinct accent for `.threat-sheet` (NPC + vehicle),
     // expressed as a token so it composes with the shared dark theme instead of a hardcoded
     // maroon-on-white reskin (see `.sla-sheet.threat-sheet` in sheets/_actor.scss).

@@ -228,4 +228,81 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
 
         expect(result.found).toBe(false);
     });
+    test('chat-weapon-rolls.hbs renders token-styled, keyboard-reachable controls with no inline styles', async ({
+        page
+    }) => {
+        const result = await page.evaluate(async () => {
+            const content = await foundry.applications.handlebars.renderTemplate(
+                'systems/sla-industries/templates/chat/chat-weapon-rolls.hbs',
+                {
+                    actorUuid: 'Actor.xyz',
+                    outcome: 'success',
+                    itemName: 'PISTOL',
+                    successTotal: 12,
+                    tooltip: '<div class="dice-tooltip" hidden>breakdown</div>',
+                    skillDice: [
+                        { total: 9, isHit: true },
+                        { total: 3, isHit: false }
+                    ],
+                    showDamageButton: true,
+                    dmgFormula: '2d6',
+                    canUseLuck: true,
+                    luckValue: 2,
+                    mos: { isSuccess: true, effect: 'Hit' }
+                }
+            );
+            const host = document.createElement('div');
+            host.innerHTML = content;
+            document.body.appendChild(host);
+            try {
+                const card = host.querySelector('.sla-chat-card');
+                const toggle = host.querySelector('.roll-toggle');
+                const luck = host.querySelector('.chat-btn-luck');
+                const damage = host.querySelector('.damage-roll');
+                const box = (el) => el?.getBoundingClientRect();
+                toggle.click();
+                return {
+                    inlineStyled: host.querySelectorAll('[style]').length,
+                    hasSuccess: card.classList.contains('is-success'),
+                    toggleIsButton: toggle.tagName === 'BUTTON',
+                    toggleType: toggle.getAttribute('type'),
+                    luckVisible: box(luck).width > 0 && box(luck).height > 0,
+                    damageVisible: box(damage).width > 0 && box(damage).height > 0,
+                    tooltipHidden: host.querySelector('.dice-tooltip').hasAttribute('hidden'),
+                    buttonsWithoutType: [...host.querySelectorAll('button')].filter((b) => !b.getAttribute('type'))
+                        .length
+                };
+            } finally {
+                host.remove();
+            }
+        });
+
+        expect(result.inlineStyled).toBe(0);
+        expect(result.hasSuccess).toBe(true);
+        expect(result.toggleIsButton).toBe(true);
+        expect(result.toggleType).toBe('button');
+        expect(result.luckVisible).toBe(true);
+        expect(result.damageVisible).toBe(true);
+        expect(result.buttonsWithoutType).toBe(0);
+    });
+
+    test('chat-damage.hbs renders a primary Apply-to-Target button and no inline styles', async ({ page }) => {
+        const result = await page.evaluate(async () => {
+            const content = await foundry.applications.handlebars.renderTemplate(
+                'systems/sla-industries/templates/chat/chat-damage.hbs',
+                { damageTotal: 7, adValue: 2, pvMod: -1, ammoName: 'AP', flavor: '' }
+            );
+            const host = document.createElement('div');
+            host.innerHTML = content;
+            return {
+                inlineStyled: host.querySelectorAll('[style]').length,
+                primary: host.querySelectorAll('.apply-damage-btn.sla-chat-btn--primary[data-target="target"]').length,
+                targets: [...host.querySelectorAll('.apply-damage-btn')].map((b) => b.dataset.target)
+            };
+        });
+
+        expect(result.inlineStyled).toBe(0);
+        expect(result.primary).toBe(1);
+        expect(result.targets).toEqual(['target', 'selected']);
+    });
 });

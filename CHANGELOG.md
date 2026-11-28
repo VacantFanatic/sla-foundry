@@ -11,6 +11,11 @@ section only in the PR that prepares the stable release. See
 
 ## [Unreleased]
 
+### Changed
+
+- **Chat cards share one look and are easier to read.** Roll, damage, reload, drug and toxicant cards now use the same frame, header and button styles, driven by theme colours instead of inline styles. Muted text is brighter (it failed contrast on the black chat rows), Luck is a quiet secondary button instead of the loudest element, and each card has one clear main action. The roll total is now a real button with a chevron that opens the dice breakdown, and works with the keyboard. Chat card labels (Success Die, Skill Dice, Tactical Choice, Luck, difficulty names) are localizable. Cards already in the chat log keep their old markup.
+- **The actor sheet's tab icons are colour-coded** (Combat red, Inventory blue, Effects amber, Traits green, Ebb purple) with a visible keyboard focus ring, so the icon-only rail is easier to scan without adding labels.
+
 ### Fixed
 
 - **Player attacks that earn the automatic head wound no longer fail with "lacks permission" errors** when the target is a token the player does not own. The head wound is now relayed to the active GM's client when the attacker cannot modify the target (the manifest enables `socket`), and an actor's follow-up writes after an update (Stunned, Bleeding, HP clamp) run only on the client of the user who made the update instead of on every connected client.
