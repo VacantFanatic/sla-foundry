@@ -1,3 +1,4 @@
+import { evaluateRoll, postRollMessage, resolveRollMode } from '../../helpers/message-mode.mjs';
 import { createSLARoll } from '../../helpers/dice.mjs';
 import { buildSkillRollModifierBreakdown, computeSkillRollModifier, isStatCheckSuccess } from './roll-math.mjs';
 import { buildSlaRollFlags, generateSheetTooltip } from './sheet-helpers.mjs';
@@ -5,8 +6,10 @@ import { buildSlaRollFlags, generateSheetTooltip } from './sheet-helpers.mjs';
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
  * @param {string} statKey
+ * @param {{ messageMode?: string }} [options] chat visibility; defaults to the chat bar's mode
  */
-export async function executeStatRoll(sheet, statKey) {
+export async function executeStatRoll(sheet, statKey, options = {}) {
+    const messageMode = resolveRollMode(options.messageMode);
     const actor = sheet.actor;
     const normalizedKey = statKey.toLowerCase();
     const statLabel = normalizedKey.toUpperCase();
@@ -26,7 +29,7 @@ export async function executeStatRoll(sheet, statKey) {
     const modifierBreakdown = buildSkillRollModifierBreakdown({ statLabel, ...modifierParams });
 
     const roll = createSLARoll('1d10');
-    await roll.evaluate();
+    await evaluateRoll(roll, messageMode);
 
     const finalTotal = roll.terms[0].results[0].result + finalMod;
     const isSuccess = isStatCheckSuccess(finalTotal);
@@ -60,16 +63,20 @@ export async function executeStatRoll(sheet, statKey) {
         templateData
     );
 
-    await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: chatContent,
-        flags: {
-            sla: buildSlaRollFlags({
-                baseModifier: finalMod,
-                itemName: `${statLabel} CHECK`,
-                notes: rollModifierNote,
-                tn: 10
-            })
-        }
-    });
+    await postRollMessage(
+        roll,
+        {
+            speaker: ChatMessage.getSpeaker({ actor }),
+            content: chatContent,
+            flags: {
+                sla: buildSlaRollFlags({
+                    baseModifier: finalMod,
+                    itemName: `${statLabel} CHECK`,
+                    notes: rollModifierNote,
+                    tn: 10
+                })
+            }
+        },
+        { messageMode }
+    );
 }

@@ -1,3 +1,4 @@
+import { evaluateRoll, postRollMessage, resolveRollMode } from '../../helpers/message-mode.mjs';
 import { calculateRollResult, generateDiceTooltip, createSLARoll } from '../../helpers/dice.mjs';
 import { buildSkillRollFormula, buildSkillRollModifierBreakdown, computeSkillRollModifier } from './roll-math.mjs';
 
@@ -5,9 +6,11 @@ import { buildSkillRollFormula, buildSkillRollModifierBreakdown, computeSkillRol
  * Execute a skill roll from an embedded skill item (shared by sheet and hotbar flows).
  * @param {import("../actor-sheet.mjs").SlaActorSheet} sheet
  * @param {Item} item
+ * @param {{ messageMode?: string }} [options] chat visibility; defaults to the chat bar's mode
  */
-export async function executeSkillRollFromItem(sheet, item) {
+export async function executeSkillRollFromItem(sheet, item, options = {}) {
     if (!item || item.type !== 'skill') return;
+    const messageMode = resolveRollMode(options.messageMode);
 
     const actor = sheet.actor;
     const statKey = item.system.stat || 'dex';
@@ -32,7 +35,7 @@ export async function executeSkillRollFromItem(sheet, item) {
 
     const rollFormula = buildSkillRollFormula(rank);
     const roll = createSLARoll(rollFormula);
-    await roll.evaluate();
+    await evaluateRoll(roll, messageMode);
 
     const result = calculateRollResult(roll, baseModifier);
     const resultColor = result.isSuccess ? '#39ff14' : '#f55';
@@ -65,20 +68,24 @@ export async function executeSkillRollFromItem(sheet, item) {
         templateData
     );
 
-    await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: chatContent,
-        flags: {
-            sla: sheet._buildSlaRollFlags({
-                baseModifier,
-                itemName: item.name.toUpperCase(),
-                notes: rollModifierNote,
-                tn: 10,
-                extra: {
-                    rofRerollSD: false,
-                    rofRerollSkills: []
-                }
-            })
-        }
-    });
+    await postRollMessage(
+        roll,
+        {
+            speaker: ChatMessage.getSpeaker({ actor }),
+            content: chatContent,
+            flags: {
+                sla: sheet._buildSlaRollFlags({
+                    baseModifier,
+                    itemName: item.name.toUpperCase(),
+                    notes: rollModifierNote,
+                    tn: 10,
+                    extra: {
+                        rofRerollSD: false,
+                        rofRerollSkills: []
+                    }
+                })
+            }
+        },
+        { messageMode }
+    );
 }

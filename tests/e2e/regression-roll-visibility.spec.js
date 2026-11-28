@@ -286,4 +286,72 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             expect(messageId).toBe(message.id);
         });
     }
+
+    /** Messages created on the GM's client after `beforeIds`, with their visibility. */
+    const gmNewMessages = (beforeIds) =>
+        gm.evaluate(
+            (before) =>
+                game.messages
+                    .filter((x) => !before.includes(x.id))
+                    .map((x) => ({ id: x.id, blind: x.blind, whisper: x.whisper.length })),
+            beforeIds
+        );
+
+    test('an explicit messageMode overrides the chat bar', async () => {
+        const messages = await roller.page.evaluate(async (actorId) => {
+            await game.settings.set('core', 'messageMode', 'public');
+            const { executeStatRoll } = await import('/systems/sla-industries/module/sheets/actor/stat-rolls.mjs');
+            const before = new Set(game.messages.map((x) => x.id));
+            await executeStatRoll({ actor: game.actors.get(actorId) }, 'know', { messageMode: 'blind' });
+            return game.messages
+                .filter((x) => !before.has(x.id))
+                .map((x) => ({ blind: x.blind, whisper: x.whisper.length }));
+        }, setup.actorId);
+        expect(messages).toEqual([{ blind: true, whisper: expect.any(Number) }]);
+        expect(messages[0].whisper).toBeGreaterThan(0);
+    });
+
+    /**
+     * Damage rolled from a weapon card must inherit that card's visibility, whatever the clicking
+     * user's chat bar says. The roller posts the attack, then the GM clicks the real damage button.
+     */
+    for (const [attackMode, gmChatBar, expectBlind, expectWhisper] of [
+        ['blind', 'public', true, true],
+        ['gm', 'public', false, true],
+        ['public', 'blind', false, false]
+    ]) {
+        test(`damage rolled from a ${attackMode} attack card inherits ${attackMode} (GM chat bar: ${gmChatBar})`, async () => {
+            // The damage button only renders on a hit, so re-roll the real attack until one has it.
+            let attack = null;
+            for (let attempt = 0; attempt < 25 && !attack; attempt++) {
+                const messages = await rollInMode(ROLL_TYPES[1], attackMode);
+                await gm.waitForFunction((id) => game.messages.has(id), messages[0].id, { timeout: 15_000 });
+                const hasDamage = await gm.evaluate(
+                    (id) => game.messages.get(id).content.includes('damage-roll'),
+                    messages[0].id
+                );
+                if (hasDamage) attack = messages[0];
+            }
+            expect(attack, 'an attack roll with a damage button within 25 tries').not.toBeNull();
+
+            await gm.evaluate((mode) => game.settings.set('core', 'messageMode', mode), gmChatBar);
+            const beforeIds = await gm.evaluate(() => game.messages.map((x) => x.id));
+            const clicked = await gm.evaluate(async (id) => {
+                const card = document.querySelector(`#chat .chat-message[data-message-id="${id}"]`);
+                const btn = card?.querySelector('.damage-roll');
+                btn?.click();
+                return Boolean(btn);
+            }, attack.id);
+            expect(clicked, 'the GM sees the real damage button on the card').toBe(true);
+            await gm.waitForFunction((before) => game.messages.size > before.length, beforeIds, { timeout: 15_000 });
+
+            const created = await gmNewMessages(beforeIds);
+            expect(created.length).toBeGreaterThan(0);
+            for (const m of created) {
+                expect(m.blind, `damage message ${m.id} blind`).toBe(expectBlind);
+                expect(m.whisper > 0, `damage message ${m.id} whispered`).toBe(expectWhisper);
+            }
+            await gm.evaluate(() => game.settings.set('core', 'messageMode', 'public'));
+        });
+    }
 });

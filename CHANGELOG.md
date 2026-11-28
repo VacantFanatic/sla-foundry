@@ -11,6 +11,10 @@ section only in the PR that prepares the stable release. See
 
 ## [Unreleased]
 
+### Changed
+
+- **Damage rolled from a roll card now keeps that card's visibility** (public, GM-only, blind or self) instead of following whatever the chat bar is set to when the button is clicked. A blind attack no longer produces a public damage roll.
+
 ### Fixed
 
 - **Ebb "Heal Rank 1: Heal Wound" now shows the Remove Wounds button** on a successful cast. A Heal formula with **Wounds to Remove** set and no HP formula posted a card with no buttons, so the wound could not be removed. Heal Injury, Healing Touch (`or`), Advanced Heal (`and`) and wounds-only Effect formulas are unchanged.

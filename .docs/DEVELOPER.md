@@ -32,6 +32,8 @@ sla-industries/
 │   │   ├── chat.mjs            # SLAChat facade — chat card rendering and button handlers
 │   │   └── chat/               # Chat split: pure.mjs, dom.mjs, damage.mjs, handlers.mjs
 │   │   ├── dice.mjs            # Roll helpers: calculateRollResult, getMOS, createSLARoll
+│   │   ├── dice-animation.mjs  # Dice So Nice args that follow a message's visibility (Luck rerolls)
+│   │   ├── message-mode.mjs    # Roll visibility: resolveRollMode, evaluateRoll, postRollMessage, getMessageMode
 │   │   ├── drop-handlers.mjs   # Item drop linking (weapon→magazine, skill→weapon, etc.)
 │   │   ├── ebb-flux.mjs        # Critical Ebb flux regain/revoke
 │   │   ├── ebb-mos.mjs         # Ebb MOS damage bonus (pure function)
@@ -387,6 +389,19 @@ Chat state is persisted on `ChatMessage.flags.sla`:
 | `ebbRollSuccess`            | `boolean`          | Guards damage/heal buttons on failed Ebb rolls |
 | `ebbHealWoundMutualExclude` | `boolean`          | Heal and wound buttons are mutually exclusive  |
 | `ebbHealWoundPathUsed`      | `"heal"\|"wounds"` | Which Ebb path was already used                |
+
+### Roll visibility (chat message mode)
+
+Every roll card posts through `postRollMessage()` in `module/helpers/message-mode.mjs`, never a bare
+`roll.toMessage`. Each executor (`executeStatRoll`, `executeSkillRollFromItem`, `processWeaponRoll`,
+`processExplosiveRoll`, `executeEbbRoll`, `executeStandardDamageRoll`) takes an optional `messageMode`
+(a key of `CONFIG.ChatMessage.modes`: `public`, `gm`, `blind`, `self`). Without one,
+`resolveRollMode()` falls back to the chat bar's `core.messageMode`, so default behaviour matches core.
+Executors evaluate their roll before `toMessage`, so they call `evaluateRoll(roll, mode)` to keep blind
+rolls non-interactive. A damage roll started from a card inherits that card's mode via
+`getMessageMode(parentMessage)`. Luck rerolls edit the existing message, and their Dice So Nice
+animation is limited to its recipients by `helpers/dice-animation.mjs`. Spec:
+`tests/e2e/regression-roll-visibility.spec.js` (three clients).
 
 ### Step 4 — Damage application
 
