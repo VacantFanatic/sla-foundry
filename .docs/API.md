@@ -132,7 +132,7 @@ await game.sla.addActorItemToHotbar(someOwnedItem);
 
 ### Behavior
 
-Respects the **Enable Combat Movement Lock** world setting and the per-turn movement state tracked
+Respects the **Limit movement to once per turn** world setting and the per-turn movement state tracked
 for the current combat. Always returns `true` when the setting is off or no combat is active.
 
 ### Example

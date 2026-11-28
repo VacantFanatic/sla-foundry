@@ -886,3 +886,9 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   fix) left one two-line button among one-line ones and looked worse than the original. The fix that works is to change
   what the control says, not how it wraps: compact visible text (`+8h`) with the full wording in `aria-label`/`title`, and
   icons instead of row captions.
+- **Settings text hard-coded at registration cannot be translated, and the setting's doc drifts silently.** The
+  twelve visible world settings were registered with English `name`/`hint` literals (Foundry localizes a key, so the
+  literals were the only thing stopping translation), every toggle started with "Enable" and repeated "When enabled /
+  When disabled", and `.docs/WORLD_SETTINGS.md` had no entry at all for `packagesCompendiumId`. Put settings in a data
+  table, register from it, and test the table against the language file and the doc so a new setting cannot ship
+  half-described. Display names may change; keys may not (worlds store values under the key).

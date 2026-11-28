@@ -123,9 +123,9 @@ test.describe('SLA regression — authenticated', () => {
         await dismissFoundryNotifications(page);
         await page.getByRole('button', { name: /SLA Industries 2nd Edition/i }).click();
         await dismissFoundryNotifications(page);
-        await expect(page.getByText(/Enable Combat Movement Lock/i).first()).toBeVisible({ timeout: 15_000 });
-        await expect(page.getByText(/Enable Explosive Throw Automation/i).first()).toBeVisible();
-        await expect(page.getByText(/Explosive Blast Region Visibility/i).first()).toBeVisible();
+        await expect(page.getByText(/Limit movement to once per turn/i).first()).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByText(/Automate explosive throws/i).first()).toBeVisible();
+        await expect(page.getByText(/Who sees blast areas/i).first()).toBeVisible();
         await page.keyboard.press('Escape');
     });
 

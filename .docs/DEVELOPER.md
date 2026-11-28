@@ -675,7 +675,7 @@ The `SLATokenRuler` colors the movement ruler in real-time as a token is dragged
 
 ### Combat movement lock
 
-If the **Enable Combat Movement Lock** world setting is active and the actor has already used their movement action this turn, the entire ruler is rendered **red** regardless of distance.
+If the **Limit movement to once per turn** world setting is active and the actor has already used their movement action this turn, the entire ruler is rendered **red** regardless of distance.
 
 ---
 
@@ -790,6 +790,13 @@ See **Adding a new migration step** under Migration System above.
   uses `fieldForClockError` (`helpers/game-clock-pure.mjs`) to mark the offending input `aria-invalid` and focus it, so a
   new error code from `worldTimeFromFields` must be added to that map (a unit test enforces it). Ids in the template are
   fixed (`sla-clock-error`, `sla-clock-advance-label`, `sla-clock-rewind-label`) because only one clock window can exist. Preset buttons show `short` text (`SLA.GameClock.Short.*`, e.g. `+10m`) and carry the full wording (`SLA.GameClock.Advance.*` / `Rewind.*`) in `aria-label` and `title`; add a `Short` key whenever a preset is added. Row captions are icons whose words are visually hidden (`.sla-clock-sr`).
+- **World settings** are defined once in `module/settings-definitions.mjs` (key, topic group, type, default) and
+  registered by `registerWorldSettings()` in `sla-industries.mjs`. **Adding a setting:** add a row in its topic group,
+  add `SLA.Settings.<key>.name` / `.hint` (and `.choice.<value>` for a choice) to `lang/en.json`, add its
+  `### <name>` section with a `**Key:**` line to `.docs/WORLD_SETTINGS.md`, and if it must react to a change add a
+  handler in `SETTING_CHANGE_HANDLERS`. `tests/unit/settings-definitions.test.mjs` fails if any of those is missing.
+  Names state the effect and do not start with "Enable"; hints lead with what the setting does and what turning it
+  off does (no "When enabled / When disabled" boilerplate). Never rename a key: worlds store values under it.
 - **No jQuery in new code:** Event delegation uses native DOM (`closest`, `addEventListener`). `AbortController` is used for `_onRender` cleanup.
 - **Active Effects targeting:** Target `system.stats.<key>.bonus` (mode Add), never `.value`, so base stats are not overwritten by effects.
 - **Foundry v14 constants:** Use `CONST.ACTIVE_EFFECT_CHANGE_TYPES` (not deprecated `ACTIVE_EFFECT_MODES`).
