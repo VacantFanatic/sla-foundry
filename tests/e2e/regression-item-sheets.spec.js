@@ -47,6 +47,23 @@ test.describe('SLA item sheet UI — regression', () => {
         await expect(sheet.locator('nav.sheet-tabs a[data-tab="effects"]')).toHaveCount(0);
     });
 
+    for (const type of ['discipline', 'ebbFormula']) {
+        test(`${type} sheet — spectral window frame and background apply`, async ({ page }) => {
+            // Guards the former dead `.item.<type> .window-content` rule: the type class lives on
+            // `.window-content` as `<type>-theme`, so the rule only works when written against that.
+            const itemId = await createWorldItem(page, type);
+            const sheet = await openItemSheet(page, itemId);
+            const content = sheet.locator(`.window-content.${type}-theme`);
+
+            await expect(content).toHaveCSS('background-color', 'rgb(26, 0, 42)');
+            await expect(content).toHaveCSS('border-top-color', 'rgb(138, 43, 226)');
+            await expect(sheet.locator('.sheet-body input:not([type="hidden"])').first()).toHaveCSS(
+                'border-top-color',
+                'rgb(138, 43, 226)'
+            );
+        });
+    }
+
     test('ebb formula sheet — spectral layout, discipline drop zone, effects tab', async ({ page }) => {
         const itemId = await createWorldItem(page, 'ebbFormula', {
             formulaRating: 3,

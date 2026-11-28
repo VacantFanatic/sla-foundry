@@ -217,13 +217,6 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
     font-size: 0.9em;
 }
 
-/* Legacy aliases */
-.item.species .window-content,
-.item.package .window-content {
-    background: var(--sla-bg-dark) !important;
-    color: var(--sla-text-light);
-}
-
 .paper-section {
     background: var(--sla-type-panel-bg, var(--sla-bg-panel));
     border: 1px solid var(--sla-border);

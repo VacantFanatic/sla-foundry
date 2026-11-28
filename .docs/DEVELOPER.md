@@ -716,7 +716,9 @@ The item sheet part is mounted with `root: true`, so Foundry drops the template'
 
 Every item theme shares the header contract in `sheets/item/_base.scss` (10px padding, 4px frame in
 `--sla-type-frame`); a theme's `.sheet-header` rule sets only the gradient (and an optional `::after` motif).
-Theme classes are `.<type>-theme` on `.window-content`; do not write `.item.<type>` selectors.
+Theme classes are `.<type>-theme` on `.window-content`; do not write `.item.<type>` selectors (a unit test enforces zero).
+Style the window itself with `form.application.sla-industries.item .window-content.<type>-theme`, and restyle a type's
+inputs by setting `--sla-type-input-bg` / `--sla-type-input-border` in `_tokens.scss` (the base field rules are `!important`).
 
 ### Colours
 
