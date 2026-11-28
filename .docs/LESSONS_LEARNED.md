@@ -866,3 +866,13 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   window's close control); an item name interpolated into dialog HTML without `escapeHTML`; and replacing
   `style.display = 'none'` with a CSS-hidden default requires switching every JS toggle to `hidden`, or the element
   never shows again.
+- **A static render only tests the CSS whose root selector it reproduces.** The item sheet styles are scoped to
+  `form.application.sla-industries.item`, so rendering the templates inside a plain `<div>` produced a convincing but
+  unstyled page and false "2.16:1" results for rules that were fine. Wrap the markup in the real root element
+  (here a `<form class="application ...">`) before trusting a screenshot or a contrast measurement. Contrast
+  measured from computed `color` also ignores `opacity` and `background-image`: theme partials that dimmed labels
+  with `opacity: 0.8` and a sidebar whose text sat on a CSS gradient/variable background needed their ratios computed
+  from the actual token values.
+- **Unique ids for label pairing must embed something unique to the document.** Fixed ids (`for="weight"`) collide
+  as soon as two sheets of the same type are open and silently pair the label with the first sheet's field. Item
+  partials use `sla-{{item.id}}-<field>`; actor sheets use `aria-label` for the same reason.

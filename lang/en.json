@@ -616,5 +616,14 @@
     "SLA.XPDialog.InfoCommittedCredits": "Upgrades committed! Spent {xp} XP and {credits} credits.",
     "SLA.XPDialog.GMAdjustment": "GM adjustment",
     "SLA.AttackDialog.ModSD": "{n} SD",
-    "SLA.AttackDialog.RecoilValue": "-{n} SD"
+    "SLA.AttackDialog.RecoilValue": "-{n} SD",
+    "SLA.ItemSheet.NamePlaceholder": "Item name",
+    "SLA.ItemSheet.Species.MoveCloseLabel": "Movement, close",
+    "SLA.ItemSheet.Species.MoveRushLabel": "Movement, rush",
+    "SLA.ItemSheet.Species.StatMin": "{stat} minimum",
+    "SLA.ItemSheet.Species.StatMax": "{stat} maximum",
+    "SLA.ItemSheet.Weapon.ModeEnableFor": "Enable {mode}",
+    "SLA.ItemSheet.Weapon.ModeRoundsFor": "{mode} rounds",
+    "SLA.ItemSheet.Weapon.ModeRecoilFor": "{mode} recoil",
+    "SLA.ItemSheet.ChangeImage": "Change image"
 }

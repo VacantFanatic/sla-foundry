@@ -9,23 +9,23 @@
 
     <section class="sla-section sla-pv-gauge">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-shield-alt"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-shield-alt" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Armor.ProtectionReadout"}}</span>
         </div>
 
         <div class="sla-pv-gauge__readouts">
             {{#unless system.isShield}}
             <div class="sla-field sla-field--compact sla-pv-gauge__pv">
-                <label>{{localize "SLA.ItemSheet.Armor.PV"}}</label>
-                <input type="number" name="system.pv" value="{{system.pv}}" />
+                <label for="sla-{{item.id}}-system-pv">{{localize "SLA.ItemSheet.Armor.PV"}}</label>
+                <input id="sla-{{item.id}}-system-pv" type="number" name="system.pv" value="{{system.pv}}" />
             </div>
             {{/unless}}
             <div class="sla-field sla-field--compact sla-pv-gauge__resist">
                 <label>{{localize "SLA.ItemSheet.Armor.Resistance"}}</label>
                 <div class="sla-pv-gauge__resist-inputs">
-                    <input type="number" name="system.resistance.value" value="{{system.resistance.value}}" placeholder="{{localize "SLA.ItemSheet.Armor.ResistCurrent"}}" />
+                    <input type="number" aria-label="{{localize 'SLA.Label.Current' name=(localize 'SLA.ItemSheet.Armor.Resistance')}}" name="system.resistance.value" value="{{system.resistance.value}}" placeholder="{{localize "SLA.ItemSheet.Armor.ResistCurrent"}}" />
                     <span class="sla-pv-gauge__resist-sep">/</span>
-                    <input type="number" name="system.resistance.max" value="{{system.resistance.max}}" placeholder="{{localize "SLA.ItemSheet.Armor.ResistMax"}}" />
+                    <input type="number" aria-label="{{localize 'SLA.Label.Max' name=(localize 'SLA.ItemSheet.Armor.Resistance')}}" name="system.resistance.max" value="{{system.resistance.max}}" placeholder="{{localize "SLA.ItemSheet.Armor.ResistMax"}}" />
                 </div>
             </div>
         </div>
@@ -37,7 +37,7 @@
 
     <section class="sla-section sla-shield-config">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-shield"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-shield" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Armor.ShieldSection"}}</span>
             <span class="sla-section__action sla-field sla-field--toggle">
                 <label for="armor-shield-toggle">{{localize "SLA.ItemSheet.Armor.IsShield"}}</label>
@@ -48,12 +48,12 @@
         {{#if system.isShield}}
         <div class="powersuit-telemetry__systems-grid">
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Armor.PvMelee"}}</label>
-                <input type="number" name="system.pvMelee" value="{{system.pvMelee}}" min="0" placeholder="0" />
+                <label for="sla-{{item.id}}-system-pvMelee">{{localize "SLA.ItemSheet.Armor.PvMelee"}}</label>
+                <input id="sla-{{item.id}}-system-pvMelee" type="number" name="system.pvMelee" value="{{system.pvMelee}}" min="0" placeholder="0" />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Armor.PvRanged"}}</label>
-                <input type="number" name="system.pvRanged" value="{{system.pvRanged}}" min="0" placeholder="0" />
+                <label for="sla-{{item.id}}-system-pvRanged">{{localize "SLA.ItemSheet.Armor.PvRanged"}}</label>
+                <input id="sla-{{item.id}}-system-pvRanged" type="number" name="system.pvRanged" value="{{system.pvRanged}}" min="0" placeholder="0" />
             </div>
         </div>
         <p class="powersuit-telemetry__systems-idle">{{localize "SLA.ItemSheet.Armor.ShieldHint"}}</p>
@@ -64,7 +64,7 @@
 
     <section class="sla-section powersuit-telemetry__systems">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-microchip"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-microchip" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Armor.PoweredSystems"}}</span>
             <span class="sla-section__action sla-field sla-field--toggle">
                 <label for="armor-powered-toggle">{{localize "SLA.ItemSheet.Armor.Enable"}}</label>
@@ -79,28 +79,28 @@
                 <input id="armor-powersuit-toggle" type="checkbox" name="system.powersuit" {{checked system.powersuit}} />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Armor.DexCap"}}</label>
-                <input type="number" name="system.dexCap" value="{{system.dexCap}}" placeholder="0" />
+                <label for="sla-{{item.id}}-system-dexCap">{{localize "SLA.ItemSheet.Armor.DexCap"}}</label>
+                <input id="sla-{{item.id}}-system-dexCap" type="number" name="system.dexCap" value="{{system.dexCap}}" placeholder="0" />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Armor.InitBonus"}}</label>
-                <input type="number" name="system.initBonus" value="{{system.initBonus}}" placeholder="0" />
+                <label for="sla-{{item.id}}-system-initBonus">{{localize "SLA.ItemSheet.Armor.InitBonus"}}</label>
+                <input id="sla-{{item.id}}-system-initBonus" type="number" name="system.initBonus" value="{{system.initBonus}}" placeholder="0" />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Armor.StrBonus"}}</label>
-                <input type="number" name="system.mods.str" value="{{system.mods.str}}" placeholder="0" />
+                <label for="sla-{{item.id}}-system-mods-str">{{localize "SLA.ItemSheet.Armor.StrBonus"}}</label>
+                <input id="sla-{{item.id}}-system-mods-str" type="number" name="system.mods.str" value="{{system.mods.str}}" placeholder="0" />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Armor.DexBonus"}}</label>
-                <input type="number" name="system.mods.dex" value="{{system.mods.dex}}" placeholder="0" />
+                <label for="sla-{{item.id}}-system-mods-dex">{{localize "SLA.ItemSheet.Armor.DexBonus"}}</label>
+                <input id="sla-{{item.id}}-system-mods-dex" type="number" name="system.mods.dex" value="{{system.mods.dex}}" placeholder="0" />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Armor.CloseMove"}}</label>
-                <input type="number" name="system.mods.move.closing" value="{{system.mods.move.closing}}" placeholder="0" />
+                <label for="sla-{{item.id}}-system-mods-move-closing">{{localize "SLA.ItemSheet.Armor.CloseMove"}}</label>
+                <input id="sla-{{item.id}}-system-mods-move-closing" type="number" name="system.mods.move.closing" value="{{system.mods.move.closing}}" placeholder="0" />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Armor.RushMove"}}</label>
-                <input type="number" name="system.mods.move.rushing" value="{{system.mods.move.rushing}}" placeholder="0" />
+                <label for="sla-{{item.id}}-system-mods-move-rushing">{{localize "SLA.ItemSheet.Armor.RushMove"}}</label>
+                <input id="sla-{{item.id}}-system-mods-move-rushing" type="number" name="system.mods.move.rushing" value="{{system.mods.move.rushing}}" placeholder="0" />
             </div>
         </div>
         {{else}}

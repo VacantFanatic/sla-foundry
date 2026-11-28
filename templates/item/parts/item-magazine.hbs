@@ -7,14 +7,14 @@
         {{> "systems/sla-industries/templates/item/parts/item-weight-cost-qty.hbs"}}
 
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Magazine.Capacity"}}</label>
-            <input type="number" name="system.ammoCapacity" value="{{system.ammoCapacity}}" min="0" step="1" placeholder="0" />
+            <label for="sla-{{item.id}}-system-ammoCapacity">{{localize "SLA.ItemSheet.Magazine.Capacity"}}</label>
+            <input id="sla-{{item.id}}-system-ammoCapacity" type="number" name="system.ammoCapacity" value="{{system.ammoCapacity}}" min="0" step="1" placeholder="0" />
             <div class="sla-field__hint">{{localize "SLA.ItemSheet.Magazine.CapacityHint"}}</div>
         </div>
 
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Magazine.AmmoType"}}</label>
-            <select name="system.ammoType">
+            <label for="sla-{{item.id}}-system-ammoType">{{localize "SLA.ItemSheet.Magazine.AmmoType"}}</label>
+            <select id="sla-{{item.id}}-system-ammoType" name="system.ammoType">
                 {{#if system.ammoType}}
                 {{selectOptions @root.config.ammoTypes selected=system.ammoType localize=false}}
                 {{else}}
@@ -38,7 +38,7 @@
         <div class="sla-drop weapon-link drop-zone {{#if system.linkedWeapon}}sla-drop--filled filled{{/if}}">
             {{#if system.linkedWeapon}}
             <span class="ammo-label__linked-name">{{system.linkedWeapon}}</span>
-            <button type="button" class="remove-link" data-action="removeWeaponLink" title="{{localize "SLA.ItemSheet.UnlinkWeapon"}}"><i class="fas fa-times"></i></button>
+            <button type="button" class="remove-link" data-action="removeWeaponLink" aria-label="{{localize "SLA.ItemSheet.UnlinkWeapon"}}" title="{{localize "SLA.ItemSheet.UnlinkWeapon"}}"><i class="fas fa-times" aria-hidden="true"></i></button>
             {{else}}
             <span class="sla-drop__hint">{{localize "SLA.ItemSheet.Drop.Weapon"}}</span>
             {{/if}}

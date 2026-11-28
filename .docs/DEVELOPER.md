@@ -776,6 +776,14 @@ See **Adding a new migration step** under Migration System above.
   `<abbr title="{{localize ...}}">`, and every `<input>` needs an `aria-label` (or a wrapping `<label>`/`for`+`id`;
   avoid fixed ids, which collide when two sheets are open). Both rules are enforced by
   `tests/unit/actor-label-templates.test.mjs`. Only `en.json` was extended: other languages fall back to English.
+- **Item sheet labels and text** (`src/scss/sheets/item/_labels.scss`, loaded after the themes): type themes tint
+  text with `--sla-type-accent`, but a theme must not dim labels with `opacity` (that put them under 4.5:1); use a
+  token, not a lower opacity. Meta text (drop hints, empty states, separators) uses `--sla-text-muted`. Label/field
+  pairing in item partials is `<label for="sla-{{item.id}}-system-<field>">` with a matching `id` on the control: the
+  item id keeps ids unique when several item sheets are open; controls with no adjacent label (min/max pairs, firing
+  modes, resistance) take a localized `aria-label`. Icon-only buttons need `aria-label` plus `title`, icons need
+  `aria-hidden`. All enforced by `tests/unit/item-templates.test.mjs`. The portrait (`img[data-edit]`) is made
+  keyboard-operable by `helpers/action-keyboard.mjs`, like the actor sheet actions.
 - **No jQuery in new code:** Event delegation uses native DOM (`closest`, `addEventListener`). `AbortController` is used for `_onRender` cleanup.
 - **Active Effects targeting:** Target `system.stats.<key>.bonus` (mode Add), never `.value`, so base stats are not overwritten by effects.
 - **Foundry v14 constants:** Use `CONST.ACTIVE_EFFECT_CHANGE_TYPES` (not deprecated `ACTIVE_EFFECT_MODES`).

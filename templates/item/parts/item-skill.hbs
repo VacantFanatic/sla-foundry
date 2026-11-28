@@ -5,22 +5,22 @@
 
     <section class="sla-section field-manual__record">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-book"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-book" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Skill.TrainingRecord"}}</span>
         </div>
 
         <div class="field-manual__grid">
             <div class="sla-field sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Skill.Rank"}}</label>
-                <input type="number" name="system.rank" value="{{system.rank}}" />
+                <label for="sla-{{item.id}}-system-rank">{{localize "SLA.ItemSheet.Skill.Rank"}}</label>
+                <input id="sla-{{item.id}}-system-rank" type="number" name="system.rank" value="{{system.rank}}" />
             </div>
             <div class="sla-field sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Skill.Stat"}}</label>
-                <select name="system.stat">{{selectOptions @root.config.stats selected=system.stat}}</select>
+                <label for="sla-{{item.id}}-system-stat">{{localize "SLA.ItemSheet.Skill.Stat"}}</label>
+                <select id="sla-{{item.id}}-system-stat" name="system.stat">{{selectOptions @root.config.stats selected=system.stat}}</select>
             </div>
             <div class="sla-field sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Skill.XpCost"}}</label>
-                <input type="number" name="system.xpCost" value="{{system.xpCost}}" />
+                <label for="sla-{{item.id}}-system-xpCost">{{localize "SLA.ItemSheet.Skill.XpCost"}}</label>
+                <input id="sla-{{item.id}}-system-xpCost" type="number" name="system.xpCost" value="{{system.xpCost}}" />
             </div>
         </div>
     </section>

@@ -5,21 +5,21 @@
 
     <section class="sla-section dossier-panel">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-dna"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-dna" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Species.BiologicalData"}}</span>
         </div>
 
         <div class="dossier-panel__row">
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Species.BaseHp"}}</label>
-                <input type="number" name="system.hp" value="{{system.hp}}" />
+                <label for="sla-{{item.id}}-system-hp">{{localize "SLA.ItemSheet.Species.BaseHp"}}</label>
+                <input id="sla-{{item.id}}-system-hp" type="number" name="system.hp" value="{{system.hp}}" />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
                 <label>{{localize "SLA.ItemSheet.Species.Movement"}}</label>
                 <div class="dossier-panel__dual-inputs">
-                    <input type="number" name="system.move.closing" value="{{system.move.closing}}" placeholder="{{localize "SLA.ItemSheet.Species.MoveClose"}}" />
+                    <input type="number" aria-label="{{localize 'SLA.ItemSheet.Species.MoveCloseLabel'}}" name="system.move.closing" value="{{system.move.closing}}" placeholder="{{localize "SLA.ItemSheet.Species.MoveClose"}}" />
                     <span class="dossier-panel__sep">/</span>
-                    <input type="number" name="system.move.rushing" value="{{system.move.rushing}}" placeholder="{{localize "SLA.ItemSheet.Species.MoveRush"}}" />
+                    <input type="number" aria-label="{{localize 'SLA.ItemSheet.Species.MoveRushLabel'}}" name="system.move.rushing" value="{{system.move.rushing}}" placeholder="{{localize "SLA.ItemSheet.Species.MoveRush"}}" />
                 </div>
             </div>
         </div>
@@ -35,9 +35,9 @@
             <div class="dossier-stat-limit sla-field sla-field--compact">
                 <label>{{upper key}}</label>
                 <div class="dossier-panel__dual-inputs">
-                    <input type="number" name="system.stats.{{key}}.min" value="{{stat.min}}" />
+                    <input type="number" aria-label="{{localize 'SLA.ItemSheet.Species.StatMin' stat=(upper key)}}" name="system.stats.{{key}}.min" value="{{stat.min}}" />
                     <span class="dossier-panel__sep">–</span>
-                    <input type="number" name="system.stats.{{key}}.max" value="{{stat.max}}" />
+                    <input type="number" aria-label="{{localize 'SLA.ItemSheet.Species.StatMax' stat=(upper key)}}" name="system.stats.{{key}}.max" value="{{stat.max}}" />
                 </div>
             </div>
             {{/each}}

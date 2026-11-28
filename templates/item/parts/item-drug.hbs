@@ -9,29 +9,29 @@
 
     <section class="sla-section pharma-label__pharmacology">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-syringe"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-syringe" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Drug.Pharmacology"}}</span>
         </div>
 
         <div class="pharma-label__stats">
             <div class="sla-field sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Drug.AddictionRating"}}</label>
-                <input type="number" name="system.addiction" value="{{system.addiction}}" placeholder="10" />
+                <label for="sla-{{item.id}}-system-addiction">{{localize "SLA.ItemSheet.Drug.AddictionRating"}}</label>
+                <input id="sla-{{item.id}}-system-addiction" type="number" name="system.addiction" value="{{system.addiction}}" placeholder="10" />
             </div>
             <div class="sla-field sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Drug.Duration"}}</label>
-                <input type="text" name="system.duration" value="{{system.duration}}" placeholder="{{durationPlaceholder}}" />
+                <label for="sla-{{item.id}}-system-duration">{{localize "SLA.ItemSheet.Drug.Duration"}}</label>
+                <input id="sla-{{item.id}}-system-duration" type="text" name="system.duration" value="{{system.duration}}" placeholder="{{durationPlaceholder}}" />
             </div>
         </div>
 
         <div class="sla-field">
-            <label>{{localize "SLA.ItemSheet.Drug.AddictionDose"}}</label>
-            <input type="text" name="system.addictionDose" value="{{system.addictionDose}}" placeholder="{{localize "SLA.ItemSheet.Drug.AddictionDosePlaceholder"}}" />
+            <label for="sla-{{item.id}}-system-addictionDose">{{localize "SLA.ItemSheet.Drug.AddictionDose"}}</label>
+            <input id="sla-{{item.id}}-system-addictionDose" type="text" name="system.addictionDose" value="{{system.addictionDose}}" placeholder="{{localize "SLA.ItemSheet.Drug.AddictionDosePlaceholder"}}" />
         </div>
 
         <div class="sla-field">
-            <label>{{localize "SLA.ItemSheet.Drug.DetoxEffects"}}</label>
-            <textarea name="system.detoxEffects" rows="3">{{system.detoxEffects}}</textarea>
+            <label for="sla-{{item.id}}-system-detoxEffects">{{localize "SLA.ItemSheet.Drug.DetoxEffects"}}</label>
+            <textarea id="sla-{{item.id}}-system-detoxEffects" name="system.detoxEffects" rows="3">{{system.detoxEffects}}</textarea>
         </div>
     </section>
 </div>

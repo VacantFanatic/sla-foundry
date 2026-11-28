@@ -4,6 +4,7 @@
  */
 import { describeDrugDuration } from '../documents/derived/effect-duration.mjs';
 import { enrichItemDescription } from '../helpers/item-sheet.mjs';
+import { bindSheetActionKeyboard, makeSheetActionsKeyboardOperable } from '../helpers/action-keyboard.mjs';
 import { bindTabKeyboardNav } from '../helpers/tab-keyboard-nav.mjs';
 import { effectChangeRows, summarizeActiveEffectChange } from '../documents/derived/active-effects.mjs';
 import {
@@ -607,6 +608,9 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
                 { signal }
             );
         }
+        // The portrait is an <img data-edit>, which is neither focusable nor keyboard-activatable by default.
+        makeSheetActionsKeyboardOperable(root);
+        bindSheetActionKeyboard(root, signal);
 
         this.#bindDropZoneHandlers(root, signal);
         this.#bindDropZoneDragFeedback(root, signal);

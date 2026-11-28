@@ -186,4 +186,35 @@ test.describe('SLA accessibility — keyboard-only regression', () => {
             .poll(() => page.evaluate(() => game.messages.size > 0 || document.querySelector('.sla-dialog-window')))
             .toBeTruthy();
     });
+    test('weapon item sheet — fields are programmatically labelled and the portrait is keyboard-operable', async ({
+        page
+    }) => {
+        const itemId = await createWorldItem(page, 'weapon', { damage: '1d10' });
+        const sheet = await openItemSheet(page, itemId);
+
+        // Clicking a field's label text focuses that field (for/id pairing), and the id embeds the item id.
+        const damageInput = sheet.locator('input[name="system.damage"]');
+        await expect(damageInput).toHaveAttribute('id', new RegExp(`^sla-${itemId}-system-damage$`));
+        await sheet.locator(`label[for="sla-${itemId}-system-damage"]`).click();
+        await expect(damageInput).toBeFocused();
+
+        // Every visible input has an accessible name.
+        const unnamed = await sheet
+            .locator('input:not([type="hidden"]), select, textarea')
+            .evaluateAll(
+                (els) =>
+                    els.filter(
+                        (el) => !el.getAttribute('aria-label') && !(el.labels && el.labels.length) && el.offsetParent
+                    ).length
+            );
+        expect(unnamed).toBe(0);
+
+        // The portrait is an <img data-edit>: it must be focusable and announced as a button.
+        const portrait = sheet.locator('.profile-img[data-edit="img"]');
+        await expect(portrait).toHaveAttribute('tabindex', '0');
+        await expect(portrait).toHaveAttribute('role', 'button');
+        await portrait.focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('.application.filepicker, .filepicker').first()).toBeVisible();
+    });
 });
