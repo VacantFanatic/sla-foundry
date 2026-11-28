@@ -293,11 +293,11 @@ export async function renderEbbCastDialog(sheet, item) {
     );
 
     await new SlaSimpleContentDialog({
-        title: `Cast: ${item.name}`,
+        title: game.i18n.format('SLA.Dialog.Title.Cast', { name: item.name }),
         contentHtml: content,
         width: 420,
         classes: ['sla-dialog-window', 'dialog'],
-        actionLabel: 'ROLL',
+        actionLabel: game.i18n.localize('SLA.Dialog.Roll'),
         onConfirm: (root) => void confirmEbbCast(sheet, item, root)
     }).render(true);
 }

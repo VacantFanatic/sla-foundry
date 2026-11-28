@@ -22,6 +22,8 @@
     --sla-text-muted: #a8a8b8;
     --sla-text-dim: #8e8e9e;
     --sla-warning: #d9a441;
+    // Borders of interactive controls (inputs, outline buttons) need 3:1 against the dark panels; --sla-border is decorative.
+    --sla-border-strong: #6b6b80;
 
     // Accent-coloured TEXT (field labels, headings). The frame accents above are too dark for small text on
     // the sheet panels (3.6:1 and 2.4:1); these are lightened to >= 4.5:1 on --sla-bg-panel.

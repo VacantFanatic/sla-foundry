@@ -734,7 +734,14 @@ See **Adding a new migration step** under Migration System above.
   `module/apps/sla-simple-dialog.mjs`), and the `.sla-dialog-btn--primary` button color. `SlaSimpleContentDialog`
   takes `flavor` as a constructor option (default `'action'`); `LuckDialog`/`XPDialog` are always `resource`. Reuse
   the shared `.sla-dialog-row`/`.sla-dialog-btn`/`.sla-dialog-checks` classes for a new dialog's body instead of
-  inline `style="..."` attributes — see any of the four templates under `templates/dialogs/` for the pattern.
+  inline `style="..."` attributes. Dialog templates (`tests/unit/dialog-templates.test.mjs`) have **no inline styles and
+  no hard-coded text** (strings live under `SLA.AttackDialog.*`, `SLA.XPDialog.*`, `SLA.Dialog.*` in `en.json`),
+  group controls in `<fieldset class="sla-panel sla-dialog-panel"><legend class="sla-header-bar-small">`, and name every
+  control by wrapping it in its `<label>` (no ids, so two dialogs can be open) or with `aria-label`. Show a rule effect as
+  `<span class="sla-dialog-mod">`. Toggle visibility with the `hidden` attribute (dialog CSS honours it), never
+  `style.display`. `SlaSimpleContentDialog` shows Cancel by default (`showCancel: false` only when the window close
+  control must be the sole exit), picks the primary-button icon from `DIALOG_ACTION_ICONS`, and, like `LuckDialog` and
+  `XPDialog`, uses `helpers/dialog-keyboard.mjs` to focus the first field on first render and restore focus on close.
 - **Chat cards:** every card is `.sla-chat-card` plus a state modifier (`is-success`, `is-fail`, `is-warn`,
   `is-heal`) that sets `--sla-chat-accent` (see `src/scss/components/_chat.scss`). Templates under
   `templates/chat/` carry **no `style=` attributes and no hex colours** (`tests/unit/chat-templates.test.mjs`

@@ -190,10 +190,10 @@ test.describe('SLA dialogs UI — regression', () => {
             .toBeGreaterThan(0);
     });
 
-    // The Reload dialog is a SlaSimpleContentDialog constructed without `showCancel: true`
-    // (see module/apps/sla-simple-dialog.mjs `_onRender()`), so its Cancel button is
-    // intentionally hidden — dismissal only happens via the window's native close control.
-    test('Simple content dialog — closing via the window control does not invoke the confirm callback', async ({
+    // SlaSimpleContentDialog shows a Cancel button by default (a confirm/roll dialog without one
+    // leaves the window's close control as the only way out). Both ways of dismissing must leave the
+    // confirm callback uncalled.
+    test('Simple content dialog — Cancel and the window close control both dismiss without invoking confirm', async ({
         page
     }) => {
         const actorId = await createTestActor(page, {});
@@ -219,12 +219,18 @@ test.describe('SLA dialogs UI — regression', () => {
         const dialog = page.locator('.sla-dialog-window').last();
         await expect(dialog).toBeVisible();
 
-        await expect(dialog.locator('[data-action="closeDialog"]')).toBeHidden();
+        // Cancel is visible and closes the dialog.
+        await expect(dialog.locator('[data-action="closeDialog"]')).toBeVisible();
+        await dialog.locator('[data-action="closeDialog"]').click();
+        await expect(dialog).toHaveCount(0);
 
         // ApplicationV2's native window-close control is a header-control button identified by
         // `data-action="close"` (confirmed from the rendered dialog markup), not a `.close` class.
-        await dialog.locator('.window-header [data-action="close"]').click();
-        await expect(dialog).toHaveCount(0);
+        await sheet.locator('.item.sla-combat-row a.item-reload.sla-combat-action').click();
+        const second = page.locator('.sla-dialog-window').last();
+        await expect(second).toBeVisible();
+        await second.locator('.window-header [data-action="close"]').click();
+        await expect(second).toHaveCount(0);
 
         expect(
             await page.evaluate(

@@ -1,5 +1,10 @@
 import { calculateRollResult, getMOS, generateDiceTooltip } from '../helpers/dice.mjs';
-import { bindEscapeToClose } from '../helpers/dialog-keyboard.mjs';
+import {
+    bindEscapeToClose,
+    captureReturnFocus,
+    focusInitialControl,
+    restoreReturnFocus
+} from '../helpers/dialog-keyboard.mjs';
 import { syncEbbCriticalFlux } from '../helpers/ebb-flux.mjs';
 import { resolveEbbResourceLabel } from '../helpers/ebb-resource-label.mjs';
 import { getEbbMosDamageBonus } from '../helpers/ebb-mos.mjs';
@@ -75,6 +80,8 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         this.roll = roll;
         this.messageId = messageId;
         this._luckContext = luckContext;
+        /** @type {HTMLElement|null} Where focus returns when the dialog closes. */
+        this._returnFocus = captureReturnFocus();
     }
 
     /** @override */
@@ -87,7 +94,9 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     async _onClose(options) {
         this.#uiAbort?.abort();
         this.#uiAbort = null;
-        return super._onClose(options);
+        const result = await super._onClose(options);
+        restoreReturnFocus(this._returnFocus);
+        return result;
     }
 
     /** @override */
@@ -96,6 +105,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         this.#uiAbort?.abort();
         this.#uiAbort = new AbortController();
         bindEscapeToClose(this.element, this.#uiAbort.signal, () => this.close());
+        if (options?.isFirstRender) focusInitialControl(this.element);
     }
 
     /**
@@ -104,10 +114,11 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     static async prepareContext(actor, roll, messageId) {
         let skillDice = [];
         if (roll.terms.length > 2 && roll.terms[2].results) {
-            skillDice = roll.terms[2].results.map((r) => ({
+            skillDice = roll.terms[2].results.map((r, i) => ({
                 result: r.result,
                 total: r.result,
-                borderColor: r.success ? 'var(--sla-success)' : '#555'
+                n: i + 1,
+                isHit: Boolean(r.success)
             }));
         }
 
@@ -126,8 +137,8 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         skillDice.forEach((d, i) => {
             if (rofRerollSkills.includes(i)) {
                 d.disabled = true;
-                d.borderColor = '#555';
-                d.tooltip = 'Already rerolled via ROF';
+                d.isHit = false;
+                d.tooltip = game.i18n.localize('SLA.LuckDialog.AlreadyRerolled');
             }
         });
 

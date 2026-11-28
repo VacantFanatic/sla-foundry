@@ -1,129 +1,143 @@
 <form class="sla-dialog-form">
-    {{!-- COMMON HEADER --}}
-    <div class="sla-dialog-row sla-dialog-row--modifier">
-        <label>Generic Modifier (+/-)</label>
+    {{!-- COMMON HEADER: the label wraps its input, so clicking the text focuses the field --}}
+    <label class="sla-dialog-row sla-dialog-row--modifier">
+        <span>{{localize "SLA.AttackDialog.GenericModifier"}}</span>
         <input type="number" name="modifier" value="{{modifier}}" placeholder="0" class="sla-dialog-input-sm" />
-    </div>
+    </label>
 
     <hr class="sla-dialog-divider" />
 
-    {{!-- MELEE SECTION --}}
     {{#if isMelee}}
-    {{!-- SECTION 1: ATTACKER --}}
-    <div class="sla-panel sla-dialog-panel">
-        <div class="sla-header-bar-small">Attacker Stance &amp; Options</div>
+    {{!-- MELEE: attacker --}}
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.AttackDialog.AttackerOptions"}}</legend>
         <div class="sla-dialog-panel-body">
             <div class="sla-dialog-checks">
-                <label class="sla-dialog-check"><input type="checkbox" name="charging" /> Charging</label>
-                <label class="sla-dialog-check"><input type="checkbox" name="targetCharged" /> Target
-                    Charged/Moved Fast</label>
-                <label class="sla-dialog-check"><input type="checkbox" name="sameTarget" /> Same Target</label>
-                <label class="sla-dialog-check"><input type="checkbox" name="breakOff" /> Break Off</label>
-                <label class="sla-dialog-check"><input type="checkbox" name="natural" /> Natural Wpn</label>
-                <label class="sla-dialog-check"><input type="checkbox" name="prone" /> Target
-                    Prone/Stunned/Immobile (+2)</label>
+                <label class="sla-dialog-check"><input type="checkbox" name="charging" /> <span>{{localize "SLA.AttackDialog.Charging"}}</span></label>
+                <label class="sla-dialog-check"><input type="checkbox" name="targetCharged" /> <span>{{localize "SLA.AttackDialog.TargetCharged"}}</span></label>
+                <label class="sla-dialog-check"><input type="checkbox" name="sameTarget" /> <span>{{localize "SLA.AttackDialog.SameTarget"}}</span></label>
+                <label class="sla-dialog-check"><input type="checkbox" name="breakOff" /> <span>{{localize "SLA.AttackDialog.BreakOff"}}</span></label>
+                <label class="sla-dialog-check"><input type="checkbox" name="natural" /> <span>{{localize "SLA.AttackDialog.NaturalWeapon"}}</span></label>
+                <label class="sla-dialog-check"><input type="checkbox" name="prone" /> <span>{{localize "SLA.AttackDialog.TargetProne"}}</span><span class="sla-dialog-mod">+2</span></label>
             </div>
 
-            <div class="sla-dialog-row sla-dialog-row--divided">
-                <label class="sla-dialog-row-label--accent">Reserve Combat Dice</label>
-                <div class="sla-dialog-row-inline">
-                    <span class="sla-dialog-hint">Subtracted from your Skill Dice pool.</span>
-                    <input type="number" name="reservedDice" value="0" min="0" placeholder="0"
-                        class="sla-dialog-input-sm" />
-                </div>
-            </div>
+            <label class="sla-dialog-row sla-dialog-row--divided">
+                <span class="sla-dialog-row-label--accent">{{localize "SLA.AttackDialog.ReserveDice"}}</span>
+                <span class="sla-dialog-row-inline">
+                    <span class="sla-dialog-hint">{{localize "SLA.AttackDialog.ReserveDiceHint"}}</span>
+                    <input type="number" name="reservedDice" value="0" min="0" placeholder="0" class="sla-dialog-input-sm" />
+                </span>
+            </label>
         </div>
-    </div>
+    </fieldset>
 
-    {{!-- SECTION 2: TARGET --}}
-    <div class="sla-panel sla-dialog-panel">
-        <div class="sla-header-bar-small">Target Defense Modifiers</div>
+    {{!-- MELEE: target --}}
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.AttackDialog.TargetDefense"}}</legend>
         <div class="sla-dialog-panel-body">
-            <div class="sla-dialog-row">
-                <label>Target Combat Def Rating</label>
-                <div class="sla-dialog-row-inline">
-                    <span class="sla-dialog-hint">Applies -1 modifier per point.</span>
-                    <input type="number" name="combatDef" value="0" min="0" placeholder="0"
-                        class="sla-dialog-input-sm" />
-                </div>
+            <label class="sla-dialog-row">
+                <span>{{localize "SLA.AttackDialog.CombatDef"}}</span>
+                <span class="sla-dialog-row-inline">
+                    <span class="sla-dialog-mod">{{localize "SLA.AttackDialog.CombatDefHint"}}</span>
+                    <input type="number" name="combatDef" value="0" min="0" placeholder="0" class="sla-dialog-input-sm" />
+                </span>
+            </label>
+            <label class="sla-dialog-row">
+                <span>{{localize "SLA.AttackDialog.AcroRank"}}</span>
+                <span class="sla-dialog-row-inline">
+                    <span class="sla-dialog-mod">{{localize "SLA.AttackDialog.AcroRankHint"}}</span>
+                    <input type="number" name="acroDef" value="0" min="0" placeholder="0" class="sla-dialog-input-sm" />
+                </span>
+            </label>
+        </div>
+    </fieldset>
+
+    {{else if isExplosive}}
+    {{!-- THROWN EXPLOSIVE: only cover and blind throwing apply (no fire mode, aiming or dual wielding) --}}
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.AttackDialog.ThrowOptions"}}</legend>
+        <div class="sla-dialog-panel-body">
+            <div class="sla-dialog-field-stack">
+                <label class="sla-dialog-row">
+                    <span>{{localize "SLA.AttackDialog.Cover"}}</span>
+                    <select name="cover" class="sla-dialog-select">
+                        <option value="0">{{localize "SLA.AttackDialog.CoverNone"}}</option>
+                        <option value="-1">{{localize "SLA.AttackDialog.CoverLight"}}</option>
+                        <option value="-2">{{localize "SLA.AttackDialog.CoverHeavy"}}</option>
+                    </select>
+                </label>
             </div>
-            <div class="sla-dialog-row">
-                <label>Target Acrobatics Rank</label>
-                <div class="sla-dialog-row-inline">
-                    <span class="sla-dialog-hint">Applies -2 modifier per rank.</span>
-                    <input type="number" name="acroDef" value="0" min="0" placeholder="0"
-                        class="sla-dialog-input-sm" />
-                </div>
+            <hr class="sla-dialog-divider sla-dialog-divider--dashed" />
+            <div class="sla-dialog-checks">
+                <label class="sla-dialog-check"><input type="checkbox" name="blind" /> <span>{{localize "SLA.AttackDialog.BlindFiring"}}</span></label>
             </div>
         </div>
-    </div>
+    </fieldset>
 
-    {{!-- RANGED SECTION (Unchanged) --}}
     {{else}}
-    <h3 class="sla-dialog-heading">Ranged Options</h3>
-    <div class="sla-dialog-hint sla-dialog-hint--block">
-        <span class="sla-dialog-accent-text">Base Recoil for this weapon:</span> -{{recoil}} SD
-    </div>
+    {{!-- RANGED --}}
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.AttackDialog.RangedOptions"}}</legend>
+        <div class="sla-dialog-panel-body">
+            <p class="sla-dialog-hint sla-dialog-hint--block">
+                <span class="sla-dialog-accent-text">{{localize "SLA.AttackDialog.BaseRecoil"}}:</span> {{localize "SLA.AttackDialog.RecoilValue" n=recoil}}
+            </p>
 
-    <div class="sla-panel sla-dialog-panel-body">
-        <div class="sla-dialog-field-stack">
-            <div class="sla-dialog-row">
-                <label>Fire Mode</label>
-                <select name="fireMode" id="fire-mode" class="sla-dialog-select">
-                    {{#each validModes as |mode key|}}
-                    <option value="{{key}}" data-recoil="{{mode.recoil}}" data-rounds="{{mode.rounds}}" {{#if (eq
-                        key ../selectedMode)}}selected{{/if}}>
-                        {{mode.label}} ({{mode.rounds}} rnds | -{{mode.recoil}} Recoil)
-                    </option>
-                    {{/each}}
-                </select>
-            </div>
+            <div class="sla-dialog-field-stack">
+                <label class="sla-dialog-row">
+                    <span>{{localize "SLA.AttackDialog.FireMode"}}</span>
+                    <select name="fireMode" id="fire-mode" class="sla-dialog-select">
+                        {{#each validModes as |mode key|}}
+                        <option value="{{key}}" data-recoil="{{mode.recoil}}" data-rounds="{{mode.rounds}}" {{#if (eq key ../selectedMode)}}selected{{/if}}>
+                            {{localize "SLA.AttackDialog.FireModeOption" label=mode.label rounds=mode.rounds recoil=mode.recoil}}
+                        </option>
+                        {{/each}}
+                    </select>
+                </label>
 
-            <div class="sla-dialog-row">
-                <label>Cover</label>
-                <select name="cover" class="sla-dialog-select">
-                    <option value="0">None</option>
-                    <option value="-1">Light Cover (-1 SD)</option>
-                    <option value="-2">Heavy Cover (-2 SD)</option>
-                </select>
-            </div>
+                <label class="sla-dialog-row">
+                    <span>{{localize "SLA.AttackDialog.Cover"}}</span>
+                    <select name="cover" class="sla-dialog-select">
+                        <option value="0">{{localize "SLA.AttackDialog.CoverNone"}}</option>
+                        <option value="-1">{{localize "SLA.AttackDialog.CoverLight"}}</option>
+                        <option value="-2">{{localize "SLA.AttackDialog.CoverHeavy"}}</option>
+                    </select>
+                </label>
 
-            {{!-- AIMING SECTION --}}
-            {{#if canAim}}
-            <div class="sla-dialog-aim-box">
-                <div class="sla-dialog-aim-title">Aiming (Max: {{aimLimit}} Rounds)</div>
-                <div class="sla-dialog-aim-grid">
-                    <div class="sla-dialog-aim-field">
-                        <label>+1 Success Die</label>
-                        <input type="number" name="aim_sd" value="0" min="0" max="{{aimLimit}}"
-                            class="sla-dialog-input-sm" />
+                {{#if canAim}}
+                <fieldset class="sla-dialog-aim-box">
+                    <legend class="sla-dialog-aim-title">{{localize "SLA.AttackDialog.Aiming" limit=aimLimit}}</legend>
+                    <div class="sla-dialog-aim-grid">
+                        <label class="sla-dialog-aim-field">
+                            <span>{{localize "SLA.AttackDialog.AimSD"}}</span>
+                            <input type="number" name="aim_sd" value="0" min="0" max="{{aimLimit}}" class="sla-dialog-input-sm" />
+                        </label>
+                        <label class="sla-dialog-aim-field">
+                            <span>{{localize "SLA.AttackDialog.AimAuto"}}</span>
+                            <input type="number" name="aim_auto" value="0" min="0" max="{{aimLimit}}" class="sla-dialog-input-sm" />
+                        </label>
                     </div>
-                    <div class="sla-dialog-aim-field">
-                        <label>Auto Skill Hit</label>
-                        <input type="number" name="aim_auto" value="0" min="0" max="{{aimLimit}}"
-                            class="sla-dialog-input-sm" />
-                    </div>
-                </div>
-            </div>
-            {{/if}}
+                </fieldset>
+                {{/if}}
 
-            <div class="sla-dialog-row">
-                <label>Dual Wielding</label>
-                <select name="dual" class="sla-dialog-select">
-                    <option value="0">No</option>
-                    <option value="-2">Same Target (-2 SD)</option>
-                    <option value="-4">Diff Target (-4 SD)</option>
-                </select>
+                <label class="sla-dialog-row">
+                    <span>{{localize "SLA.AttackDialog.DualWielding"}}</span>
+                    <select name="dual" class="sla-dialog-select">
+                        <option value="0">{{localize "SLA.AttackDialog.DualNo"}}</option>
+                        <option value="-2">{{localize "SLA.AttackDialog.DualSame"}}</option>
+                        <option value="-4">{{localize "SLA.AttackDialog.DualDiff"}}</option>
+                    </select>
+                </label>
+            </div>
+
+            <hr class="sla-dialog-divider sla-dialog-divider--dashed" />
+
+            <div class="sla-dialog-checks">
+                <label class="sla-dialog-check"><input type="checkbox" name="targetMoved" /> <span>{{localize "SLA.AttackDialog.TargetMoving"}}</span><span class="sla-dialog-mod">{{localize "SLA.AttackDialog.ModSD" n="-1"}}</span></label>
+                <label class="sla-dialog-check"><input type="checkbox" name="blind" /> <span>{{localize "SLA.AttackDialog.BlindFiring"}}</span><span class="sla-dialog-mod">-1</span></label>
+                <label class="sla-dialog-check"><input type="checkbox" name="prone" /> <span>{{localize "SLA.AttackDialog.FirerProne"}}</span><span class="sla-dialog-mod">{{localize "SLA.AttackDialog.ModSD" n="+1"}}</span></label>
             </div>
         </div>
-
-        <hr class="sla-dialog-divider sla-dialog-divider--dashed" />
-
-        <div class="sla-dialog-checks">
-            <label class="sla-dialog-check"><input type="checkbox" name="targetMoved" /> Target Moving Fast</label>
-            <label class="sla-dialog-check"><input type="checkbox" name="blind" /> Blind Firing</label>
-            <label class="sla-dialog-check"><input type="checkbox" name="prone" /> Firer Prone</label>
-        </div>
-    </div>
+    </fieldset>
     {{/if}}
 </form>

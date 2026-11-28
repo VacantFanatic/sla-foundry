@@ -193,11 +193,11 @@ export async function renderAttackDialog(sheet, item, isMelee) {
     );
 
     await new SlaSimpleContentDialog({
-        title: `Attack: ${item.name} ${rangePenaltyMsg}`,
+        title: `${game.i18n.format('SLA.Dialog.Title.Attack', { name: item.name })} ${rangePenaltyMsg}`.trim(),
         contentHtml: content,
         width: 520,
         classes: ['sla-dialog-window', 'dialog'],
-        actionLabel: 'ROLL',
+        actionLabel: game.i18n.localize('SLA.Dialog.Roll'),
         onConfirm: (root) => void processWeaponRoll(sheet, item, root, isMelee)
     }).render(true);
 }

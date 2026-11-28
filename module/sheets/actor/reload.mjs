@@ -36,11 +36,11 @@ export async function promptMagazineSelection(sheet, weapon, candidates) {
 
     return new Promise((resolve) => {
         new SlaSimpleContentDialog({
-            title: 'Select Ammunition',
+            title: game.i18n.localize('SLA.Dialog.Title.SelectAmmo'),
             contentHtml: content,
             width: 420,
             classes: ['sla-dialog', 'sla-sheet'],
-            actionLabel: 'Load Clip',
+            actionLabel: game.i18n.localize('SLA.Dialog.LoadClip'),
             onConfirm: async (root) => {
                 const magId = root.querySelector('#magazine-select')?.value;
                 const mag = magId ? sheet.actor.items.get(magId) : null;

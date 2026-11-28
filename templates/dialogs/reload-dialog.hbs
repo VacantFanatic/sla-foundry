@@ -1,8 +1,8 @@
-<p class="sla-dialog-hint sla-dialog-hint--block">Select clip to load into <strong>{{weaponName}}</strong>:</p>
 <div class="form-group">
+    <label class="sla-dialog-hint sla-dialog-hint--block" for="magazine-select">{{localize "SLA.ReloadDialog.Prompt" weapon=weaponName}}</label>
     <select id="magazine-select" class="sla-dialog-select sla-dialog-select--full">
         {{#each candidates}}
-        <option value="{{this.id}}">{{this.name}} (Qty: {{this.system.quantity}})</option>
+        <option value="{{this.id}}">{{localize "SLA.ReloadDialog.Option" name=this.name qty=this.system.quantity}}</option>
         {{/each}}
     </select>
 </div>

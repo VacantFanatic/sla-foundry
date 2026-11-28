@@ -1,69 +1,49 @@
 <div class="xp-dialog sla-dialog standard-form" role="dialog" aria-label="{{#if isGM}}{{localize 'SLA.XPDialog.AriaLabelGM'}}{{else}}{{localize 'SLA.XPDialog.AriaLabelPlayer'}}{{/if}}">
     {{#if isGM}}
     {{!-- GM MODE: Simple XP Add/Remove --}}
-    <div class="sla-panel sla-dialog-panel" style="margin-bottom: 8px;">
-        <div class="sla-header-bar-small">Manage Experience Points</div>
-        <div style="padding: 8px;">
-            <p class="notes" style="margin-bottom: 8px; font-size: 0.9em;">
-                Current XP: <strong style="color: var(--sla-success);">{{currentXP}}</strong>
-            </p>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <div class="form-group" style="margin: 0;">
-                    <label style="font-size: 0.9em; margin-bottom: 4px; display: block;">XP Change:</label>
-                    <input type="number" name="xpChange" value="0" 
-                        style="width: 100%; background:#111; color:#fff; border:1px solid #555; padding: 4px 6px; font-size: 0.95em;">
-                </div>
-                <div class="form-group" style="margin: 0;">
-                    <label style="font-size: 0.9em; margin-bottom: 4px; display: block;">Reason (optional):</label>
-                    <input type="text" name="xpReason" placeholder="e.g., Session reward" 
-                        style="width: 100%; background:#111; color:#fff; border:1px solid #555; padding: 4px 6px; font-size: 0.95em;">
-                </div>
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.XPDialog.ManageTitle"}}</legend>
+        <div class="xp-section-body">
+            <p class="sla-dialog-note xp-current">{{localize "SLA.XPDialog.CurrentXP"}}: <strong>{{currentXP}}</strong></p>
+            <div class="sla-dialog-field-stack">
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.XPDialog.XPChange"}}</span>
+                    <input type="number" name="xpChange" value="0" class="sla-dialog-input--full">
+                </label>
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.XPDialog.Reason"}}</span>
+                    <input type="text" name="xpReason" placeholder="{{localize 'SLA.XPDialog.ReasonPlaceholder'}}" class="sla-dialog-input--full">
+                </label>
             </div>
         </div>
-    </div>
+    </fieldset>
 
     {{!-- XP LEDGER --}}
     {{#if ledgerEntries}}
-    <div class="sla-panel sla-dialog-panel">
-        <div class="sla-header-bar-small">XP Ledger</div>
-        <div style="padding: 6px;">
-            <div style="max-height: 250px; overflow-y: auto;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 1em;">
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.XPDialog.Ledger"}}</legend>
+        <div class="xp-section-body">
+            <div class="xp-ledger-scroll">
+                <table class="xp-ledger">
                     <thead>
-                        <tr style="border-bottom: 1px solid #555;">
-                            <th style="text-align: left; padding: 6px 8px; color: #888; font-size: 0.95em;">Date</th>
-                            <th style="text-align: left; padding: 6px 8px; color: #888; font-size: 0.95em;">Type</th>
-                            <th style="text-align: left; padding: 6px 8px; color: #888; font-size: 0.95em;">Description</th>
-                            <th style="text-align: right; padding: 6px 8px; color: #888; font-size: 0.95em;">XP</th>
-                            <th style="text-align: right; padding: 6px 8px; color: #888; font-size: 0.95em;">Credits</th>
+                        <tr>
+                            <th scope="col">{{localize "SLA.XPDialog.ColDate"}}</th>
+                            <th scope="col">{{localize "SLA.XPDialog.ColType"}}</th>
+                            <th scope="col">{{localize "SLA.XPDialog.ColDescription"}}</th>
+                            <th scope="col" class="is-num">{{localize "SLA.XPDialog.ColXP"}}</th>
+                            <th scope="col" class="is-num">{{localize "SLA.XPDialog.ColCredits"}}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {{#each ledgerEntries}}
-                        <tr style="border-bottom: 1px solid #333;">
-                            <td style="padding: 6px 8px; color: #aaa; font-size: 0.95em;">{{this.dateFormatted}}</td>
-                            <td style="padding: 6px 8px;">
-                                <span style="padding: 3px 6px; border-radius: 3px; font-size: 0.85em; 
-                                    {{#if (eq this.type "add")}}background: #0a5; color: #fff;
-                                    {{else if (eq this.type "remove")}}background: #a50; color: #fff;
-                                    {{else if (eq this.type "stat")}}background: #39f; color: #fff;
-                                    {{else if (eq this.type "skill")}}background: #93f; color: #fff;
-                                    {{else if (eq this.type "discipline")}}background: #cfaaf5; color: #000;
-                                    {{else}}background: #555; color: #fff;{{/if}}">
-                                    {{this.type}}
-                                </span>
-                            </td>
-                            <td style="padding: 6px 8px; color: #eee; font-size: 1em;">{{this.description}}</td>
-                            <td style="padding: 6px 8px; text-align: right; font-weight: bold; font-size: 1em;
-                                {{#if (gt this.xpChange 0)}}color: var(--sla-success);
-                                {{else if (lt this.xpChange 0)}}color: var(--sla-danger);
-                                {{else}}color: #888;{{/if}}">
+                        <tr>
+                            <td class="xp-date">{{this.dateFormatted}}</td>
+                            <td><span class="xp-type xp-type--{{this.type}}">{{this.type}}</span></td>
+                            <td>{{this.description}}</td>
+                            <td class="is-num xp-delta {{#if (gt this.xpChange 0)}}is-gain{{else if (lt this.xpChange 0)}}is-loss{{else}}is-zero{{/if}}">
                                 {{#if (gt this.xpChange 0)}}+{{/if}}{{this.xpChange}}
                             </td>
-                            <td style="padding: 6px 8px; text-align: right; font-weight: bold; font-size: 1em;
-                                {{#if (gt this.creditChange 0)}}color: var(--sla-success);
-                                {{else if (lt this.creditChange 0)}}color: var(--sla-danger);
-                                {{else}}color: #888;{{/if}}">
+                            <td class="is-num xp-delta {{#if (gt this.creditChange 0)}}is-gain{{else if (lt this.creditChange 0)}}is-loss{{else}}is-zero{{/if}}">
                                 {{#if (gt this.creditChange 0)}}+{{/if}}{{#if (ne this.creditChange 0)}}{{this.creditChange}}{{else}}—{{/if}}
                             </td>
                         </tr>
@@ -72,164 +52,148 @@
                 </table>
             </div>
         </div>
-    </div>
+    </fieldset>
     {{/if}}
 
     {{else}}
     {{!-- PLAYER MODE: Purchase Upgrades --}}
-    <div class="sla-panel sla-dialog-panel" style="margin-bottom: 10px;">
-        <div class="sla-header-bar-small">Available Resources</div>
-        <div style="padding: 10px;">
-            <div style="display: flex; justify-content: space-around;">
-                <div>
-                    <strong>XP:</strong> {{currentXP}}
-                </div>
-                <div>
-                    <strong>Credits:</strong> {{currentCredits}}
-                </div>
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.XPDialog.Resources"}}</legend>
+        <div class="xp-section-body">
+            <div class="xp-resources">
+                <div><strong>{{localize "SLA.XPDialog.XP"}}:</strong> {{currentXP}}</div>
+                <div><strong>{{localize "SLA.XPDialog.Credits"}}:</strong> {{currentCredits}}</div>
             </div>
         </div>
-    </div>
+    </fieldset>
 
     {{!-- STAT UPGRADES --}}
-    <div class="sla-panel sla-dialog-panel" style="margin-bottom: 10px;">
-        <div class="sla-header-bar-small">Stat Improvements</div>
-        <div style="padding: 10px;">
-            <p class="notes" style="font-size: 0.85em; margin-bottom: 10px;">
-                Cost: 5 + current rank XP per increase. Each stat can only be improved by 1 rank per downtime.
-            </p>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.XPDialog.StatImprovements"}}</legend>
+        <div class="xp-section-body">
+            <p class="sla-dialog-note">{{localize "SLA.XPDialog.StatNote"}}</p>
+            <div class="xp-stat-grid">
                 {{#each stats}}
-                <div class="stat-upgrade-control" style="display: flex; flex-direction: column; gap: 5px;">
-                    <label style="font-weight: bold;">{{this.name}}</label>
-                    <div style="display: flex; align-items: center; gap: 5px;">
-                        <span style="font-size: 0.9em; color: #888;">Current: {{this.currentValue}}</span>
-                        <button type="button" data-action="increase-stat" data-stat="{{this.key}}" 
-                            style="flex: 1; background:#111; border:1px solid #444; color:#fff; padding: 5px;">
+                <div class="stat-upgrade-control">
+                    <span class="sla-dialog-field__label">{{this.name}}</span>
+                    <div class="xp-stat-row">
+                        <span class="xp-current-value">{{localize "SLA.XPDialog.Current" value=this.currentValue}}</span>
+                        <button type="button" class="sla-dialog-btn sla-dialog-btn--outline xp-step-btn" data-action="increase-stat" data-stat="{{this.key}}"
+                            aria-label="{{localize 'SLA.XPDialog.IncreaseStat' stat=this.name}}">
                             +1
                         </button>
-                        <button type="button" data-action="decrease-stat" data-stat="{{this.key}}"
-                            style="flex: 1; background:#111; border:1px solid #444; color:#fff; padding: 5px;"
-                            disabled>
+                        <button type="button" class="sla-dialog-btn sla-dialog-btn--outline xp-step-btn" data-action="decrease-stat" data-stat="{{this.key}}"
+                            aria-label="{{localize 'SLA.XPDialog.DecreaseStat' stat=this.name}}" disabled>
                             -1
                         </button>
                     </div>
-                    <div class="pending-stat-{{this.key}}" style="font-size: 0.8em; color: var(--sla-success); display: none;">
+                    <div class="xp-pending-stat pending-stat-{{this.key}}" hidden>
                         +<span class="pending-stat-value">0</span>
                     </div>
                 </div>
                 {{/each}}
             </div>
         </div>
-    </div>
+    </fieldset>
 
     {{!-- SKILL UPGRADES --}}
-    <div class="sla-panel sla-dialog-panel" style="margin-bottom: 10px;">
-        <div class="sla-header-bar-small">Skill Improvements</div>
-        <div style="padding: 10px;">
-            <p class="notes" style="font-size: 0.85em; margin-bottom: 10px;">
-                Existing skills: 2 + (3 × current rank) XP. Rank 4 requires 500c. New skills: 2 XP at rank 1.
-            </p>
-            <div style="display: flex; flex-direction: column; gap: 10px; max-height: 200px; overflow-y: auto;">
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.XPDialog.SkillImprovements"}}</legend>
+        <div class="xp-section-body">
+            <p class="sla-dialog-note">{{localize "SLA.XPDialog.SkillNote"}}</p>
+            <div class="xp-upgrade-list">
                 {{#each skills}}
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <label style="flex: 1; min-width: 150px;">{{this.name}} (Rank {{this.system.rank}}):</label>
-                    <select name="skill-upgrade" data-skill-id="{{this._id}}" 
-                        style="flex: 1; background:#333; color:#fff; border:1px solid #555;">
-                        <option value="">-- No change --</option>
+                <label class="xp-upgrade-row">
+                    <span>{{localize "SLA.XPDialog.NameRank" name=this.name rank=this.system.rank}}</span>
+                    <select name="skill-upgrade" data-skill-id="{{this._id}}">
+                        <option value="">{{localize "SLA.XPDialog.NoChange"}}</option>
                         {{#each this.upgradeOptions}}
                         <option value="{{../this._id}}" data-rank="{{this.rank}}">{{this.label}}</option>
                         {{/each}}
                     </select>
-                </div>
+                </label>
                 {{/each}}
                 {{#if availableSkills.length}}
-                <div style="border-top: 1px solid #555; padding-top: 10px; margin-top: 10px;">
-                    <label style="font-weight: bold;">Learn New Skill:</label>
-                    <select name="new-skill" style="width: 100%; background:#333; color:#fff; border:1px solid #555; margin-top: 5px;">
-                        <option value="">-- Select skill to learn --</option>
+                <label class="sla-dialog-field xp-learn-new">
+                    <span class="sla-dialog-field__label">{{localize "SLA.XPDialog.LearnSkill"}}</span>
+                    <select name="new-skill">
+                        <option value="">{{localize "SLA.XPDialog.SelectSkill"}}</option>
                         {{#each availableSkills}}
                         <option value="{{this._id}}" data-compendium-id="{{this.compendium.id}}">{{this.name}}</option>
                         {{/each}}
                     </select>
-                </div>
+                </label>
                 {{/if}}
             </div>
         </div>
-    </div>
+    </fieldset>
 
     {{!-- DISCIPLINE UPGRADES --}}
-    <div class="sla-panel sla-dialog-panel" style="margin-bottom: 10px;">
-        <div class="sla-header-bar-small">Ebb Discipline Improvements</div>
-        <div style="padding: 10px;">
-            <p class="notes" style="font-size: 0.85em; margin-bottom: 10px;">
-                Existing disciplines: 2 + (3 × current rank) XP. Rank 4: +3 XP (no credit cost). New disciplines: 2 XP at rank 1.
-            </p>
-            <div style="display: flex; flex-direction: column; gap: 10px; max-height: 200px; overflow-y: auto;">
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.XPDialog.DisciplineImprovements"}}</legend>
+        <div class="xp-section-body">
+            <p class="sla-dialog-note">{{localize "SLA.XPDialog.DisciplineNote"}}</p>
+            <div class="xp-upgrade-list">
                 {{#each disciplines}}
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <label style="flex: 1; min-width: 150px;">{{this.name}} (Rank {{this.system.rank}}):</label>
-                    <select name="discipline-upgrade" data-discipline-id="{{this._id}}"
-                        style="flex: 1; background:#333; color:#fff; border:1px solid #555;">
-                        <option value="">-- No change --</option>
+                <label class="xp-upgrade-row">
+                    <span>{{localize "SLA.XPDialog.NameRank" name=this.name rank=this.system.rank}}</span>
+                    <select name="discipline-upgrade" data-discipline-id="{{this._id}}">
+                        <option value="">{{localize "SLA.XPDialog.NoChange"}}</option>
                         {{#each this.upgradeOptions}}
                         <option value="{{../this._id}}" data-rank="{{this.rank}}">{{this.label}}</option>
                         {{/each}}
                     </select>
-                </div>
+                </label>
                 {{/each}}
                 {{#if availableDisciplines.length}}
-                <div style="border-top: 1px solid #555; padding-top: 10px; margin-top: 10px;">
-                    <label style="font-weight: bold;">Learn New Discipline:</label>
-                    <select name="new-discipline" style="width: 100%; background:#333; color:#fff; border:1px solid #555; margin-top: 5px;">
-                        <option value="">-- Select discipline to learn --</option>
+                <label class="sla-dialog-field xp-learn-new">
+                    <span class="sla-dialog-field__label">{{localize "SLA.XPDialog.LearnDiscipline"}}</span>
+                    <select name="new-discipline">
+                        <option value="">{{localize "SLA.XPDialog.SelectDiscipline"}}</option>
                         {{#each availableDisciplines}}
                         <option value="{{this._id}}" data-compendium-id="{{this.compendium.id}}">{{this.name}}</option>
                         {{/each}}
                     </select>
-                </div>
+                </label>
                 {{/if}}
             </div>
         </div>
-    </div>
+    </fieldset>
 
-    {{!-- COST SUMMARY --}}
-    <div class="sla-panel sla-dialog-panel" style="margin-bottom: 10px;">
-        <div class="sla-header-bar-small">Cost Summary</div>
-        <div style="padding: 10px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                <span>Total XP Cost:</span>
+    {{!-- COST SUMMARY: aria-live so a screen reader hears the total change and any shortfall --}}
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.XPDialog.CostSummary"}}</legend>
+        <div class="xp-section-body" aria-live="polite">
+            <div class="xp-cost-row">
+                <span>{{localize "SLA.XPDialog.TotalXP"}}</span>
                 <strong class="total-cost-xp">0</strong>
             </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                <span>Total Credit Cost:</span>
+            <div class="xp-cost-row">
+                <span>{{localize "SLA.XPDialog.TotalCredits"}}</span>
                 <strong class="total-cost-credits">0</strong>
             </div>
-            <div class="cost-warning" style="display: none; color: var(--sla-danger); font-size: 0.9em; margin-top: 10px;">
+            <div class="cost-warning" role="alert" hidden>
                 <div class="cost-warning-xp"></div>
                 <div class="cost-warning-credits"></div>
             </div>
         </div>
-    </div>
+    </fieldset>
 
-    {{!-- PENDING UPGRADES LIST --}}
-    <div class="sla-panel sla-dialog-panel pending-upgrades-list" style="display: none;">
-        <div class="sla-header-bar-small">Pending Upgrades</div>
-        <div style="padding: 10px;">
-            <div class="pending-upgrades-content">
-                <!-- Will be populated by JavaScript -->
-            </div>
+    {{!-- PENDING UPGRADES LIST (populated by JavaScript) --}}
+    <fieldset class="sla-panel sla-dialog-panel pending-upgrades-list" hidden>
+        <legend class="sla-header-bar-small">{{localize "SLA.XPDialog.PendingUpgrades"}}</legend>
+        <div class="xp-section-body">
+            <div class="pending-upgrades-content"></div>
         </div>
-    </div>
+    </fieldset>
     {{/if}}
 
     <div class="xp-dialog-actions sla-simple-dialog-footer">
-        <button type="button" class="sla-dialog-btn sla-dialog-btn--danger" data-action="xpCancel">
-            <i class="fas fa-times"></i> Cancel
+        <button type="button" class="sla-dialog-btn sla-dialog-btn--neutral" data-action="xpCancel">
+            <i class="fas fa-times" aria-hidden="true"></i> {{localize "SLA.Dialog.Cancel"}}
         </button>
         <button type="button" class="sla-dialog-btn sla-dialog-btn--primary commit-xp-btn" data-action="xpCommit">
-            <i class="fas fa-check"></i> {{#if isGM}}Update XP{{else}}Commit Upgrades{{/if}}
+            <i class="fas fa-check" aria-hidden="true"></i> {{#if isGM}}{{localize "SLA.XPDialog.UpdateXP"}}{{else}}{{localize "SLA.XPDialog.Commit"}}{{/if}}
         </button>
     </div>
 </div>
-

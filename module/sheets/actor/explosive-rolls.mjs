@@ -485,6 +485,7 @@ export async function renderExplosiveDialog(sheet, item) {
     const templateData = {
         item: item,
         isMelee: false,
+        isExplosive: true,
         validModes: { single: { label: 'Single', active: true, rounds: 1, recoil: 0 } },
         selectedMode: 'single',
         modifier: sheet.actor.system.rollModifier?.total ?? 0,
@@ -497,11 +498,11 @@ export async function renderExplosiveDialog(sheet, item) {
     );
 
     await new SlaSimpleContentDialog({
-        title: `Throw: ${item.name}`,
+        title: game.i18n.format('SLA.Dialog.Title.Throw', { name: item.name }),
         contentHtml: content,
         width: 520,
         classes: ['sla-dialog-window', 'dialog'],
-        actionLabel: 'THROW',
+        actionLabel: game.i18n.localize('SLA.Dialog.Throw'),
         onConfirm: (root) => void processExplosiveRoll(sheet, item, root)
     }).render(true);
 }

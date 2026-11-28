@@ -858,3 +858,11 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   turned out to be `#800000`/`#111` on dark, a light-theme leftover). Brand-accent colours that pass as a frame fail
   as small text, so keep a separate lightened `--sla-*-text` token. Rendering real templates in a bare page also
   gives false 1:1 results for text that inherits Foundry's base colour; check those against the live app.
+- **Documentation that points at "the pattern to copy" must be checked against the files it names.** DEVELOPER.md told
+  contributors to follow "any of the four templates under `templates/dialogs/`" for the no-inline-style pattern; the XP
+  dialog had 68 inline styles and the Ebb cast dialog 8, so the doc was steering people toward the anti-pattern. A
+  template-scan unit test (`dialog-templates.test.mjs`) now backs the claim. Same file revealed three more traps: a
+  confirm dialog built with the default `showCancel: false` had no Cancel button (destructive confirms had only the
+  window's close control); an item name interpolated into dialog HTML without `escapeHTML`; and replacing
+  `style.display = 'none'` with a CSS-hidden default requires switching every JS toggle to `hidden`, or the element
+  never shows again.
