@@ -22,6 +22,7 @@ section only in the PR that prepares the stable release. See
 
 ### Fixed
 
+- **The Spend Experience Points dialog can be resized, and its buttons are always visible.** The window had no resize handle, and Cancel / Commit sat at the very end of the scrolling content, so on a long skills list or a short screen they were below the fold. Only the panels scroll now and the footer is pinned; the window also opens no taller than your screen.
 - **The Status & wounds panel layout is back.** A stylesheet edit in this release cycle removed the health-row layout, the HP bar, the wound diagram and the encumbrance warning rules, so the panel stacked into one tall column with a stretched HP field, no HP bar and no body diagram. They are restored, and a test now fails if any of those layout rules disappears.
 - **Weapon sheets now have a themed header like the other item types.** The header was an almost-black gradient with no motif; it now has a warm steel tint and a rail-slot motif along the bottom edge.
 - **Item sheet headers are consistent again.** Species, Training Package and Blueprint News had a flat black header with a thinner frame, and the Ebb Formula and Ebb Discipline headers had no tint at all (their rule targeted a class the sheet never carries). Every item header now has the same height, a 4px frame and a themed gradient; only the tint and motif differ.

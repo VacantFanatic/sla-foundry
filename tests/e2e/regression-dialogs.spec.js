@@ -56,6 +56,26 @@ test.describe('SLA dialogs UI — regression', () => {
         await expect(dialog).toHaveCount(0);
     });
 
+    test('XP dialog — resizable, and the Commit footer stays on screen when the window is short', async ({ page }) => {
+        const actorId = await createTestActor(page, { xp: { value: 5 } });
+        const sheet = await openActorSheet(page, actorId);
+        await sheet.locator('.xp-button').click();
+
+        const dialog = page.locator('.xp-dialog-window').last();
+        await expect(dialog.locator('.window-resize-handle')).toBeVisible();
+
+        // Shrink the window well below the content height: the footer must stay inside it.
+        await page.evaluate(() => {
+            const app = [...foundry.applications.instances.values()].find((a) => a.constructor.name === 'XPDialog');
+            app.setPosition({ height: 380 });
+        });
+        const commit = dialog.locator('[data-action="xpCommit"]');
+        await expect(commit).toBeVisible();
+        const box = await commit.boundingBox();
+        const win = await dialog.boundingBox();
+        expect(box.y + box.height).toBeLessThanOrEqual(win.y + win.height);
+    });
+
     test('XP dialog — Cancel closes without changing actor XP', async ({ page }) => {
         const actorId = await createTestActor(page, { xp: { value: 5 } });
         const sheet = await openActorSheet(page, actorId);

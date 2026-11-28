@@ -433,7 +433,43 @@ label.sla-dialog-field {
 /* ==========================================
    XP DIALOG
    ========================================== */
+// The XP dialog is tall and resizable: the panels scroll inside .xp-dialog-body and the footer stays pinned,
+// so Commit is always visible whatever the window height.
+.xp-dialog-window {
+    min-width: 420px;
+    min-height: 320px;
+
+    .window-content {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+
+        > [data-application-part='body'] {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+    }
+}
+
 .xp-dialog {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    .xp-dialog-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    .xp-dialog-actions {
+        flex: 0 0 auto;
+    }
+
     .sla-dialog-panel {
         margin-bottom: $padding-md;
     }

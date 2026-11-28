@@ -1027,3 +1027,7 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   was only found from a screenshot. Remove exactly the rule you mean (match its closing brace), read the diff for
   deleted lines you did not intend (`git diff --stat` and a scan of `-` lines), and keep a required-selectors test
   (`tests/unit/scss-required-rules.test.mjs`) for layout nothing else covers.
+- **Put dialog actions outside the scrolling part.** `PARTS.body.scrollable: ['']` made the whole dialog scroll, so the
+  Commit button was just the last row of a long list and vanished on short windows; ApplicationV2 windows are also not
+  resizable unless `window.resizable: true`. Wrap the long content in its own scroll container, pin the footer, and
+  clamp the opening height to the viewport (`xp-dialog.mjs`, `_dialog.scss`). Other tall dialogs should follow it.
