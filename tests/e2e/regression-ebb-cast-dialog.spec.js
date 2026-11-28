@@ -97,4 +97,57 @@ test.describe('GM: renderEbbCastDialog (rendered UI)', () => {
         expect(result.notes).toContain('Situational Modifier (+3)');
         expect(result.persistedFlux).toBe(3);
     });
+
+    test('pressing Enter in the modifier field casts and does not reload the page (#429)', async ({ page }) => {
+        test.setTimeout(60_000);
+        const stamp = Date.now();
+
+        await page.evaluate(async (stamp) => {
+            const [actor] = await Actor.createDocuments([
+                {
+                    name: `E2E Ebb Enter ${stamp}`,
+                    type: 'character',
+                    system: { stats: { flux: { value: 5, max: 6 }, conc: { value: 0 } } }
+                }
+            ]);
+            await actor.createEmbeddedDocuments('Item', [
+                { name: `E2E Enter Discipline ${stamp}`, type: 'discipline', system: { rank: 0 } }
+            ]);
+            const [formula] = await actor.createEmbeddedDocuments('Item', [
+                {
+                    name: `E2E Enter Formula ${stamp}`,
+                    type: 'ebbFormula',
+                    system: { cost: 2, formulaRating: 7, discipline: `E2E Enter Discipline ${stamp}`, damage: '0' }
+                }
+            ]);
+            const { generateSheetTooltip, resolveSheetDamageDisplay, buildSlaRollFlags } =
+                await import('/systems/sla-industries/module/sheets/actor/sheet-helpers.mjs');
+            const sheet = {
+                actor,
+                _generateTooltip: (roll, mod, sdMod) => generateSheetTooltip(roll, mod, sdMod),
+                _resolveDamageDisplay: (formula) => resolveSheetDamageDisplay(formula, actor),
+                _buildSlaRollFlags: (params) => buildSlaRollFlags(params)
+            };
+            window.__e2eEbbEnterActorId = actor.id;
+            window.__e2eEbbEnterBefore = game.messages.size;
+            window.__e2eNoReload = true;
+            const { renderEbbCastDialog } = await import('/systems/sla-industries/module/sheets/actor/ebb-rolls.mjs');
+            await renderEbbCastDialog(sheet, formula);
+        }, stamp);
+
+        const modifierInput = page.locator('input[name="situationalModifier"]');
+        await expect(modifierInput).toBeVisible();
+        await modifierInput.fill('3');
+        await modifierInput.press('Enter');
+
+        await page.waitForFunction(() => game.messages.size > window.__e2eEbbEnterBefore);
+        const result = await page.evaluate(async () => {
+            const message = [...game.messages].pop();
+            await game.actors.get(window.__e2eEbbEnterActorId)?.delete();
+            return { baseModifier: message?.flags?.sla?.baseModifier, noReload: window.__e2eNoReload === true };
+        });
+        expect(result.baseModifier).toBe(3);
+        expect(result.noReload).toBe(true);
+        expect(page.url()).not.toContain('situationalModifier');
+    });
 });
