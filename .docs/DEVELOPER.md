@@ -753,6 +753,14 @@ See **Adding a new migration step** under Migration System above.
   `fa-hand-fist`, Attack = `fa-crosshairs`), an `aria-label` on its control, and `aria-hidden` on the `<i>`
   (`tests/unit/actor-icon-templates.test.mjs`). Purple is reserved for Ebb. Resting icons use `--sla-text-muted`/
   `--sla-text-dim`, not raw greys below 3:1.
+- **Keyboard access for sheet icon actions:** actor-sheet actions are `<a>`/SVG controls handled by one delegated
+  `click` listener (`handleSheetClick`). `module/helpers/action-keyboard.mjs` makes them operable without changing
+  that handler: `makeSheetActionsKeyboardOperable(root)` (called from `SlaActorSheet#_onRender`) adds
+  `tabindex="0"`, `role="button"` and a name fallback to every control matching `SHEET_ACTION_SELECTOR` that is not
+  natively activatable, and `bindSheetActionKeyboard` turns Enter/Space into a real `click`. After a keyboard
+  activation the next render restores focus to the same control (keyed by action class, item id and identity
+  attributes). **When you add a new clickable sheet control, add its selector to `SHEET_ACTION_PARTS`** (or use a real
+  `<button>`); derived read-only indicators (e.g. `.condition-automatic`) must stay out of it.
 - **No jQuery in new code:** Event delegation uses native DOM (`closest`, `addEventListener`). `AbortController` is used for `_onRender` cleanup.
 - **Active Effects targeting:** Target `system.stats.<key>.bonus` (mode Add), never `.value`, so base stats are not overwritten by effects.
 - **Foundry v14 constants:** Use `CONST.ACTIVE_EFFECT_CHANGE_TYPES` (not deprecated `ACTIVE_EFFECT_MODES`).

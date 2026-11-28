@@ -4,6 +4,7 @@
 import { prepareItems } from '../helpers/items.mjs';
 import { applyMeleeModifiers, applyRangedModifiers } from '../helpers/modifiers.mjs';
 import { addActorItemToHotbar } from '../helpers/sla-hotbar.mjs';
+import { bindSheetActionKeyboard, makeSheetActionsKeyboardOperable } from '../helpers/action-keyboard.mjs';
 import { bindTabKeyboardNav } from '../helpers/tab-keyboard-nav.mjs';
 import { onDropItem, onDropVehicleWeapon, onItemCreate } from './actor/actor-drops.mjs';
 import { triggerItemRoll } from './actor/item-actions.mjs';
@@ -554,6 +555,12 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // Wound checkboxes use change events; same visibility as rolls for owners.
         root.addEventListener('change', this.#onSheetChange, { signal });
 
+        // Icon actions are `<a>`/SVG controls with no href: make them Tab-reachable and Enter/Space-activatable
+        // (also for read-only viewers, who can still roll), and keep tab selection state in sync.
+        makeSheetActionsKeyboardOperable(root);
+        bindSheetActionKeyboard(root, signal);
+        this.#syncTabAccessibility(root);
+
         // Hotbar macro from item row: must work when the sheet is not editable (player default).
         if (this.actor.isOwner) {
             await this.#bindSheetItemContextMenu(root);
@@ -568,7 +575,6 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         }
 
         this.#bindActorDropFeedback(root, signal);
-        this.#syncTabAccessibility(root);
     }
 
     /** @param {HTMLElement} root */

@@ -843,3 +843,10 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   Run `FOUNDRY_DATA_DIR=/root/foundry-data bash scripts/cloud-foundry.sh prepare` (the session hook's data dir) to
   deploy a build into the running Foundry; without it the script writes to `/home/ubuntu/foundry-data`, which the
   container does not read.
+- **A control that only has a click listener is invisible to keyboard users.** The actor sheet's rolls, edit/delete,
+  equip, condition toggles and chip-remove were `<a>` elements without `href` (not in the Tab order) behind a single
+  delegated `click` handler, and the wound slots had `role="button"` and `tabindex="0"` but no key handler, so the
+  focus styles written for them could never appear. Styling a control for focus does not make it focusable. Rule:
+  use a real `<button>`, or run it through `action-keyboard.mjs`; verify by tabbing to it and pressing Enter/Space.
+  Also: SVG elements have no `.click()` method, so synthesize `new MouseEvent('click', { bubbles: true })`; and a
+  sheet re-render after an action drops focus to the body, so restore it or keyboard users lose their place.

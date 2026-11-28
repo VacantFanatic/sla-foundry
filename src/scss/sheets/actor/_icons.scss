@@ -20,6 +20,15 @@
     --sla-cond-immobile: var(--sla-info);
     --sla-cond-critical: var(--sla-danger);
 
+    // ---- Keyboard focus -------------------------------------------------------------------
+    // Controls made keyboard-operable by helpers/action-keyboard.mjs (data-sla-action).
+    // SVG wound slots keep their own outline rule (box-shadow does not apply to SVG shapes).
+    [data-sla-action]:not(.sla-wound-diagram__slot):focus-visible {
+        outline: none;
+        border-radius: 3px;
+        box-shadow: var(--sla-focus-ring);
+    }
+
     // ---- Row actions (inventory, skills, traits) ------------------------------------------
     .item-controls a {
         position: relative;

@@ -11,6 +11,10 @@ section only in the PR that prepares the stable release. See
 
 ## [Unreleased]
 
+### Fixed
+
+- **The actor sheet can now be used with the keyboard alone.** Rolls, edit, delete, equip, reload, damage, condition toggles, wound slots, compendium links and similar icon actions were `<a>` elements with no `href`, so they could not be reached with Tab or activated with Enter/Space. They are now focusable, announced as buttons, and activated by Enter or Space (with a visible focus ring), and focus returns to the same control after the sheet re-renders. Tab selection state is also now set for read-only viewers.
+
 ### Changed
 
 - **Chat cards share one look and are easier to read.** Roll, damage, reload, drug and toxicant cards now use the same frame, header and button styles, driven by theme colours instead of inline styles. Muted text is brighter (it failed contrast on the black chat rows), Luck is a quiet secondary button instead of the loudest element, and each card has one clear main action. The roll total is now a real button with a chevron that opens the dice breakdown, and works with the keyboard. Chat card labels (Success Die, Skill Dice, Tactical Choice, Luck, difficulty names) are localizable. Cards already in the chat log keep their old markup.

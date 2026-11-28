@@ -121,4 +121,29 @@ test.describe('SLA accessibility — keyboard-only regression', () => {
         await expect(dialog).toHaveCount(0);
         expect(await page.evaluate((id) => game.actors.get(id)?.system.xp.value, actorId)).toBe(5);
     });
+    test('character sheet icon actions are Tab-reachable and Enter/Space-activatable', async ({ page }) => {
+        const actorId = await createTestActor(page);
+        const sheet = await openActorSheet(page, actorId);
+
+        // No action anchor may be left outside the Tab order (they have no href).
+        const unreachable = await sheet.locator('a.rollable:not([href]):not([tabindex])').count();
+        expect(unreachable).toBe(0);
+
+        await sheet.locator('nav.sheet-tabs a[data-tab="combat"]').click();
+        const prone = sheet.locator('.condition-toggle[data-condition="prone"]');
+        await expect(prone).toHaveAttribute('tabindex', '0');
+
+        const readProne = () => page.evaluate((id) => game.actors.get(id).system.conditions.prone, actorId);
+        expect(await readProne()).toBe(false);
+
+        await prone.focus();
+        await page.keyboard.press('Enter');
+        await expect.poll(readProne).toBe(true);
+
+        // The sheet re-renders after the update; focus must come back to the same toggle.
+        await expect(sheet.locator('.condition-toggle[data-condition="prone"]')).toBeFocused();
+
+        await page.keyboard.press('Space');
+        await expect.poll(readProne).toBe(false);
+    });
 });
