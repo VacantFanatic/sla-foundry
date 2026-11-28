@@ -858,5 +858,12 @@
     "SLA.RollModifierDialog.SummaryRoll": "Roll",
     "SLA.RollModifierDialog.SummarySkill": "Skill",
     "SLA.RollModifierDialog.SummaryStat": "Stat check",
-    "SLA.RollModifierDialog.SkillSummary": "{stat} + rank {rank}"
+    "SLA.RollModifierDialog.SkillSummary": "{stat} + rank {rank}",
+    "SLA.Chat.Tooltip.SuccessDie": "Success Die:",
+    "SLA.Chat.Tooltip.RawBase": "Raw {raw} + Base {base}",
+    "SLA.Chat.Tooltip.Luck": "+ Luck {n}",
+    "SLA.Chat.Tooltip.Mod": "+ Mod {n}",
+    "SLA.Chat.Tooltip.SkillDice": "Skill Dice (Base {base}):",
+    "SLA.Chat.Tooltip.Auto": "+ Auto",
+    "SLA.Chat.Note.LongRangeTitle": "Long range (-1 Skill Die)"
 }

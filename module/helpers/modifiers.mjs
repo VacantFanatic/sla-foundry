@@ -171,6 +171,6 @@ export function calculateRangePenalty(token, target, maxRange) {
 
     return {
         isLongRange,
-        penaltyMsg: isLongRange ? 'Long Range (-1 Skill Die)' : ''
+        penaltyMsg: isLongRange ? t('SLA.Chat.Note.LongRangeTitle') : ''
     };
 }

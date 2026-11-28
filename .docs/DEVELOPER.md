@@ -833,6 +833,16 @@ See **Adding a new migration step** under Migration System above.
   "SLA |" prefix and no "see the console". The unit test `tests/unit/notify.test.mjs` enforces all of this and checks
   that every `{placeholder}` is supplied. Dynamic keys (`SLA.Notify.Unequipped.<n>`, `SLA.GameClock.Error.<code>`,
   the undo reasons) must have all their variants in the language file.
+- **Chat message text:** build every phrase that ends up in a chat card (outcome lines, notes, flavor, roll modifier
+  labels, the dice breakdown) with `t('SLA.Chat.<Group>.<Name>', { placeholders })` from
+  `module/helpers/chat/text.mjs`, never as an English literal, and pass every name that came from the world (actors,
+  items, targets) through `esc()` first: the chat templates print notes, flavor and effect text with `{{{ }}}`, so an
+  unescaped name is an HTML injection. `strong()` and `tone()` add the shared `sla-text-*` emphasis. `t()` returns the
+  key when there is no Foundry, so pure helpers still run in unit tests; tests that assert text import
+  `tests/unit/support/i18n.mjs`, which serves the real English strings. Label/value pairs in a card are
+  `<dl class="sla-chat-facts">`. Message content is built when the message is created, so it is in the roller's language
+  and existing messages keep their text. `tests/unit/chat-text.test.mjs` enforces the keys, the no-literal rule and the
+  escaping.
 - **No jQuery in new code:** Event delegation uses native DOM (`closest`, `addEventListener`). `AbortController` is used for `_onRender` cleanup.
 - **Active Effects targeting:** Target `system.stats.<key>.bonus` (mode Add), never `.value`, so base stats are not overwritten by effects.
 - **Foundry v14 constants:** Use `CONST.ACTIVE_EFFECT_CHANGE_TYPES` (not deprecated `ACTIVE_EFFECT_MODES`).

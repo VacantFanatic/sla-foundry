@@ -974,3 +974,12 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   found two; a grep for `data-roll-type="stat"` / `handleSheetRoll` / `.rollable` across `tests/e2e` found the other two. Rule: when a change
   alters what a shared control does, grep the whole `tests/e2e` tree for that control's selector instead of picking specs by name, and update
   the tests in the same change. Shift-click is the intended way to skip the prompt in a test that is about something else.
+- **Chat text is stored, so it is both a translation problem and an injection surface.** Message content is baked at
+  creation (in the roller's language, never re-rendered), and the chat templates print notes and flavor with `{{{ }}}`,
+  so any actor, item or target name interpolated into those strings is raw HTML in everyone's chat log. A name like
+  `<img src=x onerror=...>` was enough. Escape names at the moment they enter the string (`esc()`), and keep the helper
+  `t()` tolerant of a missing `game` so the many pure functions that build this text stay unit-testable; tests that
+  assert wording load the real English file instead of hard-coding it.
+- **When a merge brings in a refactor of the code you just changed, redo the change on top of it, do not pick a side.**
+  Main replaced the inline roll-modifier note in the stat, skill and Ebb rolls with one shared `buildRollModifierNote`;
+  keeping my localized inline copies would have localized dead code. Take the refactor, then localize the shared function.

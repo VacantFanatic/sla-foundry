@@ -305,4 +305,65 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
         expect(result.primary).toBe(1);
         expect(result.targets).toEqual(['target', 'selected']);
     });
+    test('reload, drug, toxicant and damage-result cards render localized text in definition lists', async ({
+        page
+    }) => {
+        const result = await page.evaluate(async () => {
+            const render = (name, data) =>
+                foundry.applications.handlebars.renderTemplate(`systems/sla-industries/templates/chat/${name}`, data);
+            const cards = {
+                reload: await render('reload.hbs', {
+                    weaponName: 'Pistol',
+                    actorName: 'Kade',
+                    magazineName: 'Clip',
+                    ammoLoaded: 12,
+                    magazinesRemaining: 2
+                }),
+                drug: await render('drug-use.hbs', {
+                    itemName: 'Stim',
+                    actorName: 'Kade',
+                    duration: '1 hour',
+                    remaining: 1
+                }),
+                toxicant: await render('toxicant-infection.hbs', {
+                    itemName: 'Spore',
+                    actorName: 'Kade',
+                    sdRaw: 5,
+                    strVal: 4,
+                    total: 9,
+                    infectionRating: 10,
+                    success: false
+                }),
+                damage: await render('chat-damage-result.hbs', {
+                    victimName: 'Target',
+                    rawDamage: 8,
+                    effectivePV: 2,
+                    finalDamage: 6,
+                    hpData: { old: 10, new: 4 },
+                    undo: { victimUuid: 'Actor.xyz', undone: false }
+                })
+            };
+            return Object.fromEntries(
+                Object.entries(cards).map(([name, html]) => {
+                    const host = document.createElement('div');
+                    host.innerHTML = html;
+                    return [
+                        name,
+                        {
+                            // A missing language key renders as the key itself.
+                            unresolvedKeys: /SLA\.Chat\./.test(host.textContent),
+                            facts: host.querySelectorAll('dl.sla-chat-facts dt').length,
+                            inlineStyled: host.querySelectorAll('[style]').length
+                        }
+                    ];
+                })
+            );
+        });
+
+        for (const [name, card] of Object.entries(result)) {
+            expect(card.unresolvedKeys, `${name} shows a raw language key`).toBe(false);
+            expect(card.facts, `${name} has label/value pairs`).toBeGreaterThan(0);
+            expect(card.inlineStyled, `${name} has inline styles`).toBe(0);
+        }
+    });
 });

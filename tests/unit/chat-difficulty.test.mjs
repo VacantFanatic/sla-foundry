@@ -1,6 +1,7 @@
 /**
  * Unit tests for GM difficulty (TN) recalculation helpers used by onChangeDifficulty.
  */
+import './support/i18n.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateRollResult, generateDiceTooltip } from '../../module/helpers/dice.mjs';

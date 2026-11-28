@@ -120,18 +120,18 @@ export function generateDiceTooltip(roll, baseModifier, luckBonus = 0, successDi
     const sdTotal = sdRaw + baseModifier + luckBonus + successDieMod;
 
     let html = `<div class="dice-tooltip" hidden>`;
-    html += `<div><strong>Success Die:</strong> Raw ${sdRaw} + Base ${baseModifier}`;
+    html += `<div>${strong(t('SLA.Chat.Tooltip.SuccessDie'))} ${t('SLA.Chat.Tooltip.RawBase', { raw: sdRaw, base: baseModifier })}`;
     if (breakdown.length) {
         const parts = breakdown.map((entry) => `${entry.label} ${entry.value > 0 ? '+' : ''}${entry.value}`);
         html += ` <span class="sla-chat-tooltip__breakdown">(${parts.join(', ')})</span>`;
     }
-    if (luckBonus > 0) html += ` + Luck ${luckBonus}`;
-    if (successDieMod !== 0) html += ` + Mod ${successDieMod}`;
+    if (luckBonus > 0) html += ` ${t('SLA.Chat.Tooltip.Luck', { n: luckBonus })}`;
+    if (successDieMod !== 0) html += ` ${t('SLA.Chat.Tooltip.Mod', { n: successDieMod })}`;
     html += ` = <strong>${sdTotal}</strong></div>`;
 
     if ((roll.terms.length > 2 && roll.terms[2].results) || roll.autoSkillSuccesses > 0) {
         // Check for auto hits too
-        html += `<div class="sla-chat-tooltip__heading"><strong>Skill Dice (Base ${baseModifier}):</strong></div>`;
+        html += `<div class="sla-chat-tooltip__heading">${strong(t('SLA.Chat.Tooltip.SkillDice', { base: baseModifier }))}</div>`;
         html += `<div class="sla-chat-tooltip__dice">`;
 
         // Render Rolled Dice
@@ -144,7 +144,7 @@ export function generateDiceTooltip(roll, baseModifier, luckBonus = 0, successDi
         // Render Auto Successes (Green Plus)
         const autoHits = roll.autoSkillSuccesses || 0;
         for (let i = 0; i < autoHits; i++) {
-            html += `<span class="sla-chat-tooltip__die is-auto">+ Auto</span>`;
+            html += `<span class="sla-chat-tooltip__die is-auto">${t('SLA.Chat.Tooltip.Auto')}</span>`;
         }
 
         html += `</div>`;

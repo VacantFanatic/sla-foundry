@@ -149,7 +149,7 @@ test.describe('Player vs unowned NPC: wound side effects (two clients)', () => {
             },
             { tokenId: setup.tokenId, npcId: setup.npcId }
         );
-        expect(result.notes.join('')).toContain('Head Wound Applied!');
+        expect(result.notes.join('')).toContain('Head wound applied.');
 
         await gm.waitForFunction((id) => game.actors.get(id).system.wounds.head === true, setup.npcId, {
             timeout: 15_000
