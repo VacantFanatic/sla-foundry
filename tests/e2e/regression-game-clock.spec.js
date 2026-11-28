@@ -56,6 +56,46 @@ test.describe('GM: game clock, set date and time', () => {
             return { year: c.year, month: c.month + 1, day: c.dayOfMonth + 1, hour: c.hour, minute: c.minute };
         });
 
+    test('the clock window is accessible: live reading, named preset groups, field-level errors, focus return', async ({
+        page
+    }) => {
+        // A known element holds focus when the window opens, so we can check focus comes back to it.
+        await page.evaluate(() => {
+            const opener = document.createElement('button');
+            opener.id = 'e2e-clock-opener';
+            opener.textContent = 'open';
+            document.body.appendChild(opener);
+            opener.focus();
+        });
+        try {
+            const win = await openClock(page);
+
+            // The date and time share one live region, and the presets are named groups.
+            await expect(win.locator('.sla-clock-reading')).toHaveAttribute('aria-live', 'polite');
+            for (const id of ['sla-clock-advance-label', 'sla-clock-rewind-label']) {
+                await expect(win.locator(`[role="group"][aria-labelledby="${id}"]`)).toBeVisible();
+            }
+            // A toolbar-style window starts on its first preset, not on a text field.
+            await expect(win.locator('[data-action="shiftTime"]').first()).toBeFocused();
+
+            // An invalid day marks that field, focuses it, and clears the mark as soon as the GM edits it.
+            const day = win.locator('input[name="day"]');
+            await day.fill('99');
+            await win.locator('button[data-action="setDate"]').click();
+            await expect(win.locator('.sla-clock-error')).toBeVisible();
+            await expect(day).toHaveAttribute('aria-invalid', 'true');
+            await expect(day).toBeFocused();
+            await day.fill('1');
+            await expect(day).not.toHaveAttribute('aria-invalid', 'true');
+
+            // Closing returns focus to where it was.
+            await page.evaluate(() => foundry.applications.instances.get('sla-game-clock')?.close());
+            await expect(page.locator('#e2e-clock-opener')).toBeFocused();
+        } finally {
+            await page.evaluate(() => document.getElementById('e2e-clock-opener')?.remove());
+        }
+    });
+
     test('a big forward jump with a combat running asks to end it; a small one or a rewind does not', async ({
         page
     }) => {

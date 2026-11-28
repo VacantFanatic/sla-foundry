@@ -876,3 +876,8 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
 - **Unique ids for label pairing must embed something unique to the document.** Fixed ids (`for="weight"`) collide
   as soon as two sheets of the same type are open and silently pair the label with the first sheet's field. Item
   partials use `sla-{{item.id}}-<field>`; actor sheets use `aria-label` for the same reason.
+- **A live region only announces changes inside it, so it has to wrap everything that changes.** The Game Clock put
+  `aria-live` on the date element only, while `#followClock()` rewrote the date and the time (and the time is the part
+  that changes most), so a screen-reader user advancing time heard nothing for the time. Wrap the whole reading in one
+  `role="status"` element with `aria-atomic="true"`. Likewise an error shown in a separate `role="alert"` paragraph does
+  not tell the user which field caused it: mark that field `aria-invalid` and move focus to it.

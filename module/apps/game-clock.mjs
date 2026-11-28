@@ -1,6 +1,7 @@
-import { bindEscapeToClose } from '../helpers/dialog-keyboard.mjs';
+import { bindEscapeToClose, captureReturnFocus, restoreReturnFocus } from '../helpers/dialog-keyboard.mjs';
 import {
     buildClockPresetRows,
+    fieldForClockError,
     fieldsFromTime,
     formatClockParts,
     monthLength,
@@ -127,7 +128,10 @@ export class SlaGameClock extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @returns {SlaGameClock} */
     static show() {
+        const isNew = !SlaGameClock.#instance;
         SlaGameClock.#instance ??= new SlaGameClock();
+        // Remember where focus was, so closing the window returns the GM there (only when it is newly opened).
+        if (isNew) SlaGameClock.#instance.#returnFocus = captureReturnFocus();
         SlaGameClock.#instance.render({ force: true });
         return SlaGameClock.#instance;
     }
@@ -160,6 +164,9 @@ export class SlaGameClock extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** Whether the GM has typed in the set-date form since it was last filled from the clock. */
     #dirty = false;
+
+    /** @type {HTMLElement | null} Where focus returns when the window closes. */
+    #returnFocus = null;
 
     /** @override */
     async _prepareContext(options) {
@@ -204,7 +211,15 @@ export class SlaGameClock extends HandlebarsApplicationMixin(ApplicationV2) {
         bindEscapeToClose(this.element, signal, () => this.close());
 
         const form = this.element.querySelector('.sla-clock-fields');
-        form?.addEventListener('input', () => (this.#dirty = true), { signal });
+        form?.addEventListener(
+            'input',
+            (event) => {
+                this.#dirty = true;
+                // Typing in a field that was flagged invalid starts a new attempt.
+                if (event.target instanceof Element) event.target.removeAttribute('aria-invalid');
+            },
+            { signal }
+        );
         form?.addEventListener(
             'keydown',
             (event) => {
@@ -215,6 +230,10 @@ export class SlaGameClock extends HandlebarsApplicationMixin(ApplicationV2) {
             { signal }
         );
         this.#dirty = false;
+
+        // A toolbar-style window: start on the first advance preset, not on a text field.
+        if (options?.isFirstRender)
+            this.element.querySelector('[data-action="shiftTime"]')?.focus({ preventScroll: true });
     }
 
     /** @override */
@@ -224,7 +243,10 @@ export class SlaGameClock extends HandlebarsApplicationMixin(ApplicationV2) {
         this.#uiAbort?.abort();
         this.#uiAbort = null;
         if (SlaGameClock.#instance === this) SlaGameClock.#instance = null;
-        return super._onClose(options);
+        const result = await super._onClose(options);
+        restoreReturnFocus(this.#returnFocus);
+        this.#returnFocus = null;
+        return result;
     }
 
     /**
@@ -255,12 +277,23 @@ export class SlaGameClock extends HandlebarsApplicationMixin(ApplicationV2) {
         if (day) day.max = String(monthLength(game.time.calendar, fields.year, fields.month - 1));
     }
 
-    /** @param {string | null} error A `SLA.GameClock.Error.*` code, or `null` to clear. */
+    /**
+     * Show (or clear) the inline error. The field the error is about is marked `aria-invalid` and given focus, so a
+     * keyboard or screen-reader user lands where the problem is instead of staying on the Set date button.
+     * @param {string | null} error A `SLA.GameClock.Error.*` code, or `null` to clear.
+     */
     #showError(error) {
+        for (const invalid of this.element.querySelectorAll('[aria-invalid]')) invalid.removeAttribute('aria-invalid');
         const el = this.element.querySelector('.sla-clock-error');
         if (!el) return;
         el.textContent = error ? game.i18n.localize(`SLA.GameClock.Error.${error}`) : '';
         el.hidden = !error;
+        const field = error ? fieldForClockError(error) : null;
+        const control = field ? this.element.querySelector(`[name="${field}"]`) : null;
+        if (control instanceof HTMLElement) {
+            control.setAttribute('aria-invalid', 'true');
+            control.focus({ preventScroll: true });
+        }
     }
 
     async #applyForm() {

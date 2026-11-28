@@ -19,10 +19,19 @@
         padding: 10px 8px;
     }
 
+    // One live region wraps date and time (see game-clock.hbs); keep it laid out like the old stacked children.
+    .sla-clock-reading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+    }
+
     .sla-clock-date {
         font-size: 1rem;
         letter-spacing: 0.04em;
         color: var(--sla-text-light);
+        font-variant-numeric: tabular-nums;
     }
 
     .sla-clock-time {
@@ -30,7 +39,9 @@
         font-size: 1.75rem;
         font-weight: 700;
         line-height: 1.15;
-        color: var(--sla-dialog-accent);
+        color: var(--sla-dialog-accent-text, var(--sla-dialog-accent));
+        // Equal-width digits, so the readout does not jitter as the seconds change.
+        font-variant-numeric: tabular-nums;
     }
 
     .sla-clock-round {
@@ -50,17 +61,18 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: var(--sla-text-muted, #999);
+        color: var(--sla-text-muted);
     }
 
     .sla-clock-presets {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        // Wrap instead of overflowing when a translation makes the labels longer than "+10 min".
+        grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
         gap: 6px;
 
         .sla-dialog-btn {
             padding-inline: 4px;
-            white-space: nowrap;
+            overflow-wrap: break-word;
         }
     }
 
@@ -82,13 +94,26 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            color: var(--sla-text-muted, #999);
+            color: var(--sla-text-muted);
         }
 
         input,
         select {
             width: 100%;
             min-width: 0;
+
+            // Set by game-clock.mjs when this field caused the last error: border and ring, not colour alone
+            // (the error text names the field's problem too).
+            &[aria-invalid='true'] {
+                border-color: var(--sla-danger);
+                box-shadow: 0 0 0 1px var(--sla-danger);
+            }
+
+            // A focused invalid field keeps the shared focus ring and only its border stays red.
+            &[aria-invalid='true']:focus-visible {
+                border-color: var(--sla-danger);
+                box-shadow: var(--sla-dialog-ring);
+            }
         }
     }
 

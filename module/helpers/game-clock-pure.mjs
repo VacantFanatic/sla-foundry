@@ -188,3 +188,22 @@ export function formatClockParts(calendar, seconds, localize = (key) => key) {
         time: `${two(c.hour)}:${two(c.minute)}:${two(c.second)}`
     };
 }
+
+/** Which form field each `worldTimeFromFields` error code is about (a date the calendar never shows is a day problem). */
+const CLOCK_ERROR_FIELDS = Object.freeze({
+    'invalid-year': 'year',
+    'invalid-month': 'month',
+    'invalid-day': 'day',
+    'invalid-hour': 'hour',
+    'invalid-minute': 'minute',
+    'unreachable-date': 'day'
+});
+
+/**
+ * The set-date form field an error belongs to, so the window can mark it invalid and move focus there.
+ * @param {string} error An error code from {@link worldTimeFromFields}.
+ * @returns {'year'|'month'|'day'|'hour'|'minute'|null} `null` for errors that are not about a field (e.g. `gm-only`).
+ */
+export function fieldForClockError(error) {
+    return CLOCK_ERROR_FIELDS[error] ?? null;
+}

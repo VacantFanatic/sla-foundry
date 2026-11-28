@@ -280,3 +280,40 @@ describe('shouldOfferEndCombat', () => {
         assert.equal(shouldOfferEndCombat(NaN, 1), false);
     });
 });
+
+describe('fieldForClockError', () => {
+    test('maps every worldTimeFromFields error to the field it is about', async () => {
+        const { fieldForClockError } = await import('../../module/helpers/game-clock-pure.mjs');
+        assert.equal(fieldForClockError('invalid-year'), 'year');
+        assert.equal(fieldForClockError('invalid-month'), 'month');
+        assert.equal(fieldForClockError('invalid-day'), 'day');
+        assert.equal(fieldForClockError('invalid-hour'), 'hour');
+        assert.equal(fieldForClockError('invalid-minute'), 'minute');
+        // The calendar never showing a date is a day problem (the date lands on a skipped or repeated day).
+        assert.equal(fieldForClockError('unreachable-date'), 'day');
+    });
+
+    test('errors that are not about a field, and unknown codes, map to null', async () => {
+        const { fieldForClockError } = await import('../../module/helpers/game-clock-pure.mjs');
+        assert.equal(fieldForClockError('gm-only'), null);
+        assert.equal(fieldForClockError('nope'), null);
+        assert.equal(fieldForClockError(undefined), null);
+    });
+
+    test('every error code the converter can return is handled', async () => {
+        const { fieldForClockError, worldTimeFromFields } = await import('../../module/helpers/game-clock-pure.mjs');
+        const calendar = makeQuirkyCalendar();
+        const bad = [
+            { year: -1, month: 1, day: 1, hour: 0, minute: 0 },
+            { year: 2200, month: 99, day: 1, hour: 0, minute: 0 },
+            { year: 2200, month: 1, day: 99, hour: 0, minute: 0 },
+            { year: 2200, month: 1, day: 1, hour: 99, minute: 0 },
+            { year: 2200, month: 1, day: 1, hour: 0, minute: 99 }
+        ];
+        for (const fields of bad) {
+            const result = worldTimeFromFields(calendar, fields);
+            assert.equal(result.ok, false);
+            assert.ok(fieldForClockError(result.error), `no field for ${result.error}`);
+        }
+    });
+});
