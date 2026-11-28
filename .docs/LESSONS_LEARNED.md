@@ -844,3 +844,12 @@ the EmbeddedCollection collection` and the GM saw a red toast. The stack ended i
   blaming the environment, and consider pinning the Foundry image tag in CI so a platform build can't change the login form
   under an unrelated PR. Fixed by handling both controls in `fixtures.js` and `ensure-foundry-user.mjs` (PR 426). A throwaway Playwright config outside the repo (`require` the repo config and set
   `launchOptions.executablePath` to `/opt/pw-browsers/chromium`) still avoids editing `playwright.config.js` here.
+- **Issue 420: core's chat-bar visibility already hides SLA rolls, so "native control not working" was the wrong
+  premise.** `tests/e2e/regression-roll-visibility.spec.js` (GM + roller + observer clients) runs the real stat,
+  weapon, Ebb and damage orchestrators in public/gm/blind/self and passes all 16 cases: blind hides the card from
+  the roller and observer, gm/self hide it from the observer. Every site calls `roll.toMessage` with no
+  `messageMode`, so it only follows the global `core.messageMode` setting; the real gaps are no per-roll control and
+  the Luck dialog's `game.dice3d.showForRoll(roll, user, true)` calls (`luck-dialog.mjs`), which pass no
+  whisper/blind and so animate to everyone. DSN is not installed in the sandbox, so animation leaks are untested.
+  Rule: before building a fix for "X is broken", write the two-client repro first; it turned a suspected core bug
+  into a scoped feature plus one confirmed leak.

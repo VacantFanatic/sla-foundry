@@ -4,27 +4,126 @@
  *
  * Needs three independent clients: the GM (FOUNDRY_USER), a roller and an observer. A
  * GM-only test cannot see this bug class, because a GM always sees every card.
+ *
+ * Covers every roll type that posts through `roll.toMessage`: stat, weapon, Ebb and damage.
  */
 const { test, expect } = require('@playwright/test');
 const { joinGame, joinAs, waitForSLASystem } = require('./fixtures');
 
 const ROLLER = 'E2E Visibility Roller';
 const OBSERVER = 'E2E Visibility Observer';
+const WEAPON_NAME = 'E2E Vis Weapon';
+const EBB_NAME = 'E2E Vis Formula';
+const DAMAGE_FLAVOR = 'E2E VIS DAMAGE MARKER';
 
 test.describe.configure({ mode: 'serial' });
 
-test.describe('Roll visibility: stat roll in each chat mode (three clients)', () => {
+/**
+ * Each entry runs one real roll orchestrator on the roller's client. `marker` is text that only
+ * appears in that roll's own result card, so finding it proves the card content is on screen.
+ */
+const ROLL_TYPES = [
+    {
+        type: 'stat',
+        marker: 'KNOW CHECK',
+        run: async ({ actorId }) => {
+            const { executeStatRoll } = await import('/systems/sla-industries/module/sheets/actor/stat-rolls.mjs');
+            await executeStatRoll({ actor: game.actors.get(actorId) }, 'know');
+        }
+    },
+    {
+        type: 'weapon',
+        marker: WEAPON_NAME.toUpperCase(),
+        run: async ({ actorId, weaponId }) => {
+            const actor = game.actors.get(actorId);
+            const form = document.createElement('form');
+            form.innerHTML = `
+                <input name="modifier" value="0">
+                <input name="aim_sd" value="0">
+                <input name="aim_auto" value="0">
+                <input name="combatDef" value="0">
+                <input name="acroDef" value="0">
+                <input type="checkbox" name="prone">
+                <input type="checkbox" name="charging">
+                <input type="checkbox" name="targetCharged">
+                <input type="checkbox" name="sameTarget">
+                <input type="checkbox" name="breakOff">
+                <input type="checkbox" name="natural">
+                <input name="reservedDice" value="0">
+            `;
+            const { canProceedWithWeaponAttack, resolveRangedAttackContext } =
+                await import('/systems/sla-industries/module/sheets/actor/weapon-gates.mjs');
+            const { resolveCombatSkillRank, generateSheetTooltip, resolveSheetDamageDisplay, buildSlaRollFlags } =
+                await import('/systems/sla-industries/module/sheets/actor/sheet-helpers.mjs');
+            const { applyMeleeModifiers, applyRangedModifiers } =
+                await import('/systems/sla-industries/module/helpers/modifiers.mjs');
+            const sheet = { actor };
+            sheet._canProceedWithWeaponAttack = (item, opts) => canProceedWithWeaponAttack(sheet, item, opts);
+            sheet._resolveCombatSkillRank = (skillInput) => resolveCombatSkillRank(actor, skillInput);
+            sheet._resolveRangedAttackContext = (item, isMelee) => resolveRangedAttackContext(sheet, item, isMelee);
+            sheet._applyMeleeModifiers = (f, strValue, mods) => applyMeleeModifiers(f, strValue, mods);
+            sheet._applyRangedModifiers = (item, f, mods, notes, flags, options) =>
+                applyRangedModifiers(item, f, mods, notes, flags, options);
+            sheet._generateTooltip = (roll, mod, sdMod) => generateSheetTooltip(roll, mod, sdMod);
+            sheet._resolveDamageDisplay = (formula) => resolveSheetDamageDisplay(formula, actor);
+            sheet._buildSlaRollFlags = (params) => buildSlaRollFlags(params);
+            const { processWeaponRoll } = await import('/systems/sla-industries/module/sheets/actor/weapon-rolls.mjs');
+            await processWeaponRoll(sheet, actor.items.get(weaponId), form, true);
+        }
+    },
+    {
+        type: 'ebb',
+        marker: EBB_NAME.toUpperCase(),
+        run: async ({ actorId, ebbId }) => {
+            const actor = game.actors.get(actorId);
+            const { generateSheetTooltip, resolveSheetDamageDisplay, buildSlaRollFlags } =
+                await import('/systems/sla-industries/module/sheets/actor/sheet-helpers.mjs');
+            const sheet = {
+                actor,
+                _generateTooltip: (roll, mod, sdMod) => generateSheetTooltip(roll, mod, sdMod),
+                _resolveDamageDisplay: (formula) => resolveSheetDamageDisplay(formula, actor),
+                _buildSlaRollFlags: (params) => buildSlaRollFlags(params)
+            };
+            const { executeEbbRoll } = await import('/systems/sla-industries/module/sheets/actor/ebb-rolls.mjs');
+            await executeEbbRoll(sheet, actor.items.get(ebbId));
+        }
+    },
+    {
+        type: 'damage',
+        marker: DAMAGE_FLAVOR,
+        run: async ({ actorId }) => {
+            const { executeStandardDamageRoll } =
+                await import('/systems/sla-industries/module/helpers/chat/damage.mjs');
+            await executeStandardDamageRoll({
+                actor: game.actors.get(actorId),
+                rollFormula: '1d6',
+                flavorText: 'E2E VIS DAMAGE MARKER'
+            });
+        }
+    }
+];
+
+/** [chat mode, roller sees card, observer sees card, GM sees card] */
+const MATRIX = [
+    ['public', true, true, true],
+    ['gm', true, false, true],
+    ['blind', false, false, true],
+    ['self', true, false, false]
+];
+
+test.describe('Roll visibility: every roll type in each chat mode (three clients)', () => {
     let gm;
     let gmContext;
     let roller;
     let observer;
     let setup;
+    let originalTargetSetting;
 
-    /** Rendered text of a chat message on a client, or null when it is not in the log. */
+    /** Rendered text of a chat message on a client, or '' when it is not in the log. */
     const cardText = (page, id) =>
         page.evaluate(
             (messageId) =>
-                document.querySelector(`#chat .chat-message[data-message-id="${messageId}"]`)?.innerText ?? null,
+                document.querySelector(`#chat .chat-message[data-message-id="${messageId}"]`)?.innerText ?? '',
             id
         );
 
@@ -38,19 +137,46 @@ test.describe('Roll visibility: stat roll in each chat mode (three clients)', ()
         test.skip(!(await gm.evaluate(() => game.user?.isGM === true)), 'Requires a Gamemaster account');
 
         setup = await gm.evaluate(
-            async ({ rollerName, observerName }) => {
-                for (const u of game.users.filter((x) => [rollerName, observerName].includes(x.name))) await u.delete();
-                const rollerUser = await User.create({ name: rollerName, role: CONST.USER_ROLES.PLAYER });
-                const observerUser = await User.create({ name: observerName, role: CONST.USER_ROLES.PLAYER });
+            async (names) => {
+                for (const u of game.users.filter((x) => [names.roller, names.observer].includes(x.name))) {
+                    await u.delete();
+                }
+                const originalTarget = game.settings.get('sla-industries', 'enableTargetRequiredFeatures');
+                // The weapon roll is about visibility, not the target-required gate.
+                await game.settings.set('sla-industries', 'enableTargetRequiredFeatures', false);
+                const rollerUser = await User.create({ name: names.roller, role: CONST.USER_ROLES.PLAYER });
+                const observerUser = await User.create({ name: names.observer, role: CONST.USER_ROLES.PLAYER });
                 const actor = await Actor.create({
                     name: 'E2E Visibility Actor',
                     type: 'character',
-                    ownership: { default: 0, [rollerUser.id]: 3 }
+                    ownership: { default: 0, [rollerUser.id]: 3 },
+                    system: { stats: { str: { value: 5 }, flux: { value: 5, max: 6 } } }
                 });
-                return { actorId: actor.id, rollerId: rollerUser.id, observerId: observerUser.id };
+                const [weapon, discipline, ebb] = await actor.createEmbeddedDocuments('Item', [
+                    {
+                        name: names.weapon,
+                        type: 'weapon',
+                        system: { attackType: 'melee', skill: 'melee', damage: '1d10', equipped: true }
+                    },
+                    { name: 'E2E Vis Discipline', type: 'discipline', system: { rank: 2 } },
+                    {
+                        name: names.ebb,
+                        type: 'ebbFormula',
+                        system: { cost: 0, formulaRating: 7, discipline: 'E2E Vis Discipline', damage: '1d10' }
+                    }
+                ]);
+                return {
+                    originalTarget,
+                    actorId: actor.id,
+                    weaponId: weapon.id,
+                    ebbId: ebb.id,
+                    rollerId: rollerUser.id,
+                    observerId: observerUser.id
+                };
             },
-            { rollerName: ROLLER, observerName: OBSERVER }
+            { roller: ROLLER, observer: OBSERVER, weapon: WEAPON_NAME, ebb: EBB_NAME }
         );
+        originalTargetSetting = setup.originalTarget;
         roller = await joinAs(browser, ROLLER, baseURL);
         observer = await joinAs(browser, OBSERVER, baseURL);
     });
@@ -60,57 +186,68 @@ test.describe('Roll visibility: stat roll in each chat mode (three clients)', ()
         await observer?.context.close().catch(() => {});
         if (gm && setup) {
             await gm
-                .evaluate(async (s) => {
-                    await game.actors.get(s.actorId)?.delete();
-                    await game.users.get(s.rollerId)?.delete();
-                    await game.users.get(s.observerId)?.delete();
-                })
+                .evaluate(
+                    async ({ s, target }) => {
+                        await game.settings.set('sla-industries', 'enableTargetRequiredFeatures', target);
+                        await game.actors.get(s.actorId)?.delete();
+                        await game.users.get(s.rollerId)?.delete();
+                        await game.users.get(s.observerId)?.delete();
+                    },
+                    { s: setup, target: originalTargetSetting }
+                )
                 .catch(() => {});
         }
         await gmContext?.close().catch(() => {});
     });
 
-    const rollInMode = async (mode) => {
-        return roller.page.evaluate(
-            async ({ actorId, mode: m }) => {
+    /** Runs one roll orchestrator on the roller's client; returns every chat message it created. */
+    const rollInMode = (rollType, mode) =>
+        roller.page.evaluate(
+            async ({ runSource, ids, mode: m }) => {
                 await game.settings.set('core', 'messageMode', m);
-                const { executeStatRoll } = await import('/systems/sla-industries/module/sheets/actor/stat-rolls.mjs');
                 const before = new Set(game.messages.map((x) => x.id));
-                await executeStatRoll({ actor: game.actors.get(actorId) }, 'know');
-                const created = game.messages.find((x) => !before.has(x.id));
-                return created ? { id: created.id, blind: created.blind, whisper: created.whisper } : null;
+                // eslint-disable-next-line no-new-func
+                const run = new Function(`return (${runSource});`)();
+                await run(ids);
+                return game.messages
+                    .filter((x) => !before.has(x.id))
+                    .map((x) => ({ id: x.id, blind: x.blind, whisper: x.whisper.length }));
             },
-            { actorId: setup.actorId, mode }
+            { runSource: rollType.run.toString(), ids: setup, mode }
         );
-    };
 
-    /** [mode, roller sees card, observer sees card, GM sees card] */
-    const MATRIX = [
-        ['public', true, true, true],
-        ['gm', true, false, true],
-        ['blind', false, false, true],
-        ['self', true, false, false]
-    ];
+    for (const rollType of ROLL_TYPES) {
+        for (const [mode, rollerSees, observerSees, gmSees] of MATRIX) {
+            test(`${rollType.type} / ${mode}: roller=${rollerSees} observer=${observerSees} GM=${gmSees}`, async () => {
+                const messages = await rollInMode(rollType, mode);
+                expect(messages.length, 'the roll created a chat message').toBeGreaterThan(0);
+                // Every stored message must carry the chosen mode; otherwise the chat selector is ignored.
+                for (const m of messages) {
+                    expect(m.blind, `message ${m.id} blind flag`).toBe(mode === 'blind');
+                    expect(m.whisper > 0, `message ${m.id} whispered`).toBe(mode !== 'public');
+                }
 
-    for (const [mode, rollerSees, observerSees, gmSees] of MATRIX) {
-        test(`${mode}: roller=${rollerSees} observer=${observerSees} GM=${gmSees}`, async () => {
-            const msg = await rollInMode(mode);
-            expect(msg, 'a chat message was created').not.toBeNull();
-            // The stored message must carry the chosen mode, otherwise the chat selector is being ignored.
-            expect(msg.blind).toBe(mode === 'blind');
-            expect(msg.whisper.length > 0).toBe(mode !== 'public');
+                for (const page of [gm, roller.page, observer.page]) {
+                    for (const m of messages) {
+                        await page
+                            .waitForFunction((id) => game.messages.has(id), m.id, { timeout: 15_000 })
+                            .catch(() => {});
+                    }
+                }
+                await roller.page.waitForTimeout(1000);
 
-            for (const page of [gm, roller.page, observer.page]) {
-                await page.waitForFunction((id) => game.messages.has(id), msg.id, { timeout: 15_000 }).catch(() => {});
-            }
-            await roller.page.waitForTimeout(1000);
-
-            const results = {
-                roller: (await cardText(roller.page, msg.id))?.includes('KNOW CHECK') ?? false,
-                observer: (await cardText(observer.page, msg.id))?.includes('KNOW CHECK') ?? false,
-                gm: (await cardText(gm, msg.id))?.includes('KNOW CHECK') ?? false
-            };
-            expect(results).toEqual({ roller: rollerSees, observer: observerSees, gm: gmSees });
-        });
+                const sees = async (page) => {
+                    for (const m of messages) {
+                        if ((await cardText(page, m.id)).includes(rollType.marker)) return true;
+                    }
+                    return false;
+                };
+                expect({
+                    roller: await sees(roller.page),
+                    observer: await sees(observer.page),
+                    gm: await sees(gm)
+                }).toEqual({ roller: rollerSees, observer: observerSees, gm: gmSees });
+            });
+        }
     }
 });
