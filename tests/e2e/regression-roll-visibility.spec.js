@@ -150,7 +150,7 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
                     name: 'E2E Visibility Actor',
                     type: 'character',
                     ownership: { default: 0, [rollerUser.id]: 3 },
-                    system: { stats: { str: { value: 5 }, flux: { value: 5, max: 6 } } }
+                    system: { stats: { str: { value: 5 }, flux: { value: 5, max: 6 }, luck: { value: 5, max: 5 } } }
                 });
                 const [weapon, discipline, ebb] = await actor.createEmbeddedDocuments('Item', [
                     {
@@ -249,5 +249,41 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
                 }).toEqual({ roller: rollerSees, observer: observerSees, gm: gmSees });
             });
         }
+    }
+
+    /**
+     * Luck rerolls edit the original message, so their Dice So Nice animation must follow that
+     * message's visibility. Dice So Nice is not installed in CI, so stub `game.dice3d`.
+     */
+    for (const [mode, expectBlind, expectWhisper] of [
+        ['public', false, false],
+        ['gm', false, true],
+        ['blind', true, true]
+    ]) {
+        test(`luck reroll animation follows a ${mode} message`, async () => {
+            const [message] = await rollInMode(ROLL_TYPES[0], mode);
+            const calls = await roller.page.evaluate(
+                async ({ actorId, messageId }) => {
+                    const calls = [];
+                    game.dice3d = { showForRoll: async (...args) => calls.push(args.slice(2)) };
+                    try {
+                        const { LuckDialog } = await import('/systems/sla-industries/module/apps/luck-dialog.mjs');
+                        const actor = game.actors.get(actorId);
+                        const roll = game.messages.get(messageId).rolls[0];
+                        await new LuckDialog(actor, roll, messageId, {})._applyRerollSD();
+                    } finally {
+                        delete game.dice3d;
+                    }
+                    return calls;
+                },
+                { actorId: setup.actorId, messageId: message.id }
+            );
+            expect(calls).toHaveLength(1);
+            const [synchronize, whisper, blind, messageId] = calls[0];
+            expect(synchronize).toBe(true);
+            expect(blind).toBe(expectBlind);
+            expect(Array.isArray(whisper)).toBe(expectWhisper);
+            expect(messageId).toBe(message.id);
+        });
     }
 });
