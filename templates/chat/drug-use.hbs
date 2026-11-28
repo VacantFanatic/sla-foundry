@@ -1,8 +1,8 @@
 <div class="sla-chat-card drug-use">
-    <div class="drug-header">DRUG USED: {{itemName}}</div>
-    <div class="drug-content">{{actorName}} consumes a dose.</div>
-    <div class="drug-details">
-        <strong>Duration:</strong> {{duration}}<br>
-        <strong>Doses left:</strong> {{remaining}}
-    </div>
+    <div class="drug-header">{{localize "SLA.Chat.Drug.Used" name=itemName}}</div>
+    <div class="drug-content">{{localize "SLA.Chat.Drug.Consumes" actor=actorName}}</div>
+    <dl class="sla-chat-facts drug-details">
+        <div><dt>{{localize "SLA.Chat.Drug.Duration"}}:</dt> <dd>{{duration}}</dd></div>
+        <div><dt>{{localize "SLA.Chat.Drug.DosesLeft"}}:</dt> <dd>{{remaining}}</dd></div>
+    </dl>
 </div>

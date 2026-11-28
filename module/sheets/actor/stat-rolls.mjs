@@ -8,6 +8,7 @@ import {
 } from './roll-math.mjs';
 import { renderSituationalRollDialog } from './situational-roll-dialog.mjs';
 import { buildSlaRollFlags, generateSheetTooltip } from './sheet-helpers.mjs';
+import { t } from '../../helpers/chat/text.mjs';
 
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
@@ -42,13 +43,10 @@ export async function executeStatRoll(sheet, statKey, overrides = {}) {
 
     const finalTotal = roll.terms[0].results[0].result + finalMod;
     const isSuccess = isStatCheckSuccess(finalTotal);
-    const resultColor = isSuccess ? '#39ff14' : '#f55';
     const rollModifierNote = buildRollModifierNote({ rollModifier: rollModifierTotal, situationalModifier });
 
     const templateData = {
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome: isSuccess ? 'success' : 'fail',
         actorUuid: actor.uuid,
         itemName: `${statLabel} CHECK`,
         successTotal: finalTotal,
@@ -62,7 +60,7 @@ export async function executeStatRoll(sheet, statKey, overrides = {}) {
         mos: {
             isSuccess: isSuccess,
             hits: 0,
-            effect: isSuccess ? 'Success' : 'Failure'
+            effect: isSuccess ? t('SLA.Chat.Outcome.StatSuccess') : t('SLA.Chat.Outcome.StatFailure')
         }
     };
 
@@ -98,8 +96,8 @@ export async function executeStatRoll(sheet, statKey, overrides = {}) {
 export async function renderStatRollDialog(sheet, statKey, options = {}) {
     const normalizedKey = statKey.toLowerCase();
     await renderSituationalRollDialog({
-        title: `${normalizedKey.toUpperCase()} Check`,
-        summaryLabel: 'Stat check',
+        title: game.i18n.format('SLA.RollModifierDialog.TitleStat', { stat: normalizedKey.toUpperCase() }),
+        summaryLabel: game.i18n.localize('SLA.RollModifierDialog.SummaryStat'),
         summary: normalizedKey.toUpperCase(),
         initialMode: options.altKey ? 'blind' : undefined,
         onConfirm: (situationalModifier, messageMode) =>

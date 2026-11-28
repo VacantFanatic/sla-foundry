@@ -1,4 +1,5 @@
 import { describeDrugDuration } from '../../documents/derived/effect-duration.mjs';
+import { notify } from '../../helpers/notify.mjs';
 import { renderSkillRollDialog } from './skill-rolls.mjs';
 
 /**
@@ -31,7 +32,7 @@ export async function useDrugItem(sheet, item) {
 
     if (newQty <= 0) {
         await item.delete();
-        ui.notifications.info(`Used the last dose of ${item.name}.`);
+        notify.info('SLA.Notify.Item.LastDose', { item: item.name });
     } else {
         await item.update({ 'system.quantity': newQty });
     }

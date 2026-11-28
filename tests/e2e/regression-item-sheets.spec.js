@@ -433,3 +433,33 @@ test.describe('SLA item sheet UI — regression', () => {
         );
     });
 });
+
+// With PARTS.body.root = true Foundry drops the template's wrapper div, so the theme classes the
+// per-type CSS depends on must be re-applied by the sheet. A rendered-template test cannot see this:
+// only a real Foundry render shows whether the classes survive.
+test.describe('Item sheet theme classes survive the root part', () => {
+    test('a drug sheet carries sla-item-root and drug-theme and resolves its theme tokens', async ({ page }) => {
+        test.skip(!process.env.FOUNDRY_USER, 'Set FOUNDRY_USER (and FOUNDRY_URL / FOUNDRY_PASSWORD if needed)');
+        await joinGame(page);
+        await waitForSLASystem(page);
+        const result = await page.evaluate(async () => {
+            const item = await Item.create({ name: 'Theme probe', type: 'drug' });
+            try {
+                await item.sheet.render({ force: true });
+                await new Promise((r) => setTimeout(r, 800));
+                const content = item.sheet.element.querySelector('.window-content');
+                return {
+                    classes: [...content.classList],
+                    frame: getComputedStyle(content).getPropertyValue('--sla-type-frame').trim(),
+                    stripe: getComputedStyle(content.querySelector('.sheet-header'), '::after').content
+                };
+            } finally {
+                await item.sheet.close();
+                await item.delete();
+            }
+        });
+        expect(result.classes).toEqual(expect.arrayContaining(['sla-item-root', 'drug-theme']));
+        expect(result.frame).not.toBe('');
+        expect(result.stripe).not.toBe('none');
+    });
+});

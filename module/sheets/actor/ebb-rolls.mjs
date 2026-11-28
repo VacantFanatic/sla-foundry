@@ -18,6 +18,8 @@ import {
     resolveEbbDisciplineName,
     resolveEbbOutcomeText
 } from './roll-math.mjs';
+import { notify } from '../../helpers/notify.mjs';
+import { strong, t } from '../../helpers/chat/text.mjs';
 import { readSituationalModifier } from './situational-roll-dialog.mjs';
 
 function resolveEbbContext(sheet, item) {
@@ -57,7 +59,7 @@ function buildEbbTemplateData(
         item,
         roll,
         modifier,
-        resultColor,
+        outcome,
         successTotal,
         skillDiceData,
         formulaRating,
@@ -90,15 +92,15 @@ function buildEbbTemplateData(
         Math.max(0, Math.min(6, Math.floor(Number(item.system.removeWounds) || 0))) > 0
     );
     return {
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome,
         actorUuid: sheet.actor.uuid,
         itemName: item.name.toUpperCase(),
         successTotal: successTotal,
         tooltip: sheet._generateTooltip(roll, modifier, 0),
         skillDice: skillDiceData,
-        notes: [`<strong>Formula Rating:</strong> ${formulaRating}`, rollModifierNote].filter(Boolean).join(' '),
+        notes: [`${strong(t('SLA.Chat.Note.FormulaRating'))} ${formulaRating}`, rollModifierNote]
+            .filter(Boolean)
+            .join(' '),
         showDamageButton: showDamageButton,
         showRemoveWoundsOnly: showRemoveWoundsOnly,
         dmgFormula: finalDmgFormula,
@@ -142,13 +144,13 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
     );
     const resourceLabel = resolveEbbResourceLabel(sheet.actor.system);
     if (currentFlux < fluxCost) {
-        ui.notifications.error(`Insufficient ${resourceLabel}.`);
+        notify.warn('SLA.Notify.Ebb.InsufficientResource', { resource: resourceLabel });
         return;
     }
     await sheet.actor.update({ 'system.stats.flux.value': Math.max(0, currentFlux - fluxCost) });
 
     if (!disciplineItem) {
-        ui.notifications.warn(`Missing Discipline Item: ${resolvedDisciplineName}`);
+        notify.warn('SLA.Notify.Ebb.MissingDiscipline', { discipline: resolvedDisciplineName });
         return;
     }
 
@@ -174,7 +176,7 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
         successDieModifier: 0,
         targetNumber: formulaRating
     });
-    const resultColor = isBaseSuccess ? '#39ff14' : '#f55';
+    const outcome = isBaseSuccess ? 'success' : 'fail';
 
     const { skillDiceData, skillSuccessCount: skillSuccesses } = buildSkillDiceResults({
         roll,
@@ -196,12 +198,14 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
         ebbEffect,
         isHealRoll
     } = buildEbbDamageFormula(item, isSuccessful, skillSuccesses);
-    const notesText = [`<strong>Formula Rating:</strong> ${formulaRating}`, rollModifierNote].filter(Boolean).join(' ');
+    const notesText = [`${strong(t('SLA.Chat.Note.FormulaRating'))} ${formulaRating}`, rollModifierNote]
+        .filter(Boolean)
+        .join(' ');
     const templateData = buildEbbTemplateData(sheet, {
         item,
         roll,
         modifier,
-        resultColor,
+        outcome,
         successTotal,
         skillDiceData,
         formulaRating,
@@ -309,11 +313,11 @@ export async function renderEbbCastDialog(sheet, item) {
     );
 
     await new SlaSimpleContentDialog({
-        title: `Cast: ${item.name}`,
+        title: game.i18n.format('SLA.Dialog.Title.Cast', { name: item.name }),
         contentHtml: content,
         width: 420,
         classes: ['sla-dialog-window', 'dialog'],
-        actionLabel: 'ROLL',
+        actionLabel: game.i18n.localize('SLA.Dialog.Roll'),
         onConfirm: (root) => void confirmEbbCast(sheet, item, root)
     }).render(true);
 }

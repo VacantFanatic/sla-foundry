@@ -14,7 +14,7 @@
    Unified .sla-drop
    ========================================== */
 form.application.sla-industries.item .sla-drop {
-    border: 2px dashed var(--sla-type-frame, #777);
+    border: 2px dashed var(--sla-type-frame, var(--sla-gray-300));
     background: var(--sla-type-accent-soft, rgba(255, 255, 255, 0.04));
     padding: 6px;
     border-radius: var(--sla-radius);
@@ -43,7 +43,7 @@ form.application.sla-industries.item .sla-drop {
     }
 
     > .sla-drop__hint {
-        color: #888;
+        color: var(--sla-text-dim);
         font-style: italic;
         font-size: 0.85em;
     }
@@ -53,7 +53,7 @@ form.application.sla-industries.item .sla-drop {
    Legacy aliases — keep existing markup styled
    ========================================== */
 .drop-zone {
-    border: 2px dashed #777;
+    border: 2px dashed var(--sla-gray-300);
     background: rgba(0, 0, 0, 0.1);
     padding: 5px;
     border-radius: 4px;
@@ -73,11 +73,11 @@ form.application.sla-industries.item .sla-drop {
 .drop-zone:hover,
 .drop-zone.is-drag-over {
     background: rgba(255, 255, 255, 0.1);
-    border-color: #aaa;
+    border-color: var(--sla-gray-200);
 }
 
 .drop-zone.filled {
-    border: 2px solid #555;
+    border: 2px solid var(--sla-gray-500);
     background: transparent;
 }
 
@@ -89,17 +89,17 @@ form.application.sla-industries.item .sla-drop {
     font: inherit;
     line-height: 1;
     cursor: pointer;
-    color: #ff4444;
+    color: var(--sla-danger);
 }
 
 .drop-zone button.remove-skill-link:hover,
 .weapon-link button.remove-link:hover {
-    color: #ff8888;
+    color: var(--sla-danger-text);
 }
 
 /* Theme-specific drop-zone tints (kept from the original _item.scss) */
 .item.ebbFormula .drop-zone {
-    border-color: #8a2be2;
+    border-color: var(--sla-ebb);
     background: rgba(138, 43, 226, 0.1);
 }
 

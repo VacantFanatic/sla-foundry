@@ -5,7 +5,7 @@
         <div class="compact-row">
             <label title="{{localize 'SLA.ActorSheet.ClosingSpeed'}}">{{localize "SLA.ActorSheet.ClosingSpeed"}}</label>
             {{#if (eq statSheetMode "edit")}}
-            <input type="number" name="system.move.closing" value="{{system.move.closing}}" class="sla-input-mini{{#if moveAeBoosted.closing}} sla-move-ae-boosted{{/if}}"/>
+            <input aria-label="{{localize 'SLA.ActorSheet.ClosingSpeed'}}" type="number" name="system.move.closing" value="{{system.move.closing}}" class="sla-input-mini{{#if moveAeBoosted.closing}} sla-move-ae-boosted{{/if}}"/>
             {{else}}
             <div class="sla-move-play-cell">
                 <input type="hidden" name="system.move.closing" value="{{system.move.closing}}" />
@@ -16,7 +16,7 @@
         <div class="compact-row">
             <label title="{{localize 'SLA.ActorSheet.RushingSpeed'}}">{{localize "SLA.ActorSheet.RushingSpeed"}}</label>
             {{#if (eq statSheetMode "edit")}}
-            <input type="number" name="system.move.rushing" value="{{system.move.rushing}}" class="sla-input-mini{{#if moveAeBoosted.rushing}} sla-move-ae-boosted{{/if}}"/>
+            <input aria-label="{{localize 'SLA.ActorSheet.RushingSpeed'}}" type="number" name="system.move.rushing" value="{{system.move.rushing}}" class="sla-input-mini{{#if moveAeBoosted.rushing}} sla-move-ae-boosted{{/if}}"/>
             {{else}}
             <div class="sla-move-play-cell">
                 <input type="hidden" name="system.move.rushing" value="{{system.move.rushing}}" />
@@ -31,15 +31,15 @@
         <div class="compact-row">
             <label title="{{localize 'SLA.ActorSheet.Encumbrance'}}">{{localize "SLA.ActorSheet.Encumbrance"}}</label>
             <div class="flexrow sla-enc-inputs">
-                <input type="number" name="system.encumbrance.value" value="{{system.encumbrance.value}}" class="sla-input-mini"/>
+                <input aria-label="{{localize 'SLA.Label.Current' name=(localize 'SLA.ActorSheet.Encumbrance')}}" type="number" name="system.encumbrance.value" value="{{system.encumbrance.value}}" class="sla-input-mini"/>
                 <span class="sla-hp-sep">/</span>
-                <input type="number" name="system.encumbrance.max" value="{{system.encumbrance.max}}" class="sla-input-mini" readonly />
+                <input aria-label="{{localize 'SLA.Label.Max' name=(localize 'SLA.ActorSheet.Encumbrance')}}" type="number" name="system.encumbrance.max" value="{{system.encumbrance.max}}" class="sla-input-mini" readonly />
             </div>
         </div>
         <div class="compact-row">
             <label title="{{localize 'SLA.ActorSheet.Experience'}}">{{localize "SLA.ActorSheet.Experience"}}</label>
             <div class="flexrow sla-xp-row">
-                <input type="number" name="system.xp.value" value="{{system.xp.value}}" class="sla-input-mini" readonly />
+                <input aria-label="{{localize 'SLA.ActorSheet.Experience'}}" type="number" name="system.xp.value" value="{{system.xp.value}}" class="sla-input-mini" readonly />
                 <button type="button" class="xp-button sla-xp-button" title="{{localize 'SLA.ActorSheet.ManageXP'}}" aria-label="{{localize 'SLA.ActorSheet.ManageXP'}}">
                     <i class="fas fa-coins" aria-hidden="true"></i>
                 </button>

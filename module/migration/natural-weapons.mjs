@@ -1,4 +1,5 @@
 import { NATURAL_WEAPONS } from '../data/natural-weapons.mjs';
+import { notify } from '../helpers/notify.mjs';
 
 /**
  * Detect legacy natural weapon items that should be replaced during world migration.
@@ -90,7 +91,7 @@ export async function migrateNaturalWeapons(silent = false) {
 
     if (updateCount > 0 || createdCount > 0) {
         if (!silent) {
-            ui.notifications.info(`SLA | Updated ${updateCount} Items. Created ${createdCount} Natural Weapons.`);
+            notify.info('SLA.Notify.Migration.NaturalWeapons', { updated: updateCount, created: createdCount });
         }
         console.log(`SLA | Updated ${updateCount} Items. Created ${createdCount} Natural Weapons.`);
     } else {

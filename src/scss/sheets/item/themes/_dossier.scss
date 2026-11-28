@@ -19,13 +19,19 @@
     --sla-type-panel-bg: rgba(12, 24, 12, 0.92);
 }
 
+/* Same header contract as every other theme (4px frame, 10px padding from item/_base.scss); only the tint differs. */
 form.application.sla-industries.item .species-theme .sheet-header,
 form.application.sla-industries.item .package-theme .sheet-header {
     position: relative;
     overflow: hidden;
-    background: #000 !important;
-    border-bottom: 2px solid var(--sla-type-frame, var(--sla-accent));
-    padding: 10px;
+}
+
+form.application.sla-industries.item .species-theme .sheet-header {
+    background: linear-gradient(180deg, var(--sla-tone-2a1414) 0%, var(--sla-tone-1a0e0e) 100%) !important;
+}
+
+form.application.sla-industries.item .package-theme .sheet-header {
+    background: linear-gradient(180deg, var(--sla-tone-142a14) 0%, var(--sla-tone-0c180c) 100%) !important;
 }
 
 /* Classified red edge — species */
@@ -104,9 +110,9 @@ form.application.sla-industries.item .dossier-stamp--confidential {
 }
 
 form.application.sla-industries.item .dossier-stamp--training {
-    color: #1a3018;
+    color: var(--sla-heal-bg);
     border: 3px solid var(--sla-type-frame);
-    background: linear-gradient(180deg, #a8e0a8 0%, #6fc46f 100%);
+    background: linear-gradient(180deg, var(--sla-tone-a8e0a8) 0%, var(--sla-tone-6fc46f) 100%);
     box-shadow: 1px 3px 6px rgba(0, 0, 0, 0.4);
 }
 
@@ -195,11 +201,11 @@ form.application.sla-industries.item .dossier-grants .delete-grant {
     font: inherit;
     line-height: 1;
     cursor: pointer;
-    color: #f44;
+    color: var(--sla-danger);
 }
 
 form.application.sla-industries.item .dossier-grants .delete-grant:hover {
-    color: #f88;
+    color: var(--sla-danger-text);
 }
 
 form.application.sla-industries.item .empty-dossier-text,
@@ -207,7 +213,7 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
     width: 100%;
     text-align: center;
     font-style: italic;
-    color: #888;
+    color: var(--sla-text-dim);
     font-size: 0.9em;
 }
 
@@ -245,7 +251,7 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
 
 .paper-row label {
     font-weight: bold;
-    color: #ccc;
+    color: var(--sla-text-soft);
 }
 
 .stat-limits-grid {
@@ -291,9 +297,9 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
     font: inherit;
     line-height: 1;
     cursor: pointer;
-    color: #f00;
+    color: var(--sla-critical);
 }
 
 .granted-skill-chip .delete-grant:hover {
-    color: #f88;
+    color: var(--sla-danger-text);
 }

@@ -5,15 +5,15 @@
 
     <section class="sla-section dossier-panel">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-clipboard-list"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-clipboard-list" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Package.Prerequisites"}}</span>
         </div>
 
         <div class="dossier-stat-limits">
             {{#each system.requirements as |val key|}}
             <div class="dossier-stat-limit sla-field sla-field--compact">
-                <label>{{upper key}}</label>
-                <input type="number" name="system.requirements.{{key}}" value="{{val}}" />
+                <label for="sla-{{item.id}}-system-requirements-{{key}}">{{upper key}}</label>
+                <input id="sla-{{item.id}}-system-requirements-{{key}}" type="number" name="system.requirements.{{key}}" value="{{val}}" />
             </div>
             {{/each}}
         </div>

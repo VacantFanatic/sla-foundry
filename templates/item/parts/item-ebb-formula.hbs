@@ -5,22 +5,22 @@
 
     <section class="sla-section spectral-ebb-card">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-bolt"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-bolt" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.EbbFormula.FormulaData"}}</span>
         </div>
 
         <div class="spectral-ebb-card__row spectral-ebb-card__row--primary">
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbFormulaRating"}}</label>
-                <input type="number" name="system.formulaRating" value="{{system.formulaRating}}" />
+                <label for="sla-{{item.id}}-system-formulaRating">{{localize "SLA.EbbFormulaRating"}}</label>
+                <input id="sla-{{item.id}}-system-formulaRating" type="number" name="system.formulaRating" value="{{system.formulaRating}}" />
             </div>
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbFluxCost"}}</label>
-                <input type="number" name="system.cost" value="{{system.cost}}" />
+                <label for="sla-{{item.id}}-system-cost">{{localize "SLA.EbbFluxCost"}}</label>
+                <input id="sla-{{item.id}}-system-cost" type="number" name="system.cost" value="{{system.cost}}" />
             </div>
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbFormulaShapeField"}}</label>
-                <select name="system.formulaShape" data-dtype="String">
+                <label for="sla-{{item.id}}-system-formulaShape">{{localize "SLA.EbbFormulaShapeField"}}</label>
+                <select id="sla-{{item.id}}-system-formulaShape" name="system.formulaShape" data-dtype="String">
                     <option value="ranged" {{#unless (eq system.formulaShape "blast")}}selected{{/unless}}>{{localize "SLA.EbbFormulaShape.ranged"}}</option>
                     <option value="blast" {{#if (eq system.formulaShape "blast")}}selected{{/if}}>{{localize "SLA.EbbFormulaShape.blast"}}</option>
                 </select>
@@ -29,29 +29,29 @@
 
         <div class="spectral-ebb-card__row spectral-ebb-card__row--effect">
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbTargetField"}}</label>
-                <select name="system.ebbTarget" data-dtype="String">
+                <label for="sla-{{item.id}}-system-ebbTarget">{{localize "SLA.EbbTargetField"}}</label>
+                <select id="sla-{{item.id}}-system-ebbTarget" name="system.ebbTarget" data-dtype="String">
                     <option value="self" {{#if (eq system.ebbTarget "self")}}selected{{/if}}>{{localize "SLA.EbbTarget.self"}}</option>
                     <option value="ally" {{#if (eq system.ebbTarget "ally")}}selected{{/if}}>{{localize "SLA.EbbTarget.ally"}}</option>
                     <option value="enemy" {{#unless (or (eq system.ebbTarget "self") (eq system.ebbTarget "ally"))}}selected{{/unless}}>{{localize "SLA.EbbTarget.enemy"}}</option>
                 </select>
             </div>
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbEffectField"}}</label>
-                <select name="system.ebbEffect" data-dtype="String">
+                <label for="sla-{{item.id}}-system-ebbEffect">{{localize "SLA.EbbEffectField"}}</label>
+                <select id="sla-{{item.id}}-system-ebbEffect" name="system.ebbEffect" data-dtype="String">
                     <option value="heal" {{#if (eq normalizedEbbEffect "heal")}}selected{{/if}}>{{localize "SLA.EbbEffect.heal"}}</option>
                     <option value="damage" {{#if (eq normalizedEbbEffect "damage")}}selected{{/if}}>{{localize "SLA.EbbEffect.damage"}}</option>
                     <option value="effect" {{#if (eq normalizedEbbEffect "effect")}}selected{{/if}}>{{localize "SLA.EbbEffect.effect"}}</option>
                 </select>
             </div>
             <div class="sla-field sla-field--compact glow-input spectral-ebb-card__wounds-count">
-                <label>{{localize "SLA.EbbRemoveWoundsField"}}</label>
-                <input type="number" name="system.removeWounds" min="0" max="6" step="1" value="{{system.removeWounds}}" />
+                <label for="sla-{{item.id}}-system-removeWounds">{{localize "SLA.EbbRemoveWoundsField"}}</label>
+                <input id="sla-{{item.id}}-system-removeWounds" type="number" name="system.removeWounds" min="0" max="6" step="1" value="{{system.removeWounds}}" />
             </div>
             {{#if (eq system.ebbEffect "heal")}}
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbHealWoundModeField"}}</label>
-                <select name="system.ebbHealWoundMode" data-dtype="String">
+                <label for="sla-{{item.id}}-system-ebbHealWoundMode">{{localize "SLA.EbbHealWoundModeField"}}</label>
+                <select id="sla-{{item.id}}-system-ebbHealWoundMode" name="system.ebbHealWoundMode" data-dtype="String">
                     <option value="and" {{#unless (eq system.ebbHealWoundMode "or")}}selected{{/unless}}>{{localize "SLA.EbbHealWoundMode.and"}}</option>
                     <option value="or" {{#if (eq system.ebbHealWoundMode "or")}}selected{{/if}}>{{localize "SLA.EbbHealWoundMode.or"}}</option>
                 </select>
@@ -61,38 +61,38 @@
 
         <div class="spectral-ebb-card__row spectral-ebb-card__row--combat">
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbDamageFormula"}}</label>
-                <input type="text" name="system.damage" value="{{system.damage}}" />
+                <label for="sla-{{item.id}}-system-damage">{{localize "SLA.EbbDamageFormula"}}</label>
+                <input id="sla-{{item.id}}-system-damage" type="text" name="system.damage" value="{{system.damage}}" />
             </div>
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbMinDamage"}}</label>
-                <input type="text" name="system.minDamage" value="{{system.minDamage}}" />
+                <label for="sla-{{item.id}}-system-minDamage">{{localize "SLA.EbbMinDamage"}}</label>
+                <input id="sla-{{item.id}}-system-minDamage" type="text" name="system.minDamage" value="{{system.minDamage}}" />
             </div>
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbAD"}}</label>
-                <input type="number" name="system.ad" value="{{system.ad}}" />
+                <label for="sla-{{item.id}}-system-ad">{{localize "SLA.EbbAD"}}</label>
+                <input id="sla-{{item.id}}-system-ad" type="number" name="system.ad" value="{{system.ad}}" />
             </div>
             {{#if (eq system.formulaShape "blast")}}
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbBlastRadiusInner"}}</label>
-                <input type="number" name="system.blastRadiusInner" value="{{system.blastRadiusInner}}" placeholder="0" />
+                <label for="sla-{{item.id}}-system-blastRadiusInner">{{localize "SLA.EbbBlastRadiusInner"}}</label>
+                <input id="sla-{{item.id}}-system-blastRadiusInner" type="number" name="system.blastRadiusInner" value="{{system.blastRadiusInner}}" placeholder="0" />
             </div>
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbBlastRadiusOuter"}}</label>
-                <input type="number" name="system.blastRadiusOuter" value="{{system.blastRadiusOuter}}" placeholder="5" />
+                <label for="sla-{{item.id}}-system-blastRadiusOuter">{{localize "SLA.EbbBlastRadiusOuter"}}</label>
+                <input id="sla-{{item.id}}-system-blastRadiusOuter" type="number" name="system.blastRadiusOuter" value="{{system.blastRadiusOuter}}" placeholder="5" />
             </div>
             {{else}}
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbRange"}}</label>
-                <input type="text" name="system.range" value="{{system.range}}" />
+                <label for="sla-{{item.id}}-system-range">{{localize "SLA.EbbRange"}}</label>
+                <input id="sla-{{item.id}}-system-range" type="text" name="system.range" value="{{system.range}}" />
             </div>
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbROF"}}</label>
-                <input type="text" name="system.rof" value="{{system.rof}}" />
+                <label for="sla-{{item.id}}-system-rof">{{localize "SLA.EbbROF"}}</label>
+                <input id="sla-{{item.id}}-system-rof" type="text" name="system.rof" value="{{system.rof}}" />
             </div>
             <div class="sla-field sla-field--compact glow-input">
-                <label>{{localize "SLA.EbbRecoil"}}</label>
-                <input type="text" name="system.recoil" value="{{system.recoil}}" />
+                <label for="sla-{{item.id}}-system-recoil">{{localize "SLA.EbbRecoil"}}</label>
+                <input id="sla-{{item.id}}-system-recoil" type="text" name="system.recoil" value="{{system.recoil}}" />
             </div>
             {{/if}}
         </div>
@@ -105,7 +105,7 @@
             <div class="linked-item">
                 <img src="{{linkedDisciplineImg}}" alt="" />
                 <span class="linked-name">{{system.discipline}}</span>
-                <button type="button" class="remove-discipline" data-action="removeDisciplineLink" title="{{localize "SLA.EbbRemoveDisciplineLink"}}"><i class="fas fa-times"></i></button>
+                <button type="button" class="remove-discipline" data-action="removeDisciplineLink" aria-label="{{localize "SLA.EbbRemoveDisciplineLink"}}" title="{{localize "SLA.EbbRemoveDisciplineLink"}}"><i class="fas fa-times" aria-hidden="true"></i></button>
             </div>
             {{else}}
             <span class="sla-drop__hint">{{localize "SLA.ItemSheet.Drop.Discipline"}}</span>

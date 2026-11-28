@@ -25,6 +25,8 @@ import {
     readWeaponRollFormState,
     resolveWeaponMosOutcome
 } from './roll-math.mjs';
+import { notify } from '../../helpers/notify.mjs';
+import { strong, t } from '../../helpers/chat/text.mjs';
 
 async function rerollDieKeepHighest(currentResult) {
     const newRoll = createSLARoll('1d10');
@@ -51,9 +53,11 @@ async function applyWeaponRofRerolls({ roll, flags, notes }) {
         rofRerollSD = true;
         if (outcome.rerolled) {
             sdTerm.results[0].result = outcome.result;
-            notes.push(`<strong>ROF:</strong> Success Die Improved (${oldValue} ➔ ${outcome.result})`);
+            notes.push(
+                `${strong(t('SLA.Chat.Note.Rof'))} ${t('SLA.Chat.Note.RofSdImproved', { from: oldValue, to: outcome.result })}`
+            );
         } else {
-            notes.push(`<strong>ROF:</strong> Success Die Kept (${oldValue})`);
+            notes.push(`${strong(t('SLA.Chat.Note.Rof'))} ${t('SLA.Chat.Note.RofSdKept', { value: oldValue })}`);
         }
     }
 
@@ -73,9 +77,11 @@ async function applyWeaponRofRerolls({ roll, flags, notes }) {
         }
 
         if (improvedCount > 0) {
-            notes.push(`<strong>ROF:</strong> ${improvedCount} Skill Dice Improved.`);
+            notes.push(
+                `${strong(t('SLA.Chat.Note.Rof'))} ${t('SLA.Chat.Note.RofSkillImproved', { n: improvedCount })}`
+            );
         } else {
-            notes.push(`<strong>ROF:</strong> Skill Dice Kept.`);
+            notes.push(`${strong(t('SLA.Chat.Note.Rof'))} ${t('SLA.Chat.Note.RofSkillKept')}`);
         }
     }
 
@@ -97,7 +103,6 @@ function buildWeaponRollTemplateData(
         baseModifier,
         notesText,
         successDieModifier,
-        resultColor,
         sdTotal,
         skillDiceData,
         showDamageButton,
@@ -122,9 +127,7 @@ function buildWeaponRollTemplateData(
 
     return {
         actorUuid: sheet.actor.uuid,
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome: isSuccess ? 'success' : 'fail',
         itemName: item.name.toUpperCase(),
         successTotal: sdTotal,
         tooltip: generateDiceTooltip(roll, baseModifier, 0, successDieModifier),
@@ -204,11 +207,11 @@ export async function renderAttackDialog(sheet, item, isMelee) {
     );
 
     await new SlaSimpleContentDialog({
-        title: `Attack: ${item.name} ${rangePenaltyMsg}`,
+        title: `${game.i18n.format('SLA.Dialog.Title.Attack', { name: item.name })} ${rangePenaltyMsg}`.trim(),
         contentHtml: content,
         width: 520,
         classes: ['sla-dialog-window', 'dialog'],
-        actionLabel: 'ROLL',
+        actionLabel: game.i18n.localize('SLA.Dialog.Roll'),
         onConfirm: (root) => void processWeaponRoll(sheet, item, root, isMelee)
     }).render(true);
 }
@@ -247,7 +250,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
     });
     if (!aimResult) {
         const totalAim = mods.aimSd + mods.aimAuto;
-        ui.notifications.warn(`Total Aiming rounds (${totalAim}) cannot exceed Skill Rank (${rank}).`);
+        notify.warn('SLA.Notify.Attack.AimExceedsRank', { aim: totalAim, rank });
         return;
     }
 
@@ -257,25 +260,23 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
         sheet._applyMeleeModifiers(form, strValue, mods);
 
         if (mods.combatDef > 0) {
-            notes.push(`Defended (Combat Def: -${mods.combatDef})`);
+            notes.push(t('SLA.Chat.Note.DefendedCombat', { n: mods.combatDef }));
         }
         if (mods.acroDef > 0) {
             const pen = mods.acroDef * 2;
-            notes.push(`Defended (Acrobatics: -${pen})`);
+            notes.push(t('SLA.Chat.Note.DefendedAcrobatics', { n: pen }));
         }
         if (mods.targetProne) {
             mods.successDie += 2;
-            notes.push(`Target Prone (+2 SD)`);
+            notes.push(t('SLA.Chat.Note.TargetProne'));
         }
 
         if (mods.reservedDice > rank) {
-            ui.notifications.warn(
-                `Cannot reserve more dice (${mods.reservedDice}) than Skill Rank (${rank}). Reduced to ${rank}.`
-            );
+            notify.warn('SLA.Notify.Attack.ReserveExceedsRank', { reserved: mods.reservedDice, rank });
             mods.reservedDice = rank;
         }
         if (mods.reservedDice > 0) {
-            notes.push(`Reserved ${mods.reservedDice} Dice.`);
+            notes.push(t('SLA.Chat.Note.ReservedDice', { n: mods.reservedDice }));
         }
     } else {
         const canFire = await sheet._applyRangedModifiers(item, form, mods, notes, flags, {
@@ -293,8 +294,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
         const attackPenalty = Number(item.system.attackPenalty) || 0;
         if (attackPenalty !== 0) {
             mods.allDice += attackPenalty;
-            if (attackPenalty < 0) notes.push(`Powersuit Attack (${attackPenalty})`);
-            else notes.push(`Powersuit Attack (+${attackPenalty})`);
+            notes.push(t('SLA.Chat.Note.Powersuit', { n: attackPenalty > 0 ? `+${attackPenalty}` : attackPenalty }));
         }
     }
 
@@ -334,7 +334,6 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
 
     const isSuccess = ste.isSuccess;
     const successThroughExperience = ste.successThroughExperience;
-    const resultColor = isSuccess ? '#39ff14' : '#f55';
 
     const { mosDamageBonus, mosEffectText, mosChoiceData, shouldApplyHeadWound } = resolveWeaponMosOutcome({
         isSuccess,
@@ -372,7 +371,6 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
         baseModifier,
         notesText,
         successDieModifier: mods.successDie,
-        resultColor,
         sdTotal,
         skillDiceData,
         showDamageButton: showButton,

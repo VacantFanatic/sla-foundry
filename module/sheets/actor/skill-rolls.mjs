@@ -7,6 +7,7 @@ import {
     computeSkillRollModifier
 } from './roll-math.mjs';
 import { renderSituationalRollDialog } from './situational-roll-dialog.mjs';
+import { t } from '../../helpers/chat/text.mjs';
 
 /**
  * Execute a skill roll from an embedded skill item (shared by sheet and hotbar flows).
@@ -47,13 +48,10 @@ export async function executeSkillRollFromItem(sheet, item, overrides = {}) {
     await evaluateRoll(roll, messageMode);
 
     const result = calculateRollResult(roll, baseModifier);
-    const resultColor = result.isSuccess ? '#39ff14' : '#f55';
     const rollModifierNote = buildRollModifierNote({ rollModifier: rollModifierTotal, situationalModifier });
 
     const templateData = {
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome: result.isSuccess ? 'success' : 'fail',
         actorUuid: actor.uuid,
         itemName: item.name.toUpperCase(),
         successTotal: result.total,
@@ -67,7 +65,9 @@ export async function executeSkillRollFromItem(sheet, item, overrides = {}) {
         mos: {
             isSuccess: result.isSuccess,
             hits: result.skillHits,
-            effect: result.isSuccess ? `Margin of Success: ${result.skillHits}` : 'Failed'
+            effect: result.isSuccess
+                ? t('SLA.Chat.Outcome.Margin', { n: result.skillHits })
+                : t('SLA.Chat.Outcome.Failed')
         }
     };
 
@@ -109,9 +109,9 @@ export async function renderSkillRollDialog(sheet, item, options = {}) {
     const statKey = item.system.stat || 'dex';
     const rank = Number(item.system.rank) || 0;
     await renderSituationalRollDialog({
-        title: `Roll: ${item.name}`,
-        summaryLabel: 'Skill',
-        summary: `${statKey.toUpperCase()} + Rank ${rank}`,
+        title: game.i18n.format('SLA.RollModifierDialog.TitleSkill', { name: item.name }),
+        summaryLabel: game.i18n.localize('SLA.RollModifierDialog.SummarySkill'),
+        summary: game.i18n.format('SLA.RollModifierDialog.SkillSummary', { stat: statKey.toUpperCase(), rank }),
         initialMode: options.altKey ? 'blind' : undefined,
         onConfirm: (situationalModifier, messageMode) =>
             executeSkillRollFromItem(sheet, item, { situationalModifier, messageMode })

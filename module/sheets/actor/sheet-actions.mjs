@@ -7,12 +7,13 @@ import { executeCombatLoadoutDamageRoll } from './weapon-gates.mjs';
 import { clampHpValue } from './sheet-ux-pure.mjs';
 import { buildSpeciesRemovalUpdates } from './sheet-actions-pure.mjs';
 import { handleSheetRoll } from './sheet-rolls.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 /** @param {import('../actor-sheet.mjs').SlaActorSheet} sheet */
 export async function openActorImagePicker(sheet) {
     const Picker = foundry.applications.apps?.FilePicker ?? globalThis.FilePicker;
     if (!Picker) {
-        ui.notifications?.error?.('FilePicker is unavailable.');
+        notify.error('SLA.Notify.Common.FilePickerUnavailable');
         return;
     }
     const fp = new Picker({
@@ -31,7 +32,7 @@ export async function confirmSheetAction(
     title,
     contentHtml,
     onConfirm,
-    actionLabel = 'Confirm',
+    actionLabel = game.i18n.localize('SLA.Dialog.Confirm'),
     flavor = 'danger'
 ) {
     await new SlaSimpleContentDialog({
@@ -100,7 +101,7 @@ export async function handleSheetClick(sheet, event) {
         if (pack) {
             pack.render(true);
         } else {
-            ui.notifications.warn(game.i18n.localize('SLA.Notification.PackagesCompendiumNotConfigured'));
+            notify.warn('SLA.Notification.PackagesCompendiumNotConfigured');
         }
         return;
     }
@@ -201,10 +202,14 @@ export async function handleSheetClick(sheet, event) {
         event.stopPropagation();
         const speciesItem = sheet.actor.items.find((i) => i.type === 'species');
         if (!speciesItem) return;
+        const speciesSkillCount = sheet.actor.items.filter((i) => i.getFlag('sla-industries', 'fromSpecies')).length;
         await confirmSheetAction(
             sheet,
-            'Remove Species?',
-            `<p>Remove <strong>${speciesItem.name}</strong>?</p>`,
+            game.i18n.localize('SLA.Dialog.Title.RemoveSpecies'),
+            `<p>${game.i18n.format('SLA.Dialog.Body.RemoveSpecies', {
+                name: foundry.utils.escapeHTML(speciesItem.name),
+                count: speciesSkillCount
+            })}</p>`,
             async () => {
                 const skillsToDelete = sheet.actor.items
                     .filter((i) => i.getFlag('sla-industries', 'fromSpecies'))
@@ -214,7 +219,7 @@ export async function handleSheetClick(sheet, event) {
                 });
                 await sheet.actor.update(buildSpeciesRemovalUpdates());
             },
-            'Remove'
+            game.i18n.localize('SLA.Dialog.Remove')
         );
         return;
     }
@@ -225,10 +230,14 @@ export async function handleSheetClick(sheet, event) {
         event.stopPropagation();
         const packageItem = sheet.actor.items.find((i) => i.type === 'package');
         if (!packageItem) return;
+        const packageSkillCount = sheet.actor.items.filter((i) => i.getFlag('sla-industries', 'fromPackage')).length;
         await confirmSheetAction(
             sheet,
-            'Remove Package?',
-            `<p>Remove <strong>${packageItem.name}</strong>?</p>`,
+            game.i18n.localize('SLA.Dialog.Title.RemovePackage'),
+            `<p>${game.i18n.format('SLA.Dialog.Body.RemovePackage', {
+                name: foundry.utils.escapeHTML(packageItem.name),
+                count: packageSkillCount
+            })}</p>`,
             async () => {
                 const skillsToDelete = sheet.actor.items
                     .filter((i) => i.getFlag('sla-industries', 'fromPackage'))
@@ -238,7 +247,7 @@ export async function handleSheetClick(sheet, event) {
                 });
                 await sheet.actor.update({ 'system.bio.package': '' });
             },
-            'Remove'
+            game.i18n.localize('SLA.Dialog.Remove')
         );
         return;
     }
@@ -260,13 +269,13 @@ export async function handleSheetClick(sheet, event) {
         if (item) {
             await confirmSheetAction(
                 sheet,
-                'Delete Item?',
-                '<p>Are you sure?</p>',
+                game.i18n.format('SLA.Dialog.Title.DeleteItem', { name: item.name }),
+                `<p>${game.i18n.format('SLA.Dialog.Body.DeleteItem', { name: foundry.utils.escapeHTML(item.name) })}</p>`,
                 async () => {
                     await item.delete();
                     sheet.render(false);
                 },
-                'Delete'
+                game.i18n.localize('SLA.Dialog.Delete')
             );
         }
         return;

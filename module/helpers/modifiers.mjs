@@ -1,4 +1,6 @@
 import { isMagazineEmpty } from '../sheets/actor/weapon-gates-pure.mjs';
+import { notify } from './notify.mjs';
+import { t } from './chat/text.mjs';
 
 /**
  * Helper functions for calculating attack modifiers (melee and ranged).
@@ -67,7 +69,7 @@ export async function applyRangedModifiers(item, form, mods, notes, flags, optio
 
     // 0. EMPTY MAGAZINE: always blocks the attack, independent of world settings
     if (isMagazineEmpty(item)) {
-        ui.notifications.error(`${item.name} is out of ammo. Reload before firing.`);
+        notify.warn('SLA.Notify.Ammo.OutOfAmmo', { item: item.name });
         return false;
     }
 
@@ -80,18 +82,16 @@ export async function applyRangedModifiers(item, form, mods, notes, flags, optio
         if (currentAmmo < roundsUsed) {
             // Rule B: Only allow if this is the lowest mode
             if (roundsUsed > minDeviceRounds) {
-                ui.notifications.error(
-                    `Not enough ammo for ${modeSelect.text().split('(')[0].trim()}. Switch to a lower mode.`
-                );
+                notify.warn('SLA.Notify.Ammo.NotEnoughForMode', { mode: modeSelect.text().split('(')[0].trim() });
                 return false; // STOP THE ROLL
             }
 
             // Rule C: Lowest mode penalty
             mods.damage -= 2;
-            notes.push('Low Ammo (-2 DMG).');
+            notes.push(t('SLA.Chat.Note.LowAmmo'));
 
             const minDmg = item.system.minDamage || '0';
-            if (minDmg !== '0') notes.push(`(Min DMG ${minDmg} applies)`);
+            if (minDmg !== '0') notes.push(t('SLA.Chat.Note.MinDamageApplies', { min: minDmg }));
         }
     }
 
@@ -99,19 +99,19 @@ export async function applyRangedModifiers(item, form, mods, notes, flags, optio
     switch (modeKey) {
         case 'burst':
             mods.damage += 2;
-            notes.push('Burst (+2 Dmg).');
+            notes.push(t('SLA.Chat.Note.Burst'));
             flags.rerollSD = true;
             break;
         case 'auto':
             mods.damage += 4;
-            notes.push('Full Auto (+4 Dmg).');
+            notes.push(t('SLA.Chat.Note.FullAuto'));
             flags.rerollAll = true;
             break;
         case 'suppressive':
         case 'suppress':
             mods.autoSkillSuccesses += 2;
             mods.damage += 4;
-            notes.push('Suppressive (+4 Dmg, +2 Auto Hits).');
+            notes.push(t('SLA.Chat.Note.Suppressive'));
             flags.rerollAll = true;
             break;
     }
@@ -120,7 +120,7 @@ export async function applyRangedModifiers(item, form, mods, notes, flags, optio
     // Rulebook: "-1 to Success Die for each point of recoil"
     if (recoilPenalty > 0) {
         mods.successDie -= recoilPenalty;
-        notes.push(`Recoil -${recoilPenalty} SD.`);
+        notes.push(t('SLA.Chat.Note.Recoil', { n: recoilPenalty }));
     }
 
     // 4. CONSUME AMMO
@@ -142,7 +142,7 @@ export async function applyRangedModifiers(item, form, mods, notes, flags, optio
     if (options.forceLongRange && game.settings.get('sla-industries', 'enableLongRangeFeature')) {
         // Rulebook: "-1 Skill Die" (reducing rank by 1 reduces skill dice by 1)
         mods.rank -= 1;
-        notes.push('Long Range (-1 Skill Die).');
+        notes.push(t('SLA.Chat.Note.LongRange'));
     }
 
     if (modeKey !== 'suppressive' && modeKey !== 'suppress') {
@@ -171,6 +171,6 @@ export function calculateRangePenalty(token, target, maxRange) {
 
     return {
         isLongRange,
-        penaltyMsg: isLongRange ? 'Long Range (-1 Skill Die)' : ''
+        penaltyMsg: isLongRange ? t('SLA.Chat.Note.LongRangeTitle') : ''
     };
 }

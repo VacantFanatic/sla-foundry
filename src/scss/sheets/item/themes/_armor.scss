@@ -14,7 +14,7 @@
 form.application.sla-industries.item .armor-theme .sheet-header {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #1a2420 0%, #101814 100%) !important;
+    background: linear-gradient(180deg, var(--sla-tone-1a2420) 0%, var(--sla-tone-101814) 100%) !important;
     border-bottom-color: var(--sla-type-frame);
 }
 
@@ -44,7 +44,7 @@ form.application.sla-industries.item .powersuit-telemetry {
     padding: 10px;
     background:
         linear-gradient(135deg, rgba(95, 184, 120, 0.05) 0%, transparent 45%),
-        linear-gradient(180deg, #121a14 0%, #0c100e 100%);
+        linear-gradient(180deg, var(--sla-tone-121a14) 0%, var(--sla-tone-0c100e) 100%);
     border: 1px solid rgba(95, 184, 120, 0.2);
     border-radius: var(--sla-radius);
 }
@@ -80,7 +80,7 @@ form.application.sla-industries.item .powersuit-telemetry__systems-idle {
     padding: 8px 4px;
     text-align: center;
     font-style: italic;
-    color: #888;
+    color: var(--sla-text-dim);
     font-size: 0.9em;
 }
 

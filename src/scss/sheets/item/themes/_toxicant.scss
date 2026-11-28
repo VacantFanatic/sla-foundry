@@ -14,7 +14,7 @@
 form.application.sla-industries.item .toxicant-theme .sheet-header {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #1a2410 0%, #101808 100%) !important;
+    background: linear-gradient(180deg, var(--sla-tone-1a2410) 0%, var(--sla-tone-101808) 100%) !important;
     border-bottom-color: var(--sla-type-frame);
 }
 
@@ -44,7 +44,7 @@ form.application.sla-industries.item .bio-hazard-notice {
     padding: 10px;
     background:
         linear-gradient(135deg, rgba(155, 209, 82, 0.06) 0%, transparent 45%),
-        linear-gradient(180deg, #141a0c 0%, #0c1008 100%);
+        linear-gradient(180deg, var(--sla-tone-141a0c) 0%, var(--sla-tone-0c1008) 100%);
     border: 2px solid var(--sla-type-frame);
     border-radius: var(--sla-radius);
     box-shadow: inset 0 0 0 1px rgba(155, 209, 82, 0.1);
@@ -57,8 +57,8 @@ form.application.sla-industries.item .bio-hazard-notice__stamp {
     font-size: 0.78rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #1a2008;
-    background: linear-gradient(180deg, #c8e878 0%, #9bd152 100%);
+    color: var(--sla-heal-bg);
+    background: linear-gradient(180deg, var(--sla-tone-c8e878) 0%, var(--sla-tone-9bd152) 100%);
     border: 2px solid var(--sla-type-frame);
     padding: 4px 10px;
     transform: rotate(-2deg);
@@ -83,7 +83,7 @@ form.application.sla-industries.item .bio-hazard-notice__hint {
     margin: 0;
     padding: 8px 6px;
     font-size: 0.8em;
-    color: #888;
+    color: var(--sla-text-dim);
     text-align: center;
     font-style: italic;
     border-top: 1px dashed rgba(155, 209, 82, 0.25);

@@ -16,6 +16,8 @@ import {
     readExplosiveRollForm,
     resolveExplosiveBlastData
 } from './roll-math.mjs';
+import { notify } from '../../helpers/notify.mjs';
+import { strong, t } from '../../helpers/chat/text.mjs';
 
 function resolveExplosiveSkillContext(sheet, item) {
     const skillName = item.system.skill || 'throw';
@@ -50,17 +52,17 @@ function appendExplosiveRangeNotes(notes, item, strValue, target, token) {
             item.system.blastRadiusInner > 0
                 ? `${item.system.blastRadiusInner}/${item.system.blastRadiusOuter}m`
                 : `${item.system.blastRadiusOuter}m`;
-        notes.push(`<strong>Blast:</strong> ${txt}`);
+        notes.push(`${strong(t('SLA.Chat.Note.Blast'))} ${txt}`);
     }
 
     const effectiveRange = computeExplosiveMaxRange(strValue);
-    notes.push(`<strong>Max Range:</strong> ${effectiveRange}m`);
+    notes.push(`${strong(t('SLA.Chat.Note.MaxRange'))} ${effectiveRange}m`);
 
     if (!token || target == null) return;
     const ray = new foundry.canvas.geometry.Ray(token.center, target);
     const distMeters = (ray.distance / canvas.scene.grid.size) * canvas.scene.grid.distance;
     if (distMeters > effectiveRange) {
-        notes.push(`<strong style='color:#ffa500'>OUT OF RANGE (${Math.round(distMeters)}m)</strong>`);
+        notes.push(strong(t('SLA.Chat.Note.OutOfRange', { m: Math.round(distMeters) }), 'warning'));
     }
 }
 
@@ -138,7 +140,7 @@ function resolveDeviationWallCollision(start, end, epsilon = 2, source = null) {
 function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, token }) {
     const noCanvasTarget = target == null;
     let outcomeText = '';
-    let resultColor = '#f55';
+    let outcome = 'fail';
     let isSuccess = false;
     let finalX = noCanvasTarget ? 0 : target.x;
     let finalY = noCanvasTarget ? 0 : target.y;
@@ -146,33 +148,33 @@ function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, t
 
     const allDiceFailed = !isBaseSuccess && skillSuccessCount === 0;
     if (allDiceFailed) {
-        outcomeText = "<strong style='color:#ff0000; font-size:1.1em;'>FUMBLE: Detonates on Thrower!</strong>";
-        resultColor = '#ff0000';
+        outcomeText = strong(t('SLA.Chat.Outcome.Fumble'), 'danger');
+        outcome = 'fail';
         if (token) {
             finalX = token.center.x;
             finalY = token.center.y;
         }
-        return { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked };
+        return { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked };
     }
 
     if (isBaseSuccess && skillSuccessCount > 0) {
         outcomeText = noCanvasTarget
-            ? "<strong style='color:#39ff14'>SUCCESS</strong>"
-            : "<strong style='color:#39ff14'>LANDS ON TARGET</strong>";
-        resultColor = '#39ff14';
+            ? strong(t('SLA.Chat.Outcome.ThrowSuccess'), 'success')
+            : strong(t('SLA.Chat.Outcome.LandsOnTarget'), 'success');
+        outcome = 'success';
         isSuccess = true;
         if (noCanvasTarget) {
             finalX = 0;
             finalY = 0;
         }
-        return { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked };
+        return { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked };
     }
 
     const devMeters = isBaseSuccess ? 5 : 10;
     outcomeText = isBaseSuccess
-        ? "<strong style='color:#ffa500'>DEVIATION: 5m</strong>"
-        : "<strong style='color:#ff5555'>DEVIATION: 10m</strong>";
-    resultColor = isBaseSuccess ? '#ffa500' : '#ff5555';
+        ? strong(t('SLA.Chat.Outcome.Deviation', { m: 5 }), 'warning')
+        : strong(t('SLA.Chat.Outcome.Deviation', { m: 10 }), 'danger');
+    outcome = isBaseSuccess ? 'warn' : 'fail';
 
     if (noCanvasTarget) {
         const originX = token?.center?.x ?? 0;
@@ -187,7 +189,7 @@ function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, t
             finalX = originX;
             finalY = originY;
         }
-        return { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked: false };
+        return { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked: false };
     }
 
     const devPixels = (devMeters / canvas.scene.grid.distance) * canvas.scene.grid.size;
@@ -200,7 +202,7 @@ function resolveExplosiveDeviation({ isBaseSuccess, skillSuccessCount, target, t
     finalY = wallCollision.y;
     wallBlocked = wallCollision.blocked;
 
-    return { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked };
+    return { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked };
 }
 
 async function placeExplosiveTemplates({ item, blastRadius, innerDist, finalX, finalY, isSuccess }) {
@@ -357,7 +359,7 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
     const messageMode = resolveRollMode(options.messageMode);
     const currentQty = item.system.quantity || 0;
     if (currentQty <= 0) {
-        return ui.notifications.warn(`You are out of ${item.name}s.`);
+        return notify.warn('SLA.Notify.Explosive.OutOf', { item: item.name });
     }
 
     const newQty = currentQty - 1;
@@ -376,8 +378,8 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
         const throwCollision = resolveDeviationWallCollision(token.center, target, 2, token.document ?? null);
         if (throwCollision.blocked) {
             resolvedTarget = { x: throwCollision.x, y: throwCollision.y };
-            notes.push('<strong>Throw:</strong> Stopped by wall.');
-            ui.notifications.info(`${item.name} hit a wall before reaching the target point.`);
+            notes.push(`${strong(t('SLA.Chat.Note.Throw'))} ${t('SLA.Chat.Note.StoppedByWall')}`);
+            notify.info('SLA.Notify.Explosive.ThrowStopped', { item: item.name });
         }
     }
 
@@ -418,15 +420,15 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
         target: resolvedTarget,
         token
     });
-    const { outcomeText, resultColor, isSuccess, finalX, finalY, wallBlocked } = deviationData;
+    const { outcomeText, outcome, isSuccess, finalX, finalY, wallBlocked } = deviationData;
 
     if (wallBlocked) {
-        notes.push('<strong>Deviation:</strong> Stopped by wall.');
-        ui.notifications.info(`${item.name} deviation hit a wall.`);
+        notes.push(`${strong(t('SLA.Chat.Note.DeviationLabel'))} ${t('SLA.Chat.Note.StoppedByWall')}`);
+        notify.info('SLA.Notify.Explosive.DeviationStopped', { item: item.name });
     }
 
     if (innerDist > 0) {
-        notes.push(`<br/><strong>Kill Zone (< ${innerDist}m):</strong> +2 Damage`);
+        notes.push(`<br/>${strong(t('SLA.Chat.Note.KillZone', { m: innerDist }))} ${t('SLA.Chat.Note.KillZoneBonus')}`);
     }
 
     if (game.settings.get('sla-industries', 'enableExplosiveThrowAutomation') && target != null) {
@@ -439,9 +441,7 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
     const notesText = notes.join(' ');
     const templateData = {
         actorUuid: sheet.actor.uuid,
-        borderColor: resultColor,
-        headerColor: resultColor,
-        resultColor: resultColor,
+        outcome,
         itemName: item.name.toUpperCase(),
         successTotal: sdTotal,
         tooltip: sheet._generateTooltip(roll, baseModifier, mods.successDie),
@@ -499,6 +499,7 @@ export async function renderExplosiveDialog(sheet, item) {
     const templateData = {
         item: item,
         isMelee: false,
+        isExplosive: true,
         validModes: { single: { label: 'Single', active: true, rounds: 1, recoil: 0 } },
         selectedMode: 'single',
         modifier: sheet.actor.system.rollModifier?.total ?? 0,
@@ -512,11 +513,11 @@ export async function renderExplosiveDialog(sheet, item) {
     );
 
     await new SlaSimpleContentDialog({
-        title: `Throw: ${item.name}`,
+        title: game.i18n.format('SLA.Dialog.Title.Throw', { name: item.name }),
         contentHtml: content,
         width: 520,
         classes: ['sla-dialog-window', 'dialog'],
-        actionLabel: 'THROW',
+        actionLabel: game.i18n.localize('SLA.Dialog.Throw'),
         onConfirm: (root) => void processExplosiveRoll(sheet, item, root)
     }).render(true);
 }
@@ -534,7 +535,7 @@ export async function processExplosiveRoll(sheet, item, html, options = {}) {
     const automateThrow = game.settings.get('sla-industries', 'enableExplosiveThrowAutomation');
     let target = null;
     if (automateThrow) {
-        ui.notifications.info('Select target position...');
+        notify.info('SLA.Notify.Explosive.PickPosition');
         target = await waitForCanvasClick({ outerDist, innerDist });
         if (!target) return;
     }

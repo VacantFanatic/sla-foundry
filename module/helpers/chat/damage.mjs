@@ -7,6 +7,8 @@ import {
     computeMitigatedDamage
 } from './pure.mjs';
 import { applyResistanceToPv, computeShieldPieceBonus } from '../../documents/derived/encumbrance.mjs';
+import { notify } from '../notify.mjs';
+import { t, tone } from './text.mjs';
 
 export function resolveDamageDisplay(formula, actor = null) {
     const formulaStr = String(formula ?? '0').trim();
@@ -35,7 +37,7 @@ export async function executeStandardDamageRoll({
     ammoName = null,
     attackType = 'melee',
     minDamage = 0,
-    flavorText = 'Standard Damage Roll',
+    flavorText = t('SLA.Chat.Flavor.StandardDamage'),
     parentTargets = [],
     autoApplyWound = false,
     isHeal = false,
@@ -44,17 +46,17 @@ export async function executeStandardDamageRoll({
     messageMode = undefined
 }) {
     if (!actor) {
-        ui.notifications.error('SLA | Actor not found.');
+        notify.error('SLA.Notify.Common.ActorNotFound');
         return;
     }
     if (!actor.isOwner) {
-        ui.notifications.warn('You do not own this actor.');
+        notify.warn('SLA.Notify.Common.NotOwner');
         return;
     }
 
     const formula = String(rollFormula ?? '0').trim();
     if (!formula || formula === '0') {
-        ui.notifications.warn('No damage formula to roll.');
+        notify.warn('SLA.Notify.Chat.NoDamageFormula');
         return;
     }
 
@@ -70,7 +72,7 @@ export async function executeStandardDamageRoll({
     if (finalTotal < minDmg) {
         finalTotal = minDmg;
         if (minDmg > 0) {
-            flavor += `<br/><span style="color:orange; font-size:0.9em;">(Raised to Min Damage ${minDmg})</span>`;
+            flavor += `<br/>${tone(t('SLA.Chat.Flavor.RaisedToMin', { min: minDmg }), 'warning')}`;
         }
         if (roll._total !== undefined) roll._total = minDmg;
     }
@@ -85,10 +87,10 @@ export async function executeStandardDamageRoll({
                 ammoName,
                 attackType
             });
-            flavor += `<br/><span style="color:#9cf;font-size:0.9em;">${game.i18n.localize('SLA.EbbAppliedToCaster')}</span>`;
+            flavor += `<br/><span class="sla-text-info">${game.i18n.localize('SLA.EbbAppliedToCaster')}</span>`;
         } catch (err) {
             console.error('SLA | Ebb self-apply:', err);
-            flavor += `<br/><span style="color:#f66;font-size:0.9em;">${game.i18n.localize('SLA.EbbApplyToCasterFailed')}</span>`;
+            flavor += `<br/><span class="sla-text-danger">${game.i18n.localize('SLA.EbbApplyToCasterFailed')}</span>`;
         }
     }
 
@@ -178,7 +180,7 @@ export async function resolveVictimForApplyDamage({ targetUuid, type }) {
     if (type === 'selected') {
         const selectedActor = canvas.tokens.controlled[0]?.actor;
         if (!selectedActor) {
-            ui.notifications.warn('No token selected.');
+            notify.warn('SLA.Notify.Chat.NoTokenSelected');
             return null;
         }
         return selectedActor;
@@ -186,7 +188,7 @@ export async function resolveVictimForApplyDamage({ targetUuid, type }) {
 
     const targetActor = game.user.targets.first()?.actor;
     if (!targetActor) {
-        ui.notifications.warn('No target designated.');
+        notify.warn('SLA.Notify.Chat.NoTarget');
         return null;
     }
     return targetActor;
@@ -195,7 +197,7 @@ export async function resolveVictimForApplyDamage({ targetUuid, type }) {
 export async function resolveEbbFormulaVictim(rollingActor, ebbTarget, { type, targetUuid, parentTargets = [] } = {}) {
     if (ebbTarget === 'self') {
         if (!rollingActor) {
-            ui.notifications.warn(game.i18n.localize('SLA.EbbCasterNotFound'));
+            notify.warn('SLA.EbbCasterNotFound');
             return null;
         }
         return rollingActor;
@@ -212,7 +214,7 @@ export async function resolveEbbFormulaVictim(rollingActor, ebbTarget, { type, t
         }
         const selectedActor = canvas.tokens.controlled[0]?.actor;
         if (!selectedActor) {
-            ui.notifications.warn(game.i18n.localize('SLA.EbbNoAllySelected'));
+            notify.warn('SLA.EbbNoAllySelected');
             return null;
         }
         return selectedActor;

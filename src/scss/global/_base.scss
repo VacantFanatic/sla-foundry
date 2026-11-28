@@ -96,12 +96,12 @@ form.application.sla-industries.item .sheet-body {
    3. DROPDOWN CONTRAST FIX
    ========================================== */
 select {
-    background-color: #222;
+    background-color: var(--sla-gray-700);
     color: #fff;
-    border: $border-width solid #444;
+    border: $border-width solid var(--sla-border);
 
     option {
-        background-color: #222;
+        background-color: var(--sla-gray-700);
         color: #fff;
     }
 }
@@ -125,20 +125,20 @@ select {
 
 @keyframes slaRedPulse {
     0% {
-        color: #aaa;
-        text-shadow: 0 0 2px #300;
+        color: var(--sla-text-muted);
+        text-shadow: 0 0 2px var(--sla-danger-bg);
         transform: scale(1);
     }
 
     50% {
-        color: #f00;
-        text-shadow: 0 0 15px #f00;
+        color: var(--sla-critical);
+        text-shadow: 0 0 15px var(--sla-critical);
         transform: scale(1.1);
     }
 
     100% {
-        color: #aaa;
-        text-shadow: 0 0 2px #300;
+        color: var(--sla-text-muted);
+        text-shadow: 0 0 2px var(--sla-danger-bg);
         transform: scale(1);
     }
 }

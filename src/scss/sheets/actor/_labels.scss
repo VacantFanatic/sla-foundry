@@ -1,0 +1,79 @@
+/**
+ * Actor sheet text labels — one set of roles, contrast-safe and never too small.
+ *
+ * Roles (the sheet stays compact, so the fix is colour and a size floor, not extra words):
+ *   field label  — accent-coloured caption above/next to a value (uses --sla-accent-text)
+ *   meta text    — hints, empty states, column heads, base-value captions (uses --sla-text-muted)
+ *   badge        — tiny status chips (floor: --sla-text-label-min)
+ * Abbreviations (STR, PV, IR, Qty, Wt.) are <abbr title="full name">: the full name shows on hover
+ * and is announced by screen readers, without adding visible text.
+ * Loaded last so these win over the per-widget colours in _actor/_density/_ux-enhancements.
+ */
+
+.sla-sheet {
+    // Threat/vehicle sheets use the threat accent for text as well.
+    &.threat-sheet {
+        --sla-accent-text: var(--sla-threat-accent-text);
+    }
+
+    // Show the full name on hover without a dotted underline cluttering every label.
+    abbr[title] {
+        text-decoration: none;
+        cursor: inherit;
+    }
+
+    // ---- Field labels ---------------------------------------------------------------------
+    .sla-field > label,
+    label.label-bold,
+    .header-fields .form-group label.label-bold,
+    .sla-finance-details summary,
+    .threat-box > label,
+    .header-bottom-bar label {
+        color: var(--sla-accent-text);
+        opacity: 1;
+    }
+
+    // ---- Size floor -----------------------------------------------------------------------
+    .sla-finance-fields .sla-field > label,
+    .sla-inventory-equipped-badge,
+    .sla-wound-summary,
+    .sla-stat-play-base-label,
+    .sla-effect-badge,
+    .sla-combat-colhead {
+        font-size: max(var(--sla-text-label-min), 0.6875rem);
+    }
+
+    // ---- Meta text ------------------------------------------------------------------------
+    .sla-empty-state,
+    .sla-table .sla-table-empty td,
+    .sla-combat-empty,
+    .sla-ebb-empty,
+    .sla-section-hint,
+    .chip-placeholder,
+    .sla-stat-play-base-label,
+    .sla-combat-colhead {
+        color: var(--sla-text-muted);
+    }
+
+    .sla-wound-summary {
+        color: var(--sla-accent-text);
+    }
+
+    // NPC skills table: these dark-on-light rules survived the move to the dark theme
+    // (#800000 / #111 on #2a2a35 is ~1.3:1, so skill names and headers were nearly invisible).
+    &.threat-sheet .sla-skills-threat {
+        .sla-table thead th,
+        .skill-group-header td {
+            color: var(--sla-text-light);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .skill-group-header td {
+            border-color: var(--sla-border);
+        }
+
+        .item-name {
+            color: var(--sla-text-light) !important;
+        }
+    }
+}

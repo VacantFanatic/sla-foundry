@@ -31,7 +31,8 @@ import { SLATokenRuler } from './canvas/sla-ruler.mjs';
 
 // Import helpers.
 import { preloadHandlebarsTemplates } from './helpers/templates.mjs';
-import { DEFAULT_SECONDS_PER_ROUND, normalizeRoundSeconds } from './helpers/game-clock-pure.mjs';
+import { normalizeRoundSeconds } from './helpers/game-clock-pure.mjs';
+import { SETTINGS_NAMESPACE, WORLD_SETTINGS, buildSettingRegistration } from './settings-definitions.mjs';
 import { advanceTime, openGameClock, setDate } from './apps/game-clock.mjs';
 import {
     expireOverdueEffects,
@@ -49,6 +50,13 @@ import {
     reloadWeapon,
     toggleItemEquipped
 } from './helpers/sla-hotbar.mjs';
+import { notify } from './helpers/notify.mjs';
+import {
+    MOVED_FLAG,
+    SYSTEM_ID as MOVED_SYSTEM_ID,
+    buildMovedResetUpdates,
+    decorateTracker
+} from './helpers/combat-movement.mjs';
 
 const movementActionState = new Map();
 
@@ -132,6 +140,13 @@ function isMovementActionUsed(tokenLike) {
     return entry.movementUsed === true;
 }
 
+/** Mirror the movement state onto the combatant so every client's tracker can show it. */
+async function mirrorMovedFlag(combatant, used) {
+    if (!combatant?.canUserModify?.(game.user, 'update')) return;
+    if ((combatant.getFlag(MOVED_SYSTEM_ID, MOVED_FLAG) === true) === used) return;
+    await combatant.setFlag(MOVED_SYSTEM_ID, MOVED_FLAG, used);
+}
+
 function canTokenMoveThisTurn(tokenLike) {
     if (!game.settings.get('sla-industries', 'enableCombatMovementLock')) return true;
     const { combat, combatant } = getCombatAndCombatantForToken(tokenLike);
@@ -144,6 +159,39 @@ function canTokenMoveThisTurn(tokenLike) {
 
 function isUndoMovement(options) {
     return options?.isUndo === true || options?.undo === true || options?.undoMovement === true;
+}
+
+/** Warn the GM when the configured training-packages compendium cannot be used (nothing is changed). */
+function validatePackagesCompendium(value) {
+    if (!game.user?.isGM) return;
+    const id = String(value ?? '').trim();
+    if (!id) return;
+    const pack = game.packs.get(id);
+    if (!pack) {
+        notify.warn('SLA.Settings.packagesCompendiumId.notFound', { id });
+    } else if (pack.documentName !== 'Item') {
+        notify.warn('SLA.Settings.packagesCompendiumId.wrongType', { id });
+    }
+}
+
+/** Settings that react when changed, by key. */
+const SETTING_CHANGE_HANDLERS = {
+    secondsPerRound: () => applyRoundTime(),
+    packagesCompendiumId: validatePackagesCompendium
+};
+
+/**
+ * Register every world setting from `settings-definitions.mjs`. Names, hints and choice labels are language keys
+ * (Foundry localizes them), so they can be translated. The registration KEYS are stable: worlds store values under them.
+ */
+function registerWorldSettings() {
+    for (const def of WORLD_SETTINGS) {
+        game.settings.register(
+            SETTINGS_NAMESPACE,
+            def.key,
+            buildSettingRegistration(def, foundry.data.fields, SETTING_CHANGE_HANDLERS)
+        );
+    }
 }
 
 /* -------------------------------------------- */
@@ -182,169 +230,7 @@ Hooks.once('init', async function () {
 
     CONFIG.Combat.initiative = SLA.combatInitiative;
 
-    // Legacy setting — kept registered so existing worlds don't error on read; no longer used for comparison.
-    game.settings.register('sla-industries', 'systemMigrationVersion', {
-        name: 'System Migration Version (legacy)',
-        scope: 'world',
-        config: false,
-        type: String,
-        default: '0.0.0'
-    });
-
-    game.settings.register('sla-industries', 'schemaVersion', {
-        name: 'Data Model Schema Version',
-        scope: 'world',
-        config: false,
-        type: Number,
-        default: 0
-    });
-
-    game.settings.register('sla-industries', 'ammoReloadNoticeShown', {
-        name: 'Ammo Reload Notice Shown (internal)',
-        scope: 'world',
-        config: false,
-        type: Boolean,
-        default: false
-    });
-
-    game.settings.register('sla-industries', 'enableMigrationWorldBackup', {
-        name: 'Download JSON Backup Before Migration',
-        hint: 'When the SLA system migrates this world, the active GM’s browser downloads a JSON snapshot of primary world documents (actors, items, scenes, journal, etc.). Chat messages and fog exploration are omitted to keep the file smaller. Turn off if you do not want that download.',
-        scope: 'world',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'askRollVisibility', {
-        name: 'SLA.RollVisibility.AskSettingName',
-        hint: 'SLA.RollVisibility.AskSettingHint',
-        scope: 'client',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'hideDiceForHiddenRolls', {
-        name: 'SLA.RollVisibility.HideDiceSettingName',
-        hint: 'SLA.RollVisibility.HideDiceSettingHint',
-        scope: 'client',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'blindRollToggle', {
-        name: 'Blind GM Roll (internal)',
-        scope: 'client',
-        config: false,
-        type: Boolean,
-        default: false
-    });
-
-    game.settings.register('sla-industries', 'enableLongRangeFeature', {
-        name: 'Enable Long Range Feature',
-        hint: "When enabled, ranged attacks beyond half the weapon's maximum range apply a -1 Skill Die penalty.",
-        scope: 'world',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'enableTargetRequiredFeatures', {
-        name: 'Enable Target-Required Features',
-        hint: 'When enabled, attacks require a target to be selected and range calculations are performed. When disabled, attacks can be made without targets and range calculations are skipped.',
-        scope: 'world',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'enableAutomaticAmmoConsumption', {
-        name: 'Enable Automatic Ammo Consumption',
-        hint: 'When enabled, ammo is automatically reduced when firing ranged weapons. When disabled, ammo must be tracked manually.',
-        scope: 'world',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'enableLowAmmoValidation', {
-        name: 'Enable Low Ammo Validation',
-        hint: 'When enabled, prevents firing high-cost modes without enough ammo and applies -2 DMG penalty for low ammo. When disabled, these restrictions are removed.',
-        scope: 'world',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'enableExplosiveThrowAutomation', {
-        name: 'Enable Explosive Throw Automation',
-        hint: 'When enabled, throws prompt for a canvas aim point, apply wall checks on the throw and deviation paths, random deviation by distance, and place blast Region templates. When disabled, the throw still rolls and consumes the item, but you resolve placement on the map yourself.',
-        scope: 'world',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'blastRegionVisibility', {
-        name: 'Explosive Blast Region Visibility',
-        hint: 'Who sees blast area Regions created by explosive throw automation. Observer matches the previous SLA default. Always shows blast overlays to any user who can see the scene (aligned with Foundry 14.360+ measured-template visibility).',
-        scope: 'world',
-        config: true,
-        type: String,
-        choices: {
-            observer: 'Observers (owner and GM)',
-            always: 'Always (all users who see the scene)'
-        },
-        default: 'observer'
-    });
-
-    game.settings.register('sla-industries', 'enableAutomaticWoundPenalties', {
-        name: 'Enable Automatic Wound Penalties',
-        hint: 'When enabled, wound count automatically reduces all dice rolls. When disabled, wound penalties are not applied.',
-        scope: 'world',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'enableNPCWoundTracking', {
-        name: 'Enable NPC Wound Tracking',
-        hint: 'When enabled, NPCs track wounds and display the wounds section. When disabled, NPC wound tracking is disabled and the wounds section is hidden.',
-        scope: 'world',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'enableCombatMovementLock', {
-        name: 'Enable Combat Movement Lock',
-        hint: 'When enabled, a combatant can only move once per turn. Disable to allow multiple movement updates during a turn.',
-        scope: 'world',
-        config: true,
-        type: Boolean,
-        default: true
-    });
-
-    game.settings.register('sla-industries', 'secondsPerRound', {
-        name: 'Seconds per Combat Round',
-        hint: 'How much game time one combat round lasts. Each new combat round advances the game clock by this many seconds, and an effect that lasts a number of rounds counts down on the clock when its owner is not in a running combat. Set to 0 to keep combat and the game clock separate: outside combat, a rounds-based effect then ends the next time the game clock moves.',
-        scope: 'world',
-        config: true,
-        type: Number,
-        default: DEFAULT_SECONDS_PER_ROUND,
-        onChange: () => applyRoundTime()
-    });
-
-    game.settings.register('sla-industries', 'packagesCompendiumId', {
-        name: 'Training Packages Compendium',
-        hint: 'The ID of the compendium pack opened when clicking the Training Package field on actor sheets. System-owned packs are replaced on every update, so create a world-level compendium (Compendium tab → Create Compendium, type Item) containing your package items and paste its ID here — for example "world.packages". World compendiums are stored in your world folder and are never overwritten by system updates.',
-        scope: 'world',
-        config: true,
-        type: String,
-        default: ''
-    });
+    registerWorldSettings();
 
     CONFIG.statusEffects = SLA.statusEffects;
     CONFIG.Actor.trackableAttributes = SLA.trackableAttributes;
@@ -364,89 +250,89 @@ Hooks.once('init', async function () {
     foundry.documents.collections.Actors.registerSheet('sla-industries', SlaActorSheet, {
         types: ['character'],
         makeDefault: true,
-        label: 'SLA Operative Sheet'
+        label: 'SLA.SheetName.Operative'
     });
     foundry.documents.collections.Actors.registerSheet('sla-industries', SlaNPCSheet, {
         types: ['npc'],
         makeDefault: true,
-        label: 'SLA Threat Sheet'
+        label: 'SLA.SheetName.Threat'
     });
     foundry.documents.collections.Actors.registerSheet('sla-industries', SlaVehicleSheet, {
         types: ['vehicle'],
         makeDefault: true,
-        label: 'SLA Vehicle Sheet'
+        label: 'SLA.SheetName.Vehicle'
     });
 
     foundry.documents.collections.Items.unregisterSheet('core', foundry.appv1.sheets.ItemSheet);
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaGearItemSheet, {
         types: ['item'],
         makeDefault: true,
-        label: 'SLA Gear Sheet'
+        label: 'SLA.SheetName.Gear'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaSkillItemSheet, {
         types: ['skill'],
         makeDefault: true,
-        label: 'SLA Skill Sheet'
+        label: 'SLA.SheetName.Skill'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaTraitItemSheet, {
         types: ['trait'],
         makeDefault: true,
-        label: 'SLA Trait Sheet'
+        label: 'SLA.SheetName.Trait'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaWeaponItemSheet, {
         types: ['weapon'],
         makeDefault: true,
-        label: 'SLA Weapon Sheet'
+        label: 'SLA.SheetName.Weapon'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaExplosiveItemSheet, {
         types: ['explosive'],
         makeDefault: true,
-        label: 'SLA Explosive Sheet'
+        label: 'SLA.SheetName.Explosive'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaArmorItemSheet, {
         types: ['armor'],
         makeDefault: true,
-        label: 'SLA Armor Sheet'
+        label: 'SLA.SheetName.Armor'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaEbbFormulaItemSheet, {
         types: ['ebbFormula'],
         makeDefault: true,
-        label: 'SLA Ebb Formula Sheet'
+        label: 'SLA.SheetName.EbbFormula'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaDisciplineItemSheet, {
         types: ['discipline'],
         makeDefault: true,
-        label: 'SLA Discipline Sheet'
+        label: 'SLA.SheetName.Discipline'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaDrugItemSheet, {
         types: ['drug'],
         makeDefault: true,
-        label: 'SLA Drug Sheet'
+        label: 'SLA.SheetName.Drug'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaToxicantItemSheet, {
         types: ['toxicant'],
         makeDefault: true,
-        label: 'SLA Toxicant Sheet'
+        label: 'SLA.SheetName.Toxicant'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaSpeciesItemSheet, {
         types: ['species'],
         makeDefault: true,
-        label: 'SLA Species Sheet'
+        label: 'SLA.SheetName.Species'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaPackageItemSheet, {
         types: ['package'],
         makeDefault: true,
-        label: 'SLA Package Sheet'
+        label: 'SLA.SheetName.Package'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaBlueprintNewsItemSheet, {
         types: ['blueprintNews'],
         makeDefault: true,
-        label: 'SLA Blueprint News Sheet'
+        label: 'SLA.SheetName.BlueprintNews'
     });
     foundry.documents.collections.Items.registerSheet('sla-industries', SlaMagazineItemSheet, {
         types: ['magazine'],
         makeDefault: true,
-        label: 'SLA Magazine Sheet'
+        label: 'SLA.SheetName.Magazine'
     });
 
     game.sla = foundry.utils.mergeObject(game.sla ?? {}, {
@@ -550,6 +436,18 @@ Hooks.once('ready', async function () {
         const activeCombatant = combat.combatant;
         if (!activeCombatant?.id) return;
         resetMovementActionForTurn(combat, activeCombatant);
+        if (game.user?.isActiveGM) {
+            const updates = buildMovedResetUpdates(combat.combatants);
+            if (updates.length) combat.updateEmbeddedDocuments('Combatant', updates);
+        }
+    });
+
+    Hooks.on('renderCombatTracker', (app, html) => {
+        const root = html instanceof HTMLElement ? html : html?.[0];
+        decorateTracker(root, app.viewed ?? game.combat, game.i18n.localize('SLA.Combat.HasMoved'));
+    });
+    Hooks.on('updateCombatant', (combatant, changed) => {
+        if (foundry.utils.hasProperty(changed, `flags.${MOVED_SYSTEM_ID}.${MOVED_FLAG}`)) ui.combat?.render();
     });
 
     Hooks.on('deleteCombat', (combat) => {
@@ -565,7 +463,7 @@ Hooks.once('ready', async function () {
         if (isUndoMovement(options)) return true;
         if (canTokenMoveThisTurn(tokenDocument)) return true;
 
-        ui.notifications.warn('Movement action already used this turn.');
+        notify.warn('SLA.Notify.Movement.AlreadyMoved');
         return false;
     });
 
@@ -574,10 +472,12 @@ Hooks.once('ready', async function () {
         if (!isMoveUpdate) return;
         if (isUndoMovement(options)) {
             resetMovementActionUsed(tokenDocument);
-            ui.notifications.info('Movement undo detected: movement action reset for this turn.');
+            mirrorMovedFlag(getCombatAndCombatantForToken(tokenDocument).combatant, false);
+            notify.info('SLA.Notify.Movement.Undone');
             return;
         }
         markMovementActionUsed(tokenDocument);
+        mirrorMovedFlag(getCombatAndCombatantForToken(tokenDocument).combatant, true);
     });
 
     // Stunned: act at the lowest initiative in the encounter — clamp to current minimum when initiative updates

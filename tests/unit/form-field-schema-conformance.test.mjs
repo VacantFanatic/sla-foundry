@@ -239,8 +239,8 @@ const ALL_SCHEMAS = [...Object.values(actorSchemas), ...Object.values(itemSchema
  * its location under templates/. Item type-specific partials (templates/item/parts/item-<type>.hbs)
  * resolve to their exact TypeDataModel, since the type→class mapping is reliable there. Everything
  * else — shared item/actor partials, chat cards, dialogs, and any partial whose folder doesn't
- * actually match what document type it's rendered for (e.g. templates/actor/parts/ebb-drop-zone.hbs
- * is actor-folder but only ever rendered inside an ebbFormula *item* sheet) — is checked against the
+ * actually match what document type it's rendered for (a partial in an actor folder that is only
+ * ever rendered inside an item sheet) — is checked against the
  * union of every schema rather than trying to statically follow the Handlebars partial-include
  * graph. That's deliberately loose (a field name reused across types could mask a genuine mismatch),
  * but "matches nothing at all, in any schema" — the bug this test exists to catch — is still caught

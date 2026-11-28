@@ -2,29 +2,29 @@
 
     <div class="stat-col">
         <div class="rating-header">
-            <span class="rating-label" title="{{localize 'SLA.ActorSheet.BodyRating'}}">BODY</span>
-            <input type="number" class="rating-val" name="system.ratings.body.value" value="{{system.ratings.body.value}}" />
+            <span class="rating-label" title="{{localize 'SLA.ActorSheet.BodyRating'}}">{{localize "SLA.Label.Body"}}</span>
+            <input type="number" class="rating-val" aria-label="{{localize 'SLA.ActorSheet.BodyRating'}}" name="system.ratings.body.value" value="{{system.ratings.body.value}}" />
         </div>
-        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="str" label="STR" rollKey="SLA.ActorSheet.RollStatStr"}}
-        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="dex" label="DEX" rollKey="SLA.ActorSheet.RollStatDex"}}
+        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="str" label=(localize "SLA.Label.Stat.Abbr.str") name=(localize "SLA.Label.Stat.Name.str") rollKey="SLA.ActorSheet.RollStatStr"}}
+        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="dex" label=(localize "SLA.Label.Stat.Abbr.dex") name=(localize "SLA.Label.Stat.Name.dex") rollKey="SLA.ActorSheet.RollStatDex"}}
     </div>
 
     <div class="stat-col">
         <div class="rating-header">
-            <span class="rating-label" title="{{localize 'SLA.ActorSheet.BrainsRating'}}">BRAINS</span>
-            <input type="number" class="rating-val" name="system.ratings.brains.value" value="{{system.ratings.brains.value}}" />
+            <span class="rating-label" title="{{localize 'SLA.ActorSheet.BrainsRating'}}">{{localize "SLA.Label.Brains"}}</span>
+            <input type="number" class="rating-val" aria-label="{{localize 'SLA.ActorSheet.BrainsRating'}}" name="system.ratings.brains.value" value="{{system.ratings.brains.value}}" />
         </div>
-        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="know" label="KNOW" rollKey="SLA.ActorSheet.RollStatKnow"}}
-        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="conc" label="CONC" rollKey="SLA.ActorSheet.RollStatConc"}}
+        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="know" label=(localize "SLA.Label.Stat.Abbr.know") name=(localize "SLA.Label.Stat.Name.know") rollKey="SLA.ActorSheet.RollStatKnow"}}
+        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="conc" label=(localize "SLA.Label.Stat.Abbr.conc") name=(localize "SLA.Label.Stat.Name.conc") rollKey="SLA.ActorSheet.RollStatConc"}}
     </div>
 
     <div class="stat-col">
         <div class="rating-header">
-            <span class="rating-label" title="{{localize 'SLA.ActorSheet.BravadoRating'}}">BRAVADO</span>
-            <input type="number" class="rating-val" name="system.ratings.bravado.value" value="{{system.ratings.bravado.value}}" />
+            <span class="rating-label" title="{{localize 'SLA.ActorSheet.BravadoRating'}}">{{localize "SLA.Label.Bravado"}}</span>
+            <input type="number" class="rating-val" aria-label="{{localize 'SLA.ActorSheet.BravadoRating'}}" name="system.ratings.bravado.value" value="{{system.ratings.bravado.value}}" />
         </div>
-        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="cha" label="CHA" rollKey="SLA.ActorSheet.RollStatCha"}}
-        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="cool" label="COOL" rollKey="SLA.ActorSheet.RollStatCool"}}
+        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="cha" label=(localize "SLA.Label.Stat.Abbr.cha") name=(localize "SLA.Label.Stat.Name.cha") rollKey="SLA.ActorSheet.RollStatCha"}}
+        {{> "systems/sla-industries/templates/actor/parts/stat-row.hbs" key="cool" label=(localize "SLA.Label.Stat.Abbr.cool") name=(localize "SLA.Label.Stat.Name.cool") rollKey="SLA.ActorSheet.RollStatCool"}}
     </div>
 
     <div class="side-col">
@@ -32,9 +32,9 @@
         <div class="side-box">
             <label title="{{localize 'SLA.ActorSheet.Luck'}}">{{localize "SLA.ActorSheet.Luck"}}</label>
             <div class="flexrow">
-                <input type="number" name="system.stats.luck.value" value="{{system.stats.luck.value}}" placeholder="0" />
+                <input aria-label="{{localize 'SLA.Label.Current' name=(localize 'SLA.ActorSheet.Luck')}}" type="number" name="system.stats.luck.value" value="{{system.stats.luck.value}}" placeholder="0" />
                 <span>/</span>
-                <input type="number" name="system.stats.luck.max" value="{{system.stats.luck.max}}" placeholder="0" />
+                <input aria-label="{{localize 'SLA.Label.Max' name=(localize 'SLA.ActorSheet.Luck')}}" type="number" name="system.stats.luck.max" value="{{system.stats.luck.max}}" placeholder="0" />
             </div>
         </div>
         {{/if}}
@@ -43,9 +43,9 @@
         <div class="side-box">
             <label title="{{localize 'SLA.ActorSheet.Flux'}}">{{localize "SLA.ActorSheet.Flux"}}</label>
             <div class="flexrow">
-                <input type="number" name="system.stats.flux.value" value="{{system.stats.flux.value}}" placeholder="0" />
+                <input aria-label="{{localize 'SLA.Label.Current' name=(localize 'SLA.ActorSheet.Flux')}}" type="number" name="system.stats.flux.value" value="{{system.stats.flux.value}}" placeholder="0" />
                 <span>/</span>
-                <input type="number" name="system.stats.flux.max" value="{{system.stats.flux.max}}" placeholder="0" />
+                <input aria-label="{{localize 'SLA.Label.Max' name=(localize 'SLA.ActorSheet.Flux')}}" type="number" name="system.stats.flux.max" value="{{system.stats.flux.max}}" placeholder="0" />
             </div>
         </div>
         {{/if}}

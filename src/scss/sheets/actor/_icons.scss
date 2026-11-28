@@ -1,0 +1,209 @@
+/**
+ * Actor sheet icons — meaning by colour, never by colour alone.
+ *
+ * The sheet stays icon-first (no extra text labels, to avoid clutter). Instead:
+ *  - one semantic tone per verb/state, from the shared --sla-* tokens;
+ *  - every icon keeps a distinct glyph, an aria-label and a tooltip, and state changes
+ *    (equipped, active condition, read-only) also change glyph or border, not just hue;
+ *  - resting icons use --sla-text-muted / --sla-text-dim (>= 3:1 on the dark panels) instead of
+ *    the old var(--sla-border)/var(--sla-gray-500) greys (~2.2:1);
+ *  - secondary actions are quieter until the row is hovered or focused.
+ * Loaded after _density so these rules win over the older per-widget colours.
+ */
+
+.sla-sheet {
+    // Condition tones (also used for the resting, dimmed icon so each condition is recognisable)
+    --sla-cond-prone: var(--sla-success);
+    --sla-cond-stunned: #f5e663;
+    --sla-cond-burning: #ffaa00;
+    --sla-cond-bleeding: var(--sla-danger);
+    --sla-cond-immobile: var(--sla-info);
+    --sla-cond-critical: var(--sla-danger);
+
+    // ---- Keyboard focus -------------------------------------------------------------------
+    // Controls made keyboard-operable by helpers/action-keyboard.mjs (data-sla-action).
+    // SVG wound slots keep their own outline rule (box-shadow does not apply to SVG shapes).
+    [data-sla-action]:not(.sla-wound-diagram__slot):focus-visible {
+        outline: none;
+        border-radius: 3px;
+        box-shadow: var(--sla-focus-ring);
+    }
+
+    // ---- Row actions (inventory, skills, traits) ------------------------------------------
+    .item-controls a {
+        position: relative;
+        color: var(--sla-text-muted);
+
+        // Grow the hit area to 24px without changing the row layout (WCAG 2.2 target size).
+        &::after {
+            content: '';
+            position: absolute;
+            inset: -4px -3px;
+        }
+
+        &:hover,
+        &:focus-visible {
+            color: var(--sla-text-light);
+        }
+
+        &.item-delete:hover,
+        &.item-delete:focus-visible {
+            color: var(--sla-danger);
+        }
+
+        &.item-use-drug {
+            color: var(--sla-heal-text);
+        }
+
+        &.item-use-toxicant {
+            color: var(--sla-warning);
+        }
+
+        &.item-use-drug:hover,
+        &.item-use-toxicant:hover {
+            color: #fff;
+        }
+    }
+
+    // ---- Combat loadout -------------------------------------------------------------------
+    // Accent orange is reserved for the Attack action; the weapon-type glyph is neutral.
+    .sla-combat-weapon-icon {
+        color: var(--sla-text-muted);
+        opacity: 1;
+    }
+
+    .sla-combat-loadout .sla-combat-action {
+        color: var(--sla-text-muted);
+
+        &:hover,
+        &:focus-visible {
+            color: #fff;
+        }
+    }
+
+    .sla-combat-loadout .sla-combat-action .fa-crosshairs {
+        color: var(--sla-accent);
+    }
+
+    .sla-combat-loadout .sla-combat-action .fa-droplet {
+        color: var(--sla-danger);
+    }
+
+    .sla-combat-loadout .sla-combat-reload-ready {
+        color: var(--sla-info);
+    }
+
+    .sla-combat-loadout .sla-combat-reload-empty {
+        color: var(--sla-warning);
+    }
+
+    // State: filled check (equipped) vs hollow circle (not equipped). The glyph carries the
+    // state; the colour reinforces it.
+    .sla-combat-equipped {
+        color: var(--sla-success);
+    }
+
+    .sla-combat-unequipped {
+        color: var(--sla-text-dim);
+    }
+
+    // Purple means Ebb on this sheet; armor resistance uses the neutral/info tone instead.
+    .sla-combat-loadout .sla-combat-resistance-icon {
+        color: var(--sla-info);
+    }
+
+    // Quiet secondary actions: damage and reload drain to the neutral dim tone until the row is hovered or
+    // focused, then take their colour back. Fading the colour (not the opacity) keeps them at 4.5:1 or better
+    // while still reading as receded next to the attack icon and the equip state, which stay at full strength.
+    .sla-combat-loadout .sla-combat-row {
+        .item-roll-damage i,
+        .item-reload i {
+            transition: color 0.15s ease;
+        }
+
+        &:not(:hover):not(:focus-within) {
+            .item-roll-damage i,
+            .item-reload i {
+                color: var(--sla-text-dim);
+            }
+        }
+    }
+
+    // ---- Condition toggles ----------------------------------------------------------------
+    .condition-toggle {
+        --sla-cond-tone: var(--sla-accent);
+        // Dimmed tone at rest keeps each condition recognisable without shouting.
+        color: color-mix(in srgb, var(--sla-cond-tone) 45%, var(--sla-text-dim));
+
+        &[data-condition='prone'] {
+            --sla-cond-tone: var(--sla-cond-prone);
+        }
+
+        &[data-condition='stunned'] {
+            --sla-cond-tone: var(--sla-cond-stunned);
+        }
+
+        &[data-condition='burning'] {
+            --sla-cond-tone: var(--sla-cond-burning);
+        }
+
+        &[data-condition='bleeding'] {
+            --sla-cond-tone: var(--sla-cond-bleeding);
+        }
+
+        &[data-condition='immobile'] {
+            --sla-cond-tone: var(--sla-cond-immobile);
+        }
+
+        &.condition-automatic {
+            --sla-cond-tone: var(--sla-cond-critical);
+        }
+
+        &:hover {
+            color: var(--sla-cond-tone);
+            border-color: var(--sla-cond-tone);
+        }
+
+        // Active: full tone + a ring (non-colour signal) + tinted fill.
+        &.active,
+        &[data-condition].active {
+            color: var(--sla-cond-tone);
+            border-color: var(--sla-cond-tone);
+            text-shadow: none;
+            background: color-mix(in srgb, var(--sla-cond-tone) 16%, var(--sla-bg-dark));
+            box-shadow: inset 0 0 0 2px var(--sla-cond-tone);
+        }
+
+        &[role='button']:focus-visible {
+            outline: none;
+            box-shadow: var(--sla-focus-ring);
+        }
+
+        // Automatic (derived) indicator: dashed border and no pointer so it never reads as a
+        // control you can click.
+        &.condition-automatic {
+            border-style: dashed;
+            cursor: default;
+
+            &.active {
+                background: color-mix(in srgb, var(--sla-cond-tone) 22%, var(--sla-bg-dark)) !important;
+            }
+        }
+    }
+
+    // ---- Effects tab toggles --------------------------------------------------------------
+    .sla-effect-on {
+        color: var(--sla-success);
+    }
+
+    .sla-effect-expired-icon {
+        color: var(--sla-warning);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sla-sheet .sla-combat-loadout .sla-combat-row .item-roll-damage i,
+    .sla-sheet .sla-combat-loadout .sla-combat-row .item-reload i {
+        transition: none;
+    }
+}

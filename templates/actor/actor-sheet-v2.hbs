@@ -2,13 +2,13 @@
 
     {{> "systems/sla-industries/templates/actor/parts/header-card.hbs"}}
 
-    {{#if (eq actor.type "character")}}
-    <div class="sla-stat-mode-banner {{#if (eq statSheetMode "play")}}is-play{{else}}is-edit{{/if}}" role="status">
-        {{#if (eq statSheetMode "play")}}{{localize "SLA.ActorSheet.ModeBannerPlay"}}{{else}}{{localize "SLA.ActorSheet.ModeBannerEdit"}}{{/if}}
-    </div>
-    {{/if}}
-
     <div class="stats-strip-container">
+        {{#if (eq actor.type "character")}}
+        <p class="sla-stat-mode-status" role="status">{{#if (eq statSheetMode "play")}}{{localize "SLA.ActorSheet.ModeBannerPlay"}}{{else}}{{localize "SLA.ActorSheet.ModeBannerEdit"}}{{/if}}</p>
+        {{#if (eq statSheetMode "edit")}}
+        <span class="sla-stat-mode-tag" aria-hidden="true"><i class="fas fa-pen" aria-hidden="true"></i> {{localize "SLA.ActorSheet.ModeTagEdit"}}</span>
+        {{/if}}
+        {{/if}}
         {{> "systems/sla-industries/templates/actor/parts/stats.hbs"}}
     </div>
 

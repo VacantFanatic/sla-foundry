@@ -2,6 +2,7 @@
  * Helper functions for preparing item data for actor sheets.
  */
 
+import { t } from './chat/text.mjs';
 import { resolveClipCapacity } from '../sheets/actor/reload-pure.mjs';
 
 const NON_RELOADABLE_SKILLS = new Set(['melee', 'unarmed']);
@@ -62,12 +63,12 @@ export function prepareItems(items, rollData) {
 function initPrepareItemBuckets() {
     return {
         inventory: {
-            weapon: { label: 'Weapons', items: [] },
-            armor: { label: 'Armor', items: [] },
-            explosive: { label: 'Explosives', items: [] },
-            magazine: { label: 'Ammunition', items: [] },
-            drug: { label: 'Drugs', items: [] },
-            item: { label: 'Gear', items: [] }
+            weapon: { label: t('SLA.Inventory.Group.Weapon'), items: [] },
+            armor: { label: t('SLA.Inventory.Group.Armor'), items: [] },
+            explosive: { label: t('SLA.Inventory.Group.Explosive'), items: [] },
+            magazine: { label: t('SLA.Inventory.Group.Magazine'), items: [] },
+            drug: { label: t('SLA.Inventory.Group.Drug'), items: [] },
+            item: { label: t('SLA.Inventory.Group.Item'), items: [] }
         },
         infections: [],
         traits: [],
@@ -81,7 +82,7 @@ function initPrepareItemBuckets() {
             conc: { label: 'CONC', items: [] },
             cha: { label: 'CHA', items: [] },
             cool: { label: 'COOL', items: [] },
-            other: { label: 'OTHER', items: [] }
+            other: { label: t('SLA.Inventory.Group.Other').toUpperCase(), items: [] }
         },
         // Includes weapon and explosive attackables; exposed as "weapons" for template compatibility.
         combatAttackItems: [],

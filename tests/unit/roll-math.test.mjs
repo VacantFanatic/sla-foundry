@@ -1,6 +1,7 @@
 /**
  * Unit tests for actor sheet roll math helpers (no Foundry runtime).
  */
+import './support/i18n.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -437,7 +438,7 @@ describe('resolveEbbOutcomeText', () => {
     test('custom resourceLabel replaces FLUX in the severe-failure text', () => {
         const r = resolveEbbOutcomeText(false, 0, 'effect', 'Flow');
         assert.equal(r.isSuccessful, false);
-        assert.match(r.failureConsequence, /Extra Flow/);
+        assert.match(r.failureConsequence, /extra Flow/);
         assert.doesNotMatch(r.failureConsequence, /FLUX/);
     });
 
@@ -445,7 +446,7 @@ describe('resolveEbbOutcomeText', () => {
         const critical = resolveEbbOutcomeText(true, 4, 'damage');
         const failure = resolveEbbOutcomeText(false, 0, 'effect');
         assert.match(critical.mosEffectText, /Regain 1 FLUX/);
-        assert.match(failure.failureConsequence, /Extra FLUX/);
+        assert.match(failure.failureConsequence, /extra FLUX/);
     });
 });
 

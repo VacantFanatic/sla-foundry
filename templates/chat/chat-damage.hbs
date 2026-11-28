@@ -1,52 +1,46 @@
-<div class="sla-chat-card" data-actor-uuid="{{actorUuid}}"
-    style="background:#222; border:1px solid {{#if isHeal}}#2d6a4f{{else}}#D05E1A{{/if}}; padding:5px;">
-    
-    <h3 style="color:{{#if isHeal}}#95d5b2{{else}}#D05E1A{{/if}}; border-bottom:1px solid #555; margin:0 0 5px 0;">
-        {{#if isHeal}}{{localize "SLA.ChatHealRoll"}}{{else}}{{localize "SLA.ChatDamageRoll"}}{{/if}}
-    </h3>
+<div class="sla-chat-card sla-chat-card--damage {{#if isHeal}}is-heal{{/if}}" data-actor-uuid="{{actorUuid}}">
 
-    <div style="display:flex; gap:5px; margin-bottom:10px;">
-        
-        <div style="flex:1; background:rgba(0,0,0,0.3); padding:5px; text-align:center; border:1px solid #555;">
-            <div style="font-size:0.8em; color:#aaa;">{{#if isHeal}}{{localize "SLA.HealAmountLabel"}}{{else}}{{localize "SLA.DamageAmountLabel"}}{{/if}}</div>
-            <div style="font-size:1.8em; font-weight:bold; color:#fff;">{{damageTotal}}</div>
+    <h3>{{#if isHeal}}{{localize "SLA.ChatHealRoll"}}{{else}}{{localize "SLA.ChatDamageRoll"}}{{/if}}</h3>
+
+    <div class="sla-chat-tiles">
+        <div class="sla-chat-tile sla-chat-tile--main">
+            <div class="sla-chat-label">{{#if isHeal}}{{localize "SLA.HealAmountLabel"}}{{else}}{{localize "SLA.DamageAmountLabel"}}{{/if}}</div>
+            <div class="sla-chat-tile__value">{{damageTotal}}</div>
         </div>
 
         {{#unless isHeal}}
-        <div style="flex:0 0 60px; background:rgba(0,0,0,0.3); padding:5px; text-align:center; border:1px solid #555;">
-            <div style="font-size:0.8em; color:#aaa;">AD</div>
-            <div style="font-size:1.8em; font-weight:bold; color:#D05E1A;">{{adValue}}</div>
+        <div class="sla-chat-tile">
+            <div class="sla-chat-label">{{localize "SLA.Chat.AD"}}</div>
+            <div class="sla-chat-tile__value is-accent">{{adValue}}</div>
         </div>
         {{#if pvMod}}
-        <div style="flex:0 0 60px; background:rgba(0,0,0,0.3); padding:5px; text-align:center; border:1px solid #555;">
-            <div style="font-size:0.8em; color:#aaa;">PV MOD</div>
-            <div style="font-size:1.8em; font-weight:bold; color:#3ab0ff;">{{pvMod}}</div>
+        <div class="sla-chat-tile">
+            <div class="sla-chat-label">{{localize "SLA.Chat.PVMod"}}</div>
+            <div class="sla-chat-tile__value is-info">{{pvMod}}</div>
         </div>
         {{/if}}
         {{/unless}}
     </div>
 
     {{#if ammoName}}
-    <div style="font-size:0.75em; color:#888; text-align:center; margin:2px 0 6px;">Ammo: {{ammoName}}</div>
+    <div class="sla-chat-meta">{{localize "SLA.Chat.Ammo" name=ammoName}}</div>
     {{/if}}
 
     {{#unless hideApplyButtons}}
     {{#unless isHeal}}
     {{#if showShieldCraftOption}}
-    <label class="sla-shield-craft-success-label"
-        style="display:flex; align-items:center; gap:4px; font-size:0.8em; color:#aaa; margin-bottom:4px;">
+    <label class="sla-shield-craft-success-label sla-chat-check">
         <input type="checkbox" class="shield-craft-success" />
         {{localize "SLA.ShieldCraftSucceeded"}}
     </label>
     {{/if}}
-    <label class="sla-ignore-armor-pv-label"
-        style="display:flex; align-items:center; gap:4px; font-size:0.8em; color:#aaa; margin-bottom:4px;">
+    <label class="sla-ignore-armor-pv-label sla-chat-check">
         <input type="checkbox" class="ignore-armor-pv" />
         {{localize "SLA.IgnoreArmorPv"}}
     </label>
     {{/unless}}
-    <div style="display:flex; flex-direction:column; gap:4px;">
-        <button class="apply-damage-btn"
+    <div class="sla-chat-actions">
+        <button type="button" class="apply-damage-btn sla-chat-btn sla-chat-btn--primary"
                 data-target="target"
                 data-dmg="{{damageTotal}}"
                 data-ad="{{adValue}}"
@@ -55,12 +49,11 @@
                 data-attack-type="{{attackType}}"
                 data-is-heal="{{#if isHeal}}true{{else}}false{{/if}}"
                 data-remove-wounds-count="{{removeWoundsCount}}"
-                data-ebb-target="{{ebbTarget}}"
-                style="background:#333; border:1px solid #555; color:#fff;">
-            <i class="fas fa-crosshairs"></i> {{localize "SLA.ApplyToTarget"}}
+                data-ebb-target="{{ebbTarget}}">
+            <i class="fas fa-crosshairs" aria-hidden="true"></i> {{localize "SLA.ApplyToTarget"}}
         </button>
 
-        <button class="apply-damage-btn"
+        <button type="button" class="apply-damage-btn sla-chat-btn sla-chat-btn--ghost"
                 data-target="selected"
                 data-dmg="{{damageTotal}}"
                 data-ad="{{adValue}}"
@@ -69,14 +62,11 @@
                 data-attack-type="{{attackType}}"
                 data-is-heal="{{#if isHeal}}true{{else}}false{{/if}}"
                 data-remove-wounds-count="{{removeWoundsCount}}"
-                data-ebb-target="{{ebbTarget}}"
-                style="background:#333; border:1px solid #555; color:#fff;">
-            <i class="fas fa-expand"></i> {{localize "SLA.ApplyToSelected"}}
+                data-ebb-target="{{ebbTarget}}">
+            <i class="fas fa-expand" aria-hidden="true"></i> {{localize "SLA.ApplyToSelected"}}
         </button>
     </div>
     {{/unless}}
 
-    <div style="margin-top:5px; font-size:0.8em; color:#777; font-style:italic; text-align:center;">
-        {{{flavor}}}
-    </div>
+    <div class="sla-chat-notes">{{{flavor}}}</div>
 </div>

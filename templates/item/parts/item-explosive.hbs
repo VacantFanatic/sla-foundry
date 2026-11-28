@@ -7,24 +7,24 @@
         {{> "systems/sla-industries/templates/item/parts/item-weight-cost-qty.hbs"}}
 
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Explosive.Damage"}}</label>
-            <input type="text" name="system.damage" value="{{system.damage}}" />
+            <label for="sla-{{item.id}}-system-damage">{{localize "SLA.ItemSheet.Explosive.Damage"}}</label>
+            <input id="sla-{{item.id}}-system-damage" type="text" name="system.damage" value="{{system.damage}}" />
         </div>
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Explosive.MinDamage"}}</label>
-            <input type="text" name="system.minDamage" value="{{system.minDamage}}" />
+            <label for="sla-{{item.id}}-system-minDamage">{{localize "SLA.ItemSheet.Explosive.MinDamage"}}</label>
+            <input id="sla-{{item.id}}-system-minDamage" type="text" name="system.minDamage" value="{{system.minDamage}}" />
         </div>
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Explosive.AD"}}</label>
-            <input type="number" name="system.ad" value="{{system.ad}}" />
+            <label for="sla-{{item.id}}-system-ad">{{localize "SLA.ItemSheet.Explosive.AD"}}</label>
+            <input id="sla-{{item.id}}-system-ad" type="number" name="system.ad" value="{{system.ad}}" />
         </div>
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Explosive.KillZone"}}</label>
-            <input type="number" name="system.blastRadiusInner" value="{{system.blastRadiusInner}}" placeholder="0" />
+            <label for="sla-{{item.id}}-system-blastRadiusInner">{{localize "SLA.ItemSheet.Explosive.KillZone"}}</label>
+            <input id="sla-{{item.id}}-system-blastRadiusInner" type="number" name="system.blastRadiusInner" value="{{system.blastRadiusInner}}" placeholder="0" />
         </div>
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Explosive.MaxBlast"}}</label>
-            <input type="number" name="system.blastRadiusOuter" value="{{system.blastRadiusOuter}}" placeholder="5" />
+            <label for="sla-{{item.id}}-system-blastRadiusOuter">{{localize "SLA.ItemSheet.Explosive.MaxBlast"}}</label>
+            <input id="sla-{{item.id}}-system-blastRadiusOuter" type="number" name="system.blastRadiusOuter" value="{{system.blastRadiusOuter}}" placeholder="5" />
         </div>
     </div>
 
@@ -33,7 +33,7 @@
         <div class="sla-drop skill-link-box drop-zone {{#if system.skill}}sla-drop--filled filled{{/if}}">
             {{#if system.skill}}
             <span class="skill-name">{{system.skill}}</span>
-            <button type="button" class="remove-skill-link" data-action="removeSkillLink" title="{{localize "SLA.ItemSheet.UnlinkSkill"}}"><i class="fas fa-times"></i></button>
+            <button type="button" class="remove-skill-link" data-action="removeSkillLink" aria-label="{{localize "SLA.ItemSheet.UnlinkSkill"}}" title="{{localize "SLA.ItemSheet.UnlinkSkill"}}"><i class="fas fa-times" aria-hidden="true"></i></button>
             {{else}}
             <span class="sla-drop__hint">{{localize "SLA.ItemSheet.Drop.Skill"}}</span>
             {{/if}}

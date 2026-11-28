@@ -4,21 +4,21 @@
     <div class="scroll-list">
 
         {{#if weapons.length}}
-        <div class="group-header sla-combat-group-header">WEAPONS</div>
+        <div class="group-header sla-combat-group-header">{{localize "SLA.Label.Weapons"}}</div>
         <div class="combat-list">
             <div class="sla-combat-colhead" role="presentation">
-                <div class="sla-combat-colhead-name">Item</div>
-                <div class="sla-combat-colhead-dmg">Damage</div>
-                <div class="sla-combat-colhead-extra">Ammo / Qty</div>
+                <div class="sla-combat-colhead-name">{{localize "SLA.Label.Item"}}</div>
+                <div class="sla-combat-colhead-dmg">{{localize "SLA.Label.Damage"}}</div>
+                <div class="sla-combat-colhead-extra">{{localize "SLA.Label.AmmoQty"}}</div>
                 <div class="sla-combat-colhead-actions"></div>
             </div>
             {{#each weapons as |item|}}
             <div class="item sla-combat-row" data-item-id="{{item._id}}">
                 <div class="sla-combat-name item-name">
-                    {{#if (eq item.system.attackType "ranged")}}<i class="fas fa-crosshairs sla-combat-weapon-icon" aria-hidden="true"></i>{{else}}<i class="fas fa-hand-fist sla-combat-weapon-icon" aria-hidden="true"></i>{{/if}}
+                    {{#if (eq item.system.attackType "ranged")}}<i class="fas fa-gun sla-combat-weapon-icon" aria-hidden="true"></i>{{else}}<i class="fas fa-hand-fist sla-combat-weapon-icon" aria-hidden="true"></i>{{/if}}
                     <a class="item-edit">{{item.name}}</a>
                 </div>
-                <div class="sla-combat-stat-dmg" title="Damage: {{item.system.damage}}">
+                <div class="sla-combat-stat-dmg" title="{{localize 'SLA.Label.DamageValue' value=item.system.damage}}">
                     <span>{{item.resolvedDamage}}</span>
                 </div>
                 <div class="sla-combat-stat-extra">
@@ -57,7 +57,7 @@
                         {{#if item.system.equipped}}
                         <i class="fas fa-check-circle sla-combat-equipped" aria-hidden="true"></i>
                         {{else}}
-                        <i class="fas fa-circle sla-combat-unequipped" aria-hidden="true"></i>
+                        <i class="far fa-circle sla-combat-unequipped" aria-hidden="true"></i>
                         {{/if}}
                     </a>
                 </div>
@@ -67,12 +67,12 @@
         {{/if}}
 
         {{#if armors.length}}
-        <div class="group-header sla-combat-group-header sla-combat-group-header--armor">ARMOR</div>
+        <div class="group-header sla-combat-group-header sla-combat-group-header--armor">{{localize "SLA.Label.Armor"}}</div>
         <div class="combat-list">
             <div class="sla-combat-colhead" role="presentation">
-                <div class="sla-combat-colhead-name">Item</div>
-                <div class="sla-combat-colhead-dmg">PV</div>
-                <div class="sla-combat-colhead-extra">Resistance</div>
+                <div class="sla-combat-colhead-name">{{localize "SLA.Label.Item"}}</div>
+                <div class="sla-combat-colhead-dmg"><abbr title="{{localize 'SLA.Label.PVName'}}">{{localize "SLA.Label.PV"}}</abbr></div>
+                <div class="sla-combat-colhead-extra">{{localize "SLA.Label.Resistance"}}</div>
                 <div class="sla-combat-colhead-actions"></div>
             </div>
             {{#each armors as |item|}}
@@ -83,15 +83,15 @@
                 </div>
                 <div class="sla-combat-stat-dmg">
                     {{#if item.system.isShield}}
-                    <span title="{{localize 'SLA.ActorSheet.ShieldPvHint'}}">PV: {{item.system.pv}}*</span>
+                    <span title="{{localize 'SLA.ActorSheet.ShieldPvHint'}}">{{localize "SLA.Label.PVValue" value=item.system.pv}}*</span>
                     {{else}}
-                    <span>PV: {{item.system.pv}}</span>
+                    <span>{{localize "SLA.Label.PVValue" value=item.system.pv}}</span>
                     {{/if}}
                 </div>
                 <div class="sla-combat-stat-extra">
                     <div class="sla-combat-resistance">
                         <i class="fas fa-shield-alt sla-combat-resistance-icon" aria-hidden="true"></i>
-                        <input type="number" class="inline-edit sla-combat-resistance-input" data-field="system.resistance.value"
+                        <input type="number" class="inline-edit sla-combat-resistance-input" aria-label="{{localize 'SLA.Label.Resistance'}}: {{item.name}}" data-field="system.resistance.value"
                             data-item-id="{{item._id}}" value="{{item.system.resistance.value}}" />
                         <span class="sla-combat-resistance-max">/ {{item.system.resistance.max}}</span>
                     </div>
@@ -104,7 +104,7 @@
                         {{#if item.system.equipped}}
                         <i class="fas fa-check-circle sla-combat-equipped" aria-hidden="true"></i>
                         {{else}}
-                        <i class="fas fa-circle sla-combat-unequipped" aria-hidden="true"></i>
+                        <i class="far fa-circle sla-combat-unequipped" aria-hidden="true"></i>
                         {{/if}}
                     </a>
                 </div>

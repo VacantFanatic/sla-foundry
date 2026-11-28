@@ -314,7 +314,7 @@ Explosives are thrown weapons with an inner and outer blast radius. The system p
 1. On the Combat tab, click the roll icon next to the explosive.
 2. The system posts a throw roll card using the actor's linked throw skill.
 3. If the **Explosive Automation** world setting is enabled, a Foundry measured template (circle) is placed on the canvas at the target location.
-4. If **Explosive Blast Region Visibility** is enabled, the blast region is visible to players; otherwise it is GM-only until resolved.
+4. If **Who sees blast areas** is set to **Everyone who can see the scene**, the blast region is visible to players; otherwise only owners and the GM see it.
 
 ### Inventory tracking
 
@@ -391,4 +391,4 @@ the mission resolves.
 - **Ebb Tab Missing:** The Ebb tab only appears if the Actor's **Species** item name contains "ebonite" (case-insensitive).
 - **Drug effects not applying:** Drug stat changes must be modeled as **embedded Active Effects** on the drug item, not in text fields.
 - **Toxicant immunity not clearing:** Immunity scope changes when combat ends or the active scene changes. Start a new combat or navigate to a different scene to reset.
-- **Wound apply button hidden:** If the target is an **NPC** and the world setting **Enable NPC Wound Tracking** is off, the wound button is hidden on chat cards (the +Damage option remains available).
+- **Wound apply button hidden:** If the target is an **NPC** and the world setting **Track wounds on NPCs** is off, the wound button is hidden on chat cards (the +Damage option remains available).

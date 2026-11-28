@@ -1,0 +1,73 @@
+/**
+ * Item sheet text — contrast-safe labels and a size floor, on top of the per-type themes.
+ *
+ * Each theme tints its labels with --sla-type-accent, then several theme partials dimmed them further with
+ * `opacity: 0.8-0.85` (about 4:1 on the panel). Labels now render at full strength and the accent itself is
+ * chosen to pass, so the type identity stays but the text is legible. Loaded after the themes.
+ */
+
+form.application.sla-industries.item {
+    // Labels and captions: full strength (opacity used to drop them below 4.5:1).
+    .sla-field > label,
+    .inventory-slip .sla-field > label,
+    .dossier-stat-limit > label,
+    .bulletin-sidebar__label,
+    .bulletin-sidebar__rating label,
+    .bulletin-details-hint {
+        opacity: 1;
+    }
+
+    // Size floor.
+    .bulletin-sidebar__label,
+    .bulletin-sidebar__rating label {
+        font-size: max(var(--sla-text-label-min), 0.6875rem);
+    }
+
+    // Meta text (the specific selectors beat the per-theme #888 hints).
+    .sla-drop > .sla-drop__hint,
+    .sla-drop__hint,
+    .empty-dossier-text,
+    .dossier-grants .sla-drop__hint,
+    .sla-effects-empty {
+        color: var(--sla-text-muted);
+    }
+
+    // Blueprint News colour-code sidebar: the default (no colour chosen) used dark text on the mid-blue frame
+    // (2.7:1), and grey and jade were just under 4.5:1.
+    .bulletin-sidebar:not([data-colour]),
+    .bulletin-sidebar[data-colour=''] {
+        --bpn-colour-fg: #f2f6ff;
+    }
+
+    .bulletin-sidebar[data-colour='grey'] {
+        --bpn-colour-bg: #626977;
+    }
+
+    .bulletin-sidebar[data-colour='jade'] {
+        --bpn-colour-fg: #04150f;
+    }
+
+    .dossier-panel__sep,
+    .sla-pv-gauge__resist-sep {
+        opacity: 1;
+        color: var(--sla-text-muted);
+    }
+
+    // Keyboard focus on the tab links (they are <a href="#"> so they are already focusable).
+    .sheet-tabs .item:focus-visible {
+        outline: none;
+        box-shadow: var(--sla-focus-ring);
+    }
+
+    // Keyboard-operable portrait (helpers/action-keyboard.mjs).
+    .profile-img[data-sla-action]:focus-visible {
+        outline: none;
+        box-shadow: var(--sla-focus-ring);
+    }
+
+    // Icon-only unlink / delete buttons get the same ring.
+    button:focus-visible {
+        outline: none;
+        box-shadow: var(--sla-focus-ring);
+    }
+}

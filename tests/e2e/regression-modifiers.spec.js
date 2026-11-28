@@ -105,7 +105,7 @@ test.describe('GM: applyRangedModifiers (document API)', () => {
 
         expect(result.proceeded).toBe(true);
         expect(result.mods.damage).toBe(-2);
-        expect(result.notes).toContain('Low Ammo (-2 DMG).');
+        expect(result.notes).toContain('Low ammo (-2 damage).');
     });
 
     test('blocks firing with an empty clip (0 rounds)', async ({ page }) => {
@@ -235,7 +235,7 @@ test.describe('GM: applyRangedModifiers (document API)', () => {
         expect(result.proceeded).toBe(true);
         expect(result.mods.damage).toBe(2);
         expect(result.mods.successDie).toBe(-1);
-        expect(result.notes).toContain('Burst (+2 Dmg).');
+        expect(result.notes).toContain('Burst (+2 damage).');
         expect(result.notes).toContain('Recoil -1 SD.');
         expect(result.flags.rerollSD).toBe(true);
         expect(result.persistedAmmo).toBe(7);
@@ -272,7 +272,7 @@ test.describe('calculateRangePenalty (document API, stubbed canvas.grid)', () =>
             return { longRange, shortRange };
         });
 
-        expect(result.longRange).toEqual({ isLongRange: true, penaltyMsg: 'Long Range (-1 Skill Die)' });
+        expect(result.longRange).toEqual({ isLongRange: true, penaltyMsg: 'Long range (-1 Skill Die)' });
         expect(result.shortRange).toEqual({ isLongRange: false, penaltyMsg: '' });
     });
 

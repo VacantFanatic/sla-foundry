@@ -7,27 +7,27 @@
         {{> "systems/sla-industries/templates/item/parts/item-weight-cost-qty.hbs"}}
 
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Weapon.Type"}}</label>
-            <select name="system.attackType">
+            <label for="sla-{{item.id}}-system-attackType">{{localize "SLA.ItemSheet.Weapon.Type"}}</label>
+            <select id="sla-{{item.id}}-system-attackType" name="system.attackType">
                 <option value="melee" {{#if (eq system.attackType "melee")}}selected{{/if}}>{{localize "SLA.ItemSheet.Weapon.Melee"}}</option>
                 <option value="ranged" {{#if (eq system.attackType "ranged")}}selected{{/if}}>{{localize "SLA.ItemSheet.Weapon.Ranged"}}</option>
             </select>
         </div>
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Weapon.Damage"}}</label>
-            <input type="text" name="system.damage" value="{{system.damage}}" />
+            <label for="sla-{{item.id}}-system-damage">{{localize "SLA.ItemSheet.Weapon.Damage"}}</label>
+            <input id="sla-{{item.id}}-system-damage" type="text" name="system.damage" value="{{system.damage}}" />
         </div>
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Weapon.MinDamage"}}</label>
-            <input type="text" name="system.minDamage" value="{{system.minDamage}}" />
+            <label for="sla-{{item.id}}-system-minDamage">{{localize "SLA.ItemSheet.Weapon.MinDamage"}}</label>
+            <input id="sla-{{item.id}}-system-minDamage" type="text" name="system.minDamage" value="{{system.minDamage}}" />
         </div>
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Weapon.AD"}}</label>
-            <input type="number" name="system.ad" value="{{system.ad}}" />
+            <label for="sla-{{item.id}}-system-ad">{{localize "SLA.ItemSheet.Weapon.AD"}}</label>
+            <input id="sla-{{item.id}}-system-ad" type="number" name="system.ad" value="{{system.ad}}" />
         </div>
         <div class="sla-field sla-field--compact">
-            <label>{{localize "SLA.ItemSheet.Weapon.Range"}}</label>
-            <input type="text" name="system.range" value="{{system.range}}" />
+            <label for="sla-{{item.id}}-system-range">{{localize "SLA.ItemSheet.Weapon.Range"}}</label>
+            <input id="sla-{{item.id}}-system-range" type="text" name="system.range" value="{{system.range}}" />
         </div>
     </div>
 
@@ -43,12 +43,12 @@
         {{#if system.powersuitAttack}}
         <div class="cannon-catalogue__powersuit-fields">
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Weapon.AttackPenalty"}}</label>
-                <input type="number" name="system.attackPenalty" value="{{system.attackPenalty}}" placeholder="-2" />
+                <label for="sla-{{item.id}}-system-attackPenalty">{{localize "SLA.ItemSheet.Weapon.AttackPenalty"}}</label>
+                <input id="sla-{{item.id}}-system-attackPenalty" type="number" name="system.attackPenalty" value="{{system.attackPenalty}}" placeholder="-2" />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Weapon.ADFromStrMinus"}}</label>
-                <input type="number" name="system.adFromStrMinus" value="{{system.adFromStrMinus}}" placeholder="2" />
+                <label for="sla-{{item.id}}-system-adFromStrMinus">{{localize "SLA.ItemSheet.Weapon.ADFromStrMinus"}}</label>
+                <input id="sla-{{item.id}}-system-adFromStrMinus" type="number" name="system.adFromStrMinus" value="{{system.adFromStrMinus}}" placeholder="2" />
             </div>
         </div>
         {{else}}
@@ -61,7 +61,7 @@
         <div class="sla-drop skill-link-box drop-zone {{#if system.skill}}sla-drop--filled filled{{/if}}">
             {{#if system.skill}}
             <span class="skill-name">{{system.skill}}</span>
-            <button type="button" class="remove-skill-link" data-action="removeSkillLink" title="{{localize "SLA.ItemSheet.UnlinkSkill"}}"><i class="fas fa-times"></i></button>
+            <button type="button" class="remove-skill-link" data-action="removeSkillLink" aria-label="{{localize "SLA.ItemSheet.UnlinkSkill"}}" title="{{localize "SLA.ItemSheet.UnlinkSkill"}}"><i class="fas fa-times" aria-hidden="true"></i></button>
             {{else}}
             <span class="sla-drop__hint">{{localize "SLA.ItemSheet.Drop.Skill"}}</span>
             {{/if}}
@@ -99,14 +99,14 @@
                 {{#each firingModes as |mode key|}}
                 <tr class="firing-mode-row {{#if mode.active}}enabled{{/if}}">
                     <td class="col-active">
-                        <input type="checkbox" name="system.firingModes.{{key}}.active" {{checked mode.active}} />
+                        <input type="checkbox" aria-label="{{localize 'SLA.ItemSheet.Weapon.ModeEnableFor' mode=mode.label}}" name="system.firingModes.{{key}}.active" {{checked mode.active}} />
                     </td>
                     <td class="col-name">{{mode.label}}</td>
                     <td class="col-stat">
-                        <input type="number" name="system.firingModes.{{key}}.rounds" value="{{mode.rounds}}" placeholder="-" />
+                        <input type="number" aria-label="{{localize 'SLA.ItemSheet.Weapon.ModeRoundsFor' mode=mode.label}}" name="system.firingModes.{{key}}.rounds" value="{{mode.rounds}}" placeholder="-" />
                     </td>
                     <td class="col-stat">
-                        <input type="number" name="system.firingModes.{{key}}.recoil" value="{{mode.recoil}}" placeholder="0" />
+                        <input type="number" aria-label="{{localize 'SLA.ItemSheet.Weapon.ModeRecoilFor' mode=mode.label}}" name="system.firingModes.{{key}}.recoil" value="{{mode.recoil}}" placeholder="0" />
                     </td>
                 </tr>
                 {{/each}}

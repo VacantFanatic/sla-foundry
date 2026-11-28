@@ -1,3 +1,4 @@
+import { notify } from './notify.mjs';
 /** @type {Promise<unknown> | null} */
 let slaSheetClassesPromise = null;
 
@@ -74,7 +75,7 @@ async function resolveItemFromHotbarData(data) {
  */
 export async function rollOwnedItem(itemUuid) {
     if (!itemUuid || typeof itemUuid !== 'string') {
-        ui.notifications.warn('Invalid item macro.');
+        notify.warn('SLA.Notify.Hotbar.InvalidItemMacro');
         return;
     }
     let item;
@@ -84,16 +85,16 @@ export async function rollOwnedItem(itemUuid) {
         item = null;
     }
     if (!(item instanceof Item)) {
-        ui.notifications.warn('That item no longer exists.');
+        notify.warn('SLA.Notify.Hotbar.ItemGone');
         return;
     }
     const actor = item.actor;
     if (!actor) {
-        ui.notifications.warn('That item is not on an actor. Drag items from a character, threat, or vehicle sheet.');
+        notify.warn('SLA.Notify.Hotbar.ItemNotOnActor');
         return;
     }
     if (!item.isOwner) {
-        ui.notifications.warn('You do not own that item.');
+        notify.warn('SLA.Notify.Hotbar.NotOwnItem');
         return;
     }
     const sheet = await createEphemeralSlaSheet(actor);
@@ -114,7 +115,7 @@ export async function rollOwnedItem(itemUuid) {
  */
 export async function reloadWeapon(weaponUuid) {
     if (!weaponUuid || typeof weaponUuid !== 'string') {
-        ui.notifications.warn('Invalid weapon macro.');
+        notify.warn('SLA.Notify.Hotbar.InvalidWeaponMacro');
         return false;
     }
     let weapon;
@@ -124,27 +125,27 @@ export async function reloadWeapon(weaponUuid) {
         weapon = null;
     }
     if (!(weapon instanceof Item)) {
-        ui.notifications.warn('That weapon no longer exists.');
+        notify.warn('SLA.Notify.Hotbar.WeaponGone');
         return false;
     }
     const actor = weapon.actor;
     if (!actor) {
-        ui.notifications.warn('That weapon is not on an actor. Drag items from a character, threat, or vehicle sheet.');
+        notify.warn('SLA.Notify.Hotbar.WeaponNotOnActor');
         return false;
     }
     if (!weapon.isOwner) {
-        ui.notifications.warn('You do not own that weapon.');
+        notify.warn('SLA.Notify.Hotbar.NotOwnWeapon');
         return false;
     }
     if (weapon.type !== 'weapon') {
-        ui.notifications.warn('That item is not a weapon.');
+        notify.warn('SLA.Notify.Hotbar.NotWeapon');
         return false;
     }
 
     const { performReload, findLinkedMagazineCandidates, promptMagazineSelection } = await loadReloadModule();
     const candidates = findLinkedMagazineCandidates(actor, weapon);
     if (candidates.length === 0) {
-        ui.notifications.warn(`No magazines found linked to: '${weapon.name}'`);
+        notify.warn('SLA.Notify.Hotbar.NoClips', { weapon: weapon.name });
         return false;
     }
 
@@ -171,7 +172,7 @@ const EQUIPPABLE_ITEM_TYPES = new Set(['item', 'weapon', 'armor']);
  */
 export async function toggleItemEquipped(itemUuid) {
     if (!itemUuid || typeof itemUuid !== 'string') {
-        ui.notifications.warn('Invalid item macro.');
+        notify.warn('SLA.Notify.Hotbar.InvalidItemMacro');
         return;
     }
     let item;
@@ -181,20 +182,20 @@ export async function toggleItemEquipped(itemUuid) {
         item = null;
     }
     if (!(item instanceof Item)) {
-        ui.notifications.warn('That item no longer exists.');
+        notify.warn('SLA.Notify.Hotbar.ItemGone');
         return;
     }
     const actor = item.actor;
     if (!actor) {
-        ui.notifications.warn('That item is not on an actor. Drag items from a character, threat, or vehicle sheet.');
+        notify.warn('SLA.Notify.Hotbar.ItemNotOnActor');
         return;
     }
     if (!item.isOwner) {
-        ui.notifications.warn('You do not own that item.');
+        notify.warn('SLA.Notify.Hotbar.NotOwnItem');
         return;
     }
     if (!EQUIPPABLE_ITEM_TYPES.has(item.type)) {
-        ui.notifications.warn(`${item.name} cannot be equipped.`);
+        notify.warn('SLA.Notify.Hotbar.CannotEquip', { item: item.name });
         return;
     }
 
@@ -231,11 +232,11 @@ function findFirstEmptyHotbarSlot() {
  */
 export async function getOrCreateSlaItemRollMacro(item) {
     if (!item?.actor) {
-        ui.notifications.warn('That item is not on an actor.');
+        notify.warn('SLA.Notify.Hotbar.NotOnActor');
         return null;
     }
     if (!item.isOwner) {
-        ui.notifications.warn('You cannot create a macro for an item you do not own.');
+        notify.warn('SLA.Notify.Hotbar.NoMacroForUnowned');
         return null;
     }
 
@@ -267,12 +268,12 @@ export async function addActorItemToHotbar(item) {
 
     const slot = findFirstEmptyHotbarSlot();
     if (slot === null) {
-        ui.notifications.warn('Hotbar is full. The macro exists in your Macro directory — assign it manually.');
+        notify.warn('SLA.Notify.Hotbar.Full');
         return;
     }
 
     await game.user.assignHotbarMacro(macro, slot);
-    ui.notifications.info(`Added ${item.name} to hotbar slot ${slot}.`);
+    notify.info('SLA.Notify.Hotbar.Added', { item: item.name, slot });
 }
 
 /**
@@ -282,7 +283,7 @@ export async function addActorItemToHotbar(item) {
 async function createSlaItemHotbarMacro(data, slot) {
     const item = await resolveItemFromHotbarData(data);
     if (!item?.actor) {
-        ui.notifications.warn('Could not resolve that item for a macro.');
+        notify.warn('SLA.Notify.Hotbar.ResolveFailed');
         return;
     }
 

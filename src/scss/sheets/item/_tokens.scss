@@ -1,3 +1,70 @@
+/* Item theme tones: the exact gradient and frame colours of each per-type theme (header, body, stamp).
+   Named by value on purpose; the merged --sla-* palette flattened these gradients. */
+:root {
+    --sla-tone-3a2a1c: #3a2a1c;
+    --sla-tone-1c140e: #1c140e;
+    --sla-tone-2a1414: #2a1414;
+    --sla-tone-1a0e0e: #1a0e0e;
+    --sla-tone-142a14: #142a14;
+    --sla-tone-0c180c: #0c180c;
+    --sla-tone-0c1008: #0c1008;
+    --sla-tone-0c100e: #0c100e;
+    --sla-tone-0c1220: #0c1220;
+    --sla-tone-0e0c0a: #0e0c0a;
+    --sla-tone-101808: #101808;
+    --sla-tone-101814: #101814;
+    --sla-tone-101828: #101828;
+    --sla-tone-120a04: #120a04;
+    --sla-tone-121008: #121008;
+    --sla-tone-121010: #121010;
+    --sla-tone-121218: #121218;
+    --sla-tone-121a14: #121a14;
+    --sla-tone-141210: #141210;
+    --sla-tone-141a0c: #141a0c;
+    --sla-tone-181820: #181820;
+    --sla-tone-1a002a: #1a002a;
+    --sla-tone-1a1008: #1a1008;
+    --sla-tone-1a1608: #1a1608;
+    --sla-tone-1a1810: #1a1810;
+    --sla-tone-1a1816: #1a1816;
+    --sla-tone-1a1a20: #1a1a20;
+    --sla-tone-1a2410: #1a2410;
+    --sla-tone-1a2420: #1a2420;
+    --sla-tone-1a2438: #1a2438;
+    --sla-tone-1c1808: #1c1808;
+    --sla-tone-242430: #242430;
+    --sla-tone-2a1810: #2a1810;
+    --sla-tone-2a2218: #2a2218;
+    --sla-tone-2a2410: #2a2410;
+    --sla-tone-2a2418: #2a2418;
+    --sla-tone-30004a: #30004a;
+    --sla-tone-303038: #303038;
+    --sla-tone-3a3028: #3a3028;
+    --sla-tone-404050: #404050;
+    --sla-tone-444444: #444444;
+    --sla-tone-4a78c0: #4a78c0;
+    --sla-tone-5a88c8: #5a88c8;
+    --sla-tone-5a9bd4: #5a9bd4;
+    --sla-tone-6fc46f: #6fc46f;
+    --sla-tone-806010: #806010;
+    --sla-tone-8a2be2: #8a2be2;
+    --sla-tone-999999: #999999;
+    --sla-tone-9bd152: #9bd152;
+    --sla-tone-a04010: #a04010;
+    --sla-tone-a8caee: #a8caee;
+    --sla-tone-a8e0a8: #a8e0a8;
+    --sla-tone-c084fc: #c084fc;
+    --sla-tone-c0a020: #c0a020;
+    --sla-tone-c8e878: #c8e878;
+    --sla-tone-d05e1a: #d05e1a;
+    --sla-tone-d4b878: #d4b878;
+    --sla-tone-d4c4a8: #d4c4a8;
+    --sla-tone-e8d858: #e8d858;
+    --sla-tone-e8dcc0: #e8dcc0;
+    --sla-tone-e8dcc8: #e8dcc8;
+    --sla-tone-f0843a: #f0843a;
+}
+
 /**
  * Per-type design tokens.
  *
@@ -78,7 +145,7 @@
 
 /* Species: dossier red */
 .sla-item-root.species-theme {
-    --sla-type-accent: #d04040;
+    --sla-type-accent: #e86a6a;
     --sla-type-accent-soft: rgba(208, 64, 64, 0.18);
     --sla-type-frame: #9c2a2a;
 }

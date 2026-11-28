@@ -1,5 +1,6 @@
 import { SlaSimpleContentDialog } from '../../apps/sla-simple-dialog.mjs';
 import { buildReloadWeaponUpdate, resolveReloadCapacity } from './reload-pure.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 /**
  * Embedded `magazine` items on `actor` that can reload `weapon` — linked by name
@@ -36,11 +37,11 @@ export async function promptMagazineSelection(sheet, weapon, candidates) {
 
     return new Promise((resolve) => {
         new SlaSimpleContentDialog({
-            title: 'Select Ammunition',
+            title: game.i18n.localize('SLA.Dialog.Title.SelectAmmo'),
             contentHtml: content,
             width: 420,
             classes: ['sla-dialog', 'sla-sheet'],
-            actionLabel: 'Load Clip',
+            actionLabel: game.i18n.localize('SLA.Dialog.LoadClip'),
             onConfirm: async (root) => {
                 const magId = root.querySelector('#magazine-select')?.value;
                 const mag = magId ? sheet.actor.items.get(magId) : null;
@@ -65,7 +66,7 @@ export async function onReloadWeapon(sheet, event, reloadEl) {
     const candidates = findLinkedMagazineCandidates(sheet.actor, weapon);
 
     if (candidates.length === 0) {
-        ui.notifications.warn(`No clips found linked to: '${weaponName}'`);
+        notify.warn('SLA.Notify.Reload.NoClips', { weapon: weaponName });
         return false;
     }
 

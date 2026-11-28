@@ -34,11 +34,15 @@ export function readDialogMessageMode(html) {
  * @param {(situationalModifier: number, messageMode: string | undefined) => void | Promise<void>} opts.onConfirm
  *   `messageMode` is undefined when the user's "ask for roll visibility" setting hides the select
  */
-export async function renderSituationalRollDialog({ title, summary, summaryLabel = 'Roll', initialMode, onConfirm }) {
+export async function renderSituationalRollDialog({ title, summary, summaryLabel, initialMode, onConfirm }) {
     const askVisibility = game.settings.get('sla-industries', 'askRollVisibility');
     const content = await foundry.applications.handlebars.renderTemplate(
         'systems/sla-industries/templates/dialogs/roll-modifier-dialog.hbs',
-        { summary, summaryLabel, visibilityChoices: askVisibility ? getVisibilityChoices(initialMode) : null }
+        {
+            summary,
+            summaryLabel: summaryLabel ?? game.i18n.localize('SLA.RollModifierDialog.SummaryRoll'),
+            visibilityChoices: askVisibility ? getVisibilityChoices(initialMode) : null
+        }
     );
 
     await new SlaSimpleContentDialog({
@@ -46,7 +50,7 @@ export async function renderSituationalRollDialog({ title, summary, summaryLabel
         contentHtml: content,
         width: 420,
         classes: ['sla-dialog-window', 'dialog'],
-        actionLabel: 'ROLL',
+        actionLabel: game.i18n.localize('SLA.Dialog.Roll'),
         onConfirm: (root) => void onConfirm(readSituationalModifier(root), readDialogMessageMode(root))
     }).render(true);
 }

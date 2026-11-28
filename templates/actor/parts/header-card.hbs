@@ -3,7 +3,7 @@
 
         <div class="header-left">
             <h1 class="charname">
-                <input name="name" type="text" value="{{actor.name}}" placeholder="Operative Name" />
+                <input name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'SLA.Label.OperativeName'}}" aria-label="{{localize 'SLA.Label.OperativeName'}}" />
             </h1>
 
             <div class="header-fields">
@@ -14,7 +14,7 @@
                         {{#if speciesItem}}
                         <img src="{{speciesItem.img}}" alt="" />
                         <span class="chip-name">{{speciesItem.name}}</span>
-                        <a class="chip-delete" data-type="species" title="{{localize 'SLA.ActorSheet.RemoveChip'}}" aria-label="{{localize 'SLA.ActorSheet.RemoveChip'}}"><i class="fas fa-times"></i></a>
+                        <a class="chip-delete" data-type="species" title="{{localize 'SLA.ActorSheet.RemoveChip'}}" aria-label="{{localize 'SLA.ActorSheet.RemoveChip'}}"><i class="fas fa-times" aria-hidden="true"></i></a>
                         {{else}}
                         <div class="chip-placeholder open-compendium sla-drop" data-compendium="sla-industries.species"
                             title="{{localize 'SLA.ActorSheet.OpenCompendium'}}">{{localize "SLA.ActorSheet.DropSpecies"}}</div>
@@ -29,7 +29,7 @@
                         {{#if packageItem}}
                         <img src="{{packageItem.img}}" alt="" />
                         <span class="chip-name">{{packageItem.name}}</span>
-                        <a class="chip-delete" data-type="package" title="{{localize 'SLA.ActorSheet.RemoveChip'}}" aria-label="{{localize 'SLA.ActorSheet.RemoveChip'}}"><i class="fas fa-times"></i></a>
+                        <a class="chip-delete" data-type="package" title="{{localize 'SLA.ActorSheet.RemoveChip'}}" aria-label="{{localize 'SLA.ActorSheet.RemoveChip'}}"><i class="fas fa-times" aria-hidden="true"></i></a>
                         {{else}}
                         <div class="chip-placeholder open-compendium sla-drop" data-compendium="sla-industries.packages"
                             title="{{localize 'SLA.ActorSheet.OpenCompendium'}}">{{localize "SLA.ActorSheet.DropPackage"}}</div>
@@ -46,7 +46,7 @@
 
                 <div class="scl-wrapper sla-field sla-field--inline">
                     <label title="{{localize 'SLA.ActorSheet.SCLHint'}}">{{localize "SLA.ActorSheet.SCL"}}</label>
-                    <input type="text" name="system.bio.scl" value="{{system.bio.scl}}" data-dtype="String" />
+                    <input type="text" aria-label="{{localize 'SLA.ActorSheet.SCL'}}" name="system.bio.scl" value="{{system.bio.scl}}" data-dtype="String" />
                 </div>
             </div>
         </div>
@@ -60,15 +60,15 @@
             <div class="sla-pad sla-finance-fields">
                 <div class="sla-field sla-field--finance-credits">
                     <label>{{localize "SLA.ActorSheet.Credits"}}</label>
-                    <input type="number" name="system.finance.credits" value="{{system.finance.credits}}" />
+                    <input type="number" aria-label="{{localize 'SLA.ActorSheet.Credits'}}" name="system.finance.credits" value="{{system.finance.credits}}" />
                 </div>
                 <div class="sla-field">
                     <label>{{localize "SLA.ActorSheet.Unis"}}</label>
-                    <input type="number" name="system.finance.unis" value="{{system.finance.unis}}" />
+                    <input type="number" aria-label="{{localize 'SLA.ActorSheet.Unis'}}" name="system.finance.unis" value="{{system.finance.unis}}" />
                 </div>
                 <div class="sla-field sla-field--finance-debt">
                     <label>{{localize "SLA.ActorSheet.Debt"}}</label>
-                    <input type="number" name="system.finance.debt" value="{{system.finance.debt}}" />
+                    <input type="number" aria-label="{{localize 'SLA.ActorSheet.Debt'}}" name="system.finance.debt" value="{{system.finance.debt}}" />
                 </div>
             </div>
         </details>

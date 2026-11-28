@@ -6,6 +6,7 @@ import {
     shouldAutoEquipDroppedItem,
     validatePackageRequirements
 } from './actor-drops-pure.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
@@ -28,7 +29,7 @@ export async function processDroppedSkills(sheet, skillsArray, sourceFlag) {
             const currentRank = Number(existingSkill.system?.rank) || 0;
             const newRank = incrementSkillRank(currentRank);
             toUpdate.push({ _id: existingSkill.id, 'system.rank': newRank });
-            ui.notifications.info(`Upgraded ${existingSkill.name} to Rank ${newRank}`);
+            notify.info('SLA.Notify.Sheet.SkillUpgraded', { skill: existingSkill.name, rank: newRank });
             continue;
         }
 
@@ -74,9 +75,10 @@ export async function handleSpeciesDrop(sheet, itemData) {
 export async function handlePackageDrop(sheet, itemData) {
     const validation = validatePackageRequirements(itemData.system.requirements, sheet.actor.system.stats);
     if (!validation.valid) {
-        ui.notifications.error(
-            `Requirement not met: ${validation.failedKey.toUpperCase()} must be ${validation.minVal}+`
-        );
+        notify.warn('SLA.Notify.Sheet.RequirementNotMet', {
+            stat: validation.failedKey.toUpperCase(),
+            min: validation.minVal
+        });
         return;
     }
 
@@ -142,13 +144,13 @@ export async function onDropVehicleWeapon(sheet, event) {
 
     const item = await Item.implementation.fromDropData(dropped);
     if (!item || item.type !== 'weapon') {
-        ui.notifications.warn('Only weapon items can be dropped into vehicle weapons.');
+        notify.warn('SLA.Notify.Sheet.VehicleWeaponsOnly');
         return false;
     }
 
     const itemData = item.toObject();
     await createEquippedItem(sheet, itemData);
-    ui.notifications.info(`Equipped ${itemData.name} on ${sheet.actor.name}.`);
+    notify.info('SLA.Notify.Sheet.Equipped', { item: itemData.name, actor: sheet.actor.name });
     return true;
 }
 

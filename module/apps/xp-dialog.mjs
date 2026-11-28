@@ -3,7 +3,13 @@
  * - GM Mode: Add/remove XP directly
  * - Player Mode: Purchase stat/skill/discipline upgrades
  */
-import { bindEscapeToClose } from '../helpers/dialog-keyboard.mjs';
+import {
+    bindEscapeToClose,
+    captureReturnFocus,
+    focusInitialControl,
+    restoreReturnFocus
+} from '../helpers/dialog-keyboard.mjs';
+import { notify } from '../helpers/notify.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -12,7 +18,8 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     static PARTS = {
         body: {
             template: 'systems/sla-industries/templates/dialogs/xp-dialog.hbs',
-            scrollable: ['']
+            // Only the panels scroll; the Cancel/Commit footer stays pinned below them (see _dialog.scss).
+            scrollable: ['.xp-dialog-body']
         }
     };
 
@@ -57,6 +64,8 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         };
         this.isGM = game.user.isGM;
         this._templateData = templateData;
+        /** @type {HTMLElement|null} Where focus returns when the dialog closes. */
+        this._returnFocus = captureReturnFocus();
     }
 
     /** @override */
@@ -69,7 +78,9 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     async _onClose(options) {
         this.#uiAbort?.abort();
         this.#uiAbort = null;
-        return super._onClose(options);
+        const result = await super._onClose(options);
+        restoreReturnFocus(this._returnFocus);
+        return result;
     }
 
     /** @override */
@@ -81,6 +92,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const el = this.element;
 
         bindEscapeToClose(el, signal, () => this.close());
+        if (options?.isFirstRender) focusInitialControl(el);
 
         if (this.isGM) {
             for (const name of ['xpChange', 'xpReason']) {
@@ -226,10 +238,12 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             actor,
             {
                 window: {
-                    title: isGM ? 'Manage Experience Points' : 'Spend Experience Points',
-                    icon: 'fa-solid fa-star'
+                    title: game.i18n.localize(isGM ? 'SLA.XPDialog.TitleGM' : 'SLA.XPDialog.TitlePlayer'),
+                    icon: 'fa-solid fa-star',
+                    resizable: true
                 },
-                position: { width: 650, height: isGM ? 500 : 650 },
+                // Never taller than the viewport, so the footer is on screen even on a small window.
+                position: { width: 650, height: Math.min(isGM ? 500 : 650, Math.max(360, window.innerHeight - 80)) },
                 classes: ['sla-dialog-window', 'dialog', 'xp-dialog-window', 'flavor-resource']
             },
             templateData
@@ -242,7 +256,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     _increaseStat(event) {
         const statKey = event.currentTarget.dataset.stat;
         if (this.pendingUpgrades.stats[statKey] && this.pendingUpgrades.stats[statKey] >= 1) {
-            ui.notifications.warn('Each stat can only be improved by 1 rank per downtime period.');
+            notify.warn('SLA.XPDialog.WarnOneRank');
             return;
         }
         this.pendingUpgrades.stats[statKey] = 1;
@@ -344,14 +358,14 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         for (const [statKey, increase] of Object.entries(this.pendingUpgrades.stats)) {
             if (increase > 0) {
                 const statDisplay = root.querySelector(`.pending-stat-${statKey}`);
-                if (statDisplay) statDisplay.style.display = '';
+                if (statDisplay) statDisplay.hidden = false;
                 const val = statDisplay?.querySelector('.pending-stat-value');
                 if (val) val.textContent = String(increase);
                 const decBtn = root.querySelector(`button[data-action='decrease-stat'][data-stat='${statKey}']`);
                 if (decBtn) decBtn.disabled = false;
             } else {
                 const statDisplay = root.querySelector(`.pending-stat-${statKey}`);
-                if (statDisplay) statDisplay.style.display = 'none';
+                if (statDisplay) statDisplay.hidden = true;
                 const decBtn = root.querySelector(`button[data-action='decrease-stat'][data-stat='${statKey}']`);
                 if (decBtn) decBtn.disabled = true;
             }
@@ -382,22 +396,24 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const warnCr = root.querySelector('.cost-warning-credits');
 
         if (!canAfford) {
-            if (warn) warn.style.display = '';
+            if (warn) warn.hidden = false;
             if (currentXP < totalXP) {
                 if (warnXp) {
-                    warnXp.style.display = '';
-                    warnXp.textContent = `Need ${totalXP - currentXP} more XP`;
+                    warnXp.hidden = false;
+                    warnXp.textContent = game.i18n.format('SLA.XPDialog.NeedXP', { n: totalXP - currentXP });
                 }
-            } else if (warnXp) warnXp.style.display = 'none';
+            } else if (warnXp) warnXp.hidden = true;
 
             if (currentCredits < totalCredits) {
                 if (warnCr) {
-                    warnCr.style.display = '';
-                    warnCr.textContent = `Need ${totalCredits - currentCredits} more credits`;
+                    warnCr.hidden = false;
+                    warnCr.textContent = game.i18n.format('SLA.XPDialog.NeedCredits', {
+                        n: totalCredits - currentCredits
+                    });
                 }
-            } else if (warnCr) warnCr.style.display = 'none';
+            } else if (warnCr) warnCr.hidden = true;
         } else {
-            if (warn) warn.style.display = 'none';
+            if (warn) warn.hidden = true;
         }
     }
 
@@ -459,10 +475,11 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     async _commitChanges(root) {
         if (this.isGM) {
             const xpChange = parseInt(root.querySelector("input[name='xpChange']")?.value) || 0;
-            const reason = root.querySelector("input[name='xpReason']")?.value || 'GM Adjustment';
+            const reason =
+                root.querySelector("input[name='xpReason']")?.value || game.i18n.localize('SLA.XPDialog.GMAdjustment');
 
             if (xpChange === 0) {
-                ui.notifications.warn('No XP change specified.');
+                notify.warn('SLA.XPDialog.WarnNoChange');
                 return false;
             }
 
@@ -471,7 +488,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
             const actualChange = newXP - currentXP;
             if (actualChange !== xpChange && xpChange < 0) {
-                ui.notifications.warn(`XP cannot go below 0. Adjusted change from ${xpChange} to ${actualChange}.`);
+                notify.warn('SLA.XPDialog.WarnNegative', { from: xpChange, to: actualChange });
             }
 
             const ledgerEntry = {
@@ -489,9 +506,10 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             });
 
             if (actualChange !== 0) {
-                ui.notifications.info(
-                    `${actualChange > 0 ? 'Added' : 'Removed'} ${Math.abs(actualChange)} XP. ${reason}`
-                );
+                notify.info(actualChange > 0 ? 'SLA.XPDialog.InfoAdded' : 'SLA.XPDialog.InfoRemoved', {
+                    n: Math.abs(actualChange),
+                    reason
+                });
             }
             return true;
         }
@@ -499,7 +517,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const { totalXP, totalCredits } = this._calculateCosts();
 
         if (totalXP === 0 && totalCredits === 0) {
-            ui.notifications.warn('No upgrades selected.');
+            notify.warn('SLA.XPDialog.WarnNoUpgrades');
             return false;
         }
 
@@ -507,7 +525,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const currentCredits = this.actor.system.finance?.credits || 0;
 
         if (currentXP < totalXP || currentCredits < totalCredits) {
-            ui.notifications.error('Insufficient XP or credits.');
+            notify.error('SLA.XPDialog.ErrInsufficient');
             return false;
         }
 
@@ -610,7 +628,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
         const newXP = Math.max(0, currentXP - totalXP);
         if (newXP !== currentXP - totalXP) {
-            ui.notifications.error('Cannot spend more XP than available. XP cannot go below zero.');
+            notify.error('SLA.XPDialog.ErrOverspend');
             return false;
         }
         updates['system.xp.value'] = newXP;
@@ -627,9 +645,10 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             await item.update(update);
         }
 
-        ui.notifications.info(
-            `Upgrades committed! Spent ${totalXP} XP${totalCredits > 0 ? ` and ${totalCredits} credits` : ''}.`
-        );
+        notify.info(totalCredits > 0 ? 'SLA.XPDialog.InfoCommittedCredits' : 'SLA.XPDialog.InfoCommitted', {
+            xp: totalXP,
+            credits: totalCredits
+        });
         return true;
     }
 }

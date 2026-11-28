@@ -228,4 +228,142 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
 
         expect(result.found).toBe(false);
     });
+    test('chat-weapon-rolls.hbs renders token-styled, keyboard-reachable controls with no inline styles', async ({
+        page
+    }) => {
+        const result = await page.evaluate(async () => {
+            const content = await foundry.applications.handlebars.renderTemplate(
+                'systems/sla-industries/templates/chat/chat-weapon-rolls.hbs',
+                {
+                    actorUuid: 'Actor.xyz',
+                    outcome: 'success',
+                    itemName: 'PISTOL',
+                    successTotal: 12,
+                    tooltip: '<div class="dice-tooltip" hidden>breakdown</div>',
+                    skillDice: [
+                        { total: 9, isHit: true },
+                        { total: 3, isHit: false }
+                    ],
+                    showDamageButton: true,
+                    dmgFormula: '2d6',
+                    canUseLuck: true,
+                    luckValue: 2,
+                    mos: { isSuccess: true, effect: 'Hit' }
+                }
+            );
+            const host = document.createElement('div');
+            host.innerHTML = content;
+            document.body.appendChild(host);
+            try {
+                const card = host.querySelector('.sla-chat-card');
+                const toggle = host.querySelector('.roll-toggle');
+                const luck = host.querySelector('.chat-btn-luck');
+                const damage = host.querySelector('.damage-roll');
+                const box = (el) => el?.getBoundingClientRect();
+                toggle.click();
+                return {
+                    inlineStyled: host.querySelectorAll('[style]').length,
+                    hasSuccess: card.classList.contains('is-success'),
+                    toggleIsButton: toggle.tagName === 'BUTTON',
+                    toggleType: toggle.getAttribute('type'),
+                    luckVisible: box(luck).width > 0 && box(luck).height > 0,
+                    damageVisible: box(damage).width > 0 && box(damage).height > 0,
+                    tooltipHidden: host.querySelector('.dice-tooltip').hasAttribute('hidden'),
+                    buttonsWithoutType: [...host.querySelectorAll('button')].filter((b) => !b.getAttribute('type'))
+                        .length
+                };
+            } finally {
+                host.remove();
+            }
+        });
+
+        expect(result.inlineStyled).toBe(0);
+        expect(result.hasSuccess).toBe(true);
+        expect(result.toggleIsButton).toBe(true);
+        expect(result.toggleType).toBe('button');
+        expect(result.luckVisible).toBe(true);
+        expect(result.damageVisible).toBe(true);
+        expect(result.buttonsWithoutType).toBe(0);
+    });
+
+    test('chat-damage.hbs renders a primary Apply-to-Target button and no inline styles', async ({ page }) => {
+        const result = await page.evaluate(async () => {
+            const content = await foundry.applications.handlebars.renderTemplate(
+                'systems/sla-industries/templates/chat/chat-damage.hbs',
+                { damageTotal: 7, adValue: 2, pvMod: -1, ammoName: 'AP', flavor: '' }
+            );
+            const host = document.createElement('div');
+            host.innerHTML = content;
+            return {
+                inlineStyled: host.querySelectorAll('[style]').length,
+                primary: host.querySelectorAll('.apply-damage-btn.sla-chat-btn--primary[data-target="target"]').length,
+                targets: [...host.querySelectorAll('.apply-damage-btn')].map((b) => b.dataset.target)
+            };
+        });
+
+        expect(result.inlineStyled).toBe(0);
+        expect(result.primary).toBe(1);
+        expect(result.targets).toEqual(['target', 'selected']);
+    });
+    test('reload, drug, toxicant and damage-result cards render localized text in definition lists', async ({
+        page
+    }) => {
+        const result = await page.evaluate(async () => {
+            const render = (name, data) =>
+                foundry.applications.handlebars.renderTemplate(`systems/sla-industries/templates/chat/${name}`, data);
+            const cards = {
+                reload: await render('reload.hbs', {
+                    weaponName: 'Pistol',
+                    actorName: 'Kade',
+                    magazineName: 'Clip',
+                    ammoLoaded: 12,
+                    magazinesRemaining: 2
+                }),
+                drug: await render('drug-use.hbs', {
+                    itemName: 'Stim',
+                    actorName: 'Kade',
+                    duration: '1 hour',
+                    remaining: 1
+                }),
+                toxicant: await render('toxicant-infection.hbs', {
+                    itemName: 'Spore',
+                    actorName: 'Kade',
+                    sdRaw: 5,
+                    strVal: 4,
+                    total: 9,
+                    infectionRating: 10,
+                    success: false
+                }),
+                damage: await render('chat-damage-result.hbs', {
+                    victimName: 'Target',
+                    rawDamage: 8,
+                    effectivePV: 2,
+                    finalDamage: 6,
+                    hpData: { old: 10, new: 4 },
+                    undo: { victimUuid: 'Actor.xyz', undone: false }
+                })
+            };
+            return Object.fromEntries(
+                Object.entries(cards).map(([name, html]) => {
+                    const host = document.createElement('div');
+                    host.innerHTML = html;
+                    return [
+                        name,
+                        {
+                            // A missing language key renders as the key itself.
+                            unresolvedKeys: /SLA\.Chat\./.test(host.textContent),
+                            facts: host.querySelectorAll('dl.sla-chat-facts dt').length,
+                            inlineStyled: host.querySelectorAll('[style]').length
+                        }
+                    ];
+                })
+            );
+        });
+
+        for (const [name, card] of Object.entries(result)) {
+            expect(card.unresolvedKeys, `${name} shows a raw language key`).toBe(false);
+            expect(card.facts, `${name} has label/value pairs`).toBeGreaterThan(0);
+            expect(card.inlineStyled, `${name} has inline styles`).toBe(0);
+        }
+    });
 });

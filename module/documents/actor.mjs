@@ -19,6 +19,7 @@ import { eventsForItemCreate, eventsForItemUpdate } from './derived/effect-trigg
 import { computeInitiativeBonus, computeMovement } from './derived/movement.mjs';
 import { handleSpeciesAdd, handleSpeciesRemove } from './actor/species-lifecycle.mjs';
 import { syncBleedingToWounds, handleWoundEffects, handleWoundThresholds } from './actor/wound-lifecycle.mjs';
+import { notify } from '../helpers/notify.mjs';
 
 /**
  * Extend the basic Actor document.
@@ -533,7 +534,10 @@ export class SlaActor extends Actor {
                             if (updateData.value > statLimit.max) {
                                 updateData.value = statLimit.max;
                                 if (typeof ui !== 'undefined')
-                                    ui.notifications.warn(`${key.toUpperCase()} capped at ${statLimit.max}`);
+                                    notify.warn('SLA.Notify.Actor.StatCapped', {
+                                        stat: key.toUpperCase(),
+                                        max: statLimit.max
+                                    });
                             }
                         }
                     }

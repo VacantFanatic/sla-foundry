@@ -2,9 +2,9 @@
 
     {{!-- HEADER --}}
     <header class="sheet-header">
-        <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{item.name}}" />
+        <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{item.name}}" alt="{{item.name}}"{{#if editable}} aria-label="{{localize 'SLA.ItemSheet.ChangeImage'}}"{{/if}} />
         <div class="header-details">
-            <h1 class="charname"><input name="name" type="text" value="{{item.name}}" placeholder="Item Name" /></h1>
+            <h1 class="charname"><input name="name" type="text" value="{{item.name}}" placeholder="{{localize 'SLA.ItemSheet.NamePlaceholder'}}" aria-label="{{localize 'SLA.ItemSheet.NamePlaceholder'}}" /></h1>
             <div class="item-subtitle">
                 <span class="type-label">{{localize (concat "TYPES.Item." item.type)}}</span>
             </div>

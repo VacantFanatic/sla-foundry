@@ -5,34 +5,34 @@
 
     <section class="sla-section bio-hazard-notice__exposure">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-biohazard"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-biohazard" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Toxicant.ExposureData"}}</span>
         </div>
 
         <div class="bio-hazard-notice__stats">
             <div class="sla-field sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Toxicant.InfectionRating"}}</label>
-                <input type="number" name="system.infectionRating" value="{{system.infectionRating}}" min="0" step="1" />
+                <label for="sla-{{item.id}}-system-infectionRating">{{localize "SLA.ItemSheet.Toxicant.InfectionRating"}}</label>
+                <input id="sla-{{item.id}}-system-infectionRating" type="number" name="system.infectionRating" value="{{system.infectionRating}}" min="0" step="1" />
             </div>
             <div class="sla-field sla-field--compact">
-                <label>{{localize "SLA.ItemSheet.Toxicant.TreatmentRating"}}</label>
-                <input type="number" name="system.treatmentRating" value="{{system.treatmentRating}}" min="0" step="1" />
+                <label for="sla-{{item.id}}-system-treatmentRating">{{localize "SLA.ItemSheet.Toxicant.TreatmentRating"}}</label>
+                <input id="sla-{{item.id}}-system-treatmentRating" type="number" name="system.treatmentRating" value="{{system.treatmentRating}}" min="0" step="1" />
             </div>
         </div>
 
         <div class="sla-field">
-            <label>{{localize "SLA.ItemSheet.Toxicant.Vectors"}}</label>
-            <input type="text" name="system.vector" value="{{system.vector}}" placeholder="{{localize "SLA.ItemSheet.Toxicant.VectorsPlaceholder"}}" />
+            <label for="sla-{{item.id}}-system-vector">{{localize "SLA.ItemSheet.Toxicant.Vectors"}}</label>
+            <input id="sla-{{item.id}}-system-vector" type="text" name="system.vector" value="{{system.vector}}" placeholder="{{localize "SLA.ItemSheet.Toxicant.VectorsPlaceholder"}}" />
         </div>
 
         <div class="sla-field">
-            <label>{{localize "SLA.ItemSheet.Toxicant.Progression"}}</label>
-            <textarea name="system.progression" rows="2">{{system.progression}}</textarea>
+            <label for="sla-{{item.id}}-system-progression">{{localize "SLA.ItemSheet.Toxicant.Progression"}}</label>
+            <textarea id="sla-{{item.id}}-system-progression" name="system.progression" rows="2">{{system.progression}}</textarea>
         </div>
 
         <div class="sla-field">
-            <label>{{localize "SLA.ItemSheet.Toxicant.Treatment"}}</label>
-            <textarea name="system.treatment" rows="3">{{system.treatment}}</textarea>
+            <label for="sla-{{item.id}}-system-treatment">{{localize "SLA.ItemSheet.Toxicant.Treatment"}}</label>
+            <textarea id="sla-{{item.id}}-system-treatment" name="system.treatment" rows="3">{{system.treatment}}</textarea>
         </div>
     </section>
 

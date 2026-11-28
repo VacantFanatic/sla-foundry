@@ -4,6 +4,8 @@
  */
 import { describeDrugDuration } from '../documents/derived/effect-duration.mjs';
 import { enrichItemDescription } from '../helpers/item-sheet.mjs';
+import { bindSheetActionKeyboard, makeSheetActionsKeyboardOperable } from '../helpers/action-keyboard.mjs';
+import { notify } from '../helpers/notify.mjs';
 import { bindTabKeyboardNav } from '../helpers/tab-keyboard-nav.mjs';
 import { effectChangeRows, summarizeActiveEffectChange } from '../documents/derived/active-effects.mjs';
 import {
@@ -19,6 +21,7 @@ import {
     handleSkillDrop,
     handleSkillDelete
 } from '../helpers/drop-handlers.mjs';
+import { applyItemTheme } from '../helpers/item-theme.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -132,12 +135,12 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         if (!item) return;
         const src = item.img;
         if (!src) {
-            ui.notifications?.warn?.(game.i18n.localize('SLA.ItemSheet.NoImage'));
+            notify.warn('SLA.ItemSheet.NoImage');
             return;
         }
         const ImagePopout = foundry.applications.apps?.ImagePopout ?? globalThis.ImagePopout;
         if (!ImagePopout) {
-            ui.notifications?.error?.('ImagePopout is unavailable.');
+            notify.error('SLA.Notify.Common.ImageViewerUnavailable');
             return;
         }
         const popout = new ImagePopout({
@@ -448,7 +451,7 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     async #openItemImagePicker() {
         const Picker = foundry.applications.apps?.FilePicker ?? globalThis.FilePicker;
         if (!Picker) {
-            ui.notifications?.error?.('FilePicker is unavailable.');
+            notify.error('SLA.Notify.Common.FilePickerUnavailable');
             return;
         }
         const fp = new Picker({
@@ -572,6 +575,7 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     /** @override */
     async _onRender(context, options) {
         await super._onRender(context, options);
+        applyItemTheme(this.element?.querySelector?.('.window-content'), this.item?.type);
         this.#bindItemSheetScrollLayout();
         this.#dropListenersAbort?.abort();
 
@@ -607,6 +611,9 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
                 { signal }
             );
         }
+        // The portrait is an <img data-edit>, which is neither focusable nor keyboard-activatable by default.
+        makeSheetActionsKeyboardOperable(root);
+        bindSheetActionKeyboard(root, signal);
 
         this.#bindDropZoneHandlers(root, signal);
         this.#bindDropZoneDragFeedback(root, signal);

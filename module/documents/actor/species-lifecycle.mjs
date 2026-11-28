@@ -1,4 +1,5 @@
 import { resolveNaturalWeaponForSpecies, resolveSpeciesDefaults } from './species-lifecycle-pure.mjs';
+import { notify } from '../../helpers/notify.mjs';
 
 /**
  * @param {Actor} actor
@@ -9,7 +10,7 @@ export async function handleSpeciesAdd(actor, speciesItem) {
     const existingSpecies = actor.items.filter((i) => i.type === 'species' && i.id !== speciesItem.id);
     if (existingSpecies.length > 0) {
         const deleteIds = existingSpecies.map((i) => i.id);
-        if (typeof ui !== 'undefined') ui.notifications.info(`Replacing existing species...`);
+        if (typeof ui !== 'undefined') notify.info('SLA.Notify.Species.Replacing');
         await actor.deleteEmbeddedDocuments('Item', deleteIds);
     }
 
@@ -25,7 +26,7 @@ export async function handleSpeciesAdd(actor, speciesItem) {
         const exists = actor.items.find((i) => i.name === weaponToAdd.name);
         if (!exists) {
             await actor.createEmbeddedDocuments('Item', [weaponToAdd]);
-            if (typeof ui !== 'undefined') ui.notifications.info(`Added natural weapon: ${weaponToAdd.name}`);
+            if (typeof ui !== 'undefined') notify.info('SLA.Notify.Species.WeaponAdded', { weapon: weaponToAdd.name });
         }
     }
 
@@ -121,7 +122,8 @@ export async function handleSpeciesRemove(actor, speciesItem) {
         const weapon = actor.items.find((i) => i.name === weaponToRemove.name);
         if (weapon) {
             await weapon.delete();
-            if (typeof ui !== 'undefined') ui.notifications.info(`Removed natural weapon: ${weaponToRemove.name}`);
+            if (typeof ui !== 'undefined')
+                notify.info('SLA.Notify.Species.WeaponRemoved', { weapon: weaponToRemove.name });
         }
     }
 
@@ -141,7 +143,7 @@ export async function handleSpeciesRemove(actor, speciesItem) {
             // HP Base is derived from item presence, so no manual reset needed for 'system.hp'?
             // Move is derived from item presence, so no manual reset needed.
         };
-        if (typeof ui !== 'undefined') ui.notifications.info(`Species removed: Resetting Stats.`);
+        if (typeof ui !== 'undefined') notify.info('SLA.Notify.Species.Removed');
         await actor.update(updateData);
     }
 }

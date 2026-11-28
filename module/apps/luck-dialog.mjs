@@ -1,11 +1,18 @@
 import { calculateRollResult, getMOS, generateDiceTooltip } from '../helpers/dice.mjs';
-import { bindEscapeToClose } from '../helpers/dialog-keyboard.mjs';
+import {
+    bindEscapeToClose,
+    captureReturnFocus,
+    focusInitialControl,
+    restoreReturnFocus
+} from '../helpers/dialog-keyboard.mjs';
 import { showRollAnimation } from '../helpers/dice-animation.mjs';
 import { syncEbbCriticalFlux } from '../helpers/ebb-flux.mjs';
 import { resolveEbbResourceLabel } from '../helpers/ebb-resource-label.mjs';
 import { getEbbMosDamageBonus } from '../helpers/ebb-mos.mjs';
 import { normalizeEbbEffect } from '../helpers/items.mjs';
-import { EBB_MOS3_REUSE_TEXT } from '../sheets/actor/roll-math.mjs';
+import { ebbMos3ReuseText } from '../sheets/actor/roll-math.mjs';
+import { esc, strong, t } from '../helpers/chat/text.mjs';
+import { notify } from '../helpers/notify.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -36,7 +43,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const checked = this.element.querySelectorAll("input[name='rerollSelect']:checked");
         const indices = Array.from(checked).map((el) => Number(el.value));
         if (indices.length === 0) {
-            ui.notifications.warn('Select at least one die to reroll.');
+            notify.warn('SLA.Notify.Luck.SelectDie');
             return;
         }
         await this._applyRerollSkill(indices);
@@ -49,7 +56,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         {
             tag: 'div',
             position: { width: 400 },
-            window: { title: 'Use Luck', icon: 'fa-solid fa-star' },
+            window: { title: 'SLA.LuckDialog.AriaLabel', icon: 'fa-solid fa-star' },
             classes: ['sla-dialog-window', 'dialog', 'flavor-resource'],
             actions: {
                 rerollSd: LuckDialog.rerollSd,
@@ -76,6 +83,8 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         this.roll = roll;
         this.messageId = messageId;
         this._luckContext = luckContext;
+        /** @type {HTMLElement|null} Where focus returns when the dialog closes. */
+        this._returnFocus = captureReturnFocus();
     }
 
     /** @override */
@@ -88,7 +97,9 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     async _onClose(options) {
         this.#uiAbort?.abort();
         this.#uiAbort = null;
-        return super._onClose(options);
+        const result = await super._onClose(options);
+        restoreReturnFocus(this._returnFocus);
+        return result;
     }
 
     /** @override */
@@ -97,6 +108,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         this.#uiAbort?.abort();
         this.#uiAbort = new AbortController();
         bindEscapeToClose(this.element, this.#uiAbort.signal, () => this.close());
+        if (options?.isFirstRender) focusInitialControl(this.element);
     }
 
     /**
@@ -105,19 +117,18 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     static async prepareContext(actor, roll, messageId) {
         let skillDice = [];
         if (roll.terms.length > 2 && roll.terms[2].results) {
-            skillDice = roll.terms[2].results.map((r) => ({
+            skillDice = roll.terms[2].results.map((r, i) => ({
                 result: r.result,
                 total: r.result,
-                borderColor: r.success ? 'var(--sla-success)' : '#555'
+                n: i + 1,
+                isHit: Boolean(r.success)
             }));
         }
 
         const message = game.messages.get(messageId);
         const flags = message.flags.sla || {};
         if (flags.luckSpent) {
-            ui.notifications.warn(
-                'SLA | Luck has already been spent on this roll. Only one option may be applied per roll.'
-            );
+            notify.warn('SLA.Notify.Chat.LuckAlreadySpent');
             return null;
         }
 
@@ -127,8 +138,8 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         skillDice.forEach((d, i) => {
             if (rofRerollSkills.includes(i)) {
                 d.disabled = true;
-                d.borderColor = '#555';
-                d.tooltip = 'Already rerolled via ROF';
+                d.isHit = false;
+                d.tooltip = game.i18n.localize('SLA.LuckDialog.AlreadyRerolled');
             }
         });
 
@@ -167,7 +178,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     async _deductLuck(cost) {
         const current = this.actor.system.stats.luck.value;
         if (current < cost) {
-            ui.notifications.error('Not enough Luck!');
+            notify.warn('SLA.Notify.Luck.NotEnough');
             return false;
         }
         await this.actor.update({ 'system.stats.luck.value': current - cost });
@@ -274,15 +285,17 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             const skillHits = result.skillHits;
             const attackMos = normalizeEbbEffect(flags.ebbEffect) === 'damage';
             const resource = resolveEbbResourceLabel(this.actor.system);
-            mosEffectText = result.isSuccess ? 'Standard Success' : 'Failed';
+            mosEffectText = result.isSuccess ? t('SLA.Chat.Outcome.StandardSuccess') : t('SLA.Chat.Outcome.Failed');
             mosDamageBonus = getEbbMosDamageBonus(result.isSuccess, skillHits, flags.ebbEffect);
             if (result.isSuccess) {
                 if (skillHits === 2) {
-                    mosEffectText = attackMos ? '+1 Damage / Effect' : 'Standard Success';
+                    mosEffectText = attackMos
+                        ? t('SLA.Chat.Outcome.PlusOneDamageEffect')
+                        : t('SLA.Chat.Outcome.StandardSuccess');
                 } else if (skillHits === 3) {
-                    mosEffectText = EBB_MOS3_REUSE_TEXT;
+                    mosEffectText = ebbMos3ReuseText();
                 } else if (skillHits >= 4) {
-                    mosEffectText = `<strong style='color:#39ff14'>CRITICAL:</strong> Regain 1 ${resource}`;
+                    mosEffectText = `${strong(t('SLA.Chat.Outcome.Critical'), 'success')} ${t('SLA.Chat.Outcome.CriticalRegain', { resource: esc(resource) })}`;
                 }
             }
         } else {
@@ -295,8 +308,8 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         }
 
         if (result.successThroughExperience) {
-            if (flavorUpdate) flavorUpdate += ' | Success Through Experience';
-            else flavorUpdate = 'Success Through Experience';
+            if (flavorUpdate) flavorUpdate += ` | ${t('SLA.Chat.Outcome.SuccessThroughExperience')}`;
+            else flavorUpdate = t('SLA.Chat.Outcome.SuccessThroughExperience');
         }
 
         const baseDmg = flags.damageBase || '0';
@@ -312,9 +325,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const showButton = result.isSuccess && finalDmgFormula && finalDmgFormula !== '0';
 
         const templateData = {
-            borderColor: result.isSuccess ? '#39ff14' : '#f55',
-            headerColor: result.isSuccess ? '#39ff14' : '#f55',
-            resultColor: result.isSuccess ? '#39ff14' : '#f55',
+            outcome: result.isSuccess ? 'success' : 'fail',
             itemName: flags.itemName || 'SKILL',
             successTotal: result.total,
             tooltip: generateDiceTooltip(roll, baseModifier, luckBonus),

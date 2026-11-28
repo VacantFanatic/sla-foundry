@@ -1,3 +1,4 @@
+import { notify } from './notify.mjs';
 /**
  * Stackable inventory: merge drops and migrations for Item types that use system.quantity.
  */
@@ -100,7 +101,7 @@ export async function handleStackableActorItemDrop(actor, itemData) {
         const base = Number.isFinite(cur) && cur > 0 ? cur : 1;
         const next = base + addQty;
         await actor.updateEmbeddedDocuments('Item', [{ _id: existing.id, 'system.quantity': next }]);
-        ui.notifications.info(`${existing.name}: quantity ${base} → ${next}`);
+        notify.info('SLA.Notify.Inventory.QuantityChanged', { item: existing.name, from: base, to: next });
         return true;
     }
 

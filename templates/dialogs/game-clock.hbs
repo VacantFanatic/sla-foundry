@@ -1,46 +1,57 @@
 <div class="sla-game-clock-root" role="group" aria-label="{{localize 'SLA.GameClock.Title'}}">
-    <div class="sla-panel sla-dialog-panel">
-        <div class="sla-header-bar-small">{{localize 'SLA.GameClock.NowHeading'}}</div>
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize 'SLA.GameClock.NowHeading'}}</legend>
         <div class="sla-dialog-panel-body sla-clock-now">
-            <div class="sla-clock-date" data-clock="date" aria-live="polite">{{date}}</div>
-            <div class="sla-clock-time" data-clock="time">{{time}}</div>
+            {{!-- One live region around the whole reading, so a change to the date or the time is announced once --}}
+            <div class="sla-clock-reading" role="status" aria-live="polite" aria-atomic="true">
+                <div class="sla-clock-date" data-clock="date">{{date}}</div>
+                <div class="sla-clock-time" data-clock="time">{{time}}</div>
+            </div>
             <p class="sla-dialog-hint sla-clock-round">{{roundLabel}}</p>
         </div>
-    </div>
+    </fieldset>
 
-    <div class="sla-panel sla-dialog-panel">
-        <div class="sla-header-bar-small">{{localize 'SLA.GameClock.MoveHeading'}}</div>
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize 'SLA.GameClock.MoveHeading'}}</legend>
         <div class="sla-dialog-panel-body sla-dialog-field-stack">
-            <div class="sla-clock-row">
-                <span class="sla-clock-row-label">{{localize 'SLA.GameClock.AdvanceHeading'}}</span>
+            {{!-- Row captions are icons (the words live in the tooltip and the group's accessible name), and the
+                 buttons show compact text such as "+10m": full words did not fit four to a row. --}}
+            <div class="sla-clock-row sla-clock-row--advance" role="group" aria-labelledby="sla-clock-advance-label">
+                <span class="sla-clock-row-icon" title="{{localize 'SLA.GameClock.AdvanceHeading'}}">
+                    <i class="fas fa-forward" aria-hidden="true"></i>
+                    <span class="sla-clock-sr" id="sla-clock-advance-label">{{localize 'SLA.GameClock.AdvanceHeading'}}</span>
+                </span>
                 <div class="sla-clock-presets">
                     {{#each advance}}
-                    <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="shiftTime" data-seconds="{{seconds}}" data-preset="{{id}}">{{label}}</button>
+                    <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="shiftTime" data-seconds="{{seconds}}" data-preset="{{id}}" aria-label="{{label}}" title="{{label}}">{{short}}</button>
                     {{/each}}
                 </div>
             </div>
-            <div class="sla-clock-row">
-                <span class="sla-clock-row-label">{{localize 'SLA.GameClock.RewindHeading'}}</span>
+            <div class="sla-clock-row sla-clock-row--rewind" role="group" aria-labelledby="sla-clock-rewind-label">
+                <span class="sla-clock-row-icon" title="{{localize 'SLA.GameClock.RewindHeading'}}">
+                    <i class="fas fa-backward" aria-hidden="true"></i>
+                    <span class="sla-clock-sr" id="sla-clock-rewind-label">{{localize 'SLA.GameClock.RewindHeading'}}</span>
+                </span>
                 <div class="sla-clock-presets">
                     {{#each rewind}}
-                    <button type="button" class="sla-dialog-btn sla-dialog-btn--neutral" data-action="shiftTime" data-seconds="{{seconds}}" data-preset="{{id}}">{{label}}</button>
+                    <button type="button" class="sla-dialog-btn sla-dialog-btn--neutral" data-action="shiftTime" data-seconds="{{seconds}}" data-preset="{{id}}" aria-label="{{label}}" title="{{label}}">{{short}}</button>
                     {{/each}}
                 </div>
             </div>
         </div>
-    </div>
+    </fieldset>
 
-    <div class="sla-panel sla-dialog-panel">
-        <div class="sla-header-bar-small">{{localize 'SLA.GameClock.SetHeading'}}</div>
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize 'SLA.GameClock.SetHeading'}}</legend>
         <div class="sla-dialog-panel-body sla-dialog-field-stack">
             <div class="sla-clock-fields">
                 <label class="sla-clock-field sla-clock-field--day">
                     <span>{{localize 'SLA.GameClock.Day'}}</span>
-                    <input type="number" name="day" value="{{fields.day}}" min="1" max="{{maxDay}}" step="1" inputmode="numeric">
+                    <input type="number" name="day" value="{{fields.day}}" min="1" max="{{maxDay}}" step="1" inputmode="numeric" aria-describedby="sla-clock-error">
                 </label>
                 <label class="sla-clock-field sla-clock-field--month">
                     <span>{{localize 'SLA.GameClock.Month'}}</span>
-                    <select name="month">
+                    <select name="month" aria-describedby="sla-clock-error">
                         {{#each months}}
                         <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
                         {{/each}}
@@ -48,23 +59,23 @@
                 </label>
                 <label class="sla-clock-field sla-clock-field--year">
                     <span>{{localize 'SLA.GameClock.Year'}}</span>
-                    <input type="number" name="year" value="{{fields.year}}" min="0" step="1" inputmode="numeric">
+                    <input type="number" name="year" value="{{fields.year}}" min="0" step="1" inputmode="numeric" aria-describedby="sla-clock-error">
                 </label>
                 <label class="sla-clock-field sla-clock-field--hour">
                     <span>{{localize 'SLA.GameClock.Hour'}}</span>
-                    <input type="number" name="hour" value="{{fields.hour}}" min="0" max="{{maxHour}}" step="1" inputmode="numeric">
+                    <input type="number" name="hour" value="{{fields.hour}}" min="0" max="{{maxHour}}" step="1" inputmode="numeric" aria-describedby="sla-clock-error">
                 </label>
                 <label class="sla-clock-field sla-clock-field--minute">
                     <span>{{localize 'SLA.GameClock.Minute'}}</span>
-                    <input type="number" name="minute" value="{{fields.minute}}" min="0" max="{{maxMinute}}" step="1" inputmode="numeric">
+                    <input type="number" name="minute" value="{{fields.minute}}" min="0" max="{{maxMinute}}" step="1" inputmode="numeric" aria-describedby="sla-clock-error">
                 </label>
                 <div class="sla-clock-field sla-clock-field--apply">
                     <button type="button" class="sla-dialog-btn sla-dialog-btn--primary sla-dialog-btn--block" data-action="setDate">
-                        <i class="fas fa-check"></i> {{localize 'SLA.GameClock.Apply'}}
+                        <i class="fas fa-check" aria-hidden="true"></i> {{localize 'SLA.GameClock.Apply'}}
                     </button>
                 </div>
             </div>
-            <p class="sla-clock-error" role="alert" hidden></p>
+            <p class="sla-clock-error" id="sla-clock-error" role="alert" hidden></p>
         </div>
-    </div>
+    </fieldset>
 </div>

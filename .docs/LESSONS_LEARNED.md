@@ -857,6 +857,80 @@ the EmbeddedCollection collection` and the GM saw a red toast. The stack ended i
   GM can write everywhere, so nothing fails on its client); `regression-head-wound-permissions.spec.js` logs in a
   second, passwordless PLAYER client (`joinAs` in `fixtures.js`), covers all six wound locations, the relay and the
   no-GM branch, and fails with the `_onUpdate` guard removed.
+- **A colour passed from JS as a hex string defeats theming, and an `!important` override hides the mess.** The chat
+  cards were styled by ~55 inline `style=` attributes plus `resultColor`/`borderColor`/`textColor` hex strings built
+  in seven roll files, while `_chat.scss` forced `background:#000 !important` over the top. Result: two different
+  frames, greys at ~2.3-4.4:1 contrast, and `--sla-text-muted` / `--sla-warning` referenced with fallbacks in 17
+  places but never defined. Rule: pass a state (`outcome`, `isHit`) from JS and style it in SCSS from tokens; define a
+  token before using it with a fallback. `tests/unit/chat-templates.test.mjs` now fails on any inline `style=`, hex
+  colour, missing localization key or `<button>` without `type="button"` in `templates/chat/`. It caught an untyped
+  Undo button on its first run.
+- **Stored chat messages keep their old markup.** `message.content` is baked HTML, so restyling a template only
+  changes new cards; old messages still carry inline styles and the old class names. Keep old class names harmless
+  when removing a rule, and don't assume a visual change reaches the existing chat log.
+- **Playwright in this cloud image can ask for a different Chromium build than the one installed.** `npx playwright
+test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" while 1243 was present. Don't run
+  `playwright install`; point a throwaway config's `launchOptions.executablePath` at `/opt/pw-browsers/chromium`.
+  Run `FOUNDRY_DATA_DIR=/root/foundry-data bash scripts/cloud-foundry.sh prepare` (the session hook's data dir) to
+  deploy a build into the running Foundry; without it the script writes to `/home/ubuntu/foundry-data`, which the
+  container does not read.
+- **A control that only has a click listener is invisible to keyboard users.** The actor sheet's rolls, edit/delete,
+  equip, condition toggles and chip-remove were `<a>` elements without `href` (not in the Tab order) behind a single
+  delegated `click` handler, and the wound slots had `role="button"` and `tabindex="0"` but no key handler, so the
+  focus styles written for them could never appear. Styling a control for focus does not make it focusable. Rule:
+  use a real `<button>`, or run it through `action-keyboard.mjs`; verify by tabbing to it and pressing Enter/Space.
+  Also: SVG elements have no `.click()` method, so synthesize `new MouseEvent('click', { bubbles: true })`; and a
+  sheet re-render after an action drops focus to the body, so restore it or keyboard users lose their place.
+
+- **Contrast fixes need the same selector specificity as the rule they override, and a stale rule can hide behind a
+  higher one.** Empty-state text stayed at #555 (2.8:1) after a `.sla-empty-state` override because the real rule was
+  `.sla-sheet .sla-table .sla-table-empty td`, more specific. Measure the rendered page instead of trusting the
+  stylesheet: compute each text node's size and contrast against its effective background (the NPC skills table
+  turned out to be `#800000`/`#111` on dark, a light-theme leftover). Brand-accent colours that pass as a frame fail
+  as small text, so keep a separate lightened `--sla-*-text` token. Rendering real templates in a bare page also
+  gives false 1:1 results for text that inherits Foundry's base colour; check those against the live app.
+- **Documentation that points at "the pattern to copy" must be checked against the files it names.** DEVELOPER.md told
+  contributors to follow "any of the four templates under `templates/dialogs/`" for the no-inline-style pattern; the XP
+  dialog had 68 inline styles and the Ebb cast dialog 8, so the doc was steering people toward the anti-pattern. A
+  template-scan unit test (`dialog-templates.test.mjs`) now backs the claim. Same file revealed three more traps: a
+  confirm dialog built with the default `showCancel: false` had no Cancel button (destructive confirms had only the
+  window's close control); an item name interpolated into dialog HTML without `escapeHTML`; and replacing
+  `style.display = 'none'` with a CSS-hidden default requires switching every JS toggle to `hidden`, or the element
+  never shows again.
+- **A static render only tests the CSS whose root selector it reproduces.** The item sheet styles are scoped to
+  `form.application.sla-industries.item`, so rendering the templates inside a plain `<div>` produced a convincing but
+  unstyled page and false "2.16:1" results for rules that were fine. Wrap the markup in the real root element
+  (here a `<form class="application ...">`) before trusting a screenshot or a contrast measurement. Contrast
+  measured from computed `color` also ignores `opacity` and `background-image`: theme partials that dimmed labels
+  with `opacity: 0.8` and a sidebar whose text sat on a CSS gradient/variable background needed their ratios computed
+  from the actual token values.
+- **Unique ids for label pairing must embed something unique to the document.** Fixed ids (`for="weight"`) collide
+  as soon as two sheets of the same type are open and silently pair the label with the first sheet's field. Item
+  partials use `sla-{{item.id}}-<field>`; actor sheets use `aria-label` for the same reason.
+- **A live region only announces changes inside it, so it has to wrap everything that changes.** The Game Clock put
+  `aria-live` on the date element only, while `#followClock()` rewrote the date and the time (and the time is the part
+  that changes most), so a screen-reader user advancing time heard nothing for the time. Wrap the whole reading in one
+  `role="status"` element with `aria-atomic="true"`. Likewise an error shown in a separate `role="alert"` paragraph does
+  not tell the user which field caused it: mark that field `aria-invalid` and move focus to it.
+- **Check a control's text at its real width in the real font before widening or wrapping it.** The Game Clock preset
+  labels ("+8 hours") did not fit four to a row in the uppercase, letter-spaced header font. Letting them wrap (the first
+  fix) left one two-line button among one-line ones and looked worse than the original. The fix that works is to change
+  what the control says, not how it wraps: compact visible text (`+8h`) with the full wording in `aria-label`/`title`, and
+  icons instead of row captions.
+- **Settings text hard-coded at registration cannot be translated, and the setting's doc drifts silently.** The
+  twelve visible world settings were registered with English `name`/`hint` literals (Foundry localizes a key, so the
+  literals were the only thing stopping translation), every toggle started with "Enable" and repeated "When enabled /
+  When disabled", and `.docs/WORLD_SETTINGS.md` had no entry at all for `packagesCompendiumId`. Put settings in a data
+  table, register from it, and test the table against the language file and the doc so a new setting cannot ship
+  half-described. Display names may change; keys may not (worlds store values under the key).
+- **Toast text is user interface, so it needs the same rules as the rest of the UI, and it needs one door.** About
+  100 of 120 notifications were English literals with a mix of "SLA |" prefixes, "See console for details", and
+  inconsistent severity (running out of ammo was an error, hitting a stat requirement an error, an unequipped weapon
+  plain info even though the action was blocked). Because each call site chose its own wording and level, there was
+  nothing to test. Route every toast through one helper that takes a language key, then a unit test can scan the source
+  for direct `ui.notifications` calls, check every key exists, check each `{placeholder}` is supplied, and enforce wording
+  rules. A message-catalog script (parse each call, map it to a key and rewrite) turned a 120-site edit into a reviewable
+  table instead of 120 hand edits.
 - **A button-visibility rule written as a list of special cases silently misses the combinations nobody listed.**
   Issue 421: `buildEbbDamageFormula` (`module/sheets/actor/roll-math.mjs`) showed the Remove Wounds button for
   (Effect, no HP formula) and (Heal, `or` mode, with HP formula) only, so the rulebook's own Rank 1 Heal Wound
@@ -900,3 +974,60 @@ the EmbeddedCollection collection` and the GM saw a red toast. The stack ended i
   found two; a grep for `data-roll-type="stat"` / `handleSheetRoll` / `.rollable` across `tests/e2e` found the other two. Rule: when a change
   alters what a shared control does, grep the whole `tests/e2e` tree for that control's selector instead of picking specs by name, and update
   the tests in the same change. Shift-click is the intended way to skip the prompt in a test that is about something else.
+- **Chat text is stored, so it is both a translation problem and an injection surface.** Message content is baked at
+  creation (in the roller's language, never re-rendered), and the chat templates print notes and flavor with `{{{ }}}`,
+  so any actor, item or target name interpolated into those strings is raw HTML in everyone's chat log. A name like
+  `<img src=x onerror=...>` was enough. Escape names at the moment they enter the string (`esc()`), and keep the helper
+  `t()` tolerant of a missing `game` so the many pure functions that build this text stay unit-testable; tests that
+  assert wording load the real English file instead of hard-coding it.
+- **When a merge brings in a refactor of the code you just changed, redo the change on top of it, do not pick a side.**
+  Main replaced the inline roll-modifier note in the stat, skill and Ebb rolls with one shared `buildRollModifierNote`;
+  keeping my localized inline copies would have localized dead code. Take the refactor, then localize the shared function.
+- **State that only lives in one client's memory cannot be shown to anyone else.** The once-per-turn movement lock was a
+  `Map` in each browser, which is enough to block a move but made a "has moved" marker in the combat tracker impossible
+  for other players. If other clients must see a state, store it on a document (a flag), let the user who changed it write
+  it, let the active GM clear it, and keep the local copy only as the fast path. Also check that status icons are unique:
+  Dead and Critical shared the skull, so colour and icon could not tell them apart.
+- **Check that a template is rendered before you elevate it.** Four actor partials (`traits`, `bio-traits-tab`, `ebb`,
+  `ebb-drop-zone`) looked like the biggest leftover: hard-coded English, dozens of inline styles, raw hex. They were only
+  preloaded in `helpers/templates.mjs` and no sheet included them; two tests even carried a `LEGACY` skip list for them. A
+  grep of `{{> ...}}` includes would have said so in seconds. Dead markup is deleted, not restyled, and
+  `template-inline-styles.test.mjs` now fails on any template nothing references.
+- **A fallback literal hides an untranslated label.** The actor tab config carried English labels and the code
+  localized them with `loc !== key ? loc : t.label`, so it looked translated while the config still held English, and the
+  NPC sheet's list was a copy. Put the key in the config and let the lookup be the only path. A scan test for
+  `title:` / `label:` literals found the tab labels and a context-menu entry that a text search for dialog titles missed.
+
+- **A bulk find-and-replace over stylesheets must skip comments and definitions.** The first colour pass rewrote hex
+  values inside `//` comments (a contrast note became `var(--sla-gray-800) on var(--sla-bg-panel)`) and a count of "hex
+  colours" included issue references like `#243`. Make the script skip comment and token-definition lines, and read the
+  diff for non-code lines before committing. Mapping by value alone is also wrong for greys: the same `#888` is a text
+  colour in `color:` and a line colour elsewhere, so the mapping looked at the property.
+- **A `root: true` part loses its wrapper element, and a static render cannot show it.** With `PARTS.body.root: true`
+  Foundry does `element.replaceChildren(...template.children)`, so the template's outer `<div class="sla-item-root
+drug-theme">` never reaches the DOM. Every per-type theme rule written against it (tokens, headers, frames, stripes,
+  tab layout) silently matched nothing in real Foundry, while my static HTML harness, which wrote the theme class on the
+  form by hand, looked perfect. When styling depends on a class from a template's root element, check the live DOM
+  (`item.sheet.element.querySelector(...)`), and add the classes in `_onRender` (`helpers/item-theme.mjs`). The local
+  Foundry is drivable: join `/join` as Gamemaster (no password), create a document, render its sheet.
+- **A colour merge must keep both ends of a gradient and a frame's contrast pair.** Mapping many dark tints to one token
+  flattened every theme gradient (`#2a1810 -> #1a1008` became one flat colour). Gradients and frame colours that carry a
+  theme's identity are kept as exact `--sla-tone-*` tokens instead of being merged.
+- **Selectors that name a bare item type (`.item.ebbFormula`) match nothing on the item sheet.** The form is
+  `.application.sla-industries.item`; the type is only on `.window-content` as `<type>-theme` (re-added in `_onRender`).
+  The spectral theme's header rule used the bare form, so Ebb headers silently had no tint while the dossier trio used a
+  different flat-black rule, and nobody noticed because each sheet looked plausible on its own. Compare all item types in
+  one live screenshot grid (local Foundry, one `Item.create` per type) instead of judging a sheet alone.
+  `tests/unit/item-theme-headers.test.mjs` pins the header contract and ratchets the remaining legacy selectors (23).
+- **A visible fade must not come from opacity alone.** Faded icon buttons at 0.55 opacity dropped to 2.2-2.6:1 against the
+  black loadout rows; draining the colour to `--sla-text-dim` at rest reads as receded and stays at 4.5:1.
+- **Never replace a range between two anchors in a stylesheet.** Swapping the stat-mode banner rule for a new one, I cut
+  from its start to the next selector I remembered (`.sla-wound-summary`); the 129 lines between them were the whole
+  Status & wounds layout (health row, HP bar, wound diagram, encumbrance warning). It passed format and unit tests and
+  was only found from a screenshot. Remove exactly the rule you mean (match its closing brace), read the diff for
+  deleted lines you did not intend (`git diff --stat` and a scan of `-` lines), and keep a required-selectors test
+  (`tests/unit/scss-required-rules.test.mjs`) for layout nothing else covers.
+- **Put dialog actions outside the scrolling part.** `PARTS.body.scrollable: ['']` made the whole dialog scroll, so the
+  Commit button was just the last row of a long list and vanished on short windows; ApplicationV2 windows are also not
+  resizable unless `window.resizable: true`. Wrap the long content in its own scroll container, pin the footer, and
+  clamp the opening height to the viewport (`xp-dialog.mjs`, `_dialog.scss`). Other tall dialogs should follow it.

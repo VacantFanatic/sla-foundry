@@ -245,21 +245,22 @@ Source: `module/migration.mjs`
 
 ## Hooks Used
 
-| Hook                     | Where                | Purpose                                                           |
-| ------------------------ | -------------------- | ----------------------------------------------------------------- |
-| `init`                   | `sla-industries.mjs` | Register data models, sheets, settings, Handlebars helpers        |
-| `ready`                  | `sla-industries.mjs` | Run migration, init chat listeners, register hotbar hook          |
-| `getSceneControlButtons` | `sla-industries.mjs` | Add the GM-only game-clock button to the token controls           |
-| `updateWorldTime`        | `game-clock.mjs`     | Re-render the open game-clock window when world time changes      |
-| `updateActiveEffect`     | `sla-industries.mjs` | Switch a drug off once all its timed effects have expired         |
-| `updateCombat`           | `sla-industries.mjs` | Reset per-turn movement state on turn/round change                |
-| `deleteCombat`           | `sla-industries.mjs` | Prune movement state map for the deleted combat                   |
-| `preUpdateToken`         | `sla-industries.mjs` | Block movement if lock is active and action is used               |
-| `updateToken`            | `sla-industries.mjs` | Mark movement used, or undo if options flag is set                |
-| `updateCombatant`        | `sla-industries.mjs` | Clamp stunned combatant initiative to current minimum             |
-| `hotbarDrop`             | `sla-hotbar.mjs`     | Create macros from embedded actor item drops                      |
-| `renderChatMessage`      | `chat.mjs`           | Apply heal/wound mutual-exclusion lock state to re-rendered cards |
-| `renderChatMessageHTML`  | `sla-industries.mjs` | Delegate to `SLAChat.onRenderChatMessage`                         |
+| Hook                     | Where                | Purpose                                                            |
+| ------------------------ | -------------------- | ------------------------------------------------------------------ |
+| `init`                   | `sla-industries.mjs` | Register data models, sheets, settings, Handlebars helpers         |
+| `ready`                  | `sla-industries.mjs` | Run migration, init chat listeners, register hotbar hook           |
+| `getSceneControlButtons` | `sla-industries.mjs` | Add the GM-only game-clock button to the token controls            |
+| `updateWorldTime`        | `game-clock.mjs`     | Re-render the open game-clock window when world time changes       |
+| `updateActiveEffect`     | `sla-industries.mjs` | Switch a drug off once all its timed effects have expired          |
+| `updateCombat`           | `sla-industries.mjs` | Reset per-turn movement state on turn/round change                 |
+| `deleteCombat`           | `sla-industries.mjs` | Prune movement state map for the deleted combat                    |
+| `preUpdateToken`         | `sla-industries.mjs` | Block movement if lock is active and action is used                |
+| `updateToken`            | `sla-industries.mjs` | Mark movement used, or undo if options flag is set                 |
+| `renderCombatTracker`    | `sla-industries.mjs` | Draw the "has moved" icon on rows whose combatant carries the flag |
+| `updateCombatant`        | `sla-industries.mjs` | Clamp stunned combatant initiative to current minimum              |
+| `hotbarDrop`             | `sla-hotbar.mjs`     | Create macros from embedded actor item drops                       |
+| `renderChatMessage`      | `chat.mjs`           | Apply heal/wound mutual-exclusion lock state to re-rendered cards  |
+| `renderChatMessageHTML`  | `sla-industries.mjs` | Delegate to `SLAChat.onRenderChatMessage`                          |
 
 ---
 
@@ -701,9 +702,48 @@ The `SLATokenRuler` colors the movement ruler in real-time as a token is dragged
 | Green (`#39ff14`) | Within `move.value`  |
 | Red               | Exceeds `move.value` |
 
+### Template rules
+
+Templates carry no static inline styles (use a class in `src/scss`; only render-time values such as a
+gauge width may stay inline) and every template must be included or loaded by code.
+`tests/unit/template-inline-styles.test.mjs` enforces both.
+
+### Item sheet theme classes
+
+The item sheet part is mounted with `root: true`, so Foundry drops the template's wrapper `div`. The sheet re-adds
+`sla-item-root` and `<type>-theme` (plus `data-item-type`) to `.window-content` in `_onRender` via
+`helpers/item-theme.mjs`; all `.sla-item-root` / `.<type>-theme` CSS depends on it.
+
+Every item theme shares the header contract in `sheets/item/_base.scss` (10px padding, 4px frame in
+`--sla-type-frame`); a theme's `.sheet-header` rule sets only the gradient (and an optional `::after` motif).
+Theme classes are `.<type>-theme` on `.window-content`; do not write `.item.<type>` selectors.
+
+### Colours
+
+Stylesheets use `var(--sla-*)` tokens from `src/scss/global/_variables.scss` (and the item-theme tokens in
+`sheets/item/_tokens.scss`); a raw hex is only allowed there, plus pure `#000` / `#fff`. Surfaces and lines use the
+neutral ramp (`--sla-gray-900` darkest to `-200`), text uses `--sla-text-*`. Pick the nearest existing token before adding
+one. `tests/unit/scss-colors.test.mjs` fails on any other hex.
+
+### Labels in code
+
+Window titles, sheet-registration labels, tab and group labels and context-menu names are language keys
+(`SLA.*`), never English literals; Foundry localizes `title`, `label` and menu `name` itself, and code that
+builds a label at render time uses `t()` from `helpers/chat/text.mjs`. `tests/unit/ui-labels.test.mjs`
+fails on a literal in a `title:` or `label:` position (stat abbreviations and stored fire-mode names are exempt).
+
 ### Combat movement lock
 
-If the **Enable Combat Movement Lock** world setting is active and the actor has already used their movement action this turn, the entire ruler is rendered **red** regardless of distance.
+If the **Limit movement to once per turn** world setting is active and the actor has already used their movement action this turn, the entire ruler is rendered **red** regardless of distance.
+
+The lock itself is per-client memory, so it is also mirrored onto the combatant as the flag
+`flags.sla-industries.movementUsed` (`helpers/combat-movement.mjs`). The user who moved writes it, the
+active GM clears it on turn/round change, and the `renderCombatTracker` hook draws a
+`.sla-moved-marker` icon (tooltip and `aria-label` from `SLA.Combat.HasMoved`) so every client sees
+who has moved. The flag is display only; the block still uses the in-memory state.
+
+Status effect names (`SLA.statusEffects` in `config.mjs`) are language keys (`SLA.Status.*`), and each
+status has its own icon (a test enforces unique icons).
 
 ---
 
@@ -762,7 +802,87 @@ See **Adding a new migration step** under Migration System above.
   `module/apps/sla-simple-dialog.mjs`), and the `.sla-dialog-btn--primary` button color. `SlaSimpleContentDialog`
   takes `flavor` as a constructor option (default `'action'`); `LuckDialog`/`XPDialog` are always `resource`. Reuse
   the shared `.sla-dialog-row`/`.sla-dialog-btn`/`.sla-dialog-checks` classes for a new dialog's body instead of
-  inline `style="..."` attributes — see any of the four templates under `templates/dialogs/` for the pattern.
+  inline `style="..."` attributes. Dialog templates (`tests/unit/dialog-templates.test.mjs`) have **no inline styles and
+  no hard-coded text** (strings live under `SLA.AttackDialog.*`, `SLA.XPDialog.*`, `SLA.Dialog.*` in `en.json`),
+  group controls in `<fieldset class="sla-panel sla-dialog-panel"><legend class="sla-header-bar-small">`, and name every
+  control by wrapping it in its `<label>` (no ids, so two dialogs can be open) or with `aria-label`. Show a rule effect as
+  `<span class="sla-dialog-mod">`. Toggle visibility with the `hidden` attribute (dialog CSS honours it), never
+  `style.display`. `SlaSimpleContentDialog` shows Cancel by default (`showCancel: false` only when the window close
+  control must be the sole exit), picks the primary-button icon from `DIALOG_ACTION_ICONS`, and, like `LuckDialog` and
+  `XPDialog`, uses `helpers/dialog-keyboard.mjs` to focus the first field on first render and restore focus on close.
+- **Chat cards:** every card is `.sla-chat-card` plus a state modifier (`is-success`, `is-fail`, `is-warn`,
+  `is-heal`) that sets `--sla-chat-accent` (see `src/scss/components/_chat.scss`). Templates under
+  `templates/chat/` carry **no `style=` attributes and no hex colours** (`tests/unit/chat-templates.test.mjs`
+  fails otherwise). Roll code passes a state flag (`outcome: 'success' | 'fail' | 'warn'`; skill dice carry
+  `isHit`), never a colour string. Buttons use `.sla-chat-btn` plus one variant (`--primary`, `--damage`,
+  `--heal`, `--danger`, `--success`, `--info`, `--ebb`, `--ghost`, `--chip`); keep one solid action per card
+  state. Inline emphasis in generated HTML uses `.sla-text-success|warning|danger|info`. Theme tokens
+  (`--sla-text-muted`, `--sla-text-dim`, `--sla-heal*`, `--sla-ebb*`, `--sla-warning`, `--sla-focus-ring`) live in
+  `src/scss/global/_variables.scss`. The roll total is a `<button class="roll-toggle" aria-expanded>`;
+  `onToggleRoll` keeps `aria-expanded` in sync. Icon colour coding uses the same tokens, and colour is never
+  the only signal (every icon keeps its glyph and name).
+- **Actor sheet icons** (`src/scss/sheets/actor/_icons.scss`, loaded after `_density`): the sheet stays icon-first, so
+  meaning comes from one tone per verb/state using the shared `--sla-*` tokens (Attack accent, Damage danger,
+  Reload info/warning, equipped success, Ebb purple, Critical danger). Colour is never the only signal: every icon
+  keeps a distinct glyph (equipped = `fa-check-circle`, not equipped = `far fa-circle`; weapon-type = `fa-gun`/
+  `fa-hand-fist`, Attack = `fa-crosshairs`), an `aria-label` on its control, and `aria-hidden` on the `<i>`
+  (`tests/unit/actor-icon-templates.test.mjs`). Purple is reserved for Ebb. Resting icons use `--sla-text-muted`/
+  `--sla-text-dim`, not raw greys below 3:1.
+- **Keyboard access for sheet icon actions:** actor-sheet actions are `<a>`/SVG controls handled by one delegated
+  `click` listener (`handleSheetClick`). `module/helpers/action-keyboard.mjs` makes them operable without changing
+  that handler: `makeSheetActionsKeyboardOperable(root)` (called from `SlaActorSheet#_onRender`) adds
+  `tabindex="0"`, `role="button"` and a name fallback to every control matching `SHEET_ACTION_SELECTOR` that is not
+  natively activatable, and `bindSheetActionKeyboard` turns Enter/Space into a real `click`. After a keyboard
+  activation the next render restores focus to the same control (keyed by action class, item id and identity
+  attributes). **When you add a new clickable sheet control, add its selector to `SHEET_ACTION_PARTS`** (or use a real
+  `<button>`); derived read-only indicators (e.g. `.condition-automatic`) must stay out of it.
+- **Actor sheet text labels** (`src/scss/sheets/actor/_labels.scss`, loaded last): three roles. _Field label_ =
+  accent text (`--sla-accent-text`, or `--sla-threat-accent-text` on `.threat-sheet`; never the frame accent
+  `--sla-accent` for small text), _meta text_ (hints, empty states, column heads, base-value captions) =
+  `--sla-text-muted`, _badge_ = no smaller than `--sla-text-label-min` (11px). Visible text in
+  `templates/actor/**` must come from `lang/en.json` (`SLA.Label.*` for sheet labels), abbreviations use
+  `<abbr title="{{localize ...}}">`, and every `<input>` needs an `aria-label` (or a wrapping `<label>`/`for`+`id`;
+  avoid fixed ids, which collide when two sheets are open). Both rules are enforced by
+  `tests/unit/actor-label-templates.test.mjs`. Only `en.json` was extended: other languages fall back to English.
+- **Item sheet labels and text** (`src/scss/sheets/item/_labels.scss`, loaded after the themes): type themes tint
+  text with `--sla-type-accent`, but a theme must not dim labels with `opacity` (that put them under 4.5:1); use a
+  token, not a lower opacity. Meta text (drop hints, empty states, separators) uses `--sla-text-muted`. Label/field
+  pairing in item partials is `<label for="sla-{{item.id}}-system-<field>">` with a matching `id` on the control: the
+  item id keeps ids unique when several item sheets are open; controls with no adjacent label (min/max pairs, firing
+  modes, resistance) take a localized `aria-label`. Icon-only buttons need `aria-label` plus `title`, icons need
+  `aria-hidden`. All enforced by `tests/unit/item-templates.test.mjs`. The portrait (`img[data-edit]`) is made
+  keyboard-operable by `helpers/action-keyboard.mjs`, like the actor sheet actions.
+- **Game Clock** (`module/apps/game-clock.mjs`, `templates/dialogs/game-clock.hbs`): the date and time share one
+  `role="status" aria-live="polite" aria-atomic="true"` region (`.sla-clock-reading`), because `#followClock()` updates
+  both in place and a live region only announces changes inside it. Error handling goes through `#showError`, which
+  uses `fieldForClockError` (`helpers/game-clock-pure.mjs`) to mark the offending input `aria-invalid` and focus it, so a
+  new error code from `worldTimeFromFields` must be added to that map (a unit test enforces it). Ids in the template are
+  fixed (`sla-clock-error`, `sla-clock-advance-label`, `sla-clock-rewind-label`) because only one clock window can exist. Preset buttons show `short` text (`SLA.GameClock.Short.*`, e.g. `+10m`) and carry the full wording (`SLA.GameClock.Advance.*` / `Rewind.*`) in `aria-label` and `title`; add a `Short` key whenever a preset is added. Row captions are icons whose words are visually hidden (`.sla-clock-sr`).
+- **World settings** are defined once in `module/settings-definitions.mjs` (key, topic group, type, default) and
+  registered by `registerWorldSettings()` in `sla-industries.mjs`. **Adding a setting:** add a row in its topic group,
+  add `SLA.Settings.<key>.name` / `.hint` (and `.choice.<value>` for a choice) to `lang/en.json`, add its
+  `### <name>` section with a `**Key:**` line to `.docs/WORLD_SETTINGS.md`, and if it must react to a change add a
+  handler in `SETTING_CHANGE_HANDLERS`. `tests/unit/settings-definitions.test.mjs` fails if any of those is missing.
+  Names state the effect and do not start with "Enable"; hints lead with what the setting does and what turning it
+  off does (no "When enabled / When disabled" boilerplate). Never rename a key: worlds store values under it.
+- **Notifications:** show every toast with `notify.info|warn|error('SLA.Notify.<Area>.<Name>', { placeholders })` from
+  `module/helpers/notify.mjs`, never `ui.notifications` directly and never literal text. Add the message to
+  `lang/en.json`. Level: `info` confirms something that happened, `warn` means the action was not done and the user can
+  fix it (rules block it, no permission, nothing selected), `error` is for an unexpected failure (also
+  `console.error` the details). Wording: sentence case, ends with a full stop, says what happened and what to do, no
+  "SLA |" prefix and no "see the console". The unit test `tests/unit/notify.test.mjs` enforces all of this and checks
+  that every `{placeholder}` is supplied. Dynamic keys (`SLA.Notify.Unequipped.<n>`, `SLA.GameClock.Error.<code>`,
+  the undo reasons) must have all their variants in the language file.
+- **Chat message text:** build every phrase that ends up in a chat card (outcome lines, notes, flavor, roll modifier
+  labels, the dice breakdown) with `t('SLA.Chat.<Group>.<Name>', { placeholders })` from
+  `module/helpers/chat/text.mjs`, never as an English literal, and pass every name that came from the world (actors,
+  items, targets) through `esc()` first: the chat templates print notes, flavor and effect text with `{{{ }}}`, so an
+  unescaped name is an HTML injection. `strong()` and `tone()` add the shared `sla-text-*` emphasis. `t()` returns the
+  key when there is no Foundry, so pure helpers still run in unit tests; tests that assert text import
+  `tests/unit/support/i18n.mjs`, which serves the real English strings. Label/value pairs in a card are
+  `<dl class="sla-chat-facts">`. Message content is built when the message is created, so it is in the roller's language
+  and existing messages keep their text. `tests/unit/chat-text.test.mjs` enforces the keys, the no-literal rule and the
+  escaping.
 - **No jQuery in new code:** Event delegation uses native DOM (`closest`, `addEventListener`). `AbortController` is used for `_onRender` cleanup.
 - **Active Effects targeting:** Target `system.stats.<key>.bonus` (mode Add), never `.value`, so base stats are not overwritten by effects.
 - **Foundry v14 constants:** Use `CONST.ACTIVE_EFFECT_CHANGE_TYPES` (not deprecated `ACTIVE_EFFECT_MODES`).

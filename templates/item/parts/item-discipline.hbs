@@ -5,13 +5,13 @@
 
     <section class="sla-section spectral-discipline-card">
         <div class="sla-section__header">
-            <span class="sla-section__icon"><i class="fas fa-hat-wizard"></i></span>
+            <span class="sla-section__icon"><i class="fas fa-hat-wizard" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "TYPES.Item.discipline"}}</span>
         </div>
 
         <div class="sla-field sla-field--compact spectral-discipline-card__rank">
-            <label>{{localize "SLA.DisciplineRank"}}</label>
-            <input type="number" name="system.rank" value="{{system.rank}}" />
+            <label for="sla-{{item.id}}-system-rank">{{localize "SLA.DisciplineRank"}}</label>
+            <input id="sla-{{item.id}}-system-rank" type="number" name="system.rank" value="{{system.rank}}" />
         </div>
     </section>
 </div>

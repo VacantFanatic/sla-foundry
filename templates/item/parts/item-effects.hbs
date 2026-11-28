@@ -2,13 +2,13 @@
     <div class="sla-section__header sla-item-effects__header">
         <span class="sla-section__title">{{localize "SLA.ItemSheet.Effects.Title"}}</span>
         {{#if editable}}
-        <button type="button" class="sla-item-effect-create" title="{{localize "SLA.ItemSheet.Effects.Add"}}"><i class="fas fa-plus"></i></button>
+        <button type="button" class="sla-item-effect-create" aria-label="{{localize "SLA.ItemSheet.Effects.Add"}}" title="{{localize "SLA.ItemSheet.Effects.Add"}}"><i class="fas fa-plus" aria-hidden="true"></i></button>
         {{/if}}
     </div>
     <p class="sla-item-effects-hint">{{localize "SLA.ItemSheet.Effects.Hint"}}</p>
 
     <div class="sla-effects-toolbar">
-        <input type="search" class="sla-item-effect-search" placeholder="{{localize "SLA.ItemSheet.Effects.Search"}}" autocomplete="off" />
+        <input type="search" aria-label="{{localize 'SLA.ItemSheet.Effects.Search'}}" class="sla-item-effect-search" placeholder="{{localize "SLA.ItemSheet.Effects.Search"}}" autocomplete="off" />
     </div>
 
     <ol class="items-list sla-item-effects-list">
@@ -36,8 +36,8 @@
             {{/if}}
             {{#if ../editable}}
             <div class="item-controls flex0">
-                <button type="button" class="sla-item-effect-edit" data-effect-id="{{eff.id}}" title="{{localize "SLA.ItemSheet.Effects.Edit"}}"><i class="fas fa-edit"></i></button>
-                <button type="button" class="sla-item-effect-delete" data-effect-id="{{eff.id}}" title="{{localize "SLA.ItemSheet.Effects.Delete"}}"><i class="fas fa-trash"></i></button>
+                <button type="button" class="sla-item-effect-edit" data-effect-id="{{eff.id}}" aria-label="{{localize "SLA.ItemSheet.Effects.Edit"}}" title="{{localize "SLA.ItemSheet.Effects.Edit"}}"><i class="fas fa-edit" aria-hidden="true"></i></button>
+                <button type="button" class="sla-item-effect-delete" data-effect-id="{{eff.id}}" aria-label="{{localize "SLA.ItemSheet.Effects.Delete"}}" title="{{localize "SLA.ItemSheet.Effects.Delete"}}"><i class="fas fa-trash" aria-hidden="true"></i></button>
             </div>
             {{/if}}
         </li>

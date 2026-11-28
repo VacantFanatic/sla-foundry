@@ -14,6 +14,8 @@
 
 .sla-dialog-window.dialog {
     --sla-dialog-accent: var(--sla-accent);
+    // Accent as TEXT: the orange frame accent is 4.35:1 on --sla-bg-dark; use the lightened text token.
+    --sla-dialog-accent-text: var(--sla-accent-text);
 
     background-color: var(--sla-bg-dark);
     border: $border-width-thick solid var(--sla-border);
@@ -27,18 +29,21 @@
 
     &.flavor-confirm {
         --sla-dialog-accent: var(--sla-info);
+        --sla-dialog-accent-text: var(--sla-info);
     }
 
     &.flavor-danger {
         --sla-dialog-accent: var(--sla-danger);
+        --sla-dialog-accent-text: var(--sla-danger);
     }
 
     &.flavor-resource {
         --sla-dialog-accent: var(--sla-success);
+        --sla-dialog-accent-text: var(--sla-success);
     }
 
     .window-header {
-        background: #111;
+        background: var(--sla-gray-800);
         border-bottom: $border-width-thick solid var(--sla-dialog-accent);
         color: #fff;
         @include font-header;
@@ -56,23 +61,30 @@
         font-family: var(--sla-font-mono);
     }
 
+    --sla-dialog-ring: 0 0 0 2px var(--sla-bg-dark), 0 0 0 4px var(--sla-dialog-accent);
+
     select,
-    input {
+    input:not([type='checkbox']):not([type='radio']) {
         background: #000;
         color: var(--sla-text-light);
-        border: $border-width solid #555;
+        border: $border-width solid var(--sla-border-strong);
         border-radius: var(--sla-radius);
         height: 28px;
         padding: 1px $padding-sm;
         font-family: var(--sla-font-mono);
+    }
 
-        &:focus,
-        &:focus-visible {
-            box-shadow: 0 0 5px var(--sla-dialog-accent);
-            border-color: var(--sla-dialog-accent);
-            background: #111;
-            outline: none;
-        }
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+        box-shadow: var(--sla-dialog-ring);
+        border-color: var(--sla-dialog-accent);
+        background: var(--sla-gray-800);
+        outline: none;
+    }
+
+    [hidden] {
+        display: none !important;
     }
 }
 
@@ -86,14 +98,23 @@
     color: var(--sla-dialog-accent, var(--sla-accent));
     border-radius: var(--sla-radius);
     padding: $padding-sm $padding-md;
+    min-height: 28px;
     font-size: 0.85em;
     cursor: pointer;
-    transition: all $transition-base;
+    transition:
+        background-color $transition-fast,
+        border-color $transition-fast,
+        color $transition-fast;
 
     &:hover:not(:disabled) {
         background: var(--sla-dialog-accent, var(--sla-accent));
         color: #000;
         box-shadow: 0 0 10px var(--sla-dialog-accent, var(--sla-accent));
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--sla-dialog-ring, var(--sla-focus-ring));
     }
 
     &:disabled {
@@ -112,12 +133,12 @@
     }
 
     &--neutral {
-        border-color: #555;
-        color: #aaa;
+        border-color: var(--sla-border-strong);
+        color: var(--sla-text-muted);
         background: transparent;
 
         &:hover:not(:disabled) {
-            border-color: #888;
+            border-color: var(--sla-text-dim);
             color: #fff;
             background: transparent;
             box-shadow: none;
@@ -126,6 +147,8 @@
 
     &--outline {
         background: transparent;
+        border-color: var(--sla-border-strong);
+        color: var(--sla-text-light);
     }
 
     &--danger {
@@ -157,7 +180,7 @@
     gap: 8px;
     margin-top: 12px;
     padding-top: 10px;
-    border-top: 1px solid #333;
+    border-top: 1px solid var(--sla-border);
 }
 
 /* ==========================================
@@ -178,7 +201,7 @@
     }
 
     &--divided {
-        border-top: $border-width solid #333;
+        border-top: $border-width solid var(--sla-border);
         padding-top: $padding-sm;
         margin-top: $padding-sm;
         flex-direction: column;
@@ -188,7 +211,7 @@
 }
 
 .sla-dialog-row-label--accent {
-    color: var(--sla-dialog-accent, var(--sla-accent));
+    color: var(--sla-dialog-accent-text, var(--sla-accent-text));
     font-weight: bold;
 }
 
@@ -216,7 +239,7 @@
 
 .sla-dialog-hint {
     font-size: 0.8em;
-    color: #aaa;
+    color: var(--sla-text-muted);
 
     &--block {
         margin-bottom: $padding-md;
@@ -224,7 +247,7 @@
 }
 
 .sla-dialog-accent-text {
-    color: var(--sla-dialog-accent, var(--sla-accent));
+    color: var(--sla-dialog-accent-text, var(--sla-accent-text));
 }
 
 .sla-dialog-heading {
@@ -233,7 +256,7 @@
 
 .sla-dialog-divider {
     border: none;
-    border-top: $border-width solid #444;
+    border-top: $border-width solid var(--sla-border);
     margin: $padding-md 0;
 
     &--dashed {
@@ -262,6 +285,10 @@
     }
 }
 
+.sla-dialog-check > .sla-dialog-mod {
+    margin-left: auto;
+}
+
 .sla-dialog-check {
     display: flex;
     align-items: center;
@@ -272,7 +299,7 @@
 
 /* Aiming box (ranged attack dialog) */
 .sla-dialog-aim-box {
-    border: $border-width solid #444;
+    border: $border-width solid var(--sla-border);
     border-radius: var(--sla-radius);
     padding: $padding-sm;
     background: rgba(0, 0, 0, 0.2);
@@ -281,7 +308,7 @@
 .sla-dialog-aim-title {
     font-weight: bold;
     margin-bottom: $padding-sm;
-    color: var(--sla-dialog-accent, var(--sla-accent));
+    color: var(--sla-dialog-accent-text, var(--sla-accent-text));
 }
 
 .sla-dialog-aim-grid {
@@ -297,7 +324,7 @@
     label {
         display: block;
         font-size: 0.8em;
-        color: #aaa;
+        color: var(--sla-text-muted);
     }
 }
 
@@ -310,13 +337,13 @@
 }
 
 .sla-dialog-die {
-    border: $border-width solid #555;
+    border: $border-width solid var(--sla-border-strong);
     padding: $padding-sm;
     border-radius: var(--sla-radius);
     display: flex;
     align-items: center;
     cursor: pointer;
-    background: #222;
+    background: var(--sla-gray-700);
 
     &.is-disabled {
         opacity: 0.5;
@@ -327,4 +354,295 @@
 .sla-dialog-die-value {
     font-weight: bold;
     margin-left: $padding-xs;
+    color: var(--sla-text-muted);
+
+    &.is-hit {
+        color: var(--sla-success);
+    }
+}
+
+/* ==========================================
+   GROUPS, LABELS, MODIFIER BADGES
+   ========================================== */
+
+// A labelled group of controls. Rendered as <fieldset><legend> so assistive tech announces the group name.
+fieldset.sla-dialog-panel {
+    margin: 0 0 $padding-sm;
+    padding: 0;
+    min-width: 0;
+
+    > legend.sla-header-bar-small {
+        display: block;
+        float: none;
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+// A row whose <label> wraps its control, so clicking the text focuses the control with no id/for pairing.
+label.sla-dialog-row,
+label.sla-dialog-field {
+    cursor: pointer;
+}
+
+.sla-dialog-field {
+    display: flex;
+    flex-direction: column;
+    gap: $padding-xs;
+    margin: 0;
+}
+
+.sla-dialog-field__label {
+    font-size: 0.9em;
+    font-weight: bold;
+}
+
+.sla-dialog-input--full {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.sla-dialog-note {
+    margin: 0 0 $padding-sm;
+    font-size: 0.85em;
+    color: var(--sla-text-muted);
+
+    &--italic {
+        font-style: italic;
+    }
+}
+
+// The rule effect of an option, shown consistently at the end of its row, e.g. "+2" or "-1 SD".
+.sla-dialog-mod {
+    margin-left: $padding-xs;
+    padding: 0 $padding-xs;
+    border: $border-width solid var(--sla-border-strong);
+    border-radius: var(--sla-radius);
+    font-size: 0.8em;
+    font-weight: bold;
+    color: var(--sla-text-muted);
+    white-space: nowrap;
+}
+
+.sla-dialog-meta {
+    margin-bottom: $padding-md;
+    font-size: 0.85em;
+    color: var(--sla-text-muted);
+}
+
+/* ==========================================
+   XP DIALOG
+   ========================================== */
+// The XP dialog is tall and resizable: the panels scroll inside .xp-dialog-body and the footer stays pinned,
+// so Commit is always visible whatever the window height.
+.xp-dialog-window {
+    min-width: 420px;
+    min-height: 320px;
+
+    .window-content {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+
+        > [data-application-part='body'] {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+    }
+}
+
+.xp-dialog {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    .xp-dialog-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    .xp-dialog-actions {
+        flex: 0 0 auto;
+    }
+
+    .sla-dialog-panel {
+        margin-bottom: $padding-md;
+    }
+
+    .xp-section-body {
+        padding: $padding-md;
+    }
+
+    .xp-current strong {
+        color: var(--sla-success);
+    }
+
+    .xp-resources {
+        display: flex;
+        justify-content: space-around;
+    }
+
+    .xp-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: $padding-md;
+    }
+
+    .stat-upgrade-control {
+        display: flex;
+        flex-direction: column;
+        gap: $padding-sm;
+    }
+
+    .xp-stat-row {
+        display: flex;
+        align-items: center;
+        gap: $padding-sm;
+
+        .xp-step-btn {
+            flex: 1;
+        }
+    }
+
+    .xp-current-value {
+        font-size: 0.9em;
+        color: var(--sla-text-muted);
+    }
+
+    .xp-pending-stat {
+        font-size: 0.8em;
+        color: var(--sla-success);
+    }
+
+    .xp-upgrade-list {
+        display: flex;
+        flex-direction: column;
+        gap: $padding-md;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .xp-upgrade-row {
+        display: flex;
+        align-items: center;
+        gap: $padding-md;
+
+        > span {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        select {
+            flex: 1;
+        }
+    }
+
+    .xp-learn-new {
+        padding-top: $padding-md;
+        margin-top: $padding-sm;
+        border-top: $border-width solid var(--sla-border);
+
+        select {
+            width: 100%;
+        }
+    }
+
+    .xp-cost-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: $padding-sm;
+    }
+
+    .cost-warning {
+        margin-top: $padding-md;
+        font-size: 0.9em;
+        color: var(--sla-danger);
+    }
+
+    .xp-ledger-scroll {
+        max-height: 250px;
+        overflow-y: auto;
+    }
+
+    .xp-ledger {
+        width: 100%;
+        border-collapse: collapse;
+
+        th,
+        td {
+            padding: 6px $padding-sm;
+            text-align: left;
+        }
+
+        thead tr {
+            border-bottom: $border-width solid var(--sla-border-strong);
+        }
+
+        tbody tr {
+            border-bottom: $border-width solid var(--sla-border);
+        }
+
+        th {
+            font-size: 0.95em;
+            color: var(--sla-text-muted);
+        }
+
+        .is-num {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .xp-date {
+            color: var(--sla-text-muted);
+        }
+    }
+
+    .xp-delta {
+        &.is-gain {
+            color: var(--sla-success);
+        }
+
+        &.is-loss {
+            color: var(--sla-danger);
+        }
+
+        &.is-zero {
+            color: var(--sla-text-muted);
+        }
+    }
+
+    // Ledger entry type chips: colour plus the type's own text (never colour alone).
+    .xp-type {
+        padding: 3px 6px;
+        border-radius: 3px;
+        font-size: 0.85em;
+        background: var(--sla-gray-500);
+        color: #fff;
+
+        &--add {
+            background: var(--sla-heal);
+        }
+
+        &--remove {
+            background: var(--sla-gold-dim);
+        }
+
+        &--stat {
+            background: var(--sla-info-mid);
+        }
+
+        &--skill {
+            background: var(--sla-ebb);
+        }
+
+        &--discipline {
+            background: var(--sla-ebb-text);
+            color: #000;
+        }
+    }
 }

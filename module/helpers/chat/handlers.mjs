@@ -15,6 +15,8 @@ import {
 } from './damage.mjs';
 import { getChatMessageId, readDataNumber, readDataString, setButtonDisabled, toggleTooltip } from './dom.mjs';
 import { buildDifficultyNotes, rebuildDifficultyDamageFormula, resolveTacticalWoundOutcome } from './pure.mjs';
+import { notify } from '../notify.mjs';
+import { t, tone } from './text.mjs';
 
 export async function onRollDamage(ev) {
     ev.preventDefault();
@@ -29,16 +31,14 @@ export async function onRollDamage(ev) {
         const actorId = readDataString(card, 'actor-id');
         let actor = uuid ? await fromUuid(uuid) : game.actors.get(actorId);
 
-        if (!actor) return ui.notifications.error('SLA | Actor not found.');
-        if (!actor.isOwner) return ui.notifications.warn('You do not own this actor.');
+        if (!actor) return notify.error('SLA.Notify.Common.ActorNotFound');
+        if (!actor.isOwner) return notify.warn('SLA.Notify.Common.NotOwner');
 
         const messageId = getChatMessageId(card);
         const parentMessage = game.messages.get(messageId);
         const guardFlags = parentMessage?.flags?.sla ?? {};
         if (guardFlags.isEbb && guardFlags.ebbRollSuccess === false) {
-            return ui.notifications.warn(
-                'SLA | This Ebb check did not succeed; damage, healing, and wound removal are not available.'
-            );
+            return notify.warn('SLA.Notify.Chat.EbbFailedNoEffects');
         }
 
         const isHealEbbStandardRoll = action === 'standard' && btn.getAttribute('data-is-heal') === 'true';
@@ -47,7 +47,7 @@ export async function onRollDamage(ev) {
             isHealEbbStandardRoll &&
             guardFlags.ebbHealWoundPathUsed === 'wounds'
         ) {
-            return ui.notifications.warn(game.i18n.localize('SLA.EbbHealWoundHealLockedAfterWounds'));
+            return notify.warn('SLA.EbbHealWoundHealLockedAfterWounds');
         }
 
         const parentTargets = Array.isArray(guardFlags.targets) ? guardFlags.targets : [];
@@ -66,7 +66,7 @@ export async function onRollDamage(ev) {
             const bonus = readDataNumber(btn, 'damage-bonus', 0);
 
             if (action === 'damage') {
-                flavorText = `<span style="color:#39ff14">Tactical Choice: +${bonus} Damage</span>`;
+                flavorText = tone(t('SLA.Chat.Flavor.TacticalDamage', { bonus }), 'success');
                 rollFormula = `${baseFormula} + ${bonus}`;
             } else if (action === 'wound') {
                 const location = readDataString(btn, 'location');
@@ -95,13 +95,13 @@ export async function onRollDamage(ev) {
                 if (woundSuccess) {
                     rollFormula = baseFormula;
                 } else {
-                    flavorText = `<span style="color:orange">Limbs Gone! Reverting to +${bonus} Dmg.</span>`;
+                    flavorText = tone(t('SLA.Chat.Flavor.LimbsGone', { bonus }), 'warning');
                     rollFormula = `${baseFormula} + ${bonus}`;
                 }
             }
         } else {
             rollFormula = String(readDataString(btn, 'formula') || '0');
-            flavorText = 'Standard Damage Roll';
+            flavorText = t('SLA.Chat.Flavor.StandardDamage');
         }
 
         const isHealRoll = btn.getAttribute('data-is-heal') === 'true';
@@ -157,7 +157,7 @@ export async function onRollDamage(ev) {
         }
     } catch (err) {
         console.error('SLA | Error in onRollDamage:', err);
-        ui.notifications.error('SLA | Failed to roll damage. See console for details.');
+        notify.error('SLA.Notify.Chat.RollDamageFailed');
         setButtonDisabled(btn, false);
     }
 }
@@ -221,7 +221,7 @@ export async function onApplyDamage(ev) {
         });
     } catch (err) {
         console.error('SLA | Error in onApplyDamage:', err);
-        ui.notifications.error('SLA | Failed to apply damage. See console for details.');
+        notify.error('SLA.Notify.Chat.ApplyDamageFailed');
     }
 }
 
@@ -241,7 +241,7 @@ export async function onUndoDamage(ev) {
 
     try {
         if (!game.user.isGM) {
-            ui.notifications.warn(game.i18n.localize('SLA.UndoRequiresGM'));
+            notify.warn('SLA.UndoRequiresGM');
             return;
         }
 
@@ -256,16 +256,16 @@ export async function onUndoDamage(ev) {
         const result = await undoDamageApplication(message);
         if (!result.ok) {
             const reasonMsgKey = UNDO_FAILURE_MESSAGES[result.reason] || 'SLA.UndoFailedGeneric';
-            ui.notifications.warn(game.i18n.localize(reasonMsgKey));
+            notify.warn(reasonMsgKey);
             setButtonDisabled(btn, false);
             return;
         }
 
         setButtonDisabled(btn, true, game.i18n.localize('SLA.DamageAlreadyUndone'));
-        ui.notifications.info(game.i18n.localize('SLA.UndoSucceeded'));
+        notify.info('SLA.UndoSucceeded');
     } catch (err) {
         console.error('SLA | Error in onUndoDamage:', err);
-        ui.notifications.error('SLA | Failed to undo damage. See console for details.');
+        notify.error('SLA.Notify.Chat.UndoDamageFailed');
         setButtonDisabled(btn, false);
     }
 }
@@ -276,7 +276,7 @@ export async function onApplyEbbEffects(ev) {
 
     try {
         if (!game.user.isGM) {
-            ui.notifications.warn('SLA | Only a GM can apply formula effects.');
+            notify.warn('SLA.Notify.Chat.GmOnlyFormulaEffects');
             return;
         }
 
@@ -288,13 +288,13 @@ export async function onApplyEbbEffects(ev) {
 
         const flags = message.flags?.sla ?? {};
         if (!flags.ebbRollSuccess || !flags.ebbHasEffects || !flags.itemUuid) {
-            ui.notifications.warn('SLA | This roll cannot apply Ebb formula effects.');
+            notify.warn('SLA.Notify.Chat.NoFormulaEffects');
             return;
         }
 
         const item = await fromUuid(flags.itemUuid);
         if (!item || item.type !== 'ebbFormula' || !(item.effects?.size > 0)) {
-            ui.notifications.warn('SLA | Ebb formula or embedded effects not found.');
+            notify.warn('SLA.Notify.Chat.FormulaNotFound');
             return;
         }
 
@@ -306,7 +306,7 @@ export async function onApplyEbbEffects(ev) {
             const casterUuid = readDataString(card, 'actor-uuid') || flags.actorUuid;
             victim = casterUuid ? await fromUuid(casterUuid) : null;
             if (!victim) {
-                ui.notifications.warn('SLA | Could not resolve caster for formula effects.');
+                notify.warn('SLA.Notify.Chat.CasterNotResolved');
                 return;
             }
         } else {
@@ -315,10 +315,10 @@ export async function onApplyEbbEffects(ev) {
         if (!victim) return;
 
         await item.syncEffects(victim, 'manual');
-        ui.notifications.info(`SLA | Applied ${item.name} effects to ${victim.name}.`);
+        notify.info('SLA.Notify.Chat.EffectsApplied', { item: item.name, target: victim.name });
     } catch (err) {
         console.error('SLA | Error in onApplyEbbEffects:', err);
-        ui.notifications.error('SLA | Failed to apply formula effects. See console for details.');
+        notify.error('SLA.Notify.Chat.FormulaEffectsFailed');
     }
 }
 
@@ -334,12 +334,12 @@ export async function onRemoveEbbWounds(ev) {
         const flags = message?.flags?.sla ?? {};
 
         if (flags.isEbb && flags.ebbRollSuccess === false) {
-            ui.notifications.warn('SLA | This Ebb check did not succeed; wound removal is not available.');
+            notify.warn('SLA.Notify.Chat.EbbFailedNoWoundRemoval');
             return;
         }
 
         if (flags.ebbHealWoundMutualExclude && flags.ebbHealWoundPathUsed === 'heal') {
-            ui.notifications.warn(game.i18n.localize('SLA.EbbHealWoundWoundsLockedAfterHeal'));
+            notify.warn('SLA.EbbHealWoundWoundsLockedAfterHeal');
             return;
         }
 
@@ -357,13 +357,13 @@ export async function onRemoveEbbWounds(ev) {
         if (!victim) return;
 
         if (!victim.testUserPermission(game.user, 'OWNER') && !game.user.isGM) {
-            ui.notifications.warn(game.i18n.localize('SLA.EbbNoPermissionWounds'));
+            notify.warn('SLA.EbbNoPermissionWounds');
             return;
         }
 
         const requested = Math.max(0, Math.min(6, Math.floor(Number(flags.ebbRemoveWoundsCount) || 0)));
         if (requested <= 0) {
-            ui.notifications.warn(game.i18n.localize('SLA.EbbNoWoundsToRemove'));
+            notify.warn('SLA.EbbNoWoundsToRemove');
             return;
         }
 
@@ -378,9 +378,7 @@ export async function onRemoveEbbWounds(ev) {
 
         try {
             const { clearedCount } = await clearNWoundsOnActor(victim, requested);
-            ui.notifications.info(
-                game.i18n.format('SLA.EbbNWoundsRemoved', { name: victim.name, count: clearedCount, requested })
-            );
+            notify.info('SLA.EbbNWoundsRemoved', { name: victim.name, count: clearedCount, requested });
         } catch (innerErr) {
             if (healBtnPrelocked) {
                 for (const healBtn of card.querySelectorAll('.damage-roll')) {
@@ -400,7 +398,7 @@ export async function onRemoveEbbWounds(ev) {
         }
     } catch (err) {
         console.error('SLA | Error in onRemoveEbbWounds:', err);
-        ui.notifications.error('SLA | Failed to remove wounds. See console for details.');
+        notify.error('SLA.Notify.Chat.RemoveWoundsFailed');
     }
 }
 
@@ -410,6 +408,7 @@ export function onToggleRoll(ev) {
     const card = btn.closest('.sla-chat-card');
     const tooltip = card?.querySelector('.dice-tooltip');
     toggleTooltip(tooltip);
+    if (tooltip) btn.setAttribute('aria-expanded', String(!tooltip.hasAttribute('hidden')));
 }
 
 export async function onLuck(ev) {
@@ -422,8 +421,8 @@ export async function onLuck(ev) {
     const actorId = readDataString(card, 'actor-id');
     let actor = uuid ? await fromUuid(uuid) : game.actors.get(actorId);
 
-    if (!actor) return ui.notifications.error('SLA | Actor not found.');
-    if (!actor.isOwner) return ui.notifications.warn('You do not own this actor.');
+    if (!actor) return notify.error('SLA.Notify.Common.ActorNotFound');
+    if (!actor.isOwner) return notify.warn('SLA.Notify.Common.NotOwner');
 
     const messageId = getChatMessageId(card);
     const message = game.messages.get(messageId);
@@ -431,13 +430,11 @@ export async function onLuck(ev) {
 
     const flags = message.flags.sla || {};
     if (flags.luckSpent) {
-        return ui.notifications.warn(
-            'SLA | Luck has already been spent on this roll. Only one option may be applied per roll.'
-        );
+        return notify.warn('SLA.Notify.Chat.LuckAlreadySpent');
     }
 
     const roll = message.rolls[0];
-    if (!roll) return ui.notifications.warn('No roll data found.');
+    if (!roll) return notify.warn('SLA.Notify.Chat.NoRollData');
 
     LuckDialog.create(actor, roll, messageId);
 }
@@ -481,7 +478,7 @@ async function resolveDifficultyRecalcMos(flags, result, isSuccess, skillSuccess
         if (result.successThroughExperience) {
             return {
                 mosDamageBonus: mos.mosDamageBonus,
-                mosEffectText: 'Success Through Experience',
+                mosEffectText: t('SLA.Chat.Outcome.SuccessThroughExperience'),
                 mosChoiceData: mos.mosChoiceData
             };
         }
@@ -494,7 +491,9 @@ async function resolveDifficultyRecalcMos(flags, result, isSuccess, skillSuccess
 
     return {
         mosDamageBonus: 0,
-        mosEffectText: isSuccess ? `Margin of Success: ${skillSuccessCount}` : 'Failed',
+        mosEffectText: isSuccess
+            ? t('SLA.Chat.Outcome.Margin', { n: skillSuccessCount })
+            : t('SLA.Chat.Outcome.Failed'),
         mosChoiceData: { hasChoice: false, choiceType: '', choiceDmg: 0 }
     };
 }
@@ -502,7 +501,7 @@ async function resolveDifficultyRecalcMos(flags, result, isSuccess, skillSuccess
 export async function onChangeDifficulty(ev) {
     ev.preventDefault();
     const btn = ev.currentTarget;
-    if (!game.user.isGM) return ui.notifications.warn('Only GM can adjust difficulty.');
+    if (!game.user.isGM) return notify.warn('SLA.Notify.Chat.GmOnlyDifficulty');
 
     try {
         const card = btn.closest('.sla-chat-card');
@@ -533,15 +532,12 @@ export async function onChangeDifficulty(ev) {
         const finalDmgFormula = rebuildDifficultyDamageFormula(flags.damageBase, flags.damageMod, mosDamageBonus);
 
         const showButton = isSuccess && finalDmgFormula && finalDmgFormula !== '0';
-        const resultColor = isSuccess ? '#39ff14' : '#f55';
         const finalNotes = buildDifficultyNotes(flags.notes, flags.tn || 10, newTN);
 
         const actor = await fromUuid(readDataString(card, 'actor-uuid'));
         const templateData = {
             actorUuid: readDataString(card, 'actor-uuid'),
-            borderColor: resultColor,
-            headerColor: resultColor,
-            resultColor: resultColor,
+            outcome: isSuccess ? 'success' : 'fail',
             itemName: flags.itemName,
             successTotal: result.total,
             tooltip: generateDiceTooltip(roll, flags.baseModifier, 0, flags.successDieModifier || 0),
@@ -586,6 +582,6 @@ export async function onChangeDifficulty(ev) {
         await syncEbbCriticalFlux(message, actor, message.flags?.sla ?? flags, isSuccess, skillSuccessCount);
     } catch (err) {
         console.error('SLA | Error in onChangeDifficulty:', err);
-        ui.notifications.error('SLA | Failed to change difficulty. See console for details.');
+        notify.error('SLA.Notify.Chat.ChangeDifficultyFailed');
     }
 }

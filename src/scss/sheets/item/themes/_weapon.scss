@@ -12,8 +12,28 @@
 }
 
 form.application.sla-industries.item .weapon-theme .sheet-header {
-    background: linear-gradient(180deg, #1a1816 0%, #121010 100%) !important;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--sla-tone-3a2a1c) 0%, var(--sla-tone-1c140e) 100%) !important;
     border-bottom-color: var(--sla-type-frame);
+}
+
+/* Picatinny-rail motif — a row of slots along the bottom-right edge, pure CSS */
+form.application.sla-industries.item .weapon-theme .sheet-header::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 96px;
+    height: 16px;
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(240, 160, 80, 0.55) 0,
+        rgba(240, 160, 80, 0.55) 6px,
+        transparent 6px,
+        transparent 12px
+    );
+    pointer-events: none;
 }
 
 form.application.sla-industries.item .cannon-catalogue {
@@ -23,7 +43,7 @@ form.application.sla-industries.item .cannon-catalogue {
     padding: 10px;
     background:
         linear-gradient(135deg, rgba(240, 160, 80, 0.04) 0%, transparent 40%),
-        linear-gradient(180deg, #141210 0%, #0e0c0a 100%);
+        linear-gradient(180deg, var(--sla-tone-141210) 0%, var(--sla-tone-0e0c0a) 100%);
     border: 1px solid rgba(240, 160, 80, 0.15);
     border-radius: var(--sla-radius);
 }
@@ -59,7 +79,7 @@ form.application.sla-industries.item .cannon-catalogue__powersuit-idle {
     padding: 8px 4px;
     text-align: center;
     font-style: italic;
-    color: #888;
+    color: var(--sla-text-dim);
     font-size: 0.9em;
 }
 
@@ -112,7 +132,7 @@ form.application.sla-industries.item .firing-mode-table .col-active {
 }
 
 form.application.sla-industries.item .firing-mode-table .col-name {
-    color: #ddd;
+    color: var(--sla-text-light);
     font-weight: 700;
     text-align: left;
     padding-left: 10px;
@@ -162,10 +182,10 @@ form.application.sla-industries.item .firing-mode-table input[type='number']:foc
     display: flex;
     font-weight: bold;
     font-size: 0.8em;
-    color: #ccc;
+    color: var(--sla-text-soft);
     background: #000;
     padding: 5px;
-    border-bottom: 1px solid #555;
+    border-bottom: 1px solid var(--sla-gray-500);
     text-transform: uppercase;
 }
 
@@ -174,7 +194,7 @@ form.application.sla-industries.item .firing-mode-table input[type='number']:foc
     align-items: center;
     padding: 4px 5px;
     background: rgba(0, 0, 0, 0.2);
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--sla-gray-600);
     transition: background 0.2s;
 }
 
@@ -196,7 +216,7 @@ form.application.sla-industries.item .firing-mode-table input[type='number']:foc
 .col-name {
     flex: 1;
     padding-left: 10px;
-    color: #ddd;
+    color: var(--sla-text-light);
     font-weight: bold;
     display: flex;
     align-items: center;
@@ -232,7 +252,7 @@ form.application.sla-industries.item .firing-mode-table input[type='number']:foc
 
 .firing-mode-row input[type='number'] {
     background: rgba(0, 0, 0, 0.5);
-    border: 1px solid #444;
+    border: 1px solid var(--sla-tone-444444);
     color: #fff;
     text-align: center;
     border-radius: 3px;
