@@ -1,4 +1,4 @@
-import { bindEscapeToClose } from '../helpers/dialog-keyboard.mjs';
+import { bindEnterToConfirm, bindEscapeToClose } from '../helpers/dialog-keyboard.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -123,5 +123,6 @@ export class SlaSimpleContentDialog extends HandlebarsApplicationMixin(Applicati
         this.#uiAbort?.abort();
         this.#uiAbort = new AbortController();
         bindEscapeToClose(this.element, this.#uiAbort.signal, () => this.close());
+        bindEnterToConfirm(this.element, this.#uiAbort.signal, () => SlaSimpleContentDialog.confirmDialog.call(this));
     }
 }

@@ -113,4 +113,23 @@ test.describe('GM: skill & stat roll dialog (rendered UI)', () => {
         expect(result.baseModifier).toBe(3);
         expect(result.notes ?? '').not.toContain('Situational');
     });
+
+    test('pressing Enter in the field confirms the roll and does not reload the page (#429)', async ({ page }) => {
+        test.setTimeout(60_000);
+        const actorId = await openRollDialog(page, {
+            actorName: `E2E Enter Mod ${Date.now()}`,
+            dataset: { rollType: 'stat', key: 'str' }
+        });
+        // A native form submit navigates to `?situationalModifier=...` and discards this marker.
+        await page.evaluate(() => (window.__e2eNoReload = true));
+        const input = page.locator('input[name="situationalModifier"]').last();
+        await expect(input).toBeVisible();
+        await input.fill('2');
+        await input.press('Enter');
+
+        const result = await readLastRoll(page, actorId);
+        expect(result.baseModifier).toBe(5); // STR 3 + situational 2
+        expect(await page.evaluate(() => window.__e2eNoReload === true)).toBe(true);
+        expect(page.url()).not.toContain('situationalModifier');
+    });
 });

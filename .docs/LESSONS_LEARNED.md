@@ -9,6 +9,16 @@ entries below: concrete, evidenced by a specific file/commit, and generalized in
 rule for next time. Do this even if the session's main task was something else — this file is
 only useful if it stays current.
 
+- **A bare `<form>` inside an ApplicationV2 dialog submits natively on Enter and reloads the
+  whole Foundry page.** Issue #429: the Ebb cast dialog (`templates/dialogs/ebb-cast-dialog.hbs`)
+  is a `<form>` with one number input and no submit button, so Enter triggered the browser's
+  implicit submission, a GET to `?situationalModifier=3`. ApplicationV2 (unlike `DialogV2`) does
+  not intercept it, and it shipped in #380 unnoticed because every test clicked the confirm
+  button. `bindEnterToConfirm` (`module/helpers/dialog-keyboard.mjs`, bound in
+  `SlaSimpleContentDialog._onRender`) now maps Enter in a text/number input to confirm and
+  cancels native `submit`. The e2e tests set a `window` marker before pressing Enter and assert it
+  survives, because a reload also discards the page's state. Any new dialog form should be
+  exercised with the keyboard, not only the mouse.
 - **A new module or template isn't served to a running Foundry until `dist/` is rebuilt and
   re-installed, and a missing file looks like a broken feature, not a stale install.** Issue
   #422: the new `situational-roll-dialog.mjs` and `roll-modifier-dialog.hbs` returned HTTP 404
