@@ -1,3 +1,4 @@
+import { applyDiceSoNiceVisibility } from './helpers/dice-animation.mjs';
 // Import document classes.
 import { BoilerplateActor, SlaActor } from './documents/actor.mjs';
 import { BoilerplateItem, SlaItem } from './documents/item.mjs';
@@ -395,6 +396,16 @@ Hooks.once('ready', async function () {
     // 3. Initialize Global Chat Listeners
     SLAChat.init();
     Hooks.on('renderChatMessageHTML', SLAChat.onRenderChatMessage);
+
+    // Dice So Nice (optional): do not animate dice on screens that may not see the roll. A hook name no
+    // module fires is harmless, so this needs no Dice So Nice check.
+    Hooks.on('diceSoNiceRollStart', (messageId, context) => {
+        applyDiceSoNiceVisibility(messageId, context, {
+            getMessage: (id) => game.messages.get(id),
+            user: game.user,
+            enabled: game.settings.get('sla-industries', 'hideDiceForHiddenRolls')
+        });
+    });
 
     registerSlaHotbar();
 

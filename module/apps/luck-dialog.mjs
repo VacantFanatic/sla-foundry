@@ -5,6 +5,7 @@ import {
     focusInitialControl,
     restoreReturnFocus
 } from '../helpers/dialog-keyboard.mjs';
+import { showRollAnimation } from '../helpers/dice-animation.mjs';
 import { syncEbbCriticalFlux } from '../helpers/ebb-flux.mjs';
 import { resolveEbbResourceLabel } from '../helpers/ebb-resource-label.mjs';
 import { getEbbMosDamageBonus } from '../helpers/ebb-mos.mjs';
@@ -200,9 +201,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             };
         }
 
-        if (game.dice3d) {
-            await game.dice3d.showForRoll(newRoll, game.user, true);
-        }
+        await showRollAnimation(newRoll, game.messages.get(this.messageId), game.user, game.dice3d);
         const newResult = newRoll.terms[0].results[0];
 
         successDie.results[0] = newResult;
@@ -237,9 +236,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 const subRoll = new Roll('1d10');
                 await subRoll.evaluate();
 
-                if (game.dice3d) {
-                    await game.dice3d.showForRoll(subRoll, game.user, true);
-                }
+                await showRollAnimation(subRoll, game.messages.get(this.messageId), game.user, game.dice3d);
 
                 skillDieTerm.results[index] = subRoll.terms[0].results[0];
             }

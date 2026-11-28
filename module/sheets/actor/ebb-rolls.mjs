@@ -1,9 +1,17 @@
+import {
+    evaluateRoll,
+    getVisibilityChoices,
+    postRollMessage,
+    readMessageModeFromForm,
+    resolveRollMode
+} from '../../helpers/message-mode.mjs';
 import { normalizeEbbEffect, normalizeEbbHealWoundMode } from '../../helpers/items.mjs';
 import { syncEbbCriticalFlux } from '../../helpers/ebb-flux.mjs';
 import { resolveEbbResourceLabel } from '../../helpers/ebb-resource-label.mjs';
 import { SlaSimpleContentDialog } from '../../apps/sla-simple-dialog.mjs';
 import {
     buildEbbDamageFormula,
+    buildRollModifierNote,
     buildSkillDiceResults,
     calculateEbbModifier,
     computeSuccessDieOutcome,
@@ -12,6 +20,7 @@ import {
 } from './roll-math.mjs';
 import { notify } from '../../helpers/notify.mjs';
 import { strong, t } from '../../helpers/chat/text.mjs';
+import { readSituationalModifier } from './situational-roll-dialog.mjs';
 
 function resolveEbbContext(sheet, item) {
     const formulaRating = item.system.formulaRating || 7;
@@ -27,7 +36,7 @@ function resolveEbbContext(sheet, item) {
     return { formulaRating, currentFlux, fluxCost, resolvedDisciplineName, disciplineItem };
 }
 
-async function createAndEvaluateEbbRoll(rank) {
+async function createAndEvaluateEbbRoll(rank, messageMode) {
     const skillDiceCount = rank + 1;
     const rollFormula = `1d10 + ${skillDiceCount}d10`;
     let roll = new Roll(rollFormula);
@@ -40,7 +49,7 @@ async function createAndEvaluateEbbRoll(rank) {
         };
     }
 
-    await roll.evaluate();
+    await evaluateRoll(roll, messageMode);
     return roll;
 }
 
@@ -128,6 +137,7 @@ function buildEbbTemplateData(
  */
 export async function executeEbbRoll(sheet, item, overrides = {}) {
     const { situationalModifier = 0 } = overrides;
+    const messageMode = resolveRollMode(overrides.messageMode);
     const { formulaRating, currentFlux, fluxCost, resolvedDisciplineName, disciplineItem } = resolveEbbContext(
         sheet,
         item
@@ -146,15 +156,10 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
 
     const rank = Number(disciplineItem.system.rank) || 0;
     const rollModifierTotal = sheet.actor.system.rollModifier?.total ?? 0;
-    const rollModifierNotes = [
-        rollModifierTotal !== 0
-            ? t('SLA.Chat.Note.RollModifier', { n: `${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal}` })
-            : '',
-        situationalModifier !== 0
-            ? `Situational Modifier (${situationalModifier > 0 ? '+' : ''}${situationalModifier})`
-            : ''
-    ].filter(Boolean);
-    const rollModifierNote = rollModifierNotes.join(' ');
+    const rollModifierNote = buildRollModifierNote({
+        rollModifier: rollModifierTotal,
+        situationalModifier
+    });
     const modifier = calculateEbbModifier({
         statValue: sheet.actor.system.stats.conc?.total ?? sheet.actor.system.stats.conc?.value ?? 0,
         rank,
@@ -164,7 +169,7 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
         applyWoundPenalties: game.settings.get('sla-industries', 'enableAutomaticWoundPenalties'),
         rollModifier: rollModifierTotal + situationalModifier
     });
-    const roll = await createAndEvaluateEbbRoll(rank);
+    const roll = await createAndEvaluateEbbRoll(rank, messageMode);
     const { sdTotal: successTotal, isBaseSuccess } = computeSuccessDieOutcome({
         sdRaw: roll.terms[0].results[0].result,
         baseModifier: modifier,
@@ -232,32 +237,36 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
         ebbRemoveWoundsCount > 0 &&
         showDamageButton
     );
-    const message = await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor: sheet.actor }),
-        content: chatContent,
-        flags: {
-            sla: sheet._buildSlaRollFlags({
-                baseModifier: modifier,
-                itemName: item.name.toUpperCase(),
-                notes: notesText,
-                tn: formulaRating,
-                extra: {
-                    isWeapon: false,
-                    isEbb: true,
-                    itemUuid: item.uuid,
-                    ebbHasEffects: ebbEffectCount > 0,
-                    ebbRollSuccess: isSuccessful,
-                    ebbTarget: item.system.ebbTarget || 'enemy',
-                    ebbEffect: normalizeEbbEffect(item.system.ebbEffect),
-                    actorUuid: sheet.actor.uuid,
-                    ebbRemoveWoundsCount: ebbRemoveWoundsCount,
-                    ebbHealWoundMode: normalizeEbbHealWoundMode(item.system.ebbHealWoundMode),
-                    ebbHealWoundMutualExclude,
-                    targets: Array.from(game.user.targets).map((t) => t.document.uuid)
-                }
-            })
-        }
-    });
+    const message = await postRollMessage(
+        roll,
+        {
+            speaker: ChatMessage.getSpeaker({ actor: sheet.actor }),
+            content: chatContent,
+            flags: {
+                sla: sheet._buildSlaRollFlags({
+                    baseModifier: modifier,
+                    itemName: item.name.toUpperCase(),
+                    notes: notesText,
+                    tn: formulaRating,
+                    extra: {
+                        isWeapon: false,
+                        isEbb: true,
+                        itemUuid: item.uuid,
+                        ebbHasEffects: ebbEffectCount > 0,
+                        ebbRollSuccess: isSuccessful,
+                        ebbTarget: item.system.ebbTarget || 'enemy',
+                        ebbEffect: normalizeEbbEffect(item.system.ebbEffect),
+                        actorUuid: sheet.actor.uuid,
+                        ebbRemoveWoundsCount: ebbRemoveWoundsCount,
+                        ebbHealWoundMode: normalizeEbbHealWoundMode(item.system.ebbHealWoundMode),
+                        ebbHealWoundMutualExclude,
+                        targets: Array.from(game.user.targets).map((t) => t.document.uuid)
+                    }
+                })
+            }
+        },
+        { messageMode }
+    );
     const chatMsg = Array.isArray(message) ? message[0] : message;
     if (chatMsg) {
         await syncEbbCriticalFlux(chatMsg, sheet.actor, chatMsg.flags?.sla ?? {}, isSuccessful, skillSuccesses);
@@ -273,8 +282,10 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
 export async function confirmEbbCast(sheet, item, html) {
     const root = html?.jquery ? html[0] : html;
     const form = root instanceof HTMLFormElement ? root : root?.querySelector?.('form');
-    const situationalModifier = Number(form?.elements?.situationalModifier?.value) || 0;
-    await executeEbbRoll(sheet, item, { situationalModifier });
+    await executeEbbRoll(sheet, item, {
+        situationalModifier: readSituationalModifier(html),
+        messageMode: readMessageModeFromForm(form)
+    });
 }
 
 /**
@@ -292,7 +303,8 @@ export async function renderEbbCastDialog(sheet, item) {
         item,
         formulaRating,
         fluxCost,
-        resourceLabel: resolveEbbResourceLabel(sheet.actor.system)
+        resourceLabel: resolveEbbResourceLabel(sheet.actor.system),
+        visibilityChoices: getVisibilityChoices()
     };
 
     const content = await foundry.applications.handlebars.renderTemplate(

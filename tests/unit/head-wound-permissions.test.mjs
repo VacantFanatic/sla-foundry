@@ -1,7 +1,7 @@
 /**
  * Issue #418: head-wound side effects must respect document permissions.
  */
-import './support/i18n.mjs';
+import { englishI18n } from './support/i18n.mjs';
 import { describe, test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -44,6 +44,7 @@ describe('applyHeadshotSideEffect', () => {
             }
         };
         globalThis.game = {
+            i18n: englishI18n,
             user: { targets: { size: 1, first: () => ({ actor }) } },
             users: { activeGM },
             socket: {

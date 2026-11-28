@@ -1,3 +1,4 @@
+import { resolveRollMode } from '../helpers/message-mode.mjs';
 import { createSLARoll } from '../helpers/dice.mjs';
 import { effectsToApply, effectsToRemove } from './derived/effect-triggers.mjs';
 import { createKeyedQueue } from '../helpers/keyed-queue.mjs';
@@ -140,10 +141,13 @@ export class SlaItem extends Item {
                     scope: getSlaEncounterScopeId()
                 }
             );
-            await ChatMessage.create({
-                speaker: ChatMessage.getSpeaker({ actor }),
-                content
-            });
+            await ChatMessage.create(
+                {
+                    speaker: ChatMessage.getSpeaker({ actor }),
+                    content
+                },
+                { messageMode: resolveRollMode() }
+            );
             return;
         }
 
@@ -171,10 +175,13 @@ export class SlaItem extends Item {
                 scope: getSlaEncounterScopeId()
             }
         );
-        await ChatMessage.create({
-            speaker: ChatMessage.getSpeaker({ actor }),
-            content
-        });
+        await ChatMessage.create(
+            {
+                speaker: ChatMessage.getSpeaker({ actor }),
+                content
+            },
+            { messageMode: resolveRollMode() }
+        );
 
         if (success) {
             await setToxicantImmunityThisEncounter(actor, itemUuid);

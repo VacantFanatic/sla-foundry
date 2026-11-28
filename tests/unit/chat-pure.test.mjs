@@ -174,7 +174,7 @@ describe('resolveTacticalWoundOutcome', () => {
         assert.equal(r.woundSuccess, true);
         assert.equal(r.rollFormula, '2d10');
         assert.equal(r.woundUpdates['system.wounds.lArm'], true);
-        assert.match(r.flavorText, /Left Arm/);
+        assert.match(r.flavorText, /left arm/);
     });
 
     test('falls back to bonus damage when limbs are gone', () => {

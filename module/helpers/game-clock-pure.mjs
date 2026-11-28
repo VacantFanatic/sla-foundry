@@ -82,10 +82,11 @@ export function parseAdvanceSeconds(value) {
  */
 
 /**
- * Whether a year is a leap year *as the calendar displays it*. Foundry's world calendar disagrees with itself:
- * `isLeapYear` says 8, 12, ... 2200, 2204 but the dates it shows (`timeToComponents`) have 29 February in
- * 7, 11, ... 2199, 2203. The clock window is about what the GM sees, so the displayed rule wins; the flag is read
- * from the components of a day in the middle of the year, falling back to `isLeapYear`.
+ * Whether a year is a leap year *as the calendar displays it*. Before Foundry v14 build 370 the world calendar
+ * disagreed with itself: `isLeapYear` said 8, 12, ... 2200, 2204 but the dates it showed (`timeToComponents`) had
+ * 29 February in 7, 11, ... 2199, 2203. Build 370 made them agree, but the clock window is about what the GM sees,
+ * so the displayed rule still wins on any build; the flag is read from the components of a day in the middle of
+ * the year, falling back to `isLeapYear`.
  * @param {CalendarLike} calendar
  * @param {number} year
  * @returns {boolean}

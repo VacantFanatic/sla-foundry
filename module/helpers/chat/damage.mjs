@@ -1,3 +1,4 @@
+import { evaluateRoll, postRollMessage, resolveRollMode } from '../message-mode.mjs';
 import {
     applyPvModifierToArmor,
     buildUndoDamageUpdates,
@@ -41,7 +42,8 @@ export async function executeStandardDamageRoll({
     autoApplyWound = false,
     isHeal = false,
     removeWoundsCount = 0,
-    ebbTarget = 'enemy'
+    ebbTarget = 'enemy',
+    messageMode = undefined
 }) {
     if (!actor) {
         notify.error('SLA.Notify.Common.ActorNotFound');
@@ -59,8 +61,9 @@ export async function executeStandardDamageRoll({
     }
 
     const data = rollData ?? actor.getRollData?.() ?? {};
+    const resolvedMode = resolveRollMode(messageMode);
     let roll = new Roll(formula, data);
-    await roll.evaluate();
+    await evaluateRoll(roll, resolvedMode);
 
     const minDmg = Math.max(0, Number(minDamage) || 0);
     let finalTotal = Math.max(0, roll.total);
@@ -119,23 +122,27 @@ export async function executeStandardDamageRoll({
         templateData
     );
 
-    await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content,
-        flags: {
-            sla: {
-                targets: parentTargets,
-                autoApply: autoApplyWound,
-                ebbCasterUuid: actor.uuid,
-                ebbTarget,
-                ebbIsHeal: isHeal,
-                ebbRemoveWoundsCount: Math.max(0, Math.min(6, Math.floor(Number(removeWoundsCount) || 0))),
-                pvMod,
-                ammoName,
-                attackType
+    await postRollMessage(
+        roll,
+        {
+            speaker: ChatMessage.getSpeaker({ actor }),
+            content,
+            flags: {
+                sla: {
+                    targets: parentTargets,
+                    autoApply: autoApplyWound,
+                    ebbCasterUuid: actor.uuid,
+                    ebbTarget,
+                    ebbIsHeal: isHeal,
+                    ebbRemoveWoundsCount: Math.max(0, Math.min(6, Math.floor(Number(removeWoundsCount) || 0))),
+                    pvMod,
+                    ammoName,
+                    attackType
+                }
             }
-        }
-    });
+        },
+        { messageMode: resolvedMode }
+    );
 
     if (autoApplyWound && parentTargets.length > 0) {
         await new Promise((resolve) => setTimeout(resolve, 100));

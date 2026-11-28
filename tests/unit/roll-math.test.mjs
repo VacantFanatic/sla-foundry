@@ -12,6 +12,7 @@ import {
     buildExplosiveMods,
     buildSkillDiceResults,
     buildSkillRollFormula,
+    buildRollModifierNote,
     buildSkillRollModifierBreakdown,
     buildWeaponRollMods,
     calculateEbbModifier,
@@ -22,6 +23,7 @@ import {
     isStatCheckSuccess,
     computeWeaponSkillDiceCount,
     buildWeaponDamageFormula,
+    parseSituationalModifier,
     readExplosiveRollForm,
     readWeaponRollFormState,
     resolveEbbDisciplineName,
@@ -436,7 +438,7 @@ describe('resolveEbbOutcomeText', () => {
     test('custom resourceLabel replaces FLUX in the severe-failure text', () => {
         const r = resolveEbbOutcomeText(false, 0, 'effect', 'Flow');
         assert.equal(r.isSuccessful, false);
-        assert.match(r.failureConsequence, /Extra Flow/);
+        assert.match(r.failureConsequence, /extra Flow/);
         assert.doesNotMatch(r.failureConsequence, /FLUX/);
     });
 
@@ -444,7 +446,7 @@ describe('resolveEbbOutcomeText', () => {
         const critical = resolveEbbOutcomeText(true, 4, 'damage');
         const failure = resolveEbbOutcomeText(false, 0, 'effect');
         assert.match(critical.mosEffectText, /Regain 1 FLUX/);
-        assert.match(failure.failureConsequence, /Extra FLUX/);
+        assert.match(failure.failureConsequence, /extra FLUX/);
     });
 });
 
@@ -474,6 +476,80 @@ describe('buildEbbDamageFormula', () => {
         const r = buildEbbDamageFormula(item, true, 1);
         assert.equal(r.showRemoveWoundsOnly, true);
         assert.equal(r.showHpRollButton, false);
+    });
+
+    describe('Heal discipline configurations (rulebook)', () => {
+        const heal = (system) => ({ system: { ebbEffect: 'heal', ...system } });
+
+        test('Rank 1 Heal Wound (#421): heal, no HP formula, 1 wound shows Remove Wounds only', () => {
+            const r = buildEbbDamageFormula(
+                heal({ damage: '', removeWounds: 1, ebbTarget: 'self', ebbHealWoundMode: 'or' }),
+                true,
+                1
+            );
+            assert.equal(r.showRemoveWoundsOnly, true);
+            assert.equal(r.showHpRollButton, false);
+            assert.equal(r.removeWoundsBundledWithHpRoll, 0);
+        });
+
+        test('Heal Wound with damage "0" behaves like an empty HP formula', () => {
+            const r = buildEbbDamageFormula(heal({ damage: '0', removeWounds: 1 }), true, 1);
+            assert.equal(r.showRemoveWoundsOnly, true);
+            assert.equal(r.showHpRollButton, false);
+        });
+
+        test('Heal Wound shows no button on a failed roll', () => {
+            const r = buildEbbDamageFormula(heal({ damage: '', removeWounds: 1 }), false, 0);
+            assert.equal(r.showRemoveWoundsOnly, false);
+            assert.equal(r.showHpRollButton, false);
+        });
+
+        test('heal with no HP formula and no wounds to remove shows no buttons', () => {
+            const r = buildEbbDamageFormula(heal({ damage: '', removeWounds: 0 }), true, 1);
+            assert.equal(r.showRemoveWoundsOnly, false);
+            assert.equal(r.showHpRollButton, false);
+        });
+
+        test('Rank 1 Heal Injury: HP formula only shows the heal roll', () => {
+            const r = buildEbbDamageFormula(heal({ damage: '3', removeWounds: 0 }), true, 1);
+            assert.equal(r.showHpRollButton, true);
+            assert.equal(r.showRemoveWoundsOnly, false);
+            assert.equal(r.removeWoundsBundledWithHpRoll, 0);
+            assert.equal(r.finalDmgFormula, '3');
+        });
+
+        test('Rank 2 Healing Touch ("or"): both a heal roll and a separate Remove Wounds button', () => {
+            const r = buildEbbDamageFormula(
+                heal({ damage: '3', removeWounds: 1, ebbHealWoundMode: 'or', ebbTarget: 'ally' }),
+                true,
+                1
+            );
+            assert.equal(r.showHpRollButton, true);
+            assert.equal(r.showRemoveWoundsOnly, true);
+            assert.equal(r.removeWoundsBundledWithHpRoll, 0);
+        });
+
+        test('Rank 3 Advanced Heal ("and"): one heal roll that bundles the wound removal', () => {
+            const r = buildEbbDamageFormula(
+                heal({ damage: '6', removeWounds: 1, ebbHealWoundMode: 'and', ebbTarget: 'ally' }),
+                true,
+                1
+            );
+            assert.equal(r.showHpRollButton, true);
+            assert.equal(r.showRemoveWoundsOnly, false);
+            assert.equal(r.removeWoundsBundledWithHpRoll, 1);
+        });
+
+        test('heal formulas never add the MOS damage bonus', () => {
+            const r = buildEbbDamageFormula(heal({ damage: '6', removeWounds: 1 }), true, 3);
+            assert.equal(r.finalDmgFormula, '6');
+        });
+
+        test('Rank 2 Poison Leech (effect, no numbers) shows no HP or wound buttons', () => {
+            const r = buildEbbDamageFormula({ system: { ebbEffect: 'effect', damage: '', removeWounds: 0 } }, true, 1);
+            assert.equal(r.showHpRollButton, false);
+            assert.equal(r.showRemoveWoundsOnly, false);
+        });
     });
 });
 
@@ -603,5 +679,63 @@ describe('applyWeaponAimAndConditionMods', () => {
         assert.equal(mods.allDice, -1);
         assert.equal(mods.successDie, 0);
         assert.equal(mods.autoSkillSuccesses, 0);
+    });
+});
+
+describe('situational modifier (skill and stat roll prompt)', () => {
+    const base = {
+        statValue: 3,
+        rank: 2,
+        prone: false,
+        stunned: false,
+        woundPenalty: 1,
+        applyWoundPenalties: true,
+        rollModifier: -1
+    };
+
+    test('computeSkillRollModifier adds a situational modifier on top of everything else', () => {
+        assert.equal(computeSkillRollModifier(base), 3);
+        assert.equal(computeSkillRollModifier({ ...base, situationalModifier: 2 }), 5);
+        assert.equal(computeSkillRollModifier({ ...base, situationalModifier: -4 }), -1);
+    });
+
+    test('the breakdown names the situational modifier and still sums to the computed total', () => {
+        const entries = buildSkillRollModifierBreakdown({ statLabel: 'DEX', ...base, situationalModifier: 2 });
+        assert.deepEqual(entries.at(-1), { label: 'Situational Modifier', value: 2 });
+        assert.equal(
+            entries.reduce((total, entry) => total + entry.value, 0),
+            computeSkillRollModifier({ ...base, situationalModifier: 2 })
+        );
+    });
+
+    test('the breakdown omits a zero situational modifier', () => {
+        const entries = buildSkillRollModifierBreakdown({ statLabel: 'DEX', ...base, situationalModifier: 0 });
+        assert.equal(
+            entries.some((entry) => entry.label === 'Situational Modifier'),
+            false
+        );
+    });
+
+    test('parseSituationalModifier coerces form input to a whole number', () => {
+        assert.equal(parseSituationalModifier('3'), 3);
+        assert.equal(parseSituationalModifier('-2'), -2);
+        assert.equal(parseSituationalModifier(' 4 '), 4);
+        assert.equal(parseSituationalModifier(2.7), 2);
+        assert.equal(parseSituationalModifier(-2.7), -2);
+        assert.equal(parseSituationalModifier(''), 0);
+        assert.equal(parseSituationalModifier('abc'), 0);
+        assert.equal(parseSituationalModifier(undefined), 0);
+        assert.equal(parseSituationalModifier(null), 0);
+    });
+
+    test('buildRollModifierNote matches the Ebb card wording and skips zero values', () => {
+        assert.equal(buildRollModifierNote({ rollModifier: 0, situationalModifier: 0 }), '');
+        assert.equal(buildRollModifierNote({ rollModifier: -2, situationalModifier: 0 }), 'Roll Modifier (-2)');
+        assert.equal(buildRollModifierNote({ rollModifier: 0, situationalModifier: 3 }), 'Situational Modifier (+3)');
+        assert.equal(
+            buildRollModifierNote({ rollModifier: 1, situationalModifier: -2 }),
+            'Roll Modifier (+1) Situational Modifier (-2)'
+        );
+        assert.equal(buildRollModifierNote({}), '');
     });
 });

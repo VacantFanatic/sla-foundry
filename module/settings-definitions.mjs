@@ -15,12 +15,15 @@ import { DEFAULT_SECONDS_PER_ROUND } from './helpers/game-clock-pure.mjs';
 export const SETTINGS_NAMESPACE = 'sla-industries';
 
 /** Topic groups, in display order. Settings of one group are adjacent in {@link WORLD_SETTINGS}. */
-export const SETTING_GROUPS = Object.freeze(['combat', 'ranged', 'explosives', 'content']);
+export const SETTING_GROUPS = Object.freeze(['combat', 'ranged', 'explosives', 'content', 'rollVisibility']);
 
 /**
  * @typedef {object} WorldSettingDefinition
  * @property {string} key
- * @property {'combat'|'ranged'|'explosives'|'content'|'internal'} group `internal` settings are not shown in the UI.
+ * @property {'combat'|'ranged'|'explosives'|'content'|'rollVisibility'|'internal'} group `internal` settings are not shown in the UI.
+ * @property {'world'|'client'} [scope] Defaults to `world`; `client` settings are per user.
+ * @property {string} [nameKey] Language key for the name (default `SLA.Settings.<key>.name`).
+ * @property {string} [hintKey] Language key for the hint (default `SLA.Settings.<key>.hint`).
  * @property {boolean} config Whether Foundry lists it under Game Settings.
  * @property {'boolean'|'number'|'string'|'choice'} type
  * @property {boolean|number|string} default
@@ -65,6 +68,28 @@ export const WORLD_SETTINGS = Object.freeze([
     { key: 'packagesCompendiumId', group: 'content', config: true, type: 'string', default: '' },
     { key: 'enableMigrationWorldBackup', group: 'content', config: true, type: 'boolean', default: true },
 
+    // ---- Roll visibility (per user) --------------------------------------------------------------------------
+    {
+        key: 'askRollVisibility',
+        group: 'rollVisibility',
+        scope: 'client',
+        config: true,
+        type: 'boolean',
+        default: true,
+        nameKey: 'SLA.RollVisibility.AskSettingName',
+        hintKey: 'SLA.RollVisibility.AskSettingHint'
+    },
+    {
+        key: 'hideDiceForHiddenRolls',
+        group: 'rollVisibility',
+        scope: 'client',
+        config: true,
+        type: 'boolean',
+        default: true,
+        nameKey: 'SLA.RollVisibility.HideDiceSettingName',
+        hintKey: 'SLA.RollVisibility.HideDiceSettingHint'
+    },
+
     // ---- Internal bookkeeping (never shown) ------------------------------------------------------------------
     {
         key: 'systemMigrationVersion',
@@ -85,6 +110,15 @@ export const WORLD_SETTINGS = Object.freeze([
         internalName: 'Data Model Schema Version'
     },
     {
+        key: 'blindRollToggle',
+        group: 'internal',
+        scope: 'client',
+        config: false,
+        type: 'boolean',
+        default: false,
+        internalName: 'Blind GM Roll (internal)'
+    },
+    {
         key: 'ammoReloadNoticeShown',
         group: 'internal',
         config: false,
@@ -98,9 +132,15 @@ export const WORLD_SETTINGS = Object.freeze([
 export const CONFIGURABLE_SETTINGS = Object.freeze(WORLD_SETTINGS.filter((setting) => setting.config));
 
 /** @param {string} key */
-export const settingNameKey = (key) => `SLA.Settings.${key}.name`;
+const defaultNameKey = (key) => `SLA.Settings.${key}.name`;
 /** @param {string} key */
-export const settingHintKey = (key) => `SLA.Settings.${key}.hint`;
+const defaultHintKey = (key) => `SLA.Settings.${key}.hint`;
+/** The language key for a setting's name, honouring an explicit `nameKey`. @param {WorldSettingDefinition} def */
+export const settingNameKey = (def) =>
+    typeof def === 'string' ? defaultNameKey(def) : (def.nameKey ?? defaultNameKey(def.key));
+/** The language key for a setting's hint, honouring an explicit `hintKey`. @param {WorldSettingDefinition} def */
+export const settingHintKey = (def) =>
+    typeof def === 'string' ? defaultHintKey(def) : (def.hintKey ?? defaultHintKey(def.key));
 /** @param {string} key @param {string} value */
 export const settingChoiceKey = (key, value) => `SLA.Settings.${key}.choice.${value}`;
 
@@ -127,10 +167,10 @@ export function buildSettingRegistration(def, fields, handlers = {}) {
             initial: def.default
         });
 
-    const data = { scope: 'world', config: def.config, type, default: def.default };
+    const data = { scope: def.scope ?? 'world', config: def.config, type, default: def.default };
     if (def.config) {
-        data.name = settingNameKey(def.key);
-        data.hint = settingHintKey(def.key);
+        data.name = settingNameKey(def);
+        data.hint = settingHintKey(def);
     } else {
         data.name = def.internalName;
     }

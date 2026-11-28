@@ -9,6 +9,33 @@ entries below: concrete, evidenced by a specific file/commit, and generalized in
 rule for next time. Do this even if the session's main task was something else — this file is
 only useful if it stays current.
 
+- **A bare `<form>` inside an ApplicationV2 dialog submits natively on Enter and reloads the
+  whole Foundry page.** Issue #429: the Ebb cast dialog (`templates/dialogs/ebb-cast-dialog.hbs`)
+  is a `<form>` with one number input and no submit button, so Enter triggered the browser's
+  implicit submission, a GET to `?situationalModifier=3`. ApplicationV2 (unlike `DialogV2`) does
+  not intercept it, and it shipped in #380 unnoticed because every test clicked the confirm
+  button. `bindEnterToConfirm` (`module/helpers/dialog-keyboard.mjs`, bound in
+  `SlaSimpleContentDialog._onRender`) now maps Enter in a text/number input to confirm and
+  cancels native `submit`. The e2e tests set a `window` marker before pressing Enter and assert it
+  survives, because a reload also discards the page's state. Any new dialog form should be
+  exercised with the keyboard, not only the mouse.
+- **A new module or template isn't served to a running Foundry until `dist/` is rebuilt and
+  re-installed, and a missing file looks like a broken feature, not a stale install.** Issue
+  #422: the new `situational-roll-dialog.mjs` and `roll-modifier-dialog.hbs` returned HTTP 404
+  from the already-running Foundry (it serves the `dist/` copy installed at session start), so
+  every new e2e test failed with "dialog never appeared" — including ones that looked unrelated.
+  `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:30000/systems/sla-industries/<path>`
+  tells you immediately. Re-install with `FOUNDRY_DATA_DIR=/root/foundry-data bash
+scripts/cloud-foundry.sh prepare` (without the variable it installs into
+  `/home/ubuntu/foundry-data`, which the container doesn't mount). Also: a test that passes alone
+  but fails in a batch usually means state leaked from the previous test.
+- **An e2e assertion on "a chat message matching X exists" can pass for the wrong reason.**
+  `regression-actor-sheets.spec.js`'s "stat roll posts to chat" polled `game.messages` for any
+  `STR CHECK` card and stayed green after stat rolls gained a confirm dialog and the test never
+  confirmed it — an earlier test in the same shared world had already posted a matching card.
+  When a roll's UX changes, assert on a message count taken immediately before the click (as
+  `regression-roll-dispatch.spec.js` does) rather than on message content that earlier tests may
+  have left behind.
 - **A template `name="system.xxx"` binding that doesn't match the schema fails silently, and it
   can happen more than once.** Issue #348: `templates/actor/parts/header-card.hbs`'s LAD checkbox
   was bound to `name="system.bio.lad"` / `{{checked system.bio.lad}}`, but `SlaCharacterData`
@@ -732,10 +759,14 @@ actor.createEmbeddedDocuments('Item', [...])`: a probe creating the pair 40 time
 "number" ? "turnStart" : null`, so how an effect was created decides its behaviour. For clock-based
   durations the system treats the default as "no event" (`effectiveExpiry`), normalises it away on copy, and
   runs its own expiry pass. When a symptom depends on how a document was created, probe both creation paths.
-- **Foundry's world calendar is inconsistent with itself, so build date controls on what it displays.**
-  `timeToComponents` shows 29 February in years 7, 11, ... 2203 while `isLeapYear` and `componentsToTime`
-  assume 8, 12, ... 2204, so `timeToComponents(componentsToTime(date))` can land a day off, and a naive form
-  would offer 29 February in the wrong years. Probe a range of years against the live calendar before
+- **Foundry's world calendar was inconsistent with itself (until v14 build 370), so build date controls on
+  what it displays, and never hard-code leap years in e2e tests.** Before build 370 `timeToComponents` showed
+  29 February in years 7, 11, ... 2203 while `isLeapYear` and `componentsToTime` assumed 8, 12, ... 2204. Build
+  370 fixed that (verified live: 2200 and 2204 leap, 2203 not), which silently broke three game-clock e2e tests
+  that hard-coded 2203 as leap (issue #428). The code was fine because it reads the displayed flag; the tests
+  now look up leap/non-leap years from the live calendar. On the old calendar
+  `timeToComponents(componentsToTime(date))` could land a day off, and a naive form would offer 29 February in
+  the wrong years. Probe a range of years against the live calendar before
   trusting any date arithmetic, and verify with a round trip through the real UI. Also, month names in the
   calendar config are localization keys, and `componentsToTime` takes a zero-based day-of-year, not a month and day.
 - **A live "is it overdue" check can hide a missing persistence step in a test.** The first version of the
@@ -900,3 +931,46 @@ test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" wh
   for direct `ui.notifications` calls, check every key exists, check each `{placeholder}` is supplied, and enforce wording
   rules. A message-catalog script (parse each call, map it to a key and rewrite) turned a 120-site edit into a reviewable
   table instead of 120 hand edits.
+- **A button-visibility rule written as a list of special cases silently misses the combinations nobody listed.**
+  Issue 421: `buildEbbDamageFormula` (`module/sheets/actor/roll-math.mjs`) showed the Remove Wounds button for
+  (Effect, no HP formula) and (Heal, `or` mode, with HP formula) only, so the rulebook's own Rank 1 Heal Wound
+  (Heal, no HP formula, 1 wound) rendered a card with no buttons, and the wound could not be removed. The existing
+  test covered only the Effect case, so it passed. Rule: when a control's visibility depends on several item
+  fields, write one test per real rulebook entry (see the Heal table in `EBB_SYSTEM.md`) instead of per branch of
+  the code, and check the matrix for any entry that produces zero controls. The unit tests prove the logic;
+  `regression-ebb-heal.spec.js` clicks the real rendered card, but it needs a live Foundry to run.
+- **Foundry v14 build 370 changed the Join Game form, which breaks every authenticated e2e spec at `joinGame`.**
+  The form is now `<select id="join-username" name="userId">` (option value = user id, text = name) plus
+  `input[name="password"]`; the fixtures and `scripts/ensure-foundry-user.mjs` still wait for the old
+  `input[name="username"]`. It fails the same way in CI (Playwright's own Chrome 147) and in this sandbox, with
+  "Waiting for /join user list..." until timeout, so it is not a browser-version problem. The unpinned
+  `felddy/foundryvtt:14` image picked up build 370, so the failure appeared with no repo change. Rule: when every
+  authenticated spec fails at login at once, dump the live form (`page.evaluate(() => document.forms)`) before
+  blaming the environment, and consider pinning the Foundry image tag in CI so a platform build can't change the login form
+  under an unrelated PR. Fixed by handling both controls in `fixtures.js` and `ensure-foundry-user.mjs` (PR 426). A throwaway Playwright config outside the repo (`require` the repo config and set
+  `launchOptions.executablePath` to `/opt/pw-browsers/chromium`) still avoids editing `playwright.config.js` here.
+- **Issue 420: core's chat-bar visibility already hides SLA rolls, so "native control not working" was the wrong
+  premise.** `tests/e2e/regression-roll-visibility.spec.js` (GM + roller + observer clients) runs the real stat,
+  weapon, Ebb and damage orchestrators in public/gm/blind/self and passes all 16 cases: blind hides the card from
+  the roller and observer, gm/self hide it from the observer. Every site calls `roll.toMessage` with no
+  `messageMode`, so it only follows the global `core.messageMode` setting; the real gaps are no per-roll control and
+  the Luck dialog's `game.dice3d.showForRoll(roll, user, true)` calls (`luck-dialog.mjs`), which pass no
+  whisper/blind and so animate to everyone. DSN is not installed in the sandbox, so animation leaks are untested.
+  Rule: before building a fix for "X is broken", write the two-client repro first; it turned a suspected core bug
+  into a scoped feature plus one confirmed leak.
+- **`createEmbeddedDocuments` does not return documents in input order, so destructuring its result by position is a latent flake.**
+  `regression-roll-visibility.spec.js` created a weapon, a discipline and an Ebb formula in one call and took `[weapon, discipline, ebb]` from
+  the result. The suite passed several times, then failed intermittently, in different tests each run: the weapon gate said "not equipped" and
+  `executeEbbRoll` threw `Cannot read properties of undefined (reading 'toLowerCase')` because an id pointed at the wrong item (a character also
+  gets an auto-created natural weapon, which is one reason the order can shift). Rule: look created items up by name or type (`created.find`),
+  never by array position, and when a spec fails in a different place each run, suspect the setup before the product.
+- **A mutation check can show that a test passes for a different reason than you think.** Disabling the Blind toggle fallback in
+  `resolveRollMode` left the header-toggle test and a hotbar test green, because the click path computes blind on its own before the
+  fallback is reached. Only a test that opens a dialog or calls an executor with no options exercises the fallback. Rule: after writing a
+  test for a fallback, break the fallback and confirm that exact test fails.
+- **Adding a prompt to a click path strands every spec that clicks it, and a hand-picked subset of specs will miss some.** The roll-visibility
+  prompt (issue 420) made a plain stat or skill click wait for a dialog, so four specs that "click STR and expect a chat card" hung
+  (`regression-dialogs`, `regression-roll-dispatch`, `regression-actor-sheets`, `regression-npc-sheet`). A subset chosen by feature name
+  found two; a grep for `data-roll-type="stat"` / `handleSheetRoll` / `.rollable` across `tests/e2e` found the other two. Rule: when a change
+  alters what a shared control does, grep the whole `tests/e2e` tree for that control's selector instead of picking specs by name, and update
+  the tests in the same change. Shift-click is the intended way to skip the prompt in a test that is about something else.

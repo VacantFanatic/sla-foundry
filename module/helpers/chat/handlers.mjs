@@ -1,3 +1,4 @@
+import { getMessageMode } from '../message-mode.mjs';
 import { LuckDialog } from '../../apps/luck-dialog.mjs';
 import { calculateRollResult, generateDiceTooltip } from '../dice.mjs';
 import { syncEbbCriticalFlux } from '../ebb-flux.mjs';
@@ -139,7 +140,8 @@ export async function onRollDamage(ev) {
                 autoApplyWound: action === 'wound',
                 isHeal: isHealRoll,
                 removeWoundsCount: removeWoundsCountRoll,
-                ebbTarget: ebbTargetRoll
+                ebbTarget: ebbTargetRoll,
+                messageMode: getMessageMode(parentMessage)
             });
             if (woundBtnPrelocked && parentMessage?.id) {
                 const fresh = game.messages.get(parentMessage.id);

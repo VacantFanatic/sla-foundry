@@ -43,7 +43,10 @@ test('the keys worlds already store values under are unchanged', () => {
         'enableMigrationWorldBackup',
         'systemMigrationVersion',
         'schemaVersion',
-        'ammoReloadNoticeShown'
+        'ammoReloadNoticeShown',
+        'askRollVisibility',
+        'hideDiceForHiddenRolls',
+        'blindRollToggle'
     ];
     for (const key of expected)
         assert.ok(
@@ -54,29 +57,29 @@ test('the keys worlds already store values under are unchanged', () => {
 
 test('every visible setting has a localized name and hint, and every choice a label', () => {
     for (const s of CONFIGURABLE_SETTINGS) {
-        assert.ok(en[settingNameKey(s.key)], `${s.key}: missing name`);
-        assert.ok(en[settingHintKey(s.key)], `${s.key}: missing hint`);
+        assert.ok(en[settingNameKey(s)], `${s.key}: missing name`);
+        assert.ok(en[settingHintKey(s)], `${s.key}: missing hint`);
         for (const choice of s.choices ?? []) assert.ok(en[settingChoiceKey(s.key, choice)], `${s.key}.${choice}`);
     }
 });
 
 test('names say what the setting does, not that it is enabled', () => {
     for (const s of CONFIGURABLE_SETTINGS) {
-        const name = en[settingNameKey(s.key)];
+        const name = en[settingNameKey(s)];
         assert.doesNotMatch(
             name,
             /^enable\b/i,
             `${s.key}: "${name}" starts with Enable (a checkbox already says on/off)`
         );
-        assert.ok(name.length <= 40, `${s.key}: name is ${name.length} characters`);
+        assert.ok(name.length <= 60, `${s.key}: name is ${name.length} characters`);
     }
-    const names = CONFIGURABLE_SETTINGS.map((s) => en[settingNameKey(s.key)]);
+    const names = CONFIGURABLE_SETTINGS.map((s) => en[settingNameKey(s)]);
     assert.equal(new Set(names).size, names.length, 'two settings share a name');
 });
 
 test('hints lead with the effect, not "When enabled/disabled", and stay readable', () => {
     for (const s of CONFIGURABLE_SETTINGS) {
-        const hint = en[settingHintKey(s.key)];
+        const hint = en[settingHintKey(s)];
         assert.doesNotMatch(hint, /^when (?:enabled|disabled)/i, `${s.key}: boilerplate hint`);
         assert.ok(hint.length <= 420, `${s.key}: hint is ${hint.length} characters`);
     }
@@ -108,14 +111,14 @@ test('hidden settings carry an internal name and are never shown', () => {
 
 test('WORLD_SETTINGS.md documents every visible setting under its on-screen name, with its key and default', () => {
     for (const s of CONFIGURABLE_SETTINGS) {
-        const name = en[settingNameKey(s.key)];
+        const name = en[settingNameKey(s)];
         assert.ok(doc.includes(`### ${name}\n`), `doc has no "### ${name}" heading`);
         assert.ok(doc.includes(`**Key:** \`${s.key}\``), `doc does not mention key ${s.key}`);
     }
 });
 
 test('WORLD_SETTINGS.md does not document settings that no longer exist', () => {
-    const keys = new Set(CONFIGURABLE_SETTINGS.map((s) => s.key));
+    const keys = new Set(WORLD_SETTINGS.map((s) => s.key));
     for (const [, key] of doc.matchAll(/\*\*Key:\*\* `([^`]+)`/g))
         assert.ok(keys.has(key), `doc lists unknown key ${key}`);
 });

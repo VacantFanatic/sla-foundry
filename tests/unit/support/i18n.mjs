@@ -13,6 +13,9 @@ const en = JSON.parse(readFileSync(join(root, 'lang/en.json'), 'utf8'));
 const format = (key, data = {}) =>
     (en[key] ?? key).replace(/\{(\w+)\}/g, (match, name) => (name in data ? String(data[name]) : match));
 
+/** An i18n object backed by the real English strings, for tests that build their own `game` stub. */
+export const englishI18n = { localize: (key) => en[key] ?? key, format };
+
 if (!globalThis.game?.i18n) {
-    globalThis.game = { ...(globalThis.game ?? {}), i18n: { localize: (key) => en[key] ?? key, format } };
+    globalThis.game = { ...(globalThis.game ?? {}), i18n: englishI18n };
 }

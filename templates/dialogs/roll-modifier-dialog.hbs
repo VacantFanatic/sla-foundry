@@ -1,0 +1,23 @@
+<form class="sla-dialog-form">
+    <div class="sla-dialog-meta">
+        <span class="sla-dialog-accent-text">{{summaryLabel}}:</span> {{summary}}
+    </div>
+
+    <label class="sla-dialog-row sla-dialog-row--modifier">
+        <span>{{localize "SLA.RollModifierDialog.Situational"}}</span>
+        <input type="number" name="situationalModifier" value="0" step="1" placeholder="0" class="sla-dialog-input-sm" />
+    </label>
+
+    {{#if visibilityChoices}}
+    <label class="sla-dialog-row sla-dialog-row--modifier">
+        <span>{{localize "SLA.RollVisibility.Label"}}</span>
+        <select name="messageMode" class="sla-dialog-select sla-roll-visibility-select">
+            {{#each visibilityChoices}}
+            <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+    </label>
+    {{/if}}
+
+    <p class="sla-dialog-note sla-dialog-note--italic">{{localize "SLA.RollModifierDialog.Hint"}}</p>
+</form>

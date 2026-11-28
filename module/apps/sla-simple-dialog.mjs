@@ -1,4 +1,5 @@
 import {
+    bindEnterToConfirm,
     bindEscapeToClose,
     captureReturnFocus,
     focusInitialControl,
@@ -139,6 +140,7 @@ export class SlaSimpleContentDialog extends HandlebarsApplicationMixin(Applicati
         this.#uiAbort?.abort();
         this.#uiAbort = new AbortController();
         bindEscapeToClose(this.element, this.#uiAbort.signal, () => this.close());
+        bindEnterToConfirm(this.element, this.#uiAbort.signal, () => SlaSimpleContentDialog.confirmDialog.call(this));
         if (options?.isFirstRender) focusInitialControl(this.element);
     }
 }

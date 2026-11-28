@@ -1,13 +1,24 @@
+import { evaluateRoll, postRollMessage, resolveRollMode } from '../../helpers/message-mode.mjs';
 import { createSLARoll } from '../../helpers/dice.mjs';
-import { buildSkillRollModifierBreakdown, computeSkillRollModifier, isStatCheckSuccess } from './roll-math.mjs';
+import {
+    buildRollModifierNote,
+    buildSkillRollModifierBreakdown,
+    computeSkillRollModifier,
+    isStatCheckSuccess
+} from './roll-math.mjs';
+import { renderSituationalRollDialog } from './situational-roll-dialog.mjs';
 import { buildSlaRollFlags, generateSheetTooltip } from './sheet-helpers.mjs';
 import { t } from '../../helpers/chat/text.mjs';
 
 /**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
  * @param {string} statKey
+ * @param {{ situationalModifier?: number, messageMode?: string }} [overrides] One-off modifier and chat
+ *   visibility from the pre-roll dialog; the visibility defaults to the chat bar's mode
  */
-export async function executeStatRoll(sheet, statKey) {
+export async function executeStatRoll(sheet, statKey, overrides = {}) {
+    const { situationalModifier = 0 } = overrides;
+    const messageMode = resolveRollMode(overrides.messageMode);
     const actor = sheet.actor;
     const normalizedKey = statKey.toLowerCase();
     const statLabel = normalizedKey.toUpperCase();
@@ -21,20 +32,18 @@ export async function executeStatRoll(sheet, statKey) {
         stunned: Boolean(actor.system.conditions?.stunned),
         woundPenalty: actor.system.wounds.penalty || 0,
         applyWoundPenalties: game.settings.get('sla-industries', 'enableAutomaticWoundPenalties'),
-        rollModifier: rollModifierTotal
+        rollModifier: rollModifierTotal,
+        situationalModifier
     };
     const finalMod = computeSkillRollModifier(modifierParams);
     const modifierBreakdown = buildSkillRollModifierBreakdown({ statLabel, ...modifierParams });
 
     const roll = createSLARoll('1d10');
-    await roll.evaluate();
+    await evaluateRoll(roll, messageMode);
 
     const finalTotal = roll.terms[0].results[0].result + finalMod;
     const isSuccess = isStatCheckSuccess(finalTotal);
-    const rollModifierNote =
-        rollModifierTotal !== 0
-            ? t('SLA.Chat.Note.RollModifier', { n: `${rollModifierTotal > 0 ? '+' : ''}${rollModifierTotal}` })
-            : '';
+    const rollModifierNote = buildRollModifierNote({ rollModifier: rollModifierTotal, situationalModifier });
 
     const templateData = {
         outcome: isSuccess ? 'success' : 'fail',
@@ -60,16 +69,38 @@ export async function executeStatRoll(sheet, statKey) {
         templateData
     );
 
-    await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: chatContent,
-        flags: {
-            sla: buildSlaRollFlags({
-                baseModifier: finalMod,
-                itemName: `${statLabel} CHECK`,
-                notes: rollModifierNote,
-                tn: 10
-            })
-        }
+    await postRollMessage(
+        roll,
+        {
+            speaker: ChatMessage.getSpeaker({ actor }),
+            content: chatContent,
+            flags: {
+                sla: buildSlaRollFlags({
+                    baseModifier: finalMod,
+                    itemName: `${statLabel} CHECK`,
+                    notes: rollModifierNote,
+                    tn: 10
+                })
+            }
+        },
+        { messageMode }
+    );
+}
+
+/**
+ * Pre-roll confirmation dialog for a stat check, with a one-off situational modifier.
+ * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
+ * @param {string} statKey
+ * @param {{ altKey?: boolean }} [options] Alt-click preselects Blind in the dialog
+ */
+export async function renderStatRollDialog(sheet, statKey, options = {}) {
+    const normalizedKey = statKey.toLowerCase();
+    await renderSituationalRollDialog({
+        title: game.i18n.format('SLA.RollModifierDialog.TitleStat', { stat: normalizedKey.toUpperCase() }),
+        summaryLabel: game.i18n.localize('SLA.RollModifierDialog.SummaryStat'),
+        summary: normalizedKey.toUpperCase(),
+        initialMode: options.altKey ? 'blind' : undefined,
+        onConfirm: (situationalModifier, messageMode) =>
+            executeStatRoll(sheet, normalizedKey, { situationalModifier, messageMode })
     });
 }

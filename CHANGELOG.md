@@ -27,8 +27,31 @@ section only in the PR that prepares the stable release. See
 - **Chat cards share one look and are easier to read.** Roll, damage, reload, drug and toxicant cards now use the same frame, header and button styles, driven by theme colours instead of inline styles. Muted text is brighter (it failed contrast on the black chat rows), Luck is a quiet secondary button instead of the loudest element, and each card has one clear main action. The roll total is now a real button with a chevron that opens the dice breakdown, and works with the keyboard. Chat card labels (Success Die, Skill Dice, Tactical Choice, Luck, difficulty names) are localizable. Cards already in the chat log keep their old markup.
 - **Actor sheet icons are clearer without adding any text.** Tab icons are colour-coded (Combat red, Inventory blue, Effects amber, Traits green, Ebb purple). Combat row actions have their own tones (Attack orange, Damage red, Reload blue or amber when empty), and Damage and Reload fade until you hover the row. Equipped is now a filled check versus a hollow circle, and the weapon-type icon no longer repeats the Attack crosshair. Condition icons are dimmed versions of their own colour at rest, with a ring when active, and the automatic Critical indicator has a dashed border so it does not look clickable. Resting greys that failed contrast were replaced, row-action hit areas grow to 24px, decorative icons are hidden from screen readers, and Ebb rows gained accessible names.
 
+## [2.17.0] - 2026-11-28
+
+### Added
+
+- **Per-roll visibility for every roll** (Public, Private GM, Blind GM, Self). Weapon, explosive and Ebb dialogs get a **Roll Visibility** select that defaults to the chat bar's mode. The stat and skill roll dialogs get the same select (a client setting, **Show roll visibility in stat and skill roll dialogs**, hides it), and **Alt-clicking** a stat or skill roll preselects Blind. A **Blind** toggle in the character and NPC sheet header makes your rolls blind until you switch it off, including hotbar rolls. The roller of a blind roll sees "Blind roll — result hidden"; the GM sees a Blind, Private GM or Self badge on those cards. Toxicant infection tests follow the same visibility. French strings are not translated yet, and as in core Foundry the hiding is client-side.
+- **With Dice So Nice installed, dice are no longer animated on screens that may not see a roll.** Blind rolls are hidden from non-GM players (including the roller) and GM-only or self rolls from everyone they were not sent to. A client setting, **Hide Dice So Nice dice on rolls you cannot see**, turns it off. The dice faces are not changed to "?".
+
+### Changed
+
+- **Damage rolled from a roll card now keeps that card's visibility** (public, GM-only, blind or self) instead of following whatever the chat bar is set to when the button is clicked. A blind attack no longer produces a public damage roll.
+
 ### Fixed
 
+- **Luck rerolls no longer show their Dice So Nice animation to everyone on a hidden roll.** Rerolling the Success Die or skill dice with Luck animated the new dice to every connected player, even when the roll was posted as GM-only, blind or self. The animation now follows the visibility of the roll card being edited.
+
+## [2.16.0] - 2026-11-28
+
+### Added
+
+- **Skill rolls and stat checks now ask for a one-off Situational Modifier (+/-) before rolling** (issue #422), the same way Ebb casts and attacks already confirm first. Use it for good or bad conditions, GM-granted bonuses or choking instead of editing the actor's Roll Modifier or making a temporary Active Effect. The value is added on top of stat, rank, conditions, wounds and Roll Modifier, shows on the chat card as `Situational Modifier (+N)` when non-zero, and is kept in the roll so Luck re-rolls use the same total. The dialog opens from sheet rolls and from hotbar skill macros.
+
+### Fixed
+
+- **Pressing Enter in the Ebb cast dialog's Situational Modifier field no longer reloads Foundry** (issue #429). The browser was submitting the dialog's form natively, which navigated the page to `?situationalModifier=…`. Enter now confirms the roll, and does the same in the new skill/stat roll dialog and every other system dialog with a text or number field.
+- **Ebb "Heal Rank 1: Heal Wound" now shows the Remove Wounds button** on a successful cast. A Heal formula with **Wounds to Remove** set and no HP formula posted a card with no buttons, so the wound could not be removed. Heal Injury, Healing Touch (`or`), Advanced Heal (`and`) and wounds-only Effect formulas are unchanged.
 - **Player attacks that earn the automatic head wound no longer fail with "lacks permission" errors** when the target is a token the player does not own. The head wound is now relayed to the active GM's client when the attacker cannot modify the target (the manifest enables `socket`), and an actor's follow-up writes after an update (Stunned, Bleeding, HP clamp) run only on the client of the user who made the update instead of on every connected client.
 
 ## [2.15.0] - 2026-10-09
