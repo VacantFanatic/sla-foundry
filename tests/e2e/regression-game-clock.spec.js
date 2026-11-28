@@ -1,10 +1,12 @@
 /**
  * E2E coverage for the GM game clock's "set date and time" control, against the REAL world calendar.
  *
- * Foundry's world calendar is quirky: its displayed leap years (7, 11, ... 2203) are one year away from what its
- * own `isLeapYear` says (8, 12, ... 2204), and converting a date to a time and back can land a day off. The unit
- * tests use a miniature of that quirk; these tests prove the real thing, by typing dates into the real form and
- * reading back what the calendar displays.
+ * Foundry's world calendar used to be quirky: its displayed leap years (7, 11, ... 2203) were one year away from what
+ * its own `isLeapYear` said (8, 12, ... 2204), and converting a date to a time and back could land a day off. v14
+ * build 370 made the two agree (2204 is leap), but the clock code still reads the displayed flag so it works on either.
+ * The unit tests use a miniature of the old quirk; these tests prove the real thing, by typing dates into the real
+ * form and reading back what the calendar displays. They therefore ask the live calendar which years are leap
+ * instead of hard-coding them, so they hold on any build.
  *
  * Every test restores the world clock in a `finally`.
  */
@@ -49,6 +51,21 @@ test.describe('GM: game clock, set date and time', () => {
         await win.locator('input[name="minute"]').fill(String(minute));
         await win.locator('button[data-action="setDate"]').click();
     };
+
+    /**
+     * Leap and non-leap years as the live calendar DISPLAYS them (the flag `timeToComponents` returns for a day
+     * in mid-year), never a hard-coded guess. `earlyLeap` is the first displayed leap year after year 0.
+     */
+    const findYears = (page) =>
+        page.evaluate(() => {
+            const c = game.time.calendar;
+            const shownLeap = (y) => c.timeToComponents(c.componentsToTime({ year: y, day: 180 })).leapYear === true;
+            const firstFrom = (start, want) => {
+                for (let y = start; y < start + 20; y++) if (shownLeap(y) === want) return y;
+                throw new Error(`no ${want ? 'leap' : 'non-leap'} year found from ${start}`);
+            };
+            return { leap: firstFrom(2203, true), plain: firstFrom(2203, false), earlyLeap: firstFrom(1, true) };
+        });
 
     const displayed = (page) =>
         page.evaluate(() => {
@@ -105,15 +122,16 @@ test.describe('GM: game clock, set date and time', () => {
         page
     }) => {
         const win = await openClock(page);
+        const { leap, plain, earlyLeap } = await findYears(page);
         const dates = [
             { year: 2204, month: 3, day: 12, hour: 14, minute: 30 },
-            { year: 2203, month: 2, day: 29, hour: 6, minute: 5 }, // displayed leap year
-            { year: 2203, month: 3, day: 1, hour: 0, minute: 0 },
-            { year: 2204, month: 2, day: 28, hour: 23, minute: 59 }, // isLeapYear says leap, display says not
-            { year: 2204, month: 3, day: 1, hour: 0, minute: 0 },
-            { year: 2204, month: 12, day: 31, hour: 23, minute: 59 },
-            { year: 2205, month: 1, day: 1, hour: 0, minute: 0 },
-            { year: 7, month: 2, day: 29, hour: 12, minute: 0 },
+            { year: leap, month: 2, day: 29, hour: 6, minute: 5 }, // displayed leap year
+            { year: leap, month: 3, day: 1, hour: 0, minute: 0 },
+            { year: plain, month: 2, day: 28, hour: 23, minute: 59 }, // last day of February in a common year
+            { year: plain, month: 3, day: 1, hour: 0, minute: 0 },
+            { year: plain, month: 12, day: 31, hour: 23, minute: 59 },
+            { year: plain + 1, month: 1, day: 1, hour: 0, minute: 0 },
+            { year: earlyLeap, month: 2, day: 29, hour: 12, minute: 0 },
             { year: 0, month: 1, day: 1, hour: 0, minute: 0 }
         ];
         for (const date of dates) {
@@ -138,8 +156,9 @@ test.describe('GM: game clock, set date and time', () => {
         const win = await openClock(page);
         await fillAndApply(win, { year: 2204, month: 3, day: 12, hour: 14, minute: 30 });
         const before = await page.evaluate(() => game.time.worldTime);
+        const { plain } = await findYears(page);
         const bad = [
-            [{ year: 2204, month: 2, day: 29, hour: 0, minute: 0 }, /does not have that day/i], // not displayed leap
+            [{ year: plain, month: 2, day: 29, hour: 0, minute: 0 }, /does not have that day/i], // not a displayed leap year
             [{ year: 2204, month: 4, day: 31, hour: 0, minute: 0 }, /does not have that day/i],
             [{ year: 2204, month: 3, day: 12, hour: 24, minute: 0 }, /hour/i],
             [{ year: 2204, month: 3, day: 12, hour: 0, minute: 60 }, /minute/i]
@@ -158,7 +177,8 @@ test.describe('GM: game clock, set date and time', () => {
     test('game.sla.setDate sets the date, defaults the time to midnight, and rejects bad input without changing the clock', async ({
         page
     }) => {
-        const out = await page.evaluate(async () => {
+        const { plain } = await findYears(page);
+        const out = await page.evaluate(async (plainYear) => {
             const read = () => {
                 const c = game.time.calendar.timeToComponents(game.time.worldTime);
                 return { year: c.year, month: c.month + 1, day: c.dayOfMonth + 1, hour: c.hour, minute: c.minute };
@@ -168,11 +188,11 @@ test.describe('GM: game clock, set date and time', () => {
             out.shown = read();
             const before = game.time.worldTime;
             out.bad = await game.sla.setDate({ year: 2210, month: 13, day: 1 });
-            out.leapBad = await game.sla.setDate({ year: 2204, month: 2, day: 29 });
+            out.leapBad = await game.sla.setDate({ year: plainYear, month: 2, day: 29 });
             out.unchanged = game.time.worldTime === before;
             out.returnedMatchesClock = out.returned === (await game.sla.setDate({ year: 2210, month: 6, day: 15 }));
             return out;
-        });
+        }, plain);
         expect(out.shown).toEqual({ year: 2210, month: 6, day: 15, hour: 0, minute: 0 });
         expect(out.bad).toBeNull();
         expect(out.leapBad).toBeNull();
