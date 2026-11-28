@@ -39,155 +39,26 @@
     }
 }
 
-.sla-sheet .sla-stat-mode-banner {
-    flex: 0 0 auto;
-    margin: 0 5px 4px;
-    padding: 4px 8px;
-    font-size: 0.75rem;
-    text-align: center;
+/* Stat display mode: Play is the normal state and says nothing; Edit gets a small tag in the corner of the
+   stats strip (no layout row). The full sentence stays available to screen readers in .sla-stat-mode-status. */
+.sla-sheet .sla-stat-mode-status {
+    @include element-invisible;
+}
+
+.sla-sheet .sla-stat-mode-tag {
+    position: absolute;
+    top: -15px; /* sits on the strip's top edge, in the gap above it, so it never covers a stat */
+    right: 8px;
+    z-index: 1;
+    padding: 1px 6px;
+    border: 1px solid var(--sla-accent);
     border-radius: var(--sla-radius);
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid var(--sla-border);
-    color: var(--sla-text-muted, var(--sla-gray-200));
-
-    &.is-play {
-        border-color: rgba(57, 255, 20, 0.35);
-        color: var(--sla-heal-text);
-    }
-
-    &.is-edit {
-        border-color: rgba(208, 94, 26, 0.45);
-        color: var(--sla-parchment);
-    }
-}
-
-/* Health row — vitals + wounds side by side */
-.sla-sheet .sla-health-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.sla-sheet .sla-vitals-col {
-    flex: 0 0 auto;
-    min-width: 110px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding-right: 12px;
-    border-right: 1px solid var(--sla-border);
-
-    &.is-critical-hp .compact-row label {
-        color: var(--sla-danger-text);
-    }
-}
-
-.sla-sheet .sla-wounds-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-/* HP bar */
-.sla-sheet .sla-hp-bar {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 4px;
-}
-
-.sla-sheet .sla-hp-bar__track {
-    height: 8px;
-    border-radius: 4px;
-    background: var(--sla-gray-800);
-    border: 1px solid var(--sla-gray-600);
-    overflow: hidden;
-}
-
-.sla-sheet .sla-hp-bar__fill {
-    height: 100%;
-    transition: width 0.2s ease;
-
-    &.is-healthy {
-        background: linear-gradient(90deg, var(--sla-heal), var(--sla-success));
-    }
-
-    &.is-warning {
-        background: linear-gradient(90deg, var(--sla-gold-dim), var(--sla-gold));
-    }
-
-    &.is-critical {
-        background: linear-gradient(90deg, var(--sla-danger-deep), var(--sla-danger));
-    }
-
-    &.is-empty {
-        width: 0 !important;
-    }
-}
-
-/* Encumbrance warning */
-.sla-sheet .sla-encumbrance-warning .sla-input-mini {
-    color: var(--sla-gold) !important;
-    border-color: var(--sla-gold-dim) !important;
-}
-
-.sla-sheet .sla-encumbrance-over .sla-input-mini {
-    color: var(--sla-danger) !important;
-    border-color: var(--sla-danger-deep) !important;
-}
-
-/* Wounds + conditions row */
-.sla-sheet .sla-wounds-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: fit-content;
-    margin: 0 auto;
-}
-
-.sla-sheet .sla-wounds-row .condition-grid {
-    border-top: none;
-    padding-top: 0;
-}
-
-/* Wound diagram — SVG silhouette */
-.sla-sheet .sla-wound-diagram {
-    height: 100px;
-    width: auto;
-    flex-shrink: 0;
-    overflow: visible;
-}
-
-.sla-sheet .sla-wound-diagram__slot {
-    fill: rgba(255, 255, 255, 0.04);
-    stroke: var(--sla-gray-500);
-    stroke-width: 1.5;
-    cursor: pointer;
-    transition:
-        fill 0.15s,
-        stroke 0.15s;
-
-    &:hover {
-        fill: rgba(255, 255, 255, 0.1);
-        stroke: var(--sla-gray-300);
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--sla-accent);
-        outline-offset: 3px;
-    }
-
-    &.is-wounded {
-        fill: rgba(255, 85, 85, 0.28);
-        stroke: var(--sla-danger);
-        stroke-width: 1.5;
-
-        &:hover {
-            fill: rgba(255, 85, 85, 0.45);
-            stroke: var(--sla-danger-text);
-        }
-    }
+    background: var(--sla-bg-dark);
+    color: var(--sla-accent-text);
+    font-size: max(var(--sla-text-label-min), 0.6875rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    pointer-events: none;
 }
 
 .sla-sheet .sla-wound-summary {

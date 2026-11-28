@@ -117,14 +117,24 @@ test.describe('SLA actor sheet UI — regression', () => {
             .toBe(true);
     });
 
-    test('character sheet — Edit/Play mode banner and HP bar', async ({ page }) => {
+    test('character sheet — Edit/Play mode tag and HP bar', async ({ page }) => {
         const actorId = await createTestActor(page, {
             hp: { value: 4, max: 10 },
             stats: { str: { value: 3 } }
         });
         const sheet = await openActorSheet(page, actorId);
 
-        await expect(sheet.locator('.sla-stat-mode-banner')).toBeVisible();
+        // Play is the normal state: no visible tag, but screen readers still get the mode sentence.
+        await expect(sheet.locator('.sla-stat-mode-tag')).toHaveCount(0);
+        await expect(sheet.locator('.sla-stat-mode-status')).not.toBeEmpty();
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).setFlag('sla-industries', 'statSheetMode', 'edit');
+        }, actorId);
+        await expect(sheet.locator('.sla-stat-mode-tag')).toBeVisible();
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).setFlag('sla-industries', 'statSheetMode', 'play');
+        }, actorId);
+        await expect(sheet.locator('.sla-stat-mode-tag')).toHaveCount(0);
 
         // The HP bar lives in combat-tab.hbs (via wounds.hbs), not the default "main" tab —
         // confirmed live: .sla-hp-bar__fill has a real, non-empty bounding box only after

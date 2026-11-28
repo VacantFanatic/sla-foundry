@@ -1013,3 +1013,11 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
 - **A colour merge must keep both ends of a gradient and a frame's contrast pair.** Mapping many dark tints to one token
   flattened every theme gradient (`#2a1810 -> #1a1008` became one flat colour). Gradients and frame colours that carry a
   theme's identity are kept as exact `--sla-tone-*` tokens instead of being merged.
+- **Selectors that name a bare item type (`.item.ebbFormula`) match nothing on the item sheet.** The form is
+  `.application.sla-industries.item`; the type is only on `.window-content` as `<type>-theme` (re-added in `_onRender`).
+  The spectral theme's header rule used the bare form, so Ebb headers silently had no tint while the dossier trio used a
+  different flat-black rule, and nobody noticed because each sheet looked plausible on its own. Compare all item types in
+  one live screenshot grid (local Foundry, one `Item.create` per type) instead of judging a sheet alone.
+  `tests/unit/item-theme-headers.test.mjs` pins the header contract and ratchets the remaining legacy selectors (23).
+- **A visible fade must not come from opacity alone.** Faded icon buttons at 0.55 opacity dropped to 2.2-2.6:1 against the
+  black loadout rows; draining the colour to `--sla-text-dim` at rest reads as receded and stays at 4.5:1.

@@ -112,20 +112,19 @@
         color: var(--sla-info);
     }
 
-    // Quiet secondary actions: damage and reload recede until the row is hovered or focused.
-    // Attack and the equip state stay at full strength.
+    // Quiet secondary actions: damage and reload drain to the neutral dim tone until the row is hovered or
+    // focused, then take their colour back. Fading the colour (not the opacity) keeps them at 4.5:1 or better
+    // while still reading as receded next to the attack icon and the equip state, which stay at full strength.
     .sla-combat-loadout .sla-combat-row {
-        .item-roll-damage,
-        .item-reload {
-            opacity: 0.7;
-            transition: opacity 0.15s ease;
+        .item-roll-damage i,
+        .item-reload i {
+            transition: color 0.15s ease;
         }
 
-        &:hover,
-        &:focus-within {
-            .item-roll-damage,
-            .item-reload {
-                opacity: 1;
+        &:not(:hover):not(:focus-within) {
+            .item-roll-damage i,
+            .item-reload i {
+                color: var(--sla-text-dim);
             }
         }
     }
@@ -203,8 +202,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sla-sheet .sla-combat-loadout .sla-combat-row .item-roll-damage,
-    .sla-sheet .sla-combat-loadout .sla-combat-row .item-reload {
+    .sla-sheet .sla-combat-loadout .sla-combat-row .item-roll-damage i,
+    .sla-sheet .sla-combat-loadout .sla-combat-row .item-reload i {
         transition: none;
     }
 }

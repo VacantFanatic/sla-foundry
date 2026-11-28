@@ -1,6 +1,10 @@
 /* Item theme tones: the exact gradient and frame colours of each per-type theme (header, body, stamp).
    Named by value on purpose; the merged --sla-* palette flattened these gradients. */
 :root {
+    --sla-tone-2a1414: #2a1414;
+    --sla-tone-1a0e0e: #1a0e0e;
+    --sla-tone-142a14: #142a14;
+    --sla-tone-0c180c: #0c180c;
     --sla-tone-0c1008: #0c1008;
     --sla-tone-0c100e: #0c100e;
     --sla-tone-0c1220: #0c1220;

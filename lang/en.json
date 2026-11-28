@@ -1,7 +1,7 @@
 {
     "SLA.StatSheetMode.Label": "Stats display",
     "SLA.StatSheetMode.GroupLabel": "Operative sheet stat display mode",
-    "SLA.StatSheetMode.SwitchTitle": "Click to switch: Edit (base stats) or Play (effective stats)",
+    "SLA.StatSheetMode.SwitchTitle": "E edits base scores; P shows effective totals. Click to switch.",
     "SLA.StatSheetMode.HintShort": "Edit: base scores · Play: effective totals",
     "SLA.StatSheetMode.Edit": "Edit",
     "SLA.StatSheetMode.Play": "Play",
@@ -67,6 +67,7 @@
     "SLA.ActorSheet.Luck": "Luck",
     "SLA.ActorSheet.Flux": "Flux",
     "SLA.ActorSheet.Initiative": "Initiative",
+    "SLA.ActorSheet.ModeTagEdit": "Editing base scores",
     "SLA.ActorSheet.ModeBannerPlay": "Play mode — effective stat totals shown. Use E/P in the window header to edit base scores.",
     "SLA.ActorSheet.ModeBannerEdit": "Edit mode — base scores editable. Switch to Play to see effective totals at the table.",
     "SLA.ActorSheet.CombatLoadout": "Combat loadout",

@@ -19,13 +19,19 @@
     --sla-type-panel-bg: rgba(12, 24, 12, 0.92);
 }
 
+/* Same header contract as every other theme (4px frame, 10px padding from item/_base.scss); only the tint differs. */
 form.application.sla-industries.item .species-theme .sheet-header,
 form.application.sla-industries.item .package-theme .sheet-header {
     position: relative;
     overflow: hidden;
-    background: #000 !important;
-    border-bottom: 2px solid var(--sla-type-frame, var(--sla-accent));
-    padding: 10px;
+}
+
+form.application.sla-industries.item .species-theme .sheet-header {
+    background: linear-gradient(180deg, var(--sla-tone-2a1414) 0%, var(--sla-tone-1a0e0e) 100%) !important;
+}
+
+form.application.sla-industries.item .package-theme .sheet-header {
+    background: linear-gradient(180deg, var(--sla-tone-142a14) 0%, var(--sla-tone-0c180c) 100%) !important;
 }
 
 /* Classified red edge — species */

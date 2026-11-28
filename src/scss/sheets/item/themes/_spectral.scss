@@ -11,10 +11,10 @@
     border: 2px solid var(--sla-type-frame, var(--sla-ebb));
 }
 
-.item.ebbFormula .sheet-header,
-.item.discipline .sheet-header {
-    background: linear-gradient(90deg, var(--sla-tone-1a002a), var(--sla-tone-30004a)) !important;
-    border-bottom: 1px solid var(--sla-type-frame, var(--sla-ebb));
+/* The form carries no bare `.ebbFormula` / `.discipline` class, so the theme class on .window-content is the hook. */
+form.application.sla-industries.item .ebbFormula-theme .sheet-header,
+form.application.sla-industries.item .discipline-theme .sheet-header {
+    background: linear-gradient(180deg, var(--sla-tone-30004a) 0%, var(--sla-tone-1a002a) 100%) !important;
 }
 
 .item.ebbFormula input:not([type='checkbox']),

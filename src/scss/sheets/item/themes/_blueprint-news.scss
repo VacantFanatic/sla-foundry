@@ -10,9 +10,7 @@
 form.application.sla-industries.item .blueprintNews-theme .sheet-header {
     position: relative;
     overflow: hidden;
-    background: #000 !important;
-    border-bottom: 2px solid var(--sla-type-frame, var(--sla-accent));
-    padding: 10px;
+    background: linear-gradient(180deg, var(--sla-tone-1a2438) 0%, var(--sla-tone-101828) 100%) !important;
 }
 
 form.application.sla-industries.item .blueprintNews-theme .sheet-header::after {
@@ -68,19 +66,43 @@ form.application.sla-industries.item .bulletin-masthead__icon {
     opacity: 0.7;
 }
 
-/* Body — main fields column + colour-code side rail, like the card's vertical BLUE strip */
-form.application.sla-industries.item .bulletin-body {
+/* Meta strip: colour code + rating on one compact row. The colour shows as the strip's left edge and
+   the select names it in words, so colour is never the only signal. */
+form.application.sla-industries.item .bulletin-meta {
     display: grid;
-    grid-template-columns: 1fr 120px;
+    grid-template-columns: minmax(0, 1fr) 96px;
     gap: 10px;
-    align-items: stretch;
+    padding: 8px 10px 8px 12px;
+    border-left: 6px solid var(--bpn-colour-bg, var(--sla-type-frame));
+    border-radius: var(--sla-radius);
+    background: rgba(0, 0, 0, 0.3);
 }
 
-form.application.sla-industries.item .bulletin-main {
+form.application.sla-industries.item .bulletin-meta .sla-field {
+    margin: 0;
+}
+
+form.application.sla-industries.item .bulletin-meta select,
+form.application.sla-industries.item .bulletin-meta input {
+    width: 100%;
+}
+
+form.application.sla-industries.item .bulletin-meta__rating input {
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Body — the two reference panels, stacked so their headings never wrap */
+form.application.sla-industries.item .bulletin-body {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    min-width: 0;
+}
+
+form.application.sla-industries.item .bulletin-panel .sla-section__title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 form.application.sla-industries.item .bulletin-details-hint {
@@ -92,108 +114,52 @@ form.application.sla-industries.item .bulletin-details-hint {
     font-size: 0.82rem;
     font-style: italic;
     color: var(--sla-type-accent);
-    opacity: 0.85;
     border: 1px dashed rgba(90, 155, 212, 0.3);
     border-radius: var(--sla-radius);
 }
 
-/* Side rail colour — defaults to the item-type accent until a Colour Code is chosen, then
-   switches to that colour's own tone (matching the card's coloured "BLUE"/"RED"/etc. strip). */
-form.application.sla-industries.item .bulletin-sidebar {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 10px 8px;
-    background: var(--bpn-colour-bg, var(--sla-type-frame));
-    color: var(--bpn-colour-fg, var(--sla-info-bg));
-    border-radius: var(--sla-radius);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
-}
-
-form.application.sla-industries.item .bulletin-sidebar[data-colour='blue'] {
+form.application.sla-industries.item .bulletin-meta[data-colour='blue'] {
     --bpn-colour-bg: #2e6da4;
-    --bpn-colour-fg: #eaf3ff;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='white'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='white'] {
     --bpn-colour-bg: #e9eaec;
-    --bpn-colour-fg: #14161a;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='yellow'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='yellow'] {
     --bpn-colour-bg: #d8b400;
-    --bpn-colour-fg: #1a1500;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='green'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='green'] {
     --bpn-colour-bg: #2f7d3c;
-    --bpn-colour-fg: #eafbea;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='red'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='red'] {
     --bpn-colour-bg: #a5342a;
-    --bpn-colour-fg: #ffecea;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='grey'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='grey'] {
     --bpn-colour-bg: #6b7280;
-    --bpn-colour-fg: #f5f5f7;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='jade'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='jade'] {
     --bpn-colour-bg: #1f9d7c;
-    --bpn-colour-fg: #eafff8;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='orange'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='orange'] {
     --bpn-colour-bg: #c97a2b;
-    --bpn-colour-fg: #1c0f00;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='black'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='black'] {
     --bpn-colour-bg: #17181c;
-    --bpn-colour-fg: #f2f2f2;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='silver'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='silver'] {
     --bpn-colour-bg: #b7bcc4;
-    --bpn-colour-fg: #14161a;
 }
-form.application.sla-industries.item .bulletin-sidebar[data-colour='platinum'] {
+
+form.application.sla-industries.item .bulletin-meta[data-colour='platinum'] {
     --bpn-colour-bg: #d7d3e6;
-    --bpn-colour-fg: #14161a;
-}
-
-form.application.sla-industries.item .bulletin-sidebar__label {
-    text-align: center;
-    font-family: var(--sla-font-header);
-    font-weight: 700;
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: inherit;
-    opacity: 0.85;
-}
-
-form.application.sla-industries.item .bulletin-sidebar__select {
-    width: 100%;
-}
-
-form.application.sla-industries.item .bulletin-sidebar__rating {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    margin-top: auto;
-    padding-top: 8px;
-    border-top: 1px solid rgba(0, 0, 0, 0.3);
-}
-
-form.application.sla-industries.item .bulletin-sidebar__rating label {
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: inherit;
-    opacity: 0.8;
-}
-
-form.application.sla-industries.item .bulletin-sidebar__rating input {
-    width: 100%;
-    text-align: center;
-    font-weight: 700;
 }
 
 /* Footer bar — the card's Station Analysis/Third Eye News + Per Op/Per Squad row */
@@ -205,19 +171,26 @@ form.application.sla-industries.item .bulletin-footer {
     border-top: 1px solid rgba(90, 155, 212, 0.25);
 }
 
-form.application.sla-industries.item .bulletin-footer__flags,
-form.application.sla-industries.item .bulletin-footer__rewards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
+form.application.sla-industries.item .bulletin-footer {
+    flex-direction: column;
 }
 
 form.application.sla-industries.item .bulletin-footer__flags {
-    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    align-items: center;
+}
+
+form.application.sla-industries.item .bulletin-footer__flags .sla-field--toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
 }
 
 form.application.sla-industries.item .bulletin-footer__rewards {
-    flex: 1 1 auto;
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
 }

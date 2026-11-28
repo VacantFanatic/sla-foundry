@@ -714,6 +714,10 @@ The item sheet part is mounted with `root: true`, so Foundry drops the template'
 `sla-item-root` and `<type>-theme` (plus `data-item-type`) to `.window-content` in `_onRender` via
 `helpers/item-theme.mjs`; all `.sla-item-root` / `.<type>-theme` CSS depends on it.
 
+Every item theme shares the header contract in `sheets/item/_base.scss` (10px padding, 4px frame in
+`--sla-type-frame`); a theme's `.sheet-header` rule sets only the gradient (and an optional `::after` motif).
+Theme classes are `.<type>-theme` on `.window-content`; do not write `.item.<type>` selectors.
+
 ### Colours
 
 Stylesheets use `var(--sla-*)` tokens from `src/scss/global/_variables.scss` (and the item-theme tokens in

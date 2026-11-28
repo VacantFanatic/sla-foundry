@@ -65,3 +65,17 @@ for (const [file, path] of targets) {
         for (const key of keys) assert.ok(key in en, `${file} uses missing key ${key}`);
     });
 }
+
+test('the stat mode banner row is gone; mode is a screen-reader status plus an Edit-only tag', () => {
+    const sheet = readFileSync(join(actorDir, 'actor-sheet-v2.hbs'), 'utf8');
+    assert.ok(!sheet.includes('sla-stat-mode-banner'), 'the permanent banner row came back');
+    assert.match(sheet, /class="sla-stat-mode-status" role="status"/);
+    assert.match(sheet, /\{\{#if \(eq statSheetMode "edit"\)\}\}\s*<span class="sla-stat-mode-tag"/);
+    for (const key of [
+        'SLA.ActorSheet.ModeTagEdit',
+        'SLA.ActorSheet.ModeBannerPlay',
+        'SLA.ActorSheet.ModeBannerEdit'
+    ]) {
+        assert.ok(en[key], `${key} missing from en.json`);
+    }
+});
