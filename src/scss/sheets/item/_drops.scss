@@ -96,24 +96,3 @@ form.application.sla-industries.item .sla-drop {
 .weapon-link button.remove-link:hover {
     color: var(--sla-danger-text);
 }
-
-/* Theme-specific drop-zone tints (kept from the original _item.scss) */
-.item.ebbFormula .drop-zone {
-    border-color: var(--sla-ebb);
-    background: rgba(138, 43, 226, 0.1);
-}
-
-.item.ebbFormula .drop-zone.filled {
-    border-style: solid;
-    background: rgba(0, 0, 0, 0.4);
-}
-
-.item.package .drop-zone,
-.item.species .drop-zone {
-    border-color: var(--sla-border);
-}
-
-.item.package .drop-zone.filled,
-.item.species .drop-zone.filled {
-    border-style: solid;
-}

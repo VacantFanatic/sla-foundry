@@ -4,27 +4,18 @@
  * Holographic purple backdrop, stamp headers, and grouped formula cards.
  */
 
-.item.ebbFormula .window-content,
-.item.discipline .window-content {
+/* The form carries no bare `.ebbFormula` / `.discipline` class, so the theme class on .window-content is the hook.
+   `.window-content` itself carries it, so it is a compound selector here, not a descendant one. */
+form.application.sla-industries.item .window-content.ebbFormula-theme,
+form.application.sla-industries.item .window-content.discipline-theme {
     background: var(--sla-ebb-void) !important;
     color: var(--sla-ebb-pale) !important;
     border: 2px solid var(--sla-type-frame, var(--sla-ebb));
 }
 
-/* The form carries no bare `.ebbFormula` / `.discipline` class, so the theme class on .window-content is the hook. */
 form.application.sla-industries.item .ebbFormula-theme .sheet-header,
 form.application.sla-industries.item .discipline-theme .sheet-header {
     background: linear-gradient(180deg, var(--sla-tone-30004a) 0%, var(--sla-tone-1a002a) 100%) !important;
-}
-
-.item.ebbFormula input:not([type='checkbox']),
-.item.discipline input:not([type='checkbox']),
-.item.ebbFormula select,
-.item.discipline select {
-    background: rgba(0, 0, 0, 0.5) !important;
-    border: 1px solid var(--sla-type-frame, var(--sla-ebb)) !important;
-    color: #fff !important;
-    text-shadow: 0 0 5px var(--sla-type-frame, var(--sla-ebb));
 }
 
 /* Holographic panel backdrop */
@@ -111,8 +102,7 @@ form.application.sla-industries.item .discipline-theme .sheet-header {
     background: rgba(0, 0, 0, 0.4);
 }
 
-.discipline-drop-zone.is-drag-over,
-.item.ebbFormula .drop-zone.is-drag-over {
+.discipline-drop-zone.is-drag-over {
     background: rgba(138, 43, 226, 0.25);
     border-color: var(--sla-tone-c084fc);
     box-shadow:
@@ -202,10 +192,6 @@ form.application.sla-industries.item .spectral-ebb-discipline-link > label,
 form.application.sla-industries.item .spectral-container .sla-field > label {
     color: var(--sla-ebb-text) !important;
     opacity: 1;
-}
-
-.item.ebbFormula select {
-    width: 100%;
 }
 
 /* Glow inputs */

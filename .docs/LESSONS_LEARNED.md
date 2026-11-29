@@ -1019,6 +1019,17 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   different flat-black rule, and nobody noticed because each sheet looked plausible on its own. Compare all item types in
   one live screenshot grid (local Foundry, one `Item.create` per type) instead of judging a sheet alone.
   `tests/unit/item-theme-headers.test.mjs` pins the header contract and ratchets the remaining legacy selectors (23).
+- **Retiring dead item-sheet selectors: convert, move to tokens, or delete, and decide with a before/after grid.** The 23
+  leftover `.item.<type>` lines are gone and the ratchet in `tests/unit/item-theme-headers.test.mjs` is now an exact 0.
+  Three rules came out of it. (1) `.window-content` itself carries `<type>-theme`, so write
+  `form.application.sla-industries.item .window-content.<type>-theme` (compound), not a descendant selector.
+  (2) The base field rules in `_fields.scss` are `!important` and read `--sla-type-input-bg` / `--sla-type-input-border`,
+  so a type restyles inputs by setting those tokens in `_tokens.scss`, never with its own input rule. (3) Most of the dead
+  rules were duplicates of live styling (species/package/skill/trait window and field rules, the discipline tab twins), and
+  only a before/after screenshot plus a computed-style diff showed which ones changed anything; deleting them beat
+  converting them. The contrast sweep also caught the Skill "Field Manual" stamp at 3.89:1 (`#f0f0f0` on a `#4a78c0`
+  gradient), which no one had noticed. A UI test that only reads computed colours from the real rendered sheet
+  (`regression-item-sheets.spec.js`) is what proves the Ebb rule applies.
 - **A visible fade must not come from opacity alone.** Faded icon buttons at 0.55 opacity dropped to 2.2-2.6:1 against the
   black loadout rows; draining the colour to `--sla-text-dim` at rest reads as receded and stays at 4.5:1.
 - **Never replace a range between two anchors in a stylesheet.** Swapping the stat-mode banner rule for a new one, I cut

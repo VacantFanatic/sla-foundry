@@ -36,8 +36,7 @@ test('theme .sheet-header rules only set the tint, never padding, frame thicknes
 
 test('no selector depends on a bare item-type class the sheet form never carries', () => {
     // The form is `.application.sla-industries.item`; the type lives on `.window-content` as `<type>-theme`.
-    // (Legacy rules that still use `.item.<type>` are tracked in LEGACY below and must only shrink.)
-    const LEGACY = 23;
+    // Write `form.application.sla-industries.item .window-content.<type>-theme` (or a `.<type>-theme` descendant) instead.
     let count = 0;
     const root = new URL('../../src/scss/', import.meta.url).pathname;
     for (const f of readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.scss'))) {
@@ -51,5 +50,5 @@ test('no selector depends on a bare item-type class the sheet form never carries
                 count++;
         }
     }
-    assert.ok(count <= LEGACY, `${count} legacy .item.<type> selectors, expected at most ${LEGACY}`);
+    assert.equal(count, 0, `${count} dead .item.<type> selectors; use the .<type>-theme class on .window-content`);
 });

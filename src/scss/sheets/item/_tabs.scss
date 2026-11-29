@@ -165,22 +165,19 @@ form.application.sla-industries.item .sheet-body.single-view .sheet-description 
     }
 }
 
-/* Legacy discipline-theme stacking (older renders without the explicit class) */
-.sla-item-root.discipline-theme .sheet-body.single-view:not(.sla-item-sheet-discipline),
-.item.discipline .sheet-body.single-view:not(.sla-item-sheet-discipline) {
+/* Discipline-theme stacking for the single-view body */
+.sla-item-root.discipline-theme .sheet-body.single-view:not(.sla-item-sheet-discipline) {
     flex-direction: row;
     align-items: stretch;
     flex-wrap: nowrap;
 }
 
-.sla-item-root.discipline-theme .sheet-body.single-view:not(.sla-item-sheet-discipline) .sheet-attributes,
-.item.discipline .sheet-body.single-view:not(.sla-item-sheet-discipline) .sheet-attributes {
+.sla-item-root.discipline-theme .sheet-body.single-view:not(.sla-item-sheet-discipline) .sheet-attributes {
     flex: 1 1 220px;
     min-width: 0;
 }
 
-.sla-item-root.discipline-theme .sheet-body.single-view:not(.sla-item-sheet-discipline) .sheet-description,
-.item.discipline .sheet-body.single-view:not(.sla-item-sheet-discipline) .sheet-description {
+.sla-item-root.discipline-theme .sheet-body.single-view:not(.sla-item-sheet-discipline) .sheet-description {
     flex: 1 1 260px;
     min-width: 0;
     min-height: 180px;

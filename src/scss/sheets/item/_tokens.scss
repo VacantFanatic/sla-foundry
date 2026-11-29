@@ -37,13 +37,13 @@
     --sla-tone-2a2218: #2a2218;
     --sla-tone-2a2410: #2a2410;
     --sla-tone-2a2418: #2a2418;
+    --sla-tone-2f5a96: #2f5a96;
     --sla-tone-30004a: #30004a;
     --sla-tone-303038: #303038;
     --sla-tone-3a3028: #3a3028;
+    --sla-tone-3a68a8: #3a68a8;
     --sla-tone-404050: #404050;
     --sla-tone-444444: #444444;
-    --sla-tone-4a78c0: #4a78c0;
-    --sla-tone-5a88c8: #5a88c8;
     --sla-tone-5a9bd4: #5a9bd4;
     --sla-tone-6fc46f: #6fc46f;
     --sla-tone-806010: #806010;
@@ -170,6 +170,9 @@
     --sla-type-accent: #c4a0ff;
     --sla-type-accent-soft: rgba(138, 43, 226, 0.18);
     --sla-type-frame: #8a2be2;
+    /* The input rules in _fields.scss are !important and read these, so the spectral look goes through tokens. */
+    --sla-type-input-bg: rgba(0, 0, 0, 0.5);
+    --sla-type-input-border: var(--sla-type-frame);
 }
 
 /* Generic item: neutral grey */

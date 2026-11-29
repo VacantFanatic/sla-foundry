@@ -90,7 +90,7 @@ form.application.sla-industries.item .field-manual__stamp {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--sla-text-bright);
-    background: linear-gradient(180deg, var(--sla-tone-5a88c8) 0%, var(--sla-tone-4a78c0) 100%);
+    background: linear-gradient(180deg, var(--sla-tone-3a68a8) 0%, var(--sla-tone-2f5a96) 100%);
     border: 2px solid var(--sla-type-frame);
     padding: 4px 12px;
     transform: rotate(-1deg);
@@ -175,20 +175,4 @@ form.application.sla-industries.item .personnel-annotation .sla-field > label {
     font-family: inherit;
     font-size: 1.1em;
     color: var(--sla-text-light) !important;
-}
-
-.item.skill .window-content,
-.item.trait .window-content {
-    background: var(--sla-bg-dark) !important;
-    font-family: var(--sla-font-mono);
-    color: var(--sla-text-light);
-}
-
-.item.skill input:not([type='checkbox']),
-.item.trait input:not([type='checkbox']) {
-    background: rgba(0, 0, 0, 0.3) !important;
-    border: 1px solid var(--sla-border) !important;
-    color: var(--sla-text-light) !important;
-    font-family: var(--sla-font-mono);
-    font-weight: bold;
 }
