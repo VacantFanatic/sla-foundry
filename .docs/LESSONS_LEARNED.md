@@ -1052,3 +1052,7 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
 - **Visual baselines that were never committed fail every run.** `regression-visual-actor-sheets.spec.js` calls
   `toHaveScreenshot()` with no `-snapshots/` directory, so it failed in CI from the start. It now skips until baselines
   exist; generate them from CI's own browser, not a sandbox, so the pixels match.
+- **Style ApplicationV2 windows with `.application`, not `.window-app`.** The Blind GM Roll header toggle's rules were all
+  scoped to `.window-app .window-header`, which ApplicationV2 windows don't carry, so none of them ever applied and Foundry's
+  global `button:focus` (orange outline plus glow) made a merely-clicked button look "on". Check what actually matches with
+  a rendered sheet (CDP `CSS.getMatchedStylesForNode` or a screenshot), not just that the stylesheet compiles.

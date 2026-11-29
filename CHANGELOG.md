@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 New entries go under `## [Unreleased]
 
+### Changed
+
+- **The Blind GM Roll toggle in the sheet header is a compact icon button.** It was a bordered "Blind" pill whose styling never applied on current Foundry windows, so a clicked button showed Foundry's orange focus outline and looked switched on when it wasn't. Off is now a dim eye; on is an orange struck-through eye with a tint and a small dot. The tooltip and screen-reader label still say whether it is on.
+
 ## [Unreleased]
 
 ## [2.18.1] - 2026-11-29

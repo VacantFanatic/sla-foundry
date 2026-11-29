@@ -146,8 +146,11 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             );
             button.title = label;
             button.setAttribute('aria-label', label);
+            // Off: a plain eye. On: a struck-through eye (plus the accent tint and dot from the stylesheet).
+            const icon = button.querySelector('i');
+            if (icon) icon.className = on ? 'fa-solid fa-eye-slash' : 'fa-regular fa-eye';
         };
-        button.innerHTML = `<i class="fa-solid fa-eye-slash" aria-hidden="true"></i><span>${game.i18n.localize('SLA.RollVisibility.BlindToggleShort')}</span>`;
+        button.innerHTML = '<i aria-hidden="true"></i>';
         sync();
         button.addEventListener(
             'click',
