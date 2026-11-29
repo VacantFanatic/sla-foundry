@@ -5,7 +5,8 @@ const {
     dismissFoundryNotifications,
     createTestActor,
     deleteTestActors,
-    closeApplicationWindows
+    closeApplicationWindows,
+    confirmRollDialog
 } = require('./fixtures');
 
 test.describe.configure({ timeout: 90_000 });
@@ -82,7 +83,8 @@ test.describe('GM Combat HUD — regression', () => {
         await expect(hud(page)).toHaveCount(0);
 
         await page.evaluate(() => game.settings.set('sla-industries', 'enableCombatHud', true));
-        await expect(page.locator('.sla-combat-hud-open').first()).toBeVisible();
+        // The combat tab may not be the active sidebar tab, so assert presence rather than visibility.
+        await expect(page.locator('.sla-combat-hud-open')).toHaveCount(1);
     });
 
     test('shows vitals, weapon controls and quick rolls without opening the sheet', async ({ page }) => {
@@ -112,6 +114,7 @@ test.describe('GM Combat HUD — regression', () => {
 
         const before = await page.evaluate(() => game.messages.size);
         await hud(page).locator('a.rollable[data-roll-type="stat"][data-key="str"]').click();
+        await confirmRollDialog(page);
         await expect
             .poll(async () => page.evaluate(() => game.messages.size), { timeout: 15_000 })
             .toBeGreaterThan(before);
