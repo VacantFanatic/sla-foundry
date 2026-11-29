@@ -57,6 +57,7 @@ import {
     buildMovedResetUpdates,
     decorateTracker
 } from './helpers/combat-movement.mjs';
+import { applyCombatHudEnabled, openCombatHud, registerCombatHud, toggleCombatHud } from './apps/combat-hud.mjs';
 
 const movementActionState = new Map();
 
@@ -177,7 +178,8 @@ function validatePackagesCompendium(value) {
 /** Settings that react when changed, by key. */
 const SETTING_CHANGE_HANDLERS = {
     secondsPerRound: () => applyRoundTime(),
-    packagesCompendiumId: validatePackagesCompendium
+    packagesCompendiumId: validatePackagesCompendium,
+    enableCombatHud: () => applyCombatHudEnabled()
 };
 
 /**
@@ -335,6 +337,8 @@ Hooks.once('init', async function () {
         label: 'SLA.SheetName.Magazine'
     });
 
+    registerCombatHud();
+
     game.sla = foundry.utils.mergeObject(game.sla ?? {}, {
         rollOwnedItem,
         addActorItemToHotbar,
@@ -344,6 +348,8 @@ Hooks.once('init', async function () {
         advanceTime,
         setDate,
         openGameClock,
+        openCombatHud,
+        toggleCombatHud,
         SlaActor,
         SlaItem
     });

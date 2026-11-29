@@ -207,6 +207,8 @@ Full reference — signatures, parameters, return values, error behavior, and ex
 [.docs/API.md](API.md). Keep that file, not this section, as the single source of truth for the
 public API surface.
 
+The **Combat HUD** (`module/apps/combat-hud.mjs`, `templates/apps/combat-hud.hbs`) is an opt-in docked panel (client setting `enableCombatHud`, default off; `combatHudAutoOpen` only applies once it is on). Its controls reuse the sheet's CSS-class actions and route clicks through `handleSheetClick` on an unrendered sheet from `createEphemeralSlaSheet` (`module/helpers/sla-hotbar.mjs`) — the same path hotbar macros use — so attack gates, ammo, reloads and roll flags match the full sheet. Vitals context comes from `buildVitalsContext` (`module/sheets/actor/combat-context.mjs`), shared with `SlaActorSheet._prepareContext`. Which actor it shows is decided by `resolveHudActorId` in `combat-hud-pure.mjs` (pin → single selected token → active combatant → last shown). Every entry point (tracker button, Shift+H, auto-open, `game.sla.openCombatHud`) checks `isCombatHudEnabled()`.
+
 ---
 
 ## Hotbar Macros

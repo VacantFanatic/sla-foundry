@@ -18,17 +18,18 @@ if (game.sla?.reloadWeapon) {
 
 ## Index
 
-| Member                                                                   | Kind     | Added in | Summary                                                              |
-| ------------------------------------------------------------------------ | -------- | -------- | -------------------------------------------------------------------- |
-| [`rollOwnedItem(itemUuid)`](#gaslarollowneditemitemuuid)                 | Function | 2.0.0    | Roll/use an owned item the same way its sheet control would          |
-| [`addActorItemToHotbar(item)`](#gaslaaddactoritemtohotbaritem)           | Function | 2.0.0    | Create/reuse a hotbar macro for an embedded item                     |
-| [`canTokenMoveThisTurn(tokenLike)`](#gaslacantokenmovethisturntokenlike) | Function | 2.4.3¹   | Check the per-turn movement lock                                     |
-| [`reloadWeapon(weaponUuid)`](#gaslareloadweaponweaponuuid)               | Function | 2.13.0   | Reload a weapon the same way its sheet control would                 |
-| [`toggleItemEquipped(itemUuid)`](#gaslatoggleitemequippeditemuuid)       | Function | 2.13.0   | Toggle an item's equipped state the same way its sheet control would |
-| [`advanceTime(seconds)`](#gaslaadvancetimeseconds)                       | Function | 2.15.0   | GM only: advance or rewind the world clock                           |
-| [`setDate(fields)`](#gaslasetdatefields)                                 | Function | 2.15.0   | GM only: set the world clock to an exact date and time               |
-| [`openGameClock()`](#gaslaopengameclock)                                 | Function | 2.15.0   | GM only: open the game-clock window                                  |
-| [`SlaActor` / `SlaItem`](#gaslaslaactor--gaslaslaitem)                   | Class    | 2.0.0    | Registered `Actor`/`Item` document classes                           |
+| Member                                                                                                      | Kind     | Added in   | Summary                                                                     |
+| ----------------------------------------------------------------------------------------------------------- | -------- | ---------- | --------------------------------------------------------------------------- |
+| [`rollOwnedItem(itemUuid)`](#gaslarollowneditemitemuuid)                                                    | Function | 2.0.0      | Roll/use an owned item the same way its sheet control would                 |
+| [`addActorItemToHotbar(item)`](#gaslaaddactoritemtohotbaritem)                                              | Function | 2.0.0      | Create/reuse a hotbar macro for an embedded item                            |
+| [`canTokenMoveThisTurn(tokenLike)`](#gaslacantokenmovethisturntokenlike)                                    | Function | 2.4.3¹     | Check the per-turn movement lock                                            |
+| [`reloadWeapon(weaponUuid)`](#gaslareloadweaponweaponuuid)                                                  | Function | 2.13.0     | Reload a weapon the same way its sheet control would                        |
+| [`toggleItemEquipped(itemUuid)`](#gaslatoggleitemequippeditemuuid)                                          | Function | 2.13.0     | Toggle an item's equipped state the same way its sheet control would        |
+| [`advanceTime(seconds)`](#gaslaadvancetimeseconds)                                                          | Function | 2.15.0     | GM only: advance or rewind the world clock                                  |
+| [`setDate(fields)`](#gaslasetdatefields)                                                                    | Function | 2.15.0     | GM only: set the world clock to an exact date and time                      |
+| [`openGameClock()`](#gaslaopengameclock)                                                                    | Function | 2.15.0     | GM only: open the game-clock window                                         |
+| [`openCombatHud(actorOrUuid?)` / `toggleCombatHud()`](#gaslaopencombathudactororuuid--gaslatogglecombathud) | Function | Unreleased | Open or toggle the GM Combat HUD (needs the **Use the Combat HUD** setting) |
+| [`SlaActor` / `SlaItem`](#gaslaslaactor--gaslaslaitem)                                                      | Class    | 2.0.0      | Registered `Actor`/`Item` document classes                                  |
 
 ¹ Version of the Combat Movement Lock feature per `CHANGELOG.md`; this repo's shallow clone history
 doesn't confirm the exact commit that first exposed it on `game.sla` specifically — verify against
@@ -347,6 +348,24 @@ game.sla.openGameClock();
 ```
 
 **Source:** `module/apps/game-clock.mjs`
+
+---
+
+## `game.sla.openCombatHud(actorOrUuid?)` / `game.sla.toggleCombatHud()`
+
+**Added in:** Unreleased
+
+**Signature:** `openCombatHud(actorOrUuid?: Actor | string): Promise<SlaCombatHud | null>`; `toggleCombatHud(): Promise<SlaCombatHud | null>`
+
+### Behavior
+
+Opens (or toggles) the **Combat HUD** (`module/apps/combat-hud.mjs`), a docked panel that runs a combatant's turn without opening its sheet: HP, wounds and conditions, one-click stat and initiative rolls, the weapon/armor loadout and a collapsible skill list. Passing an actor (or its UUID) pins the HUD to it; with no argument it follows **pin → the one selected token → the active combatant → last shown** (`resolveHudActorId` in `combat-hud-pure.mjs`). Controls reuse the sheet's own actions through `createEphemeralSlaSheet`, so attack gates, ammo and reloads match the full sheet.
+
+### Errors
+
+The HUD is opt-in. When the per-user client setting `enableCombatHud` ("Use the Combat HUD") is off, both functions show a warning and return `null`.
+
+**Source:** `module/apps/combat-hud.mjs`, `module/helpers/sla-hotbar.mjs`
 
 ---
 

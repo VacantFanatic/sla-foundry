@@ -157,6 +157,24 @@ sla-migration-backup_<world-id>_<timestamp>.json
 
 ---
 
+## Combat HUD (per-user client settings)
+
+These settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.
+
+### Use the Combat HUD
+
+**Key:** `enableCombatHud` | **Default:** off
+
+Turns on the **Combat HUD**: one docked window showing the active combatant's HP, wounds, conditions, quick stat rolls, and weapons with Attack / Damage / Reload / Equip. It follows the turn order, switches to a single selected token, and has a pin button to lock it to one actor. While this is off there is no crosshairs button in the combat tracker header, **Shift+H** does nothing, and `game.sla.openCombatHud()` / `toggleCombatHud()` only show a notice. Turning it off closes an open HUD; the tracker button appears or disappears at once.
+
+### Open Combat HUD when combat starts
+
+**Key:** `combatHudAutoOpen` | **Default:** on
+
+GM only, and only while **Use the Combat HUD** is on. When an encounter begins (round 1), opens the HUD. Turn this off if you prefer to open it yourself, via the crosshairs button in the combat tracker header or **Shift+H** (rebindable under **Configure Controls**).
+
+---
+
 ## Roll Visibility (per-user client settings)
 
 These settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.
