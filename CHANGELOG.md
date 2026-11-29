@@ -28,6 +28,8 @@ New entries go under `## [Unreleased]
   `createEphemeralSlaSheet` is now exported and gives the unrendered sheet a working `isEditable` and a no-op
   `render`, so owner-only actions (reload, item edit) no longer throw on it.
 
+## [2.18.1] - 2026-11-29
+
 ### Fixed
 
 - **Damage card breakdown is readable again.** The Raw damage, PV reduction and Final HP loss rows picked up Foundry's own dark `dt`/`dd` colour and were near-invisible on the dark chat card; they now use the card's light text. Disabled chat buttons (such as a tactical choice already used) are also easier to read.
