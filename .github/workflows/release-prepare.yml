@@ -54,19 +54,46 @@ jobs:
               run: |
                   VERSION="$RELEASE_VERSION"
                   BRANCH="release/$VERSION"
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git checkout -b "$BRANCH"
-                  git add package.json package-lock.json system.json CHANGELOG.md README.md
-                  git commit -m "Release $VERSION"
-                  git push origin "$BRANCH"
-                  gh pr create --base main --head "$BRANCH" --title "Release $VERSION" --body "$(cat <<BODY
-                  Release PR for **$VERSION** (version calculated from the changelog): version bump, changelog promotion and README badge.
 
-                  - [ ] Doc sync review: \`.docs/DEVELOPER.md\` / \`.docs/API.md\` describe every model, document-class and \`game.sla\` change in the changelog entry
-                  - [ ] Release candidate built from this branch (Actions → sla-industries Pre-Release → Run workflow on \`$BRANCH\`) and verified in Foundry
+                  # Re-runnable: if the branch is already there (an earlier run pushed it but could not open the PR),
+                  # keep it and only try to open the PR.
+                  if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+                    echo "$BRANCH already exists; not pushing again."
+                  else
+                    git config user.name "github-actions[bot]"
+                    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                    git checkout -b "$BRANCH"
+                    git add package.json package-lock.json system.json CHANGELOG.md README.md
+                    git commit -m "Release $VERSION"
+                    git push origin "$BRANCH"
+                  fi
+
+                  EXISTING=$(gh pr list --head "$BRANCH" --base main --state open --json url --jq '.[0].url')
+                  if [ -n "$EXISTING" ]; then
+                    echo "Release PR already open: $EXISTING"
+                    exit 0
+                  fi
+
+                  cat > "$RUNNER_TEMP/release-pr-body.md" <<'BODY'
+                  Release PR for **@VERSION@** (version calculated from the changelog): version bump, changelog promotion and README badge.
+
+                  - [ ] Doc sync review: `.docs/DEVELOPER.md` / `.docs/API.md` describe every model, document-class and `game.sla` change in the changelog entry
+                  - [ ] Release candidate built from this branch (Actions → sla-industries Pre-Release → Run workflow on `@BRANCH@`) and verified in Foundry
                   - [ ] Approved
 
-                  **Merging this PR publishes a draft release** (the Release workflow builds the zip). Review and publish the draft on GitHub to notify Foundry.
+                  **Merging this PR starts the Release workflow, which builds a draft release.** Review and publish the draft on GitHub to notify Foundry.
                   BODY
-                  )"
+                  sed -i "s#@VERSION@#$VERSION#g; s#@BRANCH@#$BRANCH#g" "$RUNNER_TEMP/release-pr-body.md"
+
+                  if ! gh pr create --base main --head "$BRANCH" --title "Release $VERSION" --body-file "$RUNNER_TEMP/release-pr-body.md"; then
+                    URL="https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+                    {
+                      echo "### Release branch pushed, but the pull request was not opened"
+                      echo ""
+                      echo "\`$BRANCH\` is ready. Open the PR here: $URL"
+                      echo ""
+                      echo "GitHub refuses PRs from the workflow's own token until **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** is ticked (or add a \`RELEASE_PR_TOKEN\` secret). Re-running this workflow afterwards opens the PR."
+                    } >> "$GITHUB_STEP_SUMMARY"
+                    echo "::error::Could not open the release PR. Branch $BRANCH is pushed; open it at $URL, or enable 'Allow GitHub Actions to create and approve pull requests' (Settings → Actions → General) and re-run."
+                    exit 1
+                  fi
