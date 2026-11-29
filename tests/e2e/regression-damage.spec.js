@@ -443,7 +443,7 @@ test.describe('GM: damage/HP/wound/armor mutation pipeline (document API)', () =
         // the combined total shown in "PV Reduction" (4 + 2 = 6).
         expect(result.content).not.toContain('damage-armor--armor');
         expect(result.content).toContain('damage-armor--shield');
-        expect(result.content).toMatch(/PV Reduction:<\/span>\s*<strong>-6<\/strong>/);
+        expect(result.content).toMatch(/PV reduction:<\/dt>\s*<dd><strong>-6<\/strong><\/dd>/);
     });
 
     test('applyDamageToVictim renders the body-armor row when no shield is actively blocking', async ({ page }) => {
@@ -477,7 +477,7 @@ test.describe('GM: damage/HP/wound/armor mutation pipeline (document API)', () =
 
         expect(result.content).toContain('damage-armor--armor');
         expect(result.content).not.toContain('damage-armor--shield');
-        expect(result.content).toMatch(/PV Reduction:<\/span>\s*<strong>-4<\/strong>/);
+        expect(result.content).toMatch(/PV reduction:<\/dt>\s*<dd><strong>-4<\/strong><\/dd>/);
     });
 
     test('clearNWoundsOnActor clears wounds in head -> torso -> limb order and persists the write', async ({
