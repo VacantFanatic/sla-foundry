@@ -344,8 +344,10 @@
             box-shadow: var(--sla-focus-ring);
         }
 
+        // Disabled stays legible (a used tactical choice must still read as a label), just clearly inert.
         &:disabled {
-            opacity: 0.5;
+            opacity: 0.65;
+            filter: grayscale(0.6);
             cursor: not-allowed;
         }
 
@@ -602,6 +604,11 @@ $_sla-chat-dark-row-selectors: (
         margin-bottom: 2px;
         font-size: 0.95em;
 
+        &.reduction dt,
+        &.reduction dd {
+            color: var(--sla-text-muted);
+        }
+
         &.reduction {
             color: var(--sla-text-muted);
             font-style: italic;
@@ -759,14 +766,17 @@ $_sla-chat-dark-row-selectors: (
 .sla-chat-card .sla-chat-facts {
     margin: 0;
 
+    // Colour is set explicitly: Foundry's own dt/dd styling otherwise leaks through and renders them near-black on the dark card.
     dt {
         display: inline;
         font-weight: 700;
+        color: var(--sla-text-light);
     }
 
     dd {
         display: inline;
         margin: 0;
+        color: var(--sla-text-light);
     }
 
     // Rows of the damage card lay their label and value out on one line with the value at the end.
