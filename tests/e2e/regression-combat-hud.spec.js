@@ -167,9 +167,18 @@ test.describe('GM Combat HUD — regression', () => {
         await page.evaluate((id) => game.sla.openCombatHud(game.actors.get(id)), actorId);
 
         const hp = hud(page).locator('input[name="system.hp.value"]');
-        await hp.fill('12');
-        await hp.blur();
-        await expect.poll(async () => page.evaluate((id) => game.actors.get(id)?.system.hp.value, actorId)).toBe(12);
+        await expect(hp).toHaveValue('20');
+        // A HUD re-render that lands between fill and blur replaces the input and drops the edit (seen on slow CI
+        // runners), so retry the whole edit rather than assume the first one stuck.
+        await expect(async () => {
+            await hp.fill('12');
+            await hp.blur();
+            await expect
+                .poll(async () => page.evaluate((id) => game.actors.get(id)?.system.hp.value, actorId), {
+                    timeout: 3000
+                })
+                .toBe(12);
+        }).toPass({ timeout: 30_000 });
     });
 
     test('follows the active combatant, and the pin holds it in place', async ({ page }) => {

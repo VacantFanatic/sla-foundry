@@ -85,11 +85,15 @@ export class SlaCombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         return this.#resolveActor();
     }
 
-    /** @param {Actor | null} actor  Pin the HUD to this actor (null clears the pin). */
-    focusActor(actor) {
+    /**
+     * @param {Actor | null} actor  Pin the HUD to this actor (null clears the pin).
+     * @param {{ refresh?: boolean }} [options]  `refresh: false` when the caller renders right after, so a debounced
+     *   second render does not land a moment later and replace an input the user has just started editing.
+     */
+    focusActor(actor, { refresh = true } = {}) {
         this.#pinned = actor ?? null;
         this.#browsed = null;
-        this.scheduleRefresh();
+        if (refresh) this.scheduleRefresh();
     }
 
     scheduleRefresh() {
@@ -290,7 +294,7 @@ export async function openCombatHud(actorOrUuid) {
     const hud = SlaCombatHud.instance;
     if (actorOrUuid) {
         const actor = typeof actorOrUuid === 'string' ? await fromUuid(actorOrUuid) : actorOrUuid;
-        if (actor instanceof Actor) hud.focusActor(actor);
+        if (actor instanceof Actor) hud.focusActor(actor, { refresh: false });
     }
     await hud.render({ force: true, position: hud.rendered ? undefined : dockedPosition() });
     return hud;
