@@ -7,6 +7,11 @@
 const { test, expect } = require('@playwright/test');
 const { joinGame, waitForSLASystem, dismissFoundryNotifications } = require('./fixtures');
 
+// Each test pays a full /join + world boot, then casts a formula and waits for the chat card. That
+// measured ~13s unloaded but ~37s on CI shard 2, over Playwright's 30s default, so every heal test
+// timed out there. Keep generous headroom rather than trimming assertions.
+test.describe.configure({ timeout: 90_000 });
+
 const needsAuth = () => {
     test.skip(!process.env.FOUNDRY_USER, 'Set FOUNDRY_USER (and FOUNDRY_URL / FOUNDRY_PASSWORD if needed)');
 };
@@ -95,6 +100,16 @@ test.describe('GM: Ebb Heal discipline chat cards', () => {
         await dismissFoundryNotifications(page);
         const gm = await page.evaluate(() => game.user?.isGM === true);
         test.skip(!gm, 'Requires GM — use a Gamemaster account for FOUNDRY_USER');
+    });
+
+    // The inline `cleanup()` at the end of each test is skipped when an assertion throws, which left
+    // the caster in the shared world for every later test. Delete by name prefix regardless of outcome.
+    test.afterEach(async ({ page }) => {
+        await page
+            .evaluate(async () => {
+                for (const actor of game.actors.filter((a) => a.name?.startsWith('E2E Heal '))) await actor.delete();
+            })
+            .catch(() => {});
     });
 
     test('Rank 1 Heal Wound (#421): the card shows Remove Wounds and clicking it removes one wound', async ({
