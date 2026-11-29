@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.19.0] - 2026-11-29
+
 ### Added
 
 - **Combat HUD (optional, off by default): run a combatant's turn without opening its sheet.** A single docked panel
