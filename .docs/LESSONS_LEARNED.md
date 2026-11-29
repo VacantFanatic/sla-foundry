@@ -1042,3 +1042,13 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   Commit button was just the last row of a long list and vanished on short windows; ApplicationV2 windows are also not
   resizable unless `window.resizable: true`. Wrap the long content in its own scroll container, pin the footer, and
   clamp the opening height to the viewport (`xp-dialog.mjs`, `_dialog.scss`). Other tall dialogs should follow it.
+- **A red `main` e2e run hides which failures are yours.** Five different e2e specs had gone stale against the live markup
+  (damage-card regex still expecting `<span>`/`<strong>` instead of `<dl>`, a toxicant card with no `dl.sla-chat-facts`,
+  an NPC stat roll that now opens a dialog instead of posting a message, Foundry v14's file picker using
+  `id="file-picker"` rather than a `.filepicker` class) while every PR shipped "not my failure". Reproduce each failing
+  spec against a live Foundry before deciding it is flaky, and remember the sandbox serves the system from
+  `/root/foundry-data` while `scripts/cloud-foundry.sh prepare` defaults to `/home/ubuntu/foundry-data` — pass
+  `FOUNDRY_DATA_DIR=/root/foundry-data` or your template edits never reach the running Foundry.
+- **Visual baselines that were never committed fail every run.** `regression-visual-actor-sheets.spec.js` calls
+  `toHaveScreenshot()` with no `-snapshots/` directory, so it failed in CI from the start. It now skips until baselines
+  exist; generate them from CI's own browser, not a sandbox, so the pixels match.

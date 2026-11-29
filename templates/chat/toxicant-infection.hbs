@@ -4,7 +4,9 @@
         {{#if immune}}
         <p>{{localize "SLA.Chat.Toxicant.Immune" actor=actorName scope=scope}}</p>
         {{else}}
-        <p><strong>{{localize "SLA.Chat.Toxicant.Test"}}:</strong> {{localize "SLA.Chat.Toxicant.TestBody" sd=sdRaw str=strVal total=total ir=infectionRating}}</p>
+        <dl class="sla-chat-facts">
+            <div><dt>{{localize "SLA.Chat.Toxicant.Test"}}:</dt> <dd>{{localize "SLA.Chat.Toxicant.TestBody" sd=sdRaw str=strVal total=total ir=infectionRating}}</dd></div>
+        </dl>
         {{#if success}}
         <p class="sla-text-success"><strong>{{localize "SLA.Chat.Toxicant.Success"}}</strong> — {{localize "SLA.Chat.Toxicant.SuccessDetail"}}</p>
         {{else}}

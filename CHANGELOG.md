@@ -11,6 +11,8 @@ New entries go under `## [Unreleased]
 ### Fixed
 
 - **Damage card breakdown is readable again.** The Raw damage, PV reduction and Final HP loss rows picked up Foundry's own dark `dt`/`dd` colour and were near-invisible on the dark chat card; they now use the card's light text. Disabled chat buttons (such as a tactical choice already used) are also easier to read.
+- **Toxicant infection chat card uses the same label/value list as the other cards.** The test line is now a definition list (`dl.sla-chat-facts`), matching the drug and reload cards.
+- **Stale e2e tests brought back in line with the markup.** The damage-card, NPC stat-roll and weapon-portrait specs were updated for the current card layout, roll-modifier dialog and Foundry v14 file picker. The actor-sheet visual regression spec now skips until baseline images are committed instead of failing every run.
 - **Ebb Formula and Ebb Discipline sheets now get their spectral window.** The purple void background, pale text, purple frame and purple field borders were written against a class the sheet never carries, so these two sheets looked like plain grey item sheets. They now apply. The same cleanup removed 21 other dead selectors: the discipline tab layout (it already had a working twin rule), the species/package/skill/trait window and field restyles and the species/package drop-zone borders (the shared item sheet styles already produce the same look), and the Ebb white-glow field text shadow. The "Field Manual" stamp on the Skill sheet is slightly darker blue so its label meets 4.5:1 contrast. A unit test now fails if a bare `.item.<type>` selector comes back.
 
 ## [2.18.0] - 2026-11-28
