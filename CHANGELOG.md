@@ -27,6 +27,7 @@ New entries go under `## [Unreleased]`.
   (`module/sheets/actor/combat-context.mjs`) used by both the actor sheets and the Combat HUD.
   `createEphemeralSlaSheet` is now exported and gives the unrendered sheet a working `isEditable` and a no-op
   `render`, so owner-only actions (reload, item edit) no longer throw on it.
+- **The Blind GM Roll toggle in the sheet header is a compact icon button.** It was a bordered "Blind" pill whose styling never applied on current Foundry windows, so a clicked button showed Foundry's orange focus outline and looked switched on when it wasn't. Off is now a dim eye; on is an orange struck-through eye with a tint and a small dot. The tooltip and screen-reader label still say whether it is on.
 
 ## [2.18.1] - 2026-11-29
 

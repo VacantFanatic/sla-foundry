@@ -1082,3 +1082,7 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   heading searches to a line start (`/^## \[Unreleased\]/m`); `tests/unit/prepare-release.test.mjs` pins it for
   the new release script. It also showed that a script nobody runs end to end rots: the release-PR flow now runs
   `scripts/prepare-release.mjs` on every release.
+- **Style ApplicationV2 windows with `.application`, not `.window-app`.** The Blind GM Roll header toggle's rules were all
+  scoped to `.window-app .window-header`, which ApplicationV2 windows don't carry, so none of them ever applied and Foundry's
+  global `button:focus` (orange outline plus glow) made a merely-clicked button look "on". Check what actually matches with
+  a rendered sheet (CDP `CSS.getMatchedStylesForNode` or a screenshot), not just that the stylesheet compiles.
