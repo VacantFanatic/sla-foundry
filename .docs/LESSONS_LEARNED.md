@@ -1075,3 +1075,10 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   has focus and run it on `focusout`. Any non-form ApplicationV2 that re-renders from world hooks
   needs the same guard. Treat a timing-dependent e2e failure like this as a real race to fix,
   not a flake.
+- **`npm version` could never promote the changelog, because a prose line matched the heading search.**
+  `scripts/version.mjs` located the Unreleased section with `indexOf('## [Unreleased]')`, but the changelog
+  intro quotes that string in backticks on line 7, so the "section" it found was empty and it always exited with
+  "[Unreleased] section is empty" (hit while preparing 2.19.0; releases 2.18.x were prepared by hand). Anchor
+  heading searches to a line start (`/^## \[Unreleased\]/m`); `tests/unit/prepare-release.test.mjs` pins it for
+  the new release script. It also showed that a script nobody runs end to end rots: the release-PR flow now runs
+  `scripts/prepare-release.mjs` on every release.

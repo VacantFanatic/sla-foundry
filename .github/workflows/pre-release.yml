@@ -7,8 +7,8 @@ on:
     workflow_dispatch:
         inputs:
             tag_name:
-                description: 'Pre-release tag to create and publish (e.g. pre-2.8.2-rc1)'
-                required: true
+                description: 'Pre-release tag (e.g. pre-2.8.2-rc1). Leave blank to use the next rc number for the version in system.json.'
+                required: false
                 type: string
     push:
         tags:
@@ -22,6 +22,8 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
 
             - uses: actions/setup-node@v4
               with:
@@ -30,11 +32,19 @@ jobs:
 
             - name: Resolve tag name
               id: resolve-tag
+              env:
+                  INPUT_TAG: ${{ inputs.tag_name }}
               run: |
-                  if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-                    echo "tag=${{ inputs.tag_name }}" >> "$GITHUB_OUTPUT"
-                  else
+                  if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
                     echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+                  elif [ -n "$INPUT_TAG" ]; then
+                    echo "tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+                  else
+                    # Run from the release PR's branch with no tag: the next rc for the version in system.json.
+                    git fetch --tags --quiet
+                    VERSION=$(node ./.github/workflows/get-version.js)
+                    LAST=$(git tag -l "pre-${VERSION}-rc*" | sed -E "s/^pre-${VERSION}-rc//" | sort -n | tail -1)
+                    echo "tag=pre-${VERSION}-rc$(( ${LAST:-0} + 1 ))" >> "$GITHUB_OUTPUT"
                   fi
 
             - name: Resolve version from tag
@@ -92,6 +102,7 @@ jobs:
                   token: ${{ secrets.GITHUB_TOKEN }}
                   artifacts: './system.json,./sla-industries.zip'
                   tag: ${{ steps.get-version.outputs.tag_name }}
+                  commit: ${{ github.sha }}
                   body: |
                       **Pre-release build — for private testing only.**
 
@@ -110,6 +121,7 @@ jobs:
                   token: ${{ secrets.GITHUB_TOKEN }}
                   artifacts: './system.json,./sla-industries.zip'
                   tag: latest-pre
+                  commit: ${{ github.sha }}
                   body: |
                       **Latest pre-release build — for private testing only.**
 

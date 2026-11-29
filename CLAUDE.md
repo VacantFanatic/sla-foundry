@@ -30,10 +30,11 @@ Quick reference to every doc in this repo, grouped by purpose. Start with [CONTR
 
 | Doc / file                                          | Covers                                                                                            |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [.docs/RELEASE.md](.docs/RELEASE.md)                | Two-stage pre-release/stable release process, version numbering                                   |
+| [.docs/RELEASE.md](.docs/RELEASE.md)                | Release PR flow: merge to `main`, rc from the release branch, merge triggers the release          |
 | [CHANGELOG.md](CHANGELOG.md)                        | Release history — add entries under `## [Unreleased]`; they stay there until a release is planned |
 | `.github/workflows/main.yml`                        | CI: version sync, Prettier, unit tests, dist build+validate (every push/PR to `main`)             |
-| `.github/workflows/pre-release.yml` / `release.yml` | Build, package, and publish pre-release/stable GitHub Releases on tag push                        |
+| `.github/workflows/release-prepare.yml`             | Opens the `release/X.Y.Z` PR (version bump, changelog promotion, README badge)                    |
+| `.github/workflows/pre-release.yml` / `release.yml` | Build and publish rc pre-releases (manual/tag) and the draft stable release (release PR merge)    |
 | `.github/workflows/foundry_manifest_update.yml`     | Notifies Foundry's package listing API when a release is published                                |
 
 ### Config reference
@@ -55,21 +56,21 @@ migrations), [.docs/DESIGN_PRINCIPLES.md](.docs/DESIGN_PRINCIPLES.md) (the rules
 tradeoffs in architecture, UI/UX, API, and process), and
 [.docs/LESSONS_LEARNED.md](.docs/LESSONS_LEARNED.md) (footguns already found the hard way) before
 making non-trivial changes. For anything release-related, also read
-[.docs/RELEASE.md](.docs/RELEASE.md) (version numbering, pre-release/stable cycle). All four
+[.docs/RELEASE.md](.docs/RELEASE.md) (version numbering, release PR and rc cycle). All four
 describe conventions and mechanisms that aren't obvious from the code alone — reading them is
 cheaper than rediscovering the same bug or re-scanning the codebase to reconstruct the convention.
 
-## Releases: cut the RC from the PR branch BEFORE merging to `main`
+## Releases: merge to `main`, then one release PR carries the RC
 
-For a user-facing change, push the release candidate tag (`pre-X.Y.Z-rcN`) from the feature/fix PR
-branch and let the owner verify it **before** the PR is merged to `main`. Tag pushes trigger the
-pre-release workflow regardless of branch, so there is no need to land on `main` first. Bump
-`package.json`, `package-lock.json` and `system.json` to the target semver on the branch (leave
-`CHANGELOG.md` entries under `## [Unreleased]`), then tag the branch tip. Merge only after the RC
-checks out. CI-only or test-only PRs don't need an RC. Full steps:
-[.docs/RELEASE.md](.docs/RELEASE.md). If tag pushes are blocked in a cloud session, say so and hand
-over the exact `git tag` / `git push` command instead of merging first. Do not build or send a local
-zip: the owner installs release candidates from the pre-release workflow.
+Feature and fix PRs merge to `main` without a version bump, a `## [X.Y.Z]` changelog heading, an rc tag or
+an RC request; their changelog entries stay under `## [Unreleased]`. A release is a separate **release PR**
+(`release/X.Y.Z` → `main`, opened by the **Prepare Release PR** workflow or `npm run release:prepare -- X.Y.Z`)
+that bumps `package.json`, `package-lock.json` and `system.json`, promotes the changelog and updates the README
+badge. Release candidates (`pre-X.Y.Z-rcN`) are built from that branch so one candidate tests every change
+merged since the last release; merging the approved release PR triggers the Release workflow, which builds the
+draft release. Full steps: [.docs/RELEASE.md](.docs/RELEASE.md). If workflow dispatch or tag pushes are blocked in
+a cloud session, say so and hand over the exact command or the Actions steps. Do not build or send a local zip:
+the owner installs release candidates from the pre-release workflow.
 
 ## Code style & TDD
 

@@ -1,11 +1,12 @@
 {
     "name": "sla-industries",
-    "version": "2.19.0",
+    "version": "2.18.1",
     "description": "A fully automated character sheet and combat system for SLA Industries 2nd Edition (S5S)",
     "scripts": {
         "build:css": "sass src/scss/sla-industries.scss css/sla-industries.css --style=expanded --no-source-map",
         "build:dist": "node scripts/build-dist.mjs",
         "build": "npm run build:css && npm run build:dist",
+        "release:prepare": "node scripts/prepare-release.mjs",
         "package": "bash scripts/package-release.sh",
         "validate:dist": "node scripts/validate-dist.mjs",
         "validate:package": "node scripts/validate-dist.mjs --zip",
