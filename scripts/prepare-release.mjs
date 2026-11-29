@@ -2,9 +2,10 @@
 /**
  * Prepare a release PR's files for a target version.
  *
- *   node scripts/prepare-release.mjs 2.19.0 [--date 2026-11-30]
+ *   node scripts/prepare-release.mjs [X.Y.Z] [--date YYYY-MM-DD]
  *
- * It bumps `package.json`, `package-lock.json` and `system.json`, moves the `## [Unreleased]` entries of
+ * With no version it calculates one from the current version and the `## [Unreleased]` entries (see
+ * `calculateNextVersion`); pass a version to override. It bumps `package.json`, `package-lock.json` and `system.json`, moves the `## [Unreleased]` entries of
  * `CHANGELOG.md` under a new `## [X.Y.Z] - date` heading, and points the README version badge at X.Y.Z.
  * Everything else (docs sync review, e2e) stays a human step; see `.docs/RELEASE.md`.
  *
@@ -26,6 +27,38 @@ export function isNewerVersion(a, b) {
     const [x, y] = [parts(a), parts(b)];
     for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
     return false;
+}
+
+/**
+ * The Unreleased section's text (without its heading), or '' when it is missing or empty.
+ * @param {string} text CHANGELOG.md
+ */
+export function unreleasedBody(text) {
+    const match = UNRELEASED_HEADING.exec(text);
+    if (!match) return '';
+    const rest = text.slice(match.index + match[0].length);
+    const next = rest.search(/\n## \[/);
+    return (next === -1 ? rest : rest.slice(0, next)).trim();
+}
+
+/**
+ * The next version, from what is waiting in the Unreleased changelog section (Keep a Changelog headings):
+ *  - MAJOR when an entry is marked breaking (the word "breaking" in bold, or a `### Breaking` / `### Removed` heading),
+ *  - MINOR when there is an `### Added` or `### Changed` section (features and behaviour changes),
+ *  - PATCH otherwise (`### Fixed`, `### Security`, `### Deprecated`).
+ * An empty section throws: there is nothing to release. Pass an explicit version to override the calculation.
+ * @param {string} current MAJOR.MINOR.PATCH
+ * @param {string} body Unreleased section text
+ * @returns {{ version: string, bump: 'major' | 'minor' | 'patch' }}
+ */
+export function calculateNextVersion(current, body) {
+    if (!SEMVER.test(current)) throw new Error(`"${current}" is not MAJOR.MINOR.PATCH.`);
+    if (!body.trim()) throw new Error('The [Unreleased] section of CHANGELOG.md is empty; nothing to release.');
+    const [major, minor, patch] = parts(current);
+    if (/\*\*breaking\b|^### (?:breaking|removed)\b/im.test(body))
+        return { version: `${major + 1}.0.0`, bump: 'major' };
+    if (/^### (?:added|changed)\b/im.test(body)) return { version: `${major}.${minor + 1}.0`, bump: 'minor' };
+    return { version: `${major}.${minor}.${patch + 1}`, bump: 'patch' };
 }
 
 /**
@@ -67,10 +100,11 @@ export function setReadmeBadge(text, version) {
 
 /** @param {string} root @param {string} version @param {string} date */
 export function prepareRelease(root, version, date) {
-    if (!SEMVER.test(version)) throw new Error(`"${version}" is not MAJOR.MINOR.PATCH.`);
     const file = (name) => path.join(root, name);
     const read = (name) => fs.readFileSync(file(name), 'utf8');
     const current = JSON.parse(read('system.json')).version;
+    if (!version) version = calculateNextVersion(current, unreleasedBody(read('CHANGELOG.md'))).version;
+    if (!SEMVER.test(version)) throw new Error(`"${version}" is not MAJOR.MINOR.PATCH.`);
     if (!isNewerVersion(version, current)) throw new Error(`${version} is not newer than the current ${current}.`);
 
     const writes = {
@@ -81,21 +115,19 @@ export function prepareRelease(root, version, date) {
         'README.md': setReadmeBadge(read('README.md'), version)
     };
     for (const [name, content] of Object.entries(writes)) fs.writeFileSync(file(name), content);
-    return { previous: current, files: Object.keys(writes) };
+    return { previous: current, version, files: Object.keys(writes) };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
-    const [version, flag, dateArg] = process.argv.slice(2);
-    if (!version) {
-        console.error('Usage: node scripts/prepare-release.mjs <X.Y.Z> [--date YYYY-MM-DD]');
-        process.exit(1);
-    }
-    const date = flag === '--date' && dateArg ? dateArg : new Date().toISOString().slice(0, 10);
+    const args = process.argv.slice(2);
+    const dateAt = args.indexOf('--date');
+    const date = dateAt !== -1 && args[dateAt + 1] ? args[dateAt + 1] : new Date().toISOString().slice(0, 10);
+    const version = args.find((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--date');
     try {
         const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-        const { previous, files } = prepareRelease(root, version, date);
-        console.log(`Prepared ${version} (was ${previous}): ${files.join(', ')}`);
+        const result = prepareRelease(root, version, date);
+        console.log(`Prepared ${result.version} (was ${result.previous}): ${result.files.join(', ')}`);
     } catch (error) {
         console.error(`ERROR: ${error.message}`);
         process.exit(1);

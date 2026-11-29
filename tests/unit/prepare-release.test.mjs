@@ -4,11 +4,13 @@ import { mkdtempSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+    calculateNextVersion,
     isNewerVersion,
     prepareRelease,
     promoteChangelog,
     setJsonVersion,
-    setReadmeBadge
+    setReadmeBadge,
+    unreleasedBody
 } from '../../scripts/prepare-release.mjs';
 
 const CHANGELOG = [
@@ -106,4 +108,37 @@ test('prepareRelease bumps every file in a project directory and rejects a non-n
 test('the real CHANGELOG.md has an Unreleased heading the release script can find', () => {
     const real = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
     assert.match(real, /^## \[Unreleased\]\s*$/m);
+});
+
+test('calculateNextVersion: Added or Changed is a minor bump, Fixed alone is a patch, breaking is major', () => {
+    assert.deepEqual(calculateNextVersion('2.18.1', '### Added\n\n- x'), { version: '2.19.0', bump: 'minor' });
+    assert.deepEqual(calculateNextVersion('2.18.1', '### Changed\n\n- x\n\n### Fixed\n\n- y'), {
+        version: '2.19.0',
+        bump: 'minor'
+    });
+    assert.deepEqual(calculateNextVersion('2.18.1', '### Fixed\n\n- y'), { version: '2.18.2', bump: 'patch' });
+    assert.deepEqual(calculateNextVersion('2.18.1', '### Fixed\n\n- y\n- **Breaking:** z'), {
+        version: '3.0.0',
+        bump: 'major'
+    });
+    assert.deepEqual(calculateNextVersion('2.18.1', '### Removed\n\n- z'), { version: '3.0.0', bump: 'major' });
+    assert.throws(() => calculateNextVersion('2.18.1', '  \n'), /nothing to release/);
+});
+
+test('unreleasedBody reads only the Unreleased section', () => {
+    assert.equal(unreleasedBody(CHANGELOG), '### Added\n\n- A thing.');
+    assert.equal(unreleasedBody('# C\n\n## [Unreleased]\n\n## [1.0.0]\n\n- old\n'), '');
+});
+
+test('prepareRelease with no version calculates it from the Unreleased entries', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sla-release-auto-'));
+    writeFileSync(join(dir, 'package.json'), '{\n    "version": "1.0.0"\n}\n');
+    writeFileSync(
+        join(dir, 'package-lock.json'),
+        '{\n  "version": "1.0.0",\n  "packages": { "": { "version": "1.0.0" } }\n}\n'
+    );
+    writeFileSync(join(dir, 'system.json'), '{\n    "version": "1.0.0"\n}\n');
+    writeFileSync(join(dir, 'CHANGELOG.md'), CHANGELOG.replace('### Added', '### Fixed'));
+    writeFileSync(join(dir, 'README.md'), '![Version](https://img.shields.io/badge/version-1.0.0-orange)\n');
+    assert.equal(prepareRelease(dir, undefined, '2026-02-02').version, '1.0.1');
 });

@@ -44,14 +44,19 @@ version, add a `## [X.Y.Z]` changelog heading, tag, or ask for a release candida
 
 ### 2. Open the release PR
 
-Pick the next semver (MINOR for new features, PATCH for fixes only). Either:
+Open it once the changes you want to ship (say #439 and #440) are all merged. The version is **calculated**, not
+chosen: from the current version and the `## [Unreleased]` entries, MAJOR if an entry is marked breaking
+(bold **Breaking** or a `### Breaking`/`### Removed` heading), MINOR if there is an `### Added` or `### Changed`
+section, otherwise PATCH (only `### Fixed`/`### Security`). Either:
 
-- **Actions → sla-industries Prepare Release PR → Run workflow**, entering `X.Y.Z`. It opens `release/X.Y.Z`
-  with the release commit and a checklist. Without a `RELEASE_PR_TOKEN` secret (a personal access token with
-  repo and pull-request write access) GitHub does not start CI on a PR opened by the workflow's own token, so
-  push any commit to the branch (or close and reopen the PR) to get the checks to run.
-- or locally: `git checkout -b release/X.Y.Z origin/main && npm run release:prepare -- X.Y.Z`, review the diff,
-  run `npx prettier --write .`, commit and open the PR yourself.
+- **Actions → sla-industries Prepare Release PR → Run workflow**, leaving the version blank (type one only to
+  override the calculation). It opens `release/X.Y.Z` with the release commit and a checklist. Without a
+  `RELEASE_PR_TOKEN` secret (a personal access token with repo and pull-request write access) GitHub does not
+  start CI on a PR opened by the workflow's own token, so push any commit to the branch (or close and reopen the
+  PR) to get the checks to run.
+- or locally: `git checkout -b release/X.Y.Z origin/main && npm run release:prepare` (add `-- X.Y.Z` to override),
+  review the diff, run `npx prettier --write .`, commit and open the PR yourself. The branch must be named
+  `release/X.Y.Z` for the version the script chose, or the merge will not trigger the release.
 
 `scripts/prepare-release.mjs` does the mechanical part: `package.json`, `package-lock.json` and `system.json`
 get the new version, the `## [Unreleased]` entries move under `## [X.Y.Z] - date` (leaving `[Unreleased]` empty;

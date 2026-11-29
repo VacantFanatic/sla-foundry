@@ -64,8 +64,8 @@ cheaper than rediscovering the same bug or re-scanning the codebase to reconstru
 
 Feature and fix PRs merge to `main` without a version bump, a `## [X.Y.Z]` changelog heading, an rc tag or
 an RC request; their changelog entries stay under `## [Unreleased]`. A release is a separate **release PR**
-(`release/X.Y.Z` → `main`, opened by the **Prepare Release PR** workflow or `npm run release:prepare -- X.Y.Z`)
-that bumps `package.json`, `package-lock.json` and `system.json`, promotes the changelog and updates the README
+(`release/X.Y.Z` → `main`, opened by the **Prepare Release PR** workflow or `npm run release:prepare`)
+that calculates the version from the Unreleased changelog entries, bumps `package.json`, `package-lock.json` and `system.json`, promotes the changelog and updates the README
 badge. Release candidates (`pre-X.Y.Z-rcN`) are built from that branch so one candidate tests every change
 merged since the last release; merging the approved release PR triggers the Release workflow, which builds the
 draft release. Full steps: [.docs/RELEASE.md](.docs/RELEASE.md). If workflow dispatch or tag pushes are blocked in

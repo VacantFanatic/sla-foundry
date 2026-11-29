@@ -1,6 +1,8 @@
 name: sla-industries Prepare Release PR
 
-# Opens the release PR: bumps the version, promotes the changelog's Unreleased entries, updates the README badge,
+# Opens the release PR for everything merged to main since the last release. The version is calculated from the
+# changelog's Unreleased entries (Added/Changed = minor, only Fixed = patch, a breaking entry = major) unless you
+# type one. It bumps the version, promotes the Unreleased entries, updates the README badge,
 # and opens `release/X.Y.Z` -> main. RCs are built from that branch (Pre-Release workflow), and merging the PR
 # triggers the Release workflow. See .docs/RELEASE.md.
 
@@ -12,8 +14,8 @@ on:
     workflow_dispatch:
         inputs:
             version:
-                description: 'Version to release (MAJOR.MINOR.PATCH, newer than system.json, e.g. 2.19.0)'
-                required: true
+                description: 'Optional override (MAJOR.MINOR.PATCH, e.g. 2.19.0). Leave blank to calculate it from the changelog.'
+                required: false
                 type: string
 
 jobs:
@@ -41,14 +43,16 @@ jobs:
               env:
                   VERSION: ${{ inputs.version }}
               run: |
-                  node scripts/prepare-release.mjs "$VERSION"
+                  node scripts/prepare-release.mjs $VERSION
                   npx prettier --write CHANGELOG.md README.md package.json system.json
+                  NEW_VERSION=$(node -p "require('./package.json').version")
+                  echo "RELEASE_VERSION=$NEW_VERSION" >> "$GITHUB_ENV"
 
             - name: Commit and open the release PR
               env:
                   GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || secrets.GITHUB_TOKEN }}
-                  VERSION: ${{ inputs.version }}
               run: |
+                  VERSION="$RELEASE_VERSION"
                   BRANCH="release/$VERSION"
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -57,7 +61,7 @@ jobs:
                   git commit -m "Release $VERSION"
                   git push origin "$BRANCH"
                   gh pr create --base main --head "$BRANCH" --title "Release $VERSION" --body "$(cat <<BODY
-                  Release PR for **$VERSION**: version bump, changelog promotion and README badge.
+                  Release PR for **$VERSION** (version calculated from the changelog): version bump, changelog promotion and README badge.
 
                   - [ ] Doc sync review: \`.docs/DEVELOPER.md\` / \`.docs/API.md\` describe every model, document-class and \`game.sla\` change in the changelog entry
                   - [ ] Release candidate built from this branch (Actions → sla-industries Pre-Release → Run workflow on \`$BRANCH\`) and verified in Foundry
