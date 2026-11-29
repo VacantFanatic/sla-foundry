@@ -16,7 +16,8 @@ const changelogPath = 'CHANGELOG.md';
 const changelog = fs.readFileSync(changelogPath, 'utf8');
 
 const UNRELEASED_HEADER = '## [Unreleased]';
-const headerIndex = changelog.indexOf(UNRELEASED_HEADER);
+// Anchor to a heading line: the changelog intro also quotes "## [Unreleased]" in prose, which indexOf matched first.
+const headerIndex = changelog.search(/^## \[Unreleased\]/m);
 if (headerIndex === -1) {
     console.error('ERROR: No [Unreleased] section found in CHANGELOG.md');
     process.exit(1);

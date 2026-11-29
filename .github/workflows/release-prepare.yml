@@ -1,0 +1,72 @@
+name: sla-industries Prepare Release PR
+
+# Opens the release PR for everything merged to main since the last release. The version is calculated from the
+# changelog's Unreleased entries (Added/Changed = minor, only Fixed = patch, a breaking entry = major) unless you
+# type one. It bumps the version, promotes the Unreleased entries, updates the README badge,
+# and opens `release/X.Y.Z` -> main. RCs are built from that branch (Pre-Release workflow), and merging the PR
+# triggers the Release workflow. See .docs/RELEASE.md.
+
+permissions:
+    contents: write
+    pull-requests: write
+
+on:
+    workflow_dispatch:
+        inputs:
+            version:
+                description: 'Optional override (MAJOR.MINOR.PATCH, e.g. 2.19.0). Leave blank to calculate it from the changelog.'
+                required: false
+                type: string
+
+jobs:
+    prepare:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out main
+              uses: actions/checkout@v4
+              with:
+                  ref: main
+                  # With a personal access token (secret RELEASE_PR_TOKEN) the pushes and PR below start the normal CI
+                  # checks. The default GITHUB_TOKEN deliberately does not trigger workflows, so without the secret
+                  # the release PR has no checks until someone pushes to its branch.
+                  token: ${{ secrets.RELEASE_PR_TOKEN || secrets.GITHUB_TOKEN }}
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '22'
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Prepare release files
+              env:
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  node scripts/prepare-release.mjs $VERSION
+                  npx prettier --write CHANGELOG.md README.md package.json system.json
+                  NEW_VERSION=$(node -p "require('./package.json').version")
+                  echo "RELEASE_VERSION=$NEW_VERSION" >> "$GITHUB_ENV"
+
+            - name: Commit and open the release PR
+              env:
+                  GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || secrets.GITHUB_TOKEN }}
+              run: |
+                  VERSION="$RELEASE_VERSION"
+                  BRANCH="release/$VERSION"
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git checkout -b "$BRANCH"
+                  git add package.json package-lock.json system.json CHANGELOG.md README.md
+                  git commit -m "Release $VERSION"
+                  git push origin "$BRANCH"
+                  gh pr create --base main --head "$BRANCH" --title "Release $VERSION" --body "$(cat <<BODY
+                  Release PR for **$VERSION** (version calculated from the changelog): version bump, changelog promotion and README badge.
+
+                  - [ ] Doc sync review: \`.docs/DEVELOPER.md\` / \`.docs/API.md\` describe every model, document-class and \`game.sla\` change in the changelog entry
+                  - [ ] Release candidate built from this branch (Actions → sla-industries Pre-Release → Run workflow on \`$BRANCH\`) and verified in Foundry
+                  - [ ] Approved
+
+                  **Merging this PR publishes a draft release** (the Release workflow builds the zip). Review and publish the draft on GitHub to notify Foundry.
+                  BODY
+                  )"

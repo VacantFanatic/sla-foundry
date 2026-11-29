@@ -4,13 +4,30 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-New entries go under `## [Unreleased]
+New entries go under `## [Unreleased]`.
+
+## [Unreleased]
+
+### Added
+
+- **Combat HUD (optional, off by default): run a combatant's turn without opening its sheet.** A single docked panel
+  (`module/apps/combat-hud.mjs`) shows the active combatant's HP bar, wounds, conditions, one-click stat and
+  initiative rolls, weapons with Attack / Damage / Reload / Equip, armor, a collapsible skill list, the current
+  target and an **End turn** button. It follows the turn order, switches when you select a single token, and can be
+  pinned to one actor; arrows step through owned combatants. Turn it on with the per-user setting **Use the Combat
+  HUD**; it then opens from a crosshairs button in the combat tracker header, **Shift+H**, `game.sla.openCombatHud()`
+  / `toggleCombatHud()`, or automatically on combat start (**Open Combat HUD when combat starts**, on by default but
+  only applies once the HUD is enabled). While the HUD is off, none of those entry points appear and the API calls
+  only show a notice. Controls reuse the sheet's own action handlers, so rolls, gates and ammo behave exactly as on
+  the full sheet.
 
 ### Changed
 
+- The sheet's HP bar / wound count / condition-sync context moved into a shared `buildVitalsContext`
+  (`module/sheets/actor/combat-context.mjs`) used by both the actor sheets and the Combat HUD.
+  `createEphemeralSlaSheet` is now exported and gives the unrendered sheet a working `isEditable` and a no-op
+  `render`, so owner-only actions (reload, item edit) no longer throw on it.
 - **The Blind GM Roll toggle in the sheet header is a compact icon button.** It was a bordered "Blind" pill whose styling never applied on current Foundry windows, so a clicked button showed Foundry's orange focus outline and looked switched on when it wasn't. Off is now a dim eye; on is an orange struck-through eye with a tint and a small dot. The tooltip and screen-reader label still say whether it is on.
-
-## [Unreleased]
 
 ## [2.18.1] - 2026-11-29
 

@@ -46,6 +46,8 @@ test('the keys worlds already store values under are unchanged', () => {
         'ammoReloadNoticeShown',
         'askRollVisibility',
         'hideDiceForHiddenRolls',
+        'enableCombatHud',
+        'combatHudAutoOpen',
         'blindRollToggle'
     ];
     for (const key of expected)
