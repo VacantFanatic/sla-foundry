@@ -161,10 +161,10 @@ test.describe('SLA accessibility — keyboard-only regression', () => {
             expect(((await roll.getAttribute('aria-label')) ?? '').trim().length).toBeGreaterThan(0);
         }
 
-        const messagesBefore = await page.evaluate(() => game.messages.size);
+        // A stat roll now opens the roll-modifier dialog first; the chat message comes after it is confirmed.
         await statRolls.first().focus();
         await page.keyboard.press('Enter');
-        await expect.poll(() => page.evaluate(() => game.messages.size)).toBeGreaterThan(messagesBefore);
+        await expect(page.locator('.sla-dialog-window').first()).toBeVisible();
     });
 
     test('vehicle sheet — weapon roll and edit/delete controls are keyboard-reachable', async ({ page }) => {
@@ -215,6 +215,8 @@ test.describe('SLA accessibility — keyboard-only regression', () => {
         await expect(portrait).toHaveAttribute('role', 'button');
         await portrait.focus();
         await page.keyboard.press('Enter');
-        await expect(page.locator('.application.filepicker, .filepicker').first()).toBeVisible();
+        await expect(
+            page.locator('#file-picker, .application.file-picker, .application.filepicker, .filepicker').first()
+        ).toBeVisible();
     });
 });
