@@ -16,7 +16,10 @@ const {
     confirmRollDialog
 } = require('./fixtures');
 
-test.describe.configure({ timeout: 60_000 });
+// The Luck and "Simple content dialog" tests take ~25s unloaded here (software rendering makes each
+// click cost 1-1.7s) and ~2-3x that on a CI runner, so 60s left them failing intermittently on shard 2
+// with a click that was still retrying when the budget ran out.
+test.describe.configure({ timeout: 120_000 });
 
 test.describe('SLA dialogs UI — regression', () => {
     test.beforeEach(async ({ page }) => {

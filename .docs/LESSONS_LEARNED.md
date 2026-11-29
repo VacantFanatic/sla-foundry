@@ -236,6 +236,36 @@ window.innerWidth)` inside a running test), and it explains genuine "element is 
   predated this PR and weren't caused by the shield feature. When a test looks flaky in this
   sandbox: add the timeout override if missing, then isolate the still-failing case into a
   throwaway one-off spec and step through it by hand before writing it off as "environment noise."
+- **CI shard 2 "flaking" on `regression-ebb-heal` and `regression-dialogs` was test budget, not a
+  leaked window or a selector collision — and the previous entry's per-file rule was the thing that
+  didn't scale.** Main commits 44a72e5 and f35716c and PR #442 failed with every heal test at ~37s
+  and the dialogs "Simple content dialog" / "Luck dialog" tests on a `locator.click` still retrying
+  (`<html> intercepts pointer events`) when the budget ran out. The leads that looked plausible were
+  all ruled out by reading the code: every test starts with `page.goto('/join')` in a fresh browser
+  context, so no window or client setting (the Combat HUD toggle lives in localStorage) can leak from
+  an earlier spec into a later one, and the HUD (#439) and Game Clock, which share the
+  `.sla-dialog-window` class, never exist inside a dialogs test; #440's Blind toggle only touches the
+  _actor sheet_ header. The real cause: `regression-ebb-heal.spec.js` never set
+  `test.describe.configure({ timeout })` (the exact omission the previous entry warns about), so it
+  inherited Playwright's 30s default, and its tests cost ~13s unloaded here but ~37s on CI. The dialogs
+  spec's 60s had almost no headroom either (~25s unloaded; every click costs 1-1.7s under software
+  rendering). The `<html> intercepts` line is just the last retry in the log when the budget expired,
+  not a real overlay: sampling `document.elementFromPoint` at the close button's centre while the
+  dialog opened always returned the button. Reproduced by oversubscribing this 4-core box with 40
+  busy-loop `node` processes (`for i in $(seq 40); do (node -e 'while(true){}' &); done`, `pkill -f
+'while(true)'` afterwards): the heal tests then fail with `Test timeout of 30000ms exceeded` while
+  an unloaded run passes, and the fixed specs pass under the same load. Fixes: a 60s default
+  `timeout` in `playwright.config.js` so a spec can no longer fall back to 30s by forgetting, explicit
+  90s/120s overrides on the two specs, an `afterEach` that deletes the heal caster even when an
+  assertion throws, and `tests/unit/e2e-timeouts.test.mjs` which fails if the default or any per-spec
+  override drops below 60s. Rules for next time: (1) when a CI-only e2e failure looks random, compare
+  the test's unloaded duration here against the CI duration before theorising — a ~3x ratio against a
+  30s/60s budget is the whole story; (2) reproduce slowness locally with CPU oversubscription instead
+  of guessing; (3) a "`locator.click` timeout" is the test budget running out wherever the click
+  happened to be, so read the _first_ slow step, not the last log line. Not fixed here: the first test
+  of a fresh CI world can still hit Foundry's welcome `tour-overlay`, which starts after
+  `dismissFoundryNotifications` ran (all tours are still `unstarted` at that point); the retry passes,
+  so it costs a retry, not a failure.
 - **`ChatMessage.create()` inside an `async` helper that isn't itself `await`ed lets the caller's
   promise resolve before the message exists.** `postDamageResultChat`/`postHealResultChat`
   (`module/helpers/chat/damage.mjs`) both called `ChatMessage.create({ content })` without

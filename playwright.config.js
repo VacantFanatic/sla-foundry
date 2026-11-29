@@ -14,6 +14,13 @@ const { defineConfig, devices } = require('@playwright/test');
  */
 module.exports = defineConfig({
     testDir: './tests/e2e',
+    // Playwright's own default is 30s, which a single test cannot meet on a loaded CI runner: every
+    // test pays a full /join page load plus world boot before its first assertion (~10s unloaded
+    // here, ~2-3x that on CI), and the shared-license four-Foundry CI setup runs on slow shared
+    // hardware. A spec that forgets its own `test.describe.configure({ timeout })` used to inherit
+    // 30s and fail intermittently (regression-ebb-heal, shard 2). Specs may still set a longer one.
+    // tests/unit/e2e-timeouts.test.mjs keeps this floor and the per-spec overrides honest.
+    timeout: 60_000,
     // Parallelism comes from sharding across separate Foundry instances (see the CI `e2e` matrix),
     // never from concurrent workers in one instance: tests share one world, one login and one
     // game clock. `fullyParallel` only makes `--shard` split individual tests instead of whole
