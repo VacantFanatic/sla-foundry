@@ -1,5 +1,6 @@
 import { executeStandardDamageRoll, resolveDamageDisplay } from './chat/damage.mjs';
-import { handlerEvent, setButtonDisabled } from './chat/dom.mjs';
+import { getChatMessageId, handlerEvent, setButtonDisabled } from './chat/dom.mjs';
+import { initCardCollapse, toggleCard } from './chat/collapse.mjs';
 import { getVisibilityBadge, shouldShowBlindPlaceholder } from './message-mode.mjs';
 import {
     onApplyDamage,
@@ -17,6 +18,9 @@ const CHAT_CLICK_SELECTOR =
 
 /** @type {((ev: Event) => void)|null} */
 let _chatClickHandler = null;
+
+/** @type {((ev: KeyboardEvent) => void)|null} */
+let _chatKeyHandler = null;
 
 export class SLAChat {
     /**
@@ -84,6 +88,13 @@ export class SLAChat {
         _chatClickHandler = (ev) => {
             const target = ev.target instanceof Element ? ev.target : null;
             if (!target) return;
+
+            const header = target.closest('.sla-chat-card.is-collapsible > .sla-chat-card__header');
+            if (header && !target.closest('button, a, input, select')) {
+                const card = header.parentElement;
+                toggleCard(card, getChatMessageId(card));
+                return;
+            }
             const el = target.closest(CHAT_CLICK_SELECTOR);
             if (!el) return;
 
@@ -109,6 +120,17 @@ export class SLAChat {
         };
 
         document.body.addEventListener('click', _chatClickHandler);
+
+        if (_chatKeyHandler) document.body.removeEventListener('keydown', _chatKeyHandler);
+        _chatKeyHandler = (ev) => {
+            if (ev.key !== 'Enter' && ev.key !== ' ') return;
+            const target = ev.target instanceof Element ? ev.target : null;
+            const header = target?.closest('.sla-chat-card.is-collapsible > .sla-chat-card__header');
+            if (!header || target !== header) return;
+            ev.preventDefault();
+            toggleCard(header.parentElement, getChatMessageId(header.parentElement));
+        };
+        document.body.addEventListener('keydown', _chatKeyHandler);
 
         Hooks.off('renderChatMessage', SLAChat._chatCardLockHook);
         Hooks.on('renderChatMessage', SLAChat._chatCardLockHook);
@@ -147,6 +169,10 @@ export class SLAChat {
         if (!htmlElement) return;
 
         SLAChat.applyRollVisibilityMarkers(message, htmlElement);
+
+        for (const card of htmlElement.querySelectorAll('.sla-chat-card')) {
+            initCardCollapse(card, message.id);
+        }
 
         const ebbBlock = htmlElement.querySelector('.sla-ebb-effect-actions');
         if (ebbBlock) {

@@ -30,7 +30,7 @@ sla-industries/
 │   │   └── item.mjs            # SlaItem
 │   ├── helpers/
 │   │   ├── chat.mjs            # SLAChat facade — chat card rendering and button handlers
-│   │   └── chat/               # Chat split: pure.mjs, dom.mjs, damage.mjs, handlers.mjs
+│   │   └── chat/               # Chat split: pure.mjs, dom.mjs, damage.mjs, handlers.mjs, collapse.mjs
 │   │   ├── dice.mjs            # Roll helpers: calculateRollResult, getMOS, createSLARoll
 │   │   ├── dice-animation.mjs  # Dice So Nice args that follow a message's visibility (Luck rerolls)
 │   │   ├── message-mode.mjs    # Roll visibility: resolveRollMode, evaluateRoll, postRollMessage, getMessageMode, badge/placeholder rules

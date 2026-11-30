@@ -8,6 +8,12 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Changed
+
+- **Chat cards now start collapsed (#444).** Every SLA chat card (rolls, damage, damage results, drug use, reload,
+  toxicant infection) shows only its header until you click it (or press Enter/Space on it); a chevron marks the
+  state. Cards you expand stay open when the message re-renders (Luck, Undo) for the rest of the session.
+
 ## [2.19.0] - 2026-11-29
 
 ### Added

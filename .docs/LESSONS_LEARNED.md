@@ -1116,3 +1116,9 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   scoped to `.window-app .window-header`, which ApplicationV2 windows don't carry, so none of them ever applied and Foundry's
   global `button:focus` (orange outline plus glow) made a merely-clicked button look "on". Check what actually matches with
   a rendered sheet (CDP `CSS.getMatchedStylesForNode` or a screenshot), not just that the stylesheet compiles.
+- **Collapsing chat cards by default hides their buttons from real clicks, not from `el.click()`.**
+  Issue #444 made every `.sla-chat-card` render collapsed (`module/helpers/chat/collapse.mjs`).
+  Playwright's `locator.click()` waits for visibility and would time out on a collapsed card's
+  Luck/Damage/Undo buttons, while `element.click()` inside `page.evaluate` still works — so specs
+  using the latter pass and hide the change. E2E specs that click card buttons must expand the
+  card header first (see `openChatCard` in `regression-ebb-heal.spec.js`).
