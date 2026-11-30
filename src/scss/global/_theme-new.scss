@@ -418,3 +418,13 @@ body.sla-theme-new .sla-dialog-window.dialog {
         color: var(--sla-field-ink);
     }
 }
+
+// Ebb formula and discipline sheets: the spectral "glow" inputs force white text on a dark fill with `!important`,
+// which turns into white on the pale New field. Keep the violet glow border, use the same pale field and ink.
+body.sla-theme-new form.application.sla-industries.item {
+    .glow-input input:not([type='checkbox']),
+    .glow-input select {
+        background: var(--sla-field-bg) !important;
+        color: var(--sla-field-ink) !important;
+    }
+}
