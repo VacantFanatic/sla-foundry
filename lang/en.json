@@ -261,6 +261,8 @@
     "SLA.ItemSheet.Drug.AddictionDose": "Addiction Dose",
     "SLA.ItemSheet.Drug.AddictionDosePlaceholder": "e.g. Every 6 hours plus every combat…",
     "SLA.ItemSheet.Drug.DetoxEffects": "Detox Effects",
+    "SLA.ItemSheet.Drug.HealHp": "HP regained on use",
+    "SLA.ItemSheet.Drug.HealWounds": "Wounds healed on use (0–6)",
     "SLA.ItemSheet.Toxicant.Stamp": "Bio-Hazard Notice",
     "SLA.ItemSheet.Toxicant.ExposureData": "Exposure Data",
     "SLA.ItemSheet.Toxicant.InfectionRating": "Infection Rating (IR)",

@@ -11,6 +11,7 @@ import {
     buildWoundClearUpdates,
     computeHealHpBounds,
     computeMitigatedDamage,
+    normalizeDrugHeal,
     rebuildDifficultyDamageFormula,
     resolveTacticalWoundOutcome
 } from '../../module/helpers/chat/pure.mjs';
@@ -188,5 +189,26 @@ describe('resolveTacticalWoundOutcome', () => {
         assert.equal(r.woundSuccess, false);
         assert.equal(r.rollFormula, '2d10 + 4');
         assert.match(r.flavorText, /Limbs Gone/);
+    });
+});
+
+describe('normalizeDrugHeal', () => {
+    test('passes through valid Kick Start values', () => {
+        assert.deepEqual(normalizeDrugHeal({ healHp: 3, healWounds: 1 }), { hp: 3, wounds: 1 });
+    });
+
+    test('defaults missing or non-numeric values to zero', () => {
+        assert.deepEqual(normalizeDrugHeal({}), { hp: 0, wounds: 0 });
+        assert.deepEqual(normalizeDrugHeal(undefined), { hp: 0, wounds: 0 });
+        assert.deepEqual(normalizeDrugHeal({ healHp: 'abc', healWounds: null }), { hp: 0, wounds: 0 });
+    });
+
+    test('floors fractions and clamps negatives to zero', () => {
+        assert.deepEqual(normalizeDrugHeal({ healHp: 2.9, healWounds: -2 }), { hp: 2, wounds: 0 });
+        assert.deepEqual(normalizeDrugHeal({ healHp: -5 }), { hp: 0, wounds: 0 });
+    });
+
+    test('caps wounds at 6', () => {
+        assert.equal(normalizeDrugHeal({ healWounds: 9 }).wounds, 6);
     });
 });

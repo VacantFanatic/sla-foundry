@@ -1,4 +1,6 @@
 import { describeDrugDuration } from '../../documents/derived/effect-duration.mjs';
+import { applyEbbOutcomeToActor } from '../../helpers/chat/damage.mjs';
+import { normalizeDrugHeal } from '../../helpers/chat/pure.mjs';
 import { notify } from '../../helpers/notify.mjs';
 import { renderSkillRollDialog } from './skill-rolls.mjs';
 
@@ -29,6 +31,15 @@ export async function useDrugItem(sheet, item) {
         content: content
     });
     await item.syncEffects(sheet.actor, 'activate');
+
+    // Instant heal (#423), applied before the last dose is deleted.
+    const heal = normalizeDrugHeal(item.system);
+    if ((heal.hp > 0 || heal.wounds > 0) && sheet.actor.isOwner) {
+        await applyEbbOutcomeToActor(sheet.actor, heal.hp, 0, {
+            isHeal: true,
+            removeWoundsCount: heal.wounds
+        });
+    }
 
     if (newQty <= 0) {
         await item.delete();

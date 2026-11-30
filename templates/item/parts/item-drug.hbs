@@ -24,6 +24,17 @@
             </div>
         </div>
 
+        <div class="pharma-label__stats">
+            <div class="sla-field sla-field--compact">
+                <label for="sla-{{item.id}}-system-healHp">{{localize "SLA.ItemSheet.Drug.HealHp"}}</label>
+                <input id="sla-{{item.id}}-system-healHp" type="number" name="system.healHp" value="{{system.healHp}}" min="0" step="1" />
+            </div>
+            <div class="sla-field sla-field--compact">
+                <label for="sla-{{item.id}}-system-healWounds">{{localize "SLA.ItemSheet.Drug.HealWounds"}}</label>
+                <input id="sla-{{item.id}}-system-healWounds" type="number" name="system.healWounds" value="{{system.healWounds}}" min="0" max="6" step="1" />
+            </div>
+        </div>
+
         <div class="sla-field">
             <label for="sla-{{item.id}}-system-addictionDose">{{localize "SLA.ItemSheet.Drug.AddictionDose"}}</label>
             <input id="sla-{{item.id}}-system-addictionDose" type="text" name="system.addictionDose" value="{{system.addictionDose}}" placeholder="{{localize "SLA.ItemSheet.Drug.AddictionDosePlaceholder"}}" />

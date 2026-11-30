@@ -56,14 +56,14 @@ etc.). Does not report success/failure; see **Errors**.
 
 ### Behavior by item type
 
-| Type         | Action                            |
-| ------------ | --------------------------------- |
-| `weapon`     | Opens the weapon attack dialog    |
-| `explosive`  | Opens the explosive throw dialog  |
-| `ebbFormula` | Rolls the formula and spends flux |
-| `drug`       | Consumes one dose                 |
-| `skill`      | Executes the skill roll flow      |
-| Any other    | Opens the item sheet              |
+| Type         | Action                                               |
+| ------------ | ---------------------------------------------------- |
+| `weapon`     | Opens the weapon attack dialog                       |
+| `explosive`  | Opens the explosive throw dialog                     |
+| `ebbFormula` | Rolls the formula and spends flux                    |
+| `drug`       | Consumes one dose, applies its instant HP/wound heal |
+| `skill`      | Executes the skill roll flow                         |
+| Any other    | Opens the item sheet                                 |
 
 ### Errors
 

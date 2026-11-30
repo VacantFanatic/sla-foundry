@@ -40,6 +40,48 @@ test.describe('GM: useDrugItem (document API)', () => {
         expect(result.quantity).toBe(2);
     });
 
+    test('heals HP (capped at max) and wounds when a drug has instant heal fields (#423)', async ({ page }) => {
+        const result = await page.evaluate(async () => {
+            const stamp = Date.now();
+            const [actor] = await Actor.createDocuments([
+                {
+                    name: `E2E Kick Start User ${stamp}`,
+                    type: 'character',
+                    system: { hp: { value: 2, max: 20 }, wounds: { head: true, torso: false } }
+                }
+            ]);
+            const [drug] = await actor.createEmbeddedDocuments('Item', [
+                {
+                    name: `E2E Kick Start ${stamp}`,
+                    type: 'drug',
+                    system: { quantity: 1, healHp: 3, healWounds: 1 }
+                }
+            ]);
+            const { useDrugItem } = await import('/systems/sla-industries/module/sheets/actor/item-actions.mjs');
+            await useDrugItem({ actor }, drug);
+            const after = {
+                hp: actor.system.hp.value,
+                head: actor.system.wounds.head,
+                drugGone: !actor.items.get(drug.id)
+            };
+            await actor.update({ 'system.hp.value': actor.system.hp.max - 1, 'system.wounds.torso': true });
+            const [drug2] = await actor.createEmbeddedDocuments('Item', [
+                { name: `E2E Kick Start 2 ${stamp}`, type: 'drug', system: { quantity: 2, healHp: 3 } }
+            ]);
+            await useDrugItem({ actor }, drug2);
+            after.cappedHp = actor.system.hp.value;
+            after.max = actor.system.hp.max;
+            after.torsoKept = actor.system.wounds.torso;
+            await actor.delete();
+            return after;
+        });
+        expect(result.hp).toBe(5);
+        expect(result.head).toBe(false);
+        expect(result.drugGone).toBe(true);
+        expect(result.cappedHp).toBe(result.max);
+        expect(result.torsoKept).toBe(true);
+    });
+
     test('the drug chat card reports the length set on the effect Duration tab when the item has no text', async ({
         page
     }) => {

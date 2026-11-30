@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Added
+
+- **Drugs can heal on use ([#423](https://github.com/VacantFanatic/sla-foundry/issues/423))** — drug items have two new optional fields, _HP regained on use_ and _Wounds healed on use_. Using a dose applies them through the Ebb heal path (HP capped at max, wounds cleared head-first, heal card with undo), so Kick Start works as written. Additive fields with defaults; no data migration. Detox effects remain a manual GM step.
+
 ### Fixed
 
 - **The success-die breakdown on roll cards now starts collapsed (#444).** Foundry strips the `hidden` attribute

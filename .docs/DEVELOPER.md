@@ -107,21 +107,21 @@ All schema definitions live in `module/data/actor.mjs` and `module/data/item.mjs
 
 ### Item types
 
-| Type          | Data class          | Key fields                                                                               |
-| ------------- | ------------------- | ---------------------------------------------------------------------------------------- |
-| `weapon`      | `SlaWeaponData`     | damage, firingModes, attackType, skill, powersuitAttack, maxAmmo, ammo, loadedCapacity   |
-| `armor`       | `SlaArmorData`      | pv, resistance, powered, powersuit, dexCap, initBonus, mods, isShield, pvMelee, pvRanged |
-| `explosive`   | `SlaExplosiveData`  | damage, blastRadiusInner, blastRadiusOuter, skill                                        |
-| `magazine`    | `SlaMagazineData`   | ammoType, ammoCapacity (override, 0 = weapon's maxAmmo), linkedWeapon                    |
-| `skill`       | `SlaSkillData`      | rank, stat                                                                               |
-| `trait`       | `SlaTraitData`      | rank, type                                                                               |
-| `ebbFormula`  | `SlaEbbFormulaData` | cost, formulaRating, ebbEffect, ebbTarget, removeWounds, ebbHealWoundMode                |
-| `discipline`  | `SlaDisciplineData` | rank, cost                                                                               |
-| `drug`        | `SlaDrugData`       | active, addiction, quantity; no built-in stat mods — use Active Effects                  |
-| `toxicant`    | `SlaToxicantData`   | infectionRating, vector, progression, treatment, treatmentRating                         |
-| `species`     | `SlaSpeciesData`    | hp, luck, flux, move, stats (min/max per stat), skills                                   |
-| `package`     | `SlaPackageData`    | requirements (stat min values), skills                                                   |
-| `item` (gear) | `SlaItemData`       | weight, price, quantity, equipped                                                        |
+| Type          | Data class          | Key fields                                                                                                                                         |
+| ------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `weapon`      | `SlaWeaponData`     | damage, firingModes, attackType, skill, powersuitAttack, maxAmmo, ammo, loadedCapacity                                                             |
+| `armor`       | `SlaArmorData`      | pv, resistance, powered, powersuit, dexCap, initBonus, mods, isShield, pvMelee, pvRanged                                                           |
+| `explosive`   | `SlaExplosiveData`  | damage, blastRadiusInner, blastRadiusOuter, skill                                                                                                  |
+| `magazine`    | `SlaMagazineData`   | ammoType, ammoCapacity (override, 0 = weapon's maxAmmo), linkedWeapon                                                                              |
+| `skill`       | `SlaSkillData`      | rank, stat                                                                                                                                         |
+| `trait`       | `SlaTraitData`      | rank, type                                                                                                                                         |
+| `ebbFormula`  | `SlaEbbFormulaData` | cost, formulaRating, ebbEffect, ebbTarget, removeWounds, ebbHealWoundMode                                                                          |
+| `discipline`  | `SlaDisciplineData` | rank, cost                                                                                                                                         |
+| `drug`        | `SlaDrugData`       | active, addiction, quantity, `healHp`/`healWounds` (instant heal on use, via `applyEbbOutcomeToActor`); no built-in stat mods — use Active Effects |
+| `toxicant`    | `SlaToxicantData`   | infectionRating, vector, progression, treatment, treatmentRating                                                                                   |
+| `species`     | `SlaSpeciesData`    | hp, luck, flux, move, stats (min/max per stat), skills                                                                                             |
+| `package`     | `SlaPackageData`    | requirements (stat min values), skills                                                                                                             |
+| `item` (gear) | `SlaItemData`       | weight, price, quantity, equipped                                                                                                                  |
 
 ### Active Effects and stats
 

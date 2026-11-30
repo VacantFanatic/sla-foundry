@@ -1125,3 +1125,11 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   `ChatMessage.create` rendered in `#chat`, not a detached fragment. The first attempt at this
   issue wrongly collapsed whole cards because the request was read too broadly — when a report
   says "collapsed", find the specific element that is visibly open before designing anything.
+- **`npm run build` does not redeploy to the running Foundry, and the data dir the script uses may
+  not be the one the container mounts.** Issue #423: the first e2e run exercised stale code (HP
+  unchanged) because `scripts/cloud-foundry.sh start` copied `dist/` into `/home/ubuntu/foundry-data`
+  while the already-running container mounted `/root/foundry-data` (check with `docker inspect
+foundry`). Before trusting a failing or passing e2e in a cloud session, grep the _mounted_
+  `Data/systems/sla-industries` for a symbol you just added. Also, don't hard-code a max HP in an
+  e2e: a default character's derived `hp.max` was 11, not the 20 written into the fixture; read
+  `actor.system.hp.max` back instead.
