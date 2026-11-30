@@ -1,39 +1,104 @@
 /**
- * "New" theme: the SLA Industries 2nd ed. book look (Art Deco, burgundy and plum on warm black), opt-in per user
- * (client setting `uiTheme`). Surface colours were sampled from pages of the book: warm black #100808, plum quote
- * boxes #302838 (darkened here for panels), burgundy header bars #801018 with white text.
+ * "New" theme: an SLA Industries clearance-form look, opt-in per user (client setting `uiTheme`).
  *
- * Everything here is scoped under `body.sla-theme-new`, so Original is untouched. Foundry puts sheets, dialogs, chat
- * cards and the Combat HUD all under `body`, so overriding the shared `--sla-*` tokens there restyles every surface.
+ * Drawn from the 2nd edition book, not copied from it: midnight and slate-blue surfaces, navy header bars with white
+ * small-caps titles (burgundy on Threat sheets), pale form fields with dark type, double-ruled boxes, a Garamond-style
+ * serif for prose and Josefin Sans (the book's Deco sans) for everything else. Sampled book colours: midnight
+ * #080818, slate #384858, navy bar #202028, field #e0e0e0, burgundy #801018.
  *
- * Contrast (checked against the surfaces below): text 12.2:1, muted text 6.1:1, dim text 5.1:1, accent text 5.8:1,
- * control border 4.5:1 on panels, black on the accent fill 4.7:1, white on the burgundy brand fill 10.5:1.
+ * Everything is scoped under `body.sla-theme-new`, so Original is untouched. Foundry puts sheets, dialogs, chat cards
+ * and the Combat HUD under `body`, so overriding the shared `--sla-*` tokens there restyles every surface. Item sheets
+ * keep their own per-type input colours for now; actor sheets get the pale form fields.
  *
- * Tokens that are built from other tokens at `:root` (the focus ring) are resolved there, so they are re-declared here.
+ * Contrast (checked on the surfaces below): text 11.5:1, muted 6.7:1, dim 5.5:1, accent text 5.1:1, control border
+ * 4.5:1, black on the accent fill 4.7:1, white on burgundy 10.5:1, dark text on the pale fields 9.6:1 to 13.2:1.
+ *
+ * A token built from other tokens at `:root` (the focus ring) is resolved there, so it is re-declared here.
  */
 
-body.sla-theme-new {
-    // Surfaces: the book's warm black and plum instead of blue-grey
-    --sla-bg-dark: #100808;
-    --sla-bg-panel: #261f2e;
-    --sla-border: #463d4f;
-    // Controls need 3:1 against panels; this is 4.5:1
-    --sla-border-strong: #8f8598;
+// Self-hosted (SIL Open Font License, see assets/fonts). Distinct family names so Original's web font is unaffected.
+@font-face {
+    font-family: 'SLA Josefin';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('../assets/fonts/josefin-sans-latin-400-normal.woff2') format('woff2');
+}
 
-    // The book's burgundy header bar. Use with white text (10.5:1); it is too dark to carry text on black.
+@font-face {
+    font-family: 'SLA Josefin';
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    src: url('../assets/fonts/josefin-sans-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'SLA Josefin';
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url('../assets/fonts/josefin-sans-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'SLA Garamond';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('../assets/fonts/eb-garamond-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'SLA Garamond';
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    src: url('../assets/fonts/eb-garamond-latin-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'SLA Garamond';
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    src: url('../assets/fonts/eb-garamond-latin-600-normal.woff2') format('woff2');
+}
+
+body.sla-theme-new {
+    // Surfaces
+    --sla-bg-dark: #0b1018;
+    --sla-bg-panel: #222c3a;
+    --sla-border: #3d4b5d;
+    // Controls need 3:1 against panels; this is 4.5:1
+    --sla-border-strong: #8493a6;
+
+    // Neutral ramp, tilted blue. gray-800 is the header-bar colour; gray-500 is the default input border.
+    --sla-gray-900: #070a10;
+    --sla-gray-800: #11161f;
+    --sla-gray-700: #1b222d;
+    --sla-gray-600: #2a3341;
+    --sla-gray-500: #6f7e91;
+
+    // Burgundy header fill (white text, 10.5:1). Too dark to carry text on the dark surfaces.
     --sla-brand: #801018;
 
+    // The pale form fields and their ink
+    --sla-field-bg: #e0e0e0;
+    --sla-field-ink: #151a22;
+    --sla-field-placeholder: #4d5868;
+
     // Text
-    --sla-text-light: #e6e0d8;
-    --sla-text-bright: #f4efe8;
-    --sla-text-soft: #d2cbc2;
-    --sla-text-muted: #a99f95;
-    --sla-text-dim: #9a9086;
+    --sla-text-light: #e4e8ee;
+    --sla-text-bright: #f6f8fb;
+    --sla-text-soft: #cfd6df;
+    --sla-text-muted: #a9b3c1;
+    --sla-text-dim: #98a3b3;
 
     // Interactive accent: a brighter red than the burgundy, so black text on fills still passes (4.7:1).
     --sla-accent: #dc3a41;
     --sla-accent-faint: #dc3a4140;
-    --sla-accent-text: #ff7a73;
+    --sla-accent-text: #f0777f;
     --sla-ember: #f0525a;
 
     // Threat and vehicle sheets: ochre, so they stay distinct from the red Operative sheets
@@ -47,6 +112,126 @@ body.sla-theme-new {
     --sla-warning: #e3b04b;
     --sla-caution: #ffb347;
 
+    // Type: Josefin Sans for headings and controls, a Garamond-style serif for prose
+    --sla-font-header: 'SLA Josefin', 'Josefin Sans', sans-serif;
+    --sla-font-mono: 'SLA Josefin', 'Josefin Sans', sans-serif;
+    --sla-font-serif: 'SLA Garamond', 'EB Garamond', Georgia, serif;
+
     // Re-declared because `:root` resolves these from its own token values
-    --sla-focus-ring: 0 0 0 2px var(--sla-bg-dark), 0 0 0 4px var(--sla-accent);
+    --sla-focus-ring: 0 0 0 2px var(--sla-bg-dark), 0 0 0 4px var(--sla-accent-text);
+}
+
+/* ==========================================
+   Header bars: navy, white small caps, a burgundy rule under them
+   ========================================== */
+body.sla-theme-new {
+    .sla-sheet .header-section-title,
+    .sla-sheet .sla-header-bar,
+    .sla-sheet .sla-table thead th {
+        background: var(--sla-gray-800);
+        color: var(--sla-text-bright);
+        font-family: var(--sla-font-header);
+        font-weight: 600;
+        font-variant-caps: small-caps;
+        text-transform: none;
+        letter-spacing: 0.12em;
+        border-bottom: 2px solid var(--sla-brand);
+    }
+
+    .sla-sheet .sla-table .skill-group-header td {
+        background: var(--sla-gray-700);
+        color: var(--sla-text-bright);
+        font-variant-caps: small-caps;
+        letter-spacing: 0.1em;
+        border-top: 1px solid var(--sla-border-strong);
+    }
+
+    // Threat sheets use the burgundy bar, as the book's creature stat blocks do
+    .sla-sheet.threat-sheet .header-section-title,
+    .sla-sheet.threat-sheet .sla-header-bar {
+        background: var(--sla-brand);
+        color: #fff;
+        border-bottom-color: var(--sla-gray-800);
+    }
+
+    // A small diamond before each section title: the book's divider ornament, drawn in CSS so it reads as nothing
+    .sla-sheet .header-section-title::before {
+        content: '';
+        display: inline-block;
+        width: 0.38em;
+        height: 0.38em;
+        margin-right: 0.7em;
+        border: 1px solid currentcolor;
+        transform: rotate(45deg);
+        vertical-align: 0.12em;
+    }
+}
+
+/* ==========================================
+   Double-ruled boxes, as on the book's quote panels
+   ========================================== */
+body.sla-theme-new {
+    .sla-sheet .sheet-header,
+    .sla-sheet .sla-panel {
+        border: 4px double var(--sla-border-strong);
+    }
+}
+
+/* ==========================================
+   Pale form fields with dark ink (actor sheets)
+   ========================================== */
+body.sla-theme-new .sla-sheet {
+    input[type='text']:not([readonly]),
+    input[type='number']:not([readonly]),
+    input:not([type]),
+    select,
+    textarea {
+        background: var(--sla-field-bg);
+        color: var(--sla-field-ink);
+        border: 1px solid var(--sla-border-strong);
+        font-family: var(--sla-font-mono);
+    }
+
+    input[type='text']:not([readonly]):focus,
+    input[type='number']:not([readonly]):focus,
+    input:not([type]):focus,
+    select:focus,
+    textarea:focus {
+        background: #fff;
+        color: var(--sla-field-ink);
+        box-shadow: var(--sla-focus-ring);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--sla-field-placeholder);
+    }
+
+    select option {
+        background: var(--sla-field-bg);
+        color: var(--sla-field-ink);
+    }
+
+    // The operative's name is a title, not a form field: keep it as light type on the header
+    h1.charname input[type='text'] {
+        background: transparent;
+        color: var(--sla-text-bright);
+        border: 0;
+        border-bottom: 2px solid var(--sla-border-strong);
+    }
+}
+
+/* ==========================================
+   Serif for prose
+   ========================================== */
+body.sla-theme-new .sla-sheet {
+    .editor-content,
+    .prosemirror,
+    .sla-section-hint,
+    .sla-empty-state,
+    .sla-table-empty td {
+        font-family: var(--sla-font-serif);
+        font-size: 1rem;
+        line-height: 1.45;
+    }
 }

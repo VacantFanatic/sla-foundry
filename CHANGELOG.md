@@ -10,7 +10,7 @@ New entries go under `## [Unreleased]`.
 
 ### Added
 
-- **Optional "New" theme (per user).** A new client setting, _Sheet and chat theme_ (`uiTheme`), switches sheets, dialogs, chat cards and the Combat HUD between **Original** (the default, unchanged) and **New**, a red-and-black corporate-dossier palette with warmer surfaces, higher-contrast text and borders, a dimmer terminal green and an ochre accent for Threat sheets. It switches at once with no reload. This is the first stage of the theme: the colours are in; fonts and layout changes follow.
+- **Optional "New" theme (per user).** A new client setting, _Sheet and chat theme_ (`uiTheme`), switches sheets, dialogs, chat cards and the Combat HUD between **Original** (the default, unchanged) and **New**, a clearance-form look drawn from the 2nd edition book: midnight and slate-blue surfaces, navy small-caps header bars (burgundy on Threat sheets), double-ruled boxes, pale form fields with dark type on actor sheets, Josefin Sans with a Garamond-style serif for prose, and a dimmer terminal green. It switches at once with no reload. Fonts are self-hosted (SIL Open Font License, `assets/fonts/`). Item sheets keep their current field colours for now.
 
 ### Fixed
 
