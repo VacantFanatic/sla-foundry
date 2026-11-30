@@ -110,8 +110,8 @@ export class SLAChat {
 
         document.body.addEventListener('click', _chatClickHandler);
 
-        Hooks.off('renderChatMessage', SLAChat._chatCardLockHook);
-        Hooks.on('renderChatMessage', SLAChat._chatCardLockHook);
+        Hooks.off('renderChatMessageHTML', SLAChat._chatCardLockHook);
+        Hooks.on('renderChatMessageHTML', SLAChat._chatCardLockHook);
     }
 
     static async executeStandardDamageRoll(options) {

@@ -261,7 +261,7 @@ Source: `module/migration.mjs`
 | `renderCombatTracker`    | `sla-industries.mjs` | Draw the "has moved" icon on rows whose combatant carries the flag |
 | `updateCombatant`        | `sla-industries.mjs` | Clamp stunned combatant initiative to current minimum              |
 | `hotbarDrop`             | `sla-hotbar.mjs`     | Create macros from embedded actor item drops                       |
-| `renderChatMessage`      | `chat.mjs`           | Apply heal/wound mutual-exclusion lock state to re-rendered cards  |
+| `renderChatMessageHTML`  | `chat.mjs`           | Apply heal/wound mutual-exclusion lock state to re-rendered cards  |
 | `renderChatMessageHTML`  | `sla-industries.mjs` | Delegate to `SLAChat.onRenderChatMessage`                          |
 
 ---
