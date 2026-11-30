@@ -329,3 +329,74 @@ body.sla-theme-new .sla-sheet {
         border-bottom: 2px solid rgba(255, 255, 255, 0.55);
     }
 }
+
+/* ==========================================
+   Chat cards: midnight rows, slate cards with a double rule in the outcome colour
+   ========================================== */
+// The base styles paint every SLA chat row black with `!important`, through three selectors. Repeat them under the
+// body class so they are more specific.
+$_sla-new-chat-row: (
+    '.chat-log .chat-message:is(:has(.sla-chat-card), :has(.dice-roll))',
+    '.chat-popout .chat-log .chat-message:is(:has(.sla-chat-card), :has(.dice-roll))',
+    '#chat .chat-log .chat-message:is(:has(.sla-chat-card), :has(.dice-roll))'
+);
+
+@each $sel in $_sla-new-chat-row {
+    body.sla-theme-new #{$sel} {
+        background: var(--sla-bg-dark) !important;
+    }
+}
+
+body.sla-theme-new {
+    .chat-log .chat-message .sla-chat-card,
+    .chat-popout .chat-log .chat-message .sla-chat-card,
+    #chat .chat-log .chat-message .sla-chat-card {
+        background: var(--sla-bg-panel);
+        // Keeps the outcome colour (success, fail, heal) the card already sets on --sla-chat-accent
+        border: 4px double var(--sla-chat-accent);
+    }
+
+    .sla-chat-card h3 {
+        font-weight: 600;
+        font-variant-caps: small-caps;
+        text-transform: none;
+        letter-spacing: 0.1em;
+    }
+}
+
+/* ==========================================
+   Dialogs: double-ruled window, small-caps title, pale form fields
+   ========================================== */
+body.sla-theme-new .sla-dialog-window.dialog {
+    border: 4px double var(--sla-border-strong);
+
+    .window-header {
+        text-transform: none;
+        font-variant-caps: small-caps;
+        letter-spacing: 0.12em;
+    }
+
+    select,
+    input:not([type='checkbox']):not([type='radio']),
+    textarea {
+        background: var(--sla-field-bg);
+        color: var(--sla-field-ink);
+    }
+
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+        background: #fff;
+        color: var(--sla-field-ink);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--sla-field-placeholder);
+    }
+
+    select option {
+        background: var(--sla-field-bg);
+        color: var(--sla-field-ink);
+    }
+}
