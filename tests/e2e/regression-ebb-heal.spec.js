@@ -89,12 +89,6 @@ async function openChatCard(page, messageId) {
     });
     const card = page.locator(`#chat .chat-message[data-message-id="${messageId}"]`);
     await expect(card).toBeVisible({ timeout: 15_000 });
-    // Cards render collapsed (#444): the body is hidden until the header is clicked.
-    const sla = card.locator('.sla-chat-card');
-    await expect(sla).toHaveClass(/is-collapsed/);
-    await expect(sla.locator('.damage-roll, .sla-ebb-remove-wounds-btn').first()).toBeHidden();
-    await sla.locator('> .sla-chat-card__header').click();
-    await expect(sla).not.toHaveClass(/is-collapsed/);
     return card;
 }
 

@@ -482,41 +482,6 @@
     }
 }
 
-// Collapsible cards: header stays visible, everything else is hidden until the header is clicked
-.sla-chat-card.is-collapsible {
-    > .sla-chat-card__header {
-        position: relative;
-        padding-right: var(--sla-space-4, 20px);
-        cursor: pointer;
-
-        &::after {
-            content: '\f078';
-            position: absolute;
-            right: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free', sans-serif;
-            font-weight: 900;
-            font-size: 12px;
-            color: var(--sla-text-dim);
-            transition: transform $transition-fast;
-        }
-
-        &[aria-expanded='true']::after {
-            transform: translateY(-50%) rotate(180deg);
-        }
-
-        &:focus-visible {
-            outline: none;
-            box-shadow: var(--sla-focus-ring);
-        }
-    }
-
-    &.is-collapsed > :not(.sla-chat-card__header) {
-        display: none;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .sla-chat-card .roll-toggle,
     .sla-chat-card .roll-toggle .sla-chat-chevron,
