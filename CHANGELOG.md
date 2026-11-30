@@ -16,9 +16,7 @@ New entries go under `## [Unreleased]`.
 
 - **Stat roll cards no longer read "STR CHECK CHECK".** The stat roll passed a label that already ended in CHECK and the card added another. The title is now "STR CHECK".
 
-- **Removed the `renderChatMessage` deprecation warning.** The heal/undo button-lock handler was registered on the
-  jQuery-era `renderChatMessage` hook, which Foundry v13 deprecates (removed in v15) and warns about on every chat
-  render. It now uses `renderChatMessageHTML`.
+## [2.20.0] - 2026-11-30
 
 ### Added
 
@@ -29,6 +27,9 @@ New entries go under `## [Unreleased]`.
 - **The success-die breakdown on roll cards now starts collapsed (#444).** Foundry strips the `hidden` attribute
   from stored chat messages, so the breakdown always rendered open. It is now collapsed with a CSS class, which
   survives; click the success total to expand it. Cards posted before this change keep their open breakdown.
+- **Removed the `renderChatMessage` deprecation warning.** The heal/undo button-lock handler was registered on the
+  jQuery-era `renderChatMessage` hook, which Foundry v13 deprecates (removed in v15) and warns about on every chat
+  render. It now uses `renderChatMessageHTML`.
 
 ## [2.19.0] - 2026-11-29
 

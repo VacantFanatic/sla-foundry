@@ -257,16 +257,20 @@ test.describe('SLA actor sheet UI — regression', () => {
         await expect(consume).toBeVisible();
         await consume.click();
 
+        // The dose count is written after the heal and its chat card, so on a loaded CI runner it lands well
+        // after HP and wounds change. The default 5s poll saw hp 5 / head false / doses 2 on every retry.
         await expect
-            .poll(() =>
-                page.evaluate((id) => {
-                    const a = game.actors.get(id);
-                    return {
-                        hp: a.system.hp.value,
-                        head: a.system.wounds.head,
-                        doses: a.items.contents.find((i) => i.type === 'drug')?.system.quantity
-                    };
-                }, actorId)
+            .poll(
+                () =>
+                    page.evaluate((id) => {
+                        const a = game.actors.get(id);
+                        return {
+                            hp: a.system.hp.value,
+                            head: a.system.wounds.head,
+                            doses: a.items.contents.find((i) => i.type === 'drug')?.system.quantity
+                        };
+                    }, actorId),
+                { timeout: 25_000 }
             )
             .toEqual({ hp: 5, head: false, doses: 1 });
 
