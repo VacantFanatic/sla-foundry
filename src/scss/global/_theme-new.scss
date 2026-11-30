@@ -298,3 +298,34 @@ body.sla-theme-new form.application.sla-industries.item {
         line-height: 1.45;
     }
 }
+
+/* ==========================================
+   NPC (Threat) and vehicle sheets: burgundy bars, as on the book's creature stat blocks
+   ========================================== */
+// The Threat sheet rebinds --sla-accent to ochre; its big bars were flat ochre. The bars go burgundy with white
+// small caps, and ochre stays for labels and values. The header rule is `!important` in the base styles, so these are too.
+body.sla-theme-new .sla-sheet {
+    .threat-header {
+        background: var(--sla-brand) !important;
+        border-bottom: 2px solid var(--sla-gray-800) !important;
+    }
+
+    .threat-section-bar,
+    .threat-row-label th {
+        background: var(--sla-brand);
+        color: #fff;
+        font-weight: 600;
+        font-variant-caps: small-caps;
+        text-transform: none;
+        letter-spacing: 0.12em;
+        border-color: var(--sla-gray-800);
+    }
+
+    // The name sits on the burgundy bar as light type, not as a pale form field
+    .threat-header .header-name input[type='text']:not([readonly]) {
+        background: transparent;
+        color: #fff;
+        border: 0;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.55);
+    }
+}
