@@ -3,7 +3,7 @@
  */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handlerEvent, readDataNumber, readDataString } from '../../module/helpers/chat/dom.mjs';
+import { handlerEvent, readDataNumber, readDataString, toggleTooltip } from '../../module/helpers/chat/dom.mjs';
 
 describe('handlerEvent', () => {
     test('exposes preventDefault and stopPropagation from the native event', () => {
@@ -43,5 +43,20 @@ describe('readDataString / readDataNumber', () => {
         };
         assert.equal(readDataString(btn, 'tn'), '13');
         assert.equal(readDataNumber(btn, 'tn', 10), 13);
+    });
+});
+
+describe('toggleTooltip', () => {
+    test('flips the is-collapsed class (a class survives Foundry stripping `hidden` from stored messages)', () => {
+        const classes = new Set(['is-collapsed']);
+        const tooltip = {
+            classList: {
+                toggle: (c) => (classes.has(c) ? classes.delete(c) : classes.add(c))
+            }
+        };
+        toggleTooltip(tooltip);
+        assert.equal(classes.has('is-collapsed'), false);
+        toggleTooltip(tooltip);
+        assert.equal(classes.has('is-collapsed'), true);
     });
 });

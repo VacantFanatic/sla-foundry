@@ -54,9 +54,7 @@ export function setButtonDisabled(el, disabled, title) {
  */
 export function toggleTooltip(tooltip) {
     if (!tooltip) return;
-    const hidden = tooltip.hasAttribute('hidden');
-    if (hidden) tooltip.removeAttribute('hidden');
-    else tooltip.setAttribute('hidden', '');
+    tooltip.classList.toggle('is-collapsed');
 }
 
 /**

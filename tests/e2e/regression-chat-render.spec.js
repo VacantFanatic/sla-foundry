@@ -228,6 +228,39 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
 
         expect(result.found).toBe(false);
     });
+    test('success-die breakdown is collapsed in a real stored chat message, and the total toggles it (#444)', async ({
+        page
+    }) => {
+        const result = await page.evaluate(async () => {
+            const roll = await new Roll('1d10 + 2d10').evaluate();
+            const { generateDiceTooltip } = await import('/systems/sla-industries/module/helpers/dice.mjs');
+            const content = await foundry.applications.handlebars.renderTemplate(
+                'systems/sla-industries/templates/chat/chat-weapon-rolls.hbs',
+                {
+                    actorUuid: 'Actor.xyz',
+                    outcome: 'success',
+                    itemName: 'PISTOL',
+                    successTotal: 12,
+                    tooltip: generateDiceTooltip(roll, 3),
+                    skillDice: [],
+                    mos: { isSuccess: true }
+                }
+            );
+            const msg = await ChatMessage.create({ content, rolls: [roll] });
+            ui.sidebar?.expand?.();
+            ui.sidebar?.changeTab?.('chat', 'primary');
+            return msg.id;
+        });
+        const tooltip = page.locator(`#chat .chat-message[data-message-id="${result}"] .dice-tooltip`);
+        await expect(tooltip).toBeHidden({ timeout: 15_000 });
+        const toggle = page.locator(`#chat .chat-message[data-message-id="${result}"] .roll-toggle`);
+        await toggle.click();
+        await expect(tooltip).toBeVisible();
+        await toggle.click();
+        await expect(tooltip).toBeHidden();
+        await page.evaluate((id) => game.messages.get(id)?.delete(), result);
+    });
+
     test('chat-weapon-rolls.hbs renders token-styled, keyboard-reachable controls with no inline styles', async ({
         page
     }) => {
@@ -239,7 +272,7 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
                     outcome: 'success',
                     itemName: 'PISTOL',
                     successTotal: 12,
-                    tooltip: '<div class="dice-tooltip" hidden>breakdown</div>',
+                    tooltip: '<div class="dice-tooltip is-collapsed">breakdown</div>',
                     skillDice: [
                         { total: 9, isHit: true },
                         { total: 3, isHit: false }
@@ -268,7 +301,7 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
                     toggleType: toggle.getAttribute('type'),
                     luckVisible: box(luck).width > 0 && box(luck).height > 0,
                     damageVisible: box(damage).width > 0 && box(damage).height > 0,
-                    tooltipHidden: host.querySelector('.dice-tooltip').hasAttribute('hidden'),
+                    tooltipHidden: host.querySelector('.dice-tooltip').classList.contains('is-collapsed'),
                     buttonsWithoutType: [...host.querySelectorAll('button')].filter((b) => !b.getAttribute('type'))
                         .length
                 };

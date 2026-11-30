@@ -1116,3 +1116,12 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   scoped to `.window-app .window-header`, which ApplicationV2 windows don't carry, so none of them ever applied and Foundry's
   global `button:focus` (orange outline plus glow) made a merely-clicked button look "on". Check what actually matches with
   a rendered sheet (CDP `CSS.getMatchedStylesForNode` or a screenshot), not just that the stylesheet compiles.
+- **Foundry strips the `hidden` attribute from stored chat message HTML, so a card that "starts
+  hidden" via `hidden` renders open.** Issue #444: the success-die breakdown in
+  `generateDiceTooltip` (`module/helpers/dice.mjs`) was `<div class="dice-tooltip" hidden>`; the
+  template and an e2e test that injected the template into a detached `<div>` both looked right,
+  but a posted `ChatMessage` came back as `<div class="dice-tooltip">` and displayed open. Use a
+  class (`is-collapsed`) for initial UI state in chat content, and test through a real
+  `ChatMessage.create` rendered in `#chat`, not a detached fragment. The first attempt at this
+  issue wrongly collapsed whole cards because the request was read too broadly — when a report
+  says "collapsed", find the specific element that is visibly open before designing anything.
