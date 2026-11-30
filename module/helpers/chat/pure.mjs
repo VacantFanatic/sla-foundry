@@ -108,6 +108,16 @@ export function computeHealHpBounds(currentHP, maxHP, rawHeal) {
 }
 
 /**
+ * Instant heal amounts configured on a drug item (#423).
+ * @param {{ healHp?: unknown, healWounds?: unknown } | undefined} system
+ * @returns {{ hp: number, wounds: number }}
+ */
+export function normalizeDrugHeal(system) {
+    const clean = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+    return { hp: clean(system?.healHp, Infinity), wounds: clean(system?.healWounds, 6) };
+}
+
+/**
  * @param {string} baseNotes
  * @param {number} originalTN
  * @param {number} newTN

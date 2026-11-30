@@ -113,6 +113,8 @@
     "SLA.ItemSheet.Drug.AddictionDose": "Dose addictive",
     "SLA.ItemSheet.Drug.AddictionDosePlaceholder": "p. ex. Toutes les 6 h plus chaque combat…",
     "SLA.ItemSheet.Drug.DetoxEffects": "Effets de sevrage",
+    "SLA.ItemSheet.Drug.HealHp": "PV regagnés à l'usage",
+    "SLA.ItemSheet.Drug.HealWounds": "Blessures soignées à l'usage (0–6)",
     "SLA.ItemSheet.Toxicant.Stamp": "Avis bio-hazard",
     "SLA.ItemSheet.Toxicant.ExposureData": "Données d'exposition",
     "SLA.ItemSheet.Toxicant.InfectionRating": "Indice d'infection (II)",

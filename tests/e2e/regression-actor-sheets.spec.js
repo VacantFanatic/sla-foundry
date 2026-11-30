@@ -232,6 +232,41 @@ test.describe('SLA actor sheet UI — regression', () => {
         await expect(sheet.locator('.tab[data-tab="traits"]')).toHaveClass(/active/);
         await expect(sheet.locator('.sla-traits-panel')).toBeVisible();
     });
+
+    test('inventory tab — clicking Consume on a Kick Start drug heals HP and a wound (#423)', async ({ page }) => {
+        const actorId = await createTestActor(page, {
+            hp: { value: 2, max: 20 },
+            wounds: { head: true }
+        });
+        const drugId = await page.evaluate(async (id) => {
+            const actor = game.actors.get(id);
+            const [drug] = await actor.createEmbeddedDocuments('Item', [
+                { name: 'E2E Kick Start', type: 'drug', system: { quantity: 2, healHp: 3, healWounds: 1 } }
+            ]);
+            return drug.id;
+        }, actorId);
+        const sheet = await openActorSheet(page, actorId);
+        await clickActorSheetTab(sheet, 'inventory');
+
+        const consume = sheet.locator(`.item[data-item-id="${drugId}"] .item-use-drug`);
+        await expect(consume).toBeVisible();
+        await consume.click();
+
+        await expect
+            .poll(() =>
+                page.evaluate((id) => {
+                    const a = game.actors.get(id);
+                    return {
+                        hp: a.system.hp.value,
+                        head: a.system.wounds.head,
+                        doses: a.items.contents.find((i) => i.type === 'drug')?.system.quantity
+                    };
+                }, actorId)
+            )
+            .toEqual({ hp: 5, head: false, doses: 1 });
+
+        await page.evaluate((id) => game.actors.get(id)?.delete(), actorId);
+    });
 });
 
 test.describe('SlaActor derived data — active effect ADD modes', () => {

@@ -207,6 +207,8 @@ export class SlaDrugData extends foundry.abstract.TypeDataModel {
             addictionDose: new fields.StringField(),
             detoxEffects: new fields.StringField(),
             duration: new fields.StringField(),
+            healHp: new fields.NumberField({ initial: 0, min: 0, integer: true }),
+            healWounds: new fields.NumberField({ initial: 0, min: 0, max: 6, integer: true }),
             description: new fields.HTMLField()
         };
     }
