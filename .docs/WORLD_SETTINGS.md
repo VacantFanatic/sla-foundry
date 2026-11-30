@@ -175,6 +175,18 @@ GM only, and only while **Use the Combat HUD** is on. When an encounter begins (
 
 ---
 
+## Appearance (per-user client settings)
+
+This setting is scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and is not a world setting.
+
+### Sheet and chat theme
+
+**Key:** `uiTheme` | **Default:** `original`
+
+Picks the look of SLA sheets, dialogs, chat cards and the Combat HUD for you only. **Original** is the classic look and changes nothing. **New** adds the class `sla-theme-new` to `<body>`, and the overrides in `src/scss/global/_theme-new.scss` are scoped under it. It switches at once, with no reload. An unknown stored value is treated as Original.
+
+---
+
 ## Roll Visibility (per-user client settings)
 
 These settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.

@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Added
+
+- **Optional "New" theme (per user).** A new client setting, _Sheet and chat theme_ (`uiTheme`), switches sheets, dialogs, chat cards and the Combat HUD between **Original** (the default, unchanged) and **New**, a red-and-black corporate-dossier palette with warmer surfaces, higher-contrast text and borders, a dimmer terminal green and an ochre accent for Threat sheets. It switches at once with no reload. This is the first stage of the theme: the colours are in; fonts and layout changes follow.
+
 ### Fixed
 
 - **Removed the `renderChatMessage` deprecation warning.** The heal/undo button-lock handler was registered on the

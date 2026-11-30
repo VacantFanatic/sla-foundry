@@ -1,0 +1,48 @@
+/**
+ * "New" theme: a red-and-black corporate-dossier look, opt-in per user (client setting `uiTheme`).
+ *
+ * Everything here is scoped under `body.sla-theme-new`, so Original is untouched. Foundry puts sheets, dialogs, chat
+ * cards and the Combat HUD all under `body`, so overriding the shared `--sla-*` tokens there restyles every surface.
+ * The palette is inferred from the setting's tone (dark satire, retro corporate paperwork), not copied from the book.
+ *
+ * Contrast (checked against the surfaces below): text 12.7:1, muted text 6.4:1, dim text 5.3:1, accent text 6.6:1,
+ * control border 4.4:1 on panels, black on the accent fill 4.7:1.
+ *
+ * Tokens that are built from other tokens at `:root` (the focus ring) are resolved there, so they are re-declared here.
+ */
+
+body.sla-theme-new {
+    // Surfaces: warm near-black instead of blue-grey
+    --sla-bg-dark: #15110f;
+    --sla-bg-panel: #221d1a;
+    --sla-border: #4a423c;
+    // Controls need 3:1 against panels; this is 4.4:1
+    --sla-border-strong: #8c8178;
+
+    // Text
+    --sla-text-light: #e6e0d8;
+    --sla-text-bright: #f4efe8;
+    --sla-text-soft: #d2cbc2;
+    --sla-text-muted: #a99f95;
+    --sla-text-dim: #9a9086;
+
+    // Brand accent: corporate red. Black text on the fill is 4.7:1, the lightened text colour is 6.6:1 on panels.
+    --sla-accent: #dc3a41;
+    --sla-accent-faint: #dc3a4140;
+    --sla-accent-text: #ff7a73;
+    --sla-ember: #f0525a;
+
+    // Threat and vehicle sheets: ochre, so they stay distinct from the red Operative sheets
+    --sla-threat-accent: #cf8a1f;
+    --sla-threat-accent-faint: #cf8a1f33;
+    --sla-threat-accent-text: #e8aa4a;
+
+    // Status: a dimmer terminal green replaces the neon, amber keeps warnings
+    --sla-success: #6fcf7a;
+    --sla-success-bg: #0d2412;
+    --sla-warning: #e3b04b;
+    --sla-caution: #ffb347;
+
+    // Re-declared because `:root` resolves these from its own token values
+    --sla-focus-ring: 0 0 0 2px var(--sla-bg-dark), 0 0 0 4px var(--sla-accent);
+}

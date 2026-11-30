@@ -1133,3 +1133,13 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   `Data/systems/sla-industries` for a symbol you just added. Also, don't hard-code a max HP in an
   e2e: a default character's derived `hp.max` was 11, not the 20 written into the fixture; read
   `actor.system.hp.max` back instead.
+- **A theme that overrides `:root` tokens must re-declare any token built from other tokens.** The
+  "New" theme (`src/scss/global/_theme-new.scss`) sets `--sla-bg-dark` and `--sla-accent` under
+  `body.sla-theme-new`, but `--sla-focus-ring` is defined at `:root` as
+  `0 0 0 2px var(--sla-bg-dark), 0 0 0 4px var(--sla-accent)`. A custom property that contains
+  `var()` is resolved where it is declared, so the ring kept Original's colours until it was
+  re-declared under the theme. Also, the raw-hex lint (`scss-colors.test.mjs`) only skips `--token:`
+  definition lines, so a theme file can hold hex values without being added to its allow-list, but
+  `rgba()` literals elsewhere (the Original orange `208, 94, 26`) are not covered and still show
+  through a recolour. After adding a theme, screenshot a real sheet in both themes
+  (`regression-ui-theme.spec.js` asserts the computed `--sla-accent`; it does not look at pixels).
