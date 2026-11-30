@@ -8,6 +8,12 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The success-die breakdown on roll cards now starts collapsed (#444).** Foundry strips the `hidden` attribute
+  from stored chat messages, so the breakdown always rendered open. It is now collapsed with a CSS class, which
+  survives; click the success total to expand it. Cards posted before this change keep their open breakdown.
+
 ## [2.19.0] - 2026-11-29
 
 ### Added

@@ -69,7 +69,7 @@ that calculates the version from the Unreleased changelog entries, bumps `packag
 badge. Release candidates (`pre-X.Y.Z-rcN`) are built from that branch so one candidate tests every change
 merged since the last release; merging the approved release PR triggers the Release workflow, which builds the
 draft release. Full steps: [.docs/RELEASE.md](.docs/RELEASE.md). If workflow dispatch or tag pushes are blocked in
-a cloud session, say so and hand over the exact command or the Actions steps. Do not build or send a local zip:
+a cloud session, say so and hand over the exact command or the Actions steps. Never delete, overwrite or re-run a published rc — fix forward and build the next one (`-rc2`, …). Do not build or send a local zip:
 the owner installs release candidates from the pre-release workflow.
 
 ## Code style & TDD

@@ -119,7 +119,7 @@ export function generateDiceTooltip(roll, baseModifier, luckBonus = 0, successDi
     const sdRaw = roll.terms[0] && roll.terms[0].results[0] ? roll.terms[0].results[0].result : 0;
     const sdTotal = sdRaw + baseModifier + luckBonus + successDieMod;
 
-    let html = `<div class="dice-tooltip" hidden>`;
+    let html = `<div class="dice-tooltip is-collapsed">`;
     html += `<div>${strong(t('SLA.Chat.Tooltip.SuccessDie'))} ${t('SLA.Chat.Tooltip.RawBase', { raw: sdRaw, base: baseModifier })}`;
     if (breakdown.length) {
         const parts = breakdown.map((entry) => `${entry.label} ${entry.value > 0 ? '+' : ''}${entry.value}`);

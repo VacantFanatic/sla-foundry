@@ -408,7 +408,7 @@ export function onToggleRoll(ev) {
     const card = btn.closest('.sla-chat-card');
     const tooltip = card?.querySelector('.dice-tooltip');
     toggleTooltip(tooltip);
-    if (tooltip) btn.setAttribute('aria-expanded', String(!tooltip.hasAttribute('hidden')));
+    if (tooltip) btn.setAttribute('aria-expanded', String(!tooltip.classList.contains('is-collapsed')));
 }
 
 export async function onLuck(ev) {
