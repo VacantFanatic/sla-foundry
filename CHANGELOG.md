@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.19.1] - 2026-11-30
+
 ### Fixed
 
 - **The success-die breakdown on roll cards now starts collapsed (#444).** Foundry strips the `hidden` attribute
