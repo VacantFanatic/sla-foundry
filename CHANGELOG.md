@@ -8,6 +8,12 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Removed the `renderChatMessage` deprecation warning.** The heal/undo button-lock handler was registered on the
+  jQuery-era `renderChatMessage` hook, which Foundry v13 deprecates (removed in v15) and warns about on every chat
+  render. It now uses `renderChatMessageHTML`.
+
 ### Added
 
 - **Drugs can heal on use ([#423](https://github.com/VacantFanatic/sla-foundry/issues/423))** — drug items have two new optional fields, _HP regained on use_ and _Wounds healed on use_. Using a dose applies them through the Ebb heal path (HP capped at max, wounds cleared head-first, heal card with undo), so Kick Start works as written. Additive fields with defaults; no data migration. Detox effects remain a manual GM step.
