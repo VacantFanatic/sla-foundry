@@ -194,6 +194,7 @@ body.sla-theme-new {
 body.sla-theme-new .sla-sheet {
     input[type='text']:not([readonly]),
     input[type='number']:not([readonly]),
+    input[type='search'],
     input:not([type]),
     select,
     textarea {
@@ -205,6 +206,7 @@ body.sla-theme-new .sla-sheet {
 
     input[type='text']:not([readonly]):focus,
     input[type='number']:not([readonly]):focus,
+    input[type='search']:focus,
     input:not([type]):focus,
     select:focus,
     textarea:focus {
@@ -244,6 +246,11 @@ body.sla-theme-new .sla-sheet {
         font-family: var(--sla-font-serif);
         font-size: 1rem;
         line-height: 1.45;
+    }
+
+    // Notes: midnight, not the base styles' pure black
+    prose-mirror .editor-content {
+        background: var(--sla-bg-dark);
     }
 }
 
