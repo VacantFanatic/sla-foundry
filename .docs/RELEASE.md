@@ -90,6 +90,11 @@ updates the `latest-pre` release. Testers install via:
 https://github.com/VacantFanatic/sla-foundry/releases/download/latest-pre/system.json
 ```
 
+**Never undo or rebuild a candidate — always bump to the next one.** Once an rc is published (it may already be
+installed on a tester's Foundry), do not delete its release or tag, force-move the tag, or re-run the build to
+overwrite it. Fix forward and build the next candidate (`-rc2`, `-rc3`, …); the workflow picks the next free
+`pre-X.Y.Z-rcN` when the tag is left blank. A reused version number is not seen as an update by Foundry.
+
 Fix any bug with a normal PR into `main`, merge `main` into the release branch (`git merge origin/main`), and
 build the next candidate (`-rc2`, …). A fix that lands on `main` after the release PR was prepared but whose
 changelog entry is under `[Unreleased]` needs the entry moved under `## [X.Y.Z]` by hand on the release branch.
