@@ -1,23 +1,27 @@
 /**
- * "New" theme: a red-and-black corporate-dossier look, opt-in per user (client setting `uiTheme`).
+ * "New" theme: the SLA Industries 2nd ed. book look (Art Deco, burgundy and plum on warm black), opt-in per user
+ * (client setting `uiTheme`). Surface colours were sampled from pages of the book: warm black #100808, plum quote
+ * boxes #302838 (darkened here for panels), burgundy header bars #801018 with white text.
  *
  * Everything here is scoped under `body.sla-theme-new`, so Original is untouched. Foundry puts sheets, dialogs, chat
  * cards and the Combat HUD all under `body`, so overriding the shared `--sla-*` tokens there restyles every surface.
- * The palette is inferred from the setting's tone (dark satire, retro corporate paperwork), not copied from the book.
  *
- * Contrast (checked against the surfaces below): text 12.7:1, muted text 6.4:1, dim text 5.3:1, accent text 6.6:1,
- * control border 4.4:1 on panels, black on the accent fill 4.7:1.
+ * Contrast (checked against the surfaces below): text 12.2:1, muted text 6.1:1, dim text 5.1:1, accent text 5.8:1,
+ * control border 4.5:1 on panels, black on the accent fill 4.7:1, white on the burgundy brand fill 10.5:1.
  *
  * Tokens that are built from other tokens at `:root` (the focus ring) are resolved there, so they are re-declared here.
  */
 
 body.sla-theme-new {
-    // Surfaces: warm near-black instead of blue-grey
-    --sla-bg-dark: #15110f;
-    --sla-bg-panel: #221d1a;
-    --sla-border: #4a423c;
-    // Controls need 3:1 against panels; this is 4.4:1
-    --sla-border-strong: #8c8178;
+    // Surfaces: the book's warm black and plum instead of blue-grey
+    --sla-bg-dark: #100808;
+    --sla-bg-panel: #261f2e;
+    --sla-border: #463d4f;
+    // Controls need 3:1 against panels; this is 4.5:1
+    --sla-border-strong: #8f8598;
+
+    // The book's burgundy header bar. Use with white text (10.5:1); it is too dark to carry text on black.
+    --sla-brand: #801018;
 
     // Text
     --sla-text-light: #e6e0d8;
@@ -26,7 +30,7 @@ body.sla-theme-new {
     --sla-text-muted: #a99f95;
     --sla-text-dim: #9a9086;
 
-    // Brand accent: corporate red. Black text on the fill is 4.7:1, the lightened text colour is 6.6:1 on panels.
+    // Interactive accent: a brighter red than the burgundy, so black text on fills still passes (4.7:1).
     --sla-accent: #dc3a41;
     --sla-accent-faint: #dc3a4140;
     --sla-accent-text: #ff7a73;
