@@ -339,6 +339,13 @@ body.sla-theme-new .sla-sheet {
         border-color: var(--sla-gray-800);
     }
 
+    // The language strings write these titles in mixed case ("Notes" next to "WEAPONS"); lowercase first so small caps
+    // renders them all the same way
+    .threat-section-bar {
+        text-transform: lowercase;
+        font-size: 1.15em; // small caps of lowercase text are about 80% of the size
+    }
+
     // The name sits on the burgundy bar as light type, not as a pale form field
     .threat-header .header-name input[type='text']:not([readonly]) {
         background: transparent;

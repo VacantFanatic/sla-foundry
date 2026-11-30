@@ -81,6 +81,10 @@ test.describe('SLA actor sheet UI — regression', () => {
             stats: { str: { value: 5 } }
         });
         const sheet = await openActorSheet(page, actorId);
+        // Start from an empty chat log, so an earlier card cannot satisfy the assertions below
+        await page.evaluate(async () => {
+            for (const message of [...game.messages]) await message.delete();
+        });
 
         await statRollDice(sheet, 'str').click();
         await confirmRollDialog(page);
@@ -94,7 +98,8 @@ test.describe('SLA actor sheet UI — regression', () => {
                 { timeout: 15_000 }
             )
             .toBe(true);
-        await expect(page.getByRole('heading', { name: /STR\s+CHECK/i }).first()).toBeVisible();
+        // Exact: the title once read "STR CHECK CHECK" (the label already ended in CHECK and the card added another)
+        await expect(page.getByRole('heading', { name: /^STR\s+CHECK$/i }).first()).toBeVisible();
     });
 
     test('character sheet — play-mode stat total is also a roll target', async ({ page }) => {
