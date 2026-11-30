@@ -41,3 +41,19 @@ test('no raw hex colours outside the token files', () => {
     }
     assert.deepEqual(offenders, []);
 });
+
+test('no literal rgba() of the accent orange outside the token files', () => {
+    // A tint written as rgba(208, 94, 26, a) ignores the theme (the New theme sets --sla-accent-rgb instead).
+    const offenders = [];
+    const files = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.scss'));
+    for (const file of files) {
+        const name = file.replaceAll('\\', '/');
+        if (DEFINITION_FILES.has(name)) continue;
+        readFileSync(join(root, file), 'utf8')
+            .split('\n')
+            .forEach((line, i) => {
+                if (/rgba?\(\s*208\s*,\s*94\s*,\s*26\b/.test(line)) offenders.push(`${name}:${i + 1}`);
+            });
+    }
+    assert.deepEqual(offenders, [], 'use rgba(var(--sla-accent-rgb), alpha) so the tint follows the theme');
+});

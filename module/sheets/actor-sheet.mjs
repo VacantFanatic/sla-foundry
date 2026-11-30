@@ -225,7 +225,6 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
      * @param {boolean} isPlay
      */
     #applyHeaderStatSwitchInlineLayout(track, thumb, labL, labR, isPlay) {
-        const accent = getComputedStyle(document.documentElement).getPropertyValue('--sla-accent').trim() || '#d05e1a';
         track.style.setProperty('display', 'grid');
         track.style.setProperty('grid-template-columns', '1fr 1fr');
         track.style.setProperty('align-items', 'stretch');
@@ -235,8 +234,8 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         track.style.setProperty('min-width', '3.75rem');
         track.style.setProperty('height', '1.25rem');
         track.style.setProperty('min-height', '1.25rem');
-        track.style.setProperty('background', '#3a3a48');
-        track.style.setProperty('border', '1px solid rgba(208, 94, 26, 0.55)');
+        track.style.setProperty('background', 'var(--sla-switch-track)');
+        track.style.setProperty('border', '1px solid rgba(var(--sla-accent-rgb), 0.55)');
         track.style.setProperty('border-radius', '999px');
         track.style.setProperty('overflow', 'hidden');
         track.style.setProperty('box-shadow', 'inset 0 1px 3px rgba(0, 0, 0, 0.45)');
@@ -248,18 +247,18 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             lab.style.setProperty('position', 'relative');
             lab.style.setProperty('z-index', '2');
             lab.style.setProperty('min-width', '0');
-            lab.style.setProperty('font-family', 'monospace');
+            lab.style.setProperty('font-family', 'var(--sla-switch-font)');
             lab.style.setProperty('font-size', '0.62rem');
             lab.style.setProperty('font-weight', '800');
             lab.style.setProperty('pointer-events', 'none');
             lab.style.setProperty('user-select', 'none');
         }
         if (isPlay) {
-            labL.style.setProperty('color', 'rgba(255, 255, 255, 0.45)');
-            labR.style.setProperty('color', '#0a0a0a');
+            labL.style.setProperty('color', 'var(--sla-switch-ink-dim)');
+            labR.style.setProperty('color', 'var(--sla-switch-ink)');
         } else {
-            labL.style.setProperty('color', '#0a0a0a');
-            labR.style.setProperty('color', 'rgba(255, 255, 255, 0.45)');
+            labL.style.setProperty('color', 'var(--sla-switch-ink)');
+            labR.style.setProperty('color', 'var(--sla-switch-ink-dim)');
         }
 
         thumb.style.setProperty('position', 'absolute');
@@ -268,7 +267,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         thumb.style.setProperty('left', isPlay ? 'calc(50% + 1px)' : '2px');
         thumb.style.setProperty('width', 'calc(50% - 3px)');
         thumb.style.setProperty('border-radius', '999px');
-        thumb.style.setProperty('background', accent);
+        thumb.style.setProperty('background', 'var(--sla-accent)');
         thumb.style.setProperty('box-shadow', '0 1px 4px rgba(0, 0, 0, 0.55)');
         thumb.style.setProperty('z-index', '1');
         thumb.style.setProperty('transition', 'left 0.22s ease');

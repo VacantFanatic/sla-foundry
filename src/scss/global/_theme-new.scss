@@ -100,6 +100,12 @@ body.sla-theme-new {
     --sla-accent-faint: #dc3a4140;
     --sla-accent-text: #f0777f;
     --sla-ember: #f0525a;
+    // The same accent as r, g, b: the translucent tints (rgba(var(--sla-accent-rgb), 0.12)) follow it
+    --sla-accent-rgb: 220, 58, 65;
+    // Edit/Play switch in the window header
+    --sla-switch-track: var(--sla-gray-600);
+    --sla-switch-ink: var(--sla-gray-900);
+    --sla-switch-font: var(--sla-font-mono);
 
     // Threat and vehicle sheets: ochre, so they stay distinct from the red Operative sheets
     --sla-threat-accent: #cf8a1f;
@@ -119,6 +125,11 @@ body.sla-theme-new {
 
     // Re-declared because `:root` resolves these from its own token values
     --sla-focus-ring: 0 0 0 2px var(--sla-bg-dark), 0 0 0 4px var(--sla-accent-text);
+}
+
+// The Threat sheet rebinds --sla-accent to ochre, so its tints follow
+body.sla-theme-new .sla-sheet.threat-sheet {
+    --sla-accent-rgb: 207, 138, 31;
 }
 
 /* ==========================================

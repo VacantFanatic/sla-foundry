@@ -69,6 +69,53 @@ test.describe('UI theme setting — regression', () => {
         expect((await accent()).toLowerCase()).toBe(original);
     });
 
+    test('the Edit/Play switch and the active-tab tint follow the theme instead of staying orange', async ({
+        page
+    }) => {
+        const actorId = await createTestActor(page);
+        const sheet = await openActorSheet(page, actorId);
+        await expect(sheet.locator('.sla-header-stat-switch-thumb')).toBeAttached();
+
+        const readSwitch = () =>
+            page.evaluate(() => {
+                const style = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+                return {
+                    thumb: style('.sla-header-stat-switch-thumb', 'backgroundColor'),
+                    border: style('.sla-header-stat-switch-track', 'borderTopColor'),
+                    track: style('.sla-header-stat-switch-track', 'backgroundColor'),
+                    tint: getComputedStyle(document.body).getPropertyValue('--sla-accent-rgb').trim()
+                };
+            });
+
+        const original = await readSwitch();
+        expect(original.thumb).toBe('rgb(208, 94, 26)');
+        expect(original.border).toBe('rgba(208, 94, 26, 0.55)');
+        expect(original.track).toBe('rgb(58, 58, 72)');
+        expect(original.tint).toBe('208, 94, 26');
+
+        await page.evaluate(() => game.settings.set('sla-industries', 'uiTheme', 'new'));
+        await expect(page.locator('body')).toHaveClass(/sla-theme-new/);
+        const themed = await readSwitch();
+        expect(themed.thumb).toBe('rgb(220, 58, 65)');
+        expect(themed.border).toBe('rgba(220, 58, 65, 0.55)');
+        expect(themed.track).not.toBe(original.track);
+        expect(themed.tint).toBe('220, 58, 65');
+
+        // The switch still works: a click flips Play to Edit
+        await sheet.locator('.sla-header-stat-switch').click();
+        await expect(sheet.locator('.sla-header-stat-switch')).toHaveAttribute('aria-checked', 'false');
+    });
+
+    test('Threat sheet tints stay orange in Original and turn ochre in New', async ({ page }) => {
+        const actorId = await createTestActor(page, {}, 'npc');
+        const sheet = await openActorSheet(page, actorId);
+        const tint = () => sheet.evaluate((el) => getComputedStyle(el).getPropertyValue('--sla-accent-rgb').trim());
+        expect(await tint()).toBe('208, 94, 26');
+        await page.evaluate(() => game.settings.set('sla-industries', 'uiTheme', 'new'));
+        await expect(page.locator('body')).toHaveClass(/sla-theme-new/);
+        expect(await tint()).toBe('207, 138, 31');
+    });
+
     test('the choice has localized Original and New labels', async ({ page }) => {
         const labels = await page.evaluate(() => {
             const setting = game.settings.settings.get('sla-industries.uiTheme');

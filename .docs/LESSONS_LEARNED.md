@@ -1140,6 +1140,12 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   `var()` is resolved where it is declared, so the ring kept Original's colours until it was
   re-declared under the theme. Also, the raw-hex lint (`scss-colors.test.mjs`) only skips `--token:`
   definition lines, so a theme file can hold hex values without being added to its allow-list, but
-  `rgba()` literals elsewhere (the Original orange `208, 94, 26`) are not covered and still show
-  through a recolour. After adding a theme, screenshot a real sheet in both themes
-  (`regression-ui-theme.spec.js` asserts the computed `--sla-accent`; it does not look at pixels).
+  `rgba()` literals (the Original orange `208, 94, 26`) were not covered and showed through a recolour;
+  tints now use `rgba(var(--sla-accent-rgb), a)` and the lint rejects the literal. A colour that
+  JS bakes into an inline style has the same trap: the Edit/Play switch read `--sla-accent` once
+  with `getComputedStyle(document.documentElement)`, which cannot see a class on `body`, so its
+  thumb stayed orange under the New theme (the SCSS meant to colour it used the v1 `.window-app`
+  selector and never matched). Inline colours must be `var()` references. To prove Original did not
+  change, record computed styles before and after (a scratch Playwright probe) rather than eyeballing.
+  After adding a theme, screenshot a real sheet in both themes (`regression-ui-theme.spec.js`
+  asserts computed colours; it does not look at pixels).

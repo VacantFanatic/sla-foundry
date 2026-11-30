@@ -298,70 +298,6 @@
     opacity: 0.88;
 }
 
-.window-app .window-header .sla-header-stat-switch-track {
-    position: relative;
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    align-items: stretch;
-    box-sizing: border-box;
-    width: 3.75rem;
-    min-width: 3.75rem;
-    height: 1.25rem;
-    min-height: 1.25rem;
-    /* Visible against black window chrome (core default track was effectively invisible) */
-    background: var(--sla-border);
-    border: 1px solid var(--sla-border);
-    border-radius: 999px;
-    overflow: hidden;
-    box-shadow:
-        inset 0 1px 3px rgba(0, 0, 0, 0.45),
-        0 0 0 1px rgba(0, 0, 0, 0.35);
-}
-
-.window-app .window-header .sla-header-stat-switch-label {
-    position: relative;
-    z-index: 2;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--sla-font-mono);
-    font-size: 0.62rem;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: 0.02em;
-    color: rgba(255, 255, 255, 0.4);
-    pointer-events: none;
-    user-select: none;
-}
-
-.window-app .window-header .sla-header-stat-switch.is-edit .sla-header-stat-switch-label--left {
-    color: var(--sla-gray-900);
-}
-
-.window-app .window-header .sla-header-stat-switch.is-play .sla-header-stat-switch-label--right {
-    color: var(--sla-gray-900);
-}
-
-.window-app .window-header .sla-header-stat-switch-thumb {
-    position: absolute;
-    top: 2px;
-    bottom: 2px;
-    left: 2px;
-    width: calc(50% - 3px);
-    border-radius: 999px;
-    background: var(--sla-accent);
-    box-shadow:
-        0 1px 4px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    z-index: 1;
-    transition: left 0.22s ease;
-    pointer-events: none;
-}
-
-.window-app .window-header .sla-header-stat-switch.is-play .sla-header-stat-switch-thumb {
-    left: calc(50% + 1px);
-}
-
 .window-app
     .window-header
     .sla-header-stat-switch:not(.sla-header-stat-switch--static):hover
@@ -668,7 +604,7 @@
 }
 
 .sla-header-bar-small {
-    background-color: rgba(208, 94, 26, 0.2);
+    background-color: rgba(var(--sla-accent-rgb), 0.2);
     color: var(--sla-text-light);
     font-family: var(--sla-font-header);
     padding: 2px 5px;
@@ -1341,7 +1277,7 @@
     }
 
     &.enabled {
-        background: rgba(208, 94, 26, 0.1);
+        background: rgba(var(--sla-accent-rgb), 0.1);
         border-left: 3px solid var(--sla-accent);
 
         .col-name {

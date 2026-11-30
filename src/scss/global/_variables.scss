@@ -11,6 +11,9 @@
     --sla-text-light: #e0e0e0;
     --sla-accent: #d05e1a;
     --sla-accent-faint: #d05e1a40;
+    // The accent as bare r, g, b, for translucent tints: rgba(var(--sla-accent-rgb), 0.12). A literal rgba() would
+    // not follow a theme. Keep in step with --sla-accent.
+    --sla-accent-rgb: 208, 94, 26;
     --sla-success: #39ff14;
     --sla-success-bg: #002a00;
     --sla-danger: #ff5555;
@@ -81,6 +84,12 @@
     --sla-ember: #e67326;
     --sla-ember-bg: #2a1810;
     --sla-text-bright: #f0f0f0;
+
+    // Edit/Play switch in the window header (its colours are inline styles in actor-sheet.mjs, so they must be var()s)
+    --sla-switch-track: #3a3a48;
+    --sla-switch-ink: #0a0a0a;
+    --sla-switch-ink-dim: rgba(255, 255, 255, 0.45);
+    --sla-switch-font: monospace;
 
     // Card scale
     --sla-space-1: 4px;
