@@ -109,7 +109,12 @@ test.describe('UI theme setting — regression', () => {
     test('Threat sheet tints stay orange in Original and turn ochre in New', async ({ page }) => {
         const actorId = await createTestActor(page, {}, 'npc');
         const sheet = await openActorSheet(page, actorId);
-        const tint = () => sheet.evaluate((el) => getComputedStyle(el).getPropertyValue('--sla-accent-rgb').trim());
+        // The Threat rebind is on the inner `.sla-sheet.threat-sheet`, not on the window element
+        const tint = () =>
+            sheet
+                .locator('.sla-sheet.threat-sheet')
+                .first()
+                .evaluate((el) => getComputedStyle(el).getPropertyValue('--sla-accent-rgb').trim());
         expect(await tint()).toBe('208, 94, 26');
         await page.evaluate(() => game.settings.set('sla-industries', 'uiTheme', 'new'));
         await expect(page.locator('body')).toHaveClass(/sla-theme-new/);
