@@ -8,7 +8,7 @@
  *
  * Everything is scoped under `body.sla-theme-new`, so Original is untouched. Foundry puts sheets, dialogs, chat cards
  * and the Combat HUD under `body`, so overriding the shared `--sla-*` tokens there restyles every surface. Item sheets
- * keep their own per-type input colours for now; actor sheets get the pale form fields.
+ * keep their per-type accent colours (they tell the types apart) but take the same slate panels and pale fields.
  *
  * Contrast (checked on the surfaces below): text 11.5:1, muted 6.7:1, dim 5.5:1, accent text 5.1:1, control border
  * 4.5:1, black on the accent fill 4.7:1, white on burgundy 10.5:1, dark text on the pale fields 9.6:1 to 13.2:1.
@@ -230,6 +230,69 @@ body.sla-theme-new .sla-sheet {
     .sla-section-hint,
     .sla-empty-state,
     .sla-table-empty td {
+        font-family: var(--sla-font-serif);
+        font-size: 1rem;
+        line-height: 1.45;
+    }
+}
+
+/* ==========================================
+   Item sheets: same panels and pale fields, per-type accents kept
+   ========================================== */
+// Item inputs read these tokens (`!important` rules in sheets/item/_fields.scss). Some type themes set their own at
+// `.sla-item-root.<type>-theme`; this selector is more specific, so New wins for every type.
+body.sla-theme-new .sla-item-root {
+    --sla-type-input-bg: var(--sla-field-bg);
+    --sla-type-input-border: var(--sla-border-strong);
+    --sla-type-panel-bg: var(--sla-bg-panel);
+}
+
+body.sla-theme-new form.application.sla-industries.item {
+    input:not([type='checkbox']):not([type='hidden']):not([type='radio']),
+    select,
+    textarea {
+        color: var(--sla-field-ink);
+    }
+
+    input:not([type='checkbox']):not([type='hidden']):not([type='radio']):focus,
+    select:focus,
+    textarea:focus {
+        background: #fff !important;
+        color: var(--sla-field-ink);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--sla-field-placeholder);
+    }
+
+    select option {
+        background: var(--sla-field-bg);
+        color: var(--sla-field-ink);
+    }
+
+    // The item's name is a title on the header, not a form field
+    .sla-item-root h1.charname input[type='text'],
+    .sla-item-root h1.charname input[type='text']:focus {
+        color: var(--sla-text-bright);
+    }
+
+    .sla-section {
+        border: 4px double var(--sla-border-strong);
+    }
+
+    .sla-section__header,
+    .sla-header-bar {
+        font-family: var(--sla-font-header);
+        font-weight: 600;
+        font-size: 0.9rem;
+        font-variant-caps: small-caps;
+        text-transform: none;
+        letter-spacing: 0.12em;
+    }
+
+    .editor-content,
+    .prosemirror {
         font-family: var(--sla-font-serif);
         font-size: 1rem;
         line-height: 1.45;
