@@ -182,11 +182,28 @@ test.describe('SLA accessibility — keyboard-only regression', () => {
             await expect(control).toHaveAttribute('role', 'button');
         }
 
-        await sheet.locator('.threat-item .item-name.rollable').first().focus();
-        await page.keyboard.press('Enter');
-        await expect
-            .poll(() => page.evaluate(() => game.messages.size > 0 || document.querySelector('.sla-dialog-window')))
-            .toBeTruthy();
+        // Without a target the roll is refused when target-required features are on, so turn them off. And count
+        // messages from now on: a leftover message from an earlier test must not satisfy the assertion.
+        const target = await page.evaluate(() => game.settings.get('sla-industries', 'enableTargetRequiredFeatures'));
+        await page.evaluate(() => game.settings.set('sla-industries', 'enableTargetRequiredFeatures', false));
+        try {
+            const before = await page.evaluate(() => game.messages.size);
+            await sheet.locator('.threat-item .item-name.rollable').first().focus();
+            await page.keyboard.press('Enter');
+            await expect
+                .poll(
+                    () =>
+                        page.evaluate(
+                            (before) =>
+                                game.messages.size > before || Boolean(document.querySelector('.sla-dialog-window')),
+                            before
+                        ),
+                    { message: 'Enter on the weapon name starts a roll' }
+                )
+                .toBe(true);
+        } finally {
+            await page.evaluate((v) => game.settings.set('sla-industries', 'enableTargetRequiredFeatures', v), target);
+        }
     });
     test('weapon item sheet — fields are programmatically labelled and the portrait is keyboard-operable', async ({
         page

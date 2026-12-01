@@ -17,10 +17,6 @@
     overflow: hidden;
 }
 
-@mixin hide {
-    display: none;
-}
-
 // ==========================================
 // LAYOUT MIXINS
 // ==========================================
@@ -79,30 +75,6 @@
     }
 }
 
-@mixin button-primary {
-    @include button-base;
-    background: #000;
-    border-color: var(--sla-success);
-    color: var(--sla-success);
-
-    &:hover {
-        background: var(--sla-heal-bg);
-        box-shadow: 0 0 5px rgba(57, 255, 20, 0.4);
-    }
-}
-
-@mixin button-danger {
-    @include button-base;
-    background: var(--sla-danger-bg);
-    border-color: var(--sla-danger);
-    color: var(--sla-danger-text);
-
-    &:hover {
-        background: var(--sla-danger-bg-strong);
-        box-shadow: 0 0 5px rgba(255, 68, 68, 0.4);
-    }
-}
-
 // ==========================================
 // INPUT MIXINS
 // ==========================================
@@ -133,24 +105,6 @@
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
 }
 
-@mixin card-accent($color: var(--sla-accent)) {
-    @include card-base;
-    background: #000;
-    border: $border-width solid $color;
-    border-left: 4px solid $color;
-}
-
 // ==========================================
 // SECTION HEADER MIXIN
 // ==========================================
-
-@mixin section-header {
-    @include font-header;
-    background: var(--sla-gray-800);
-    color: var(--sla-accent);
-    padding: 4px;
-    margin: -8px -8px 8px -8px;
-    border-bottom: $border-width solid var(--sla-border);
-    text-align: center;
-    letter-spacing: 1px;
-}
