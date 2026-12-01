@@ -10,6 +10,10 @@ New entries go under `## [Unreleased]`.
 
 ### Added
 
+- **A vitals strip above every Operative tab.** HP (as a progress bar with its numbers), the wound count and the active conditions, including Critical, now show above the tabs, so you no longer open the Combat tab to see how hurt a character is. It is a read-only summary; editing stays on the Combat tab. The HP bar is a real `progressbar` for screen readers.
+
+### Added
+
 - **Optional "New" theme (per user).** A new client setting, _Sheet and chat theme_ (`uiTheme`), switches sheets, dialogs, chat cards and the Combat HUD between **Original** (the default, unchanged) and **New**, a clearance-form look drawn from the 2nd edition book: midnight and slate-blue surfaces, navy small-caps header bars (burgundy on Threat sheets), double-ruled boxes, pale form fields with dark type on actor sheets, Josefin Sans with a Garamond-style serif for prose, and a dimmer terminal green. It switches at once with no reload. Fonts are self-hosted (SIL Open Font License, `assets/fonts/`). Item sheets take the same slate panels, double rules, small-caps headers and pale fields, and keep their per-type accent colours. The Edit/Play switch in the window header and the translucent accent tints now follow the theme too (they were fixed orange). NPC and vehicle sheets get burgundy section bars with white small caps, with ochre kept for labels. Search fields are pale like the other form fields, and the notes editors are midnight instead of black. Ebb formula and discipline fields are readable on the pale field, and the vehicle and NPC bar titles render consistently. Chat cards become slate with a double rule in the outcome colour and small-caps titles, and roll dialogs get a double-ruled window, a small-caps title and pale form fields.
 
 ### Fixed

@@ -5,6 +5,7 @@ export const preloadHandlebarsTemplates = async function () {
     // Define template paths as an array of strings
     const templatePaths = [
         'systems/sla-industries/templates/actor/parts/stats.hbs',
+        'systems/sla-industries/templates/actor/parts/vitals-strip.hbs',
         'systems/sla-industries/templates/actor/parts/skills.hbs',
         'systems/sla-industries/templates/actor/parts/secondary.hbs',
         'systems/sla-industries/templates/actor/parts/wounds.hbs',

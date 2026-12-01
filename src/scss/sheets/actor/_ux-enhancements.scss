@@ -500,3 +500,92 @@
         text-shadow: none;
     }
 }
+
+/* Vitals strip: read-only HP, wounds and conditions above every Operative tab */
+.sla-sheet .sla-vitals-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 4px 8px;
+    margin-top: 6px;
+    background: var(--sla-gray-800);
+    border: 1px solid var(--sla-border);
+    border-radius: var(--sla-radius);
+    font-size: 0.8125rem;
+    color: var(--sla-text-light);
+
+    &.is-critical-hp {
+        border-color: var(--sla-danger);
+    }
+}
+
+.sla-sheet .sla-vitals-strip__hp {
+    display: flex;
+    flex: 1 1 220px;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sla-sheet .sla-vitals-strip__label {
+    flex: 0 0 auto;
+    color: var(--sla-text-muted);
+}
+
+.sla-sheet .sla-vitals-strip__bar {
+    flex: 1 1 60px;
+    min-width: 40px;
+}
+
+.sla-sheet .sla-vitals-strip__value {
+    flex: 0 0 auto;
+    min-width: 4.5ch;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: right;
+}
+
+.sla-sheet .sla-vitals-strip__status {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.sla-sheet .sla-vitals-strip__wounds {
+    color: var(--sla-danger-text);
+    font-weight: 700;
+}
+
+.sla-sheet .sla-vitals-strip__clear {
+    color: var(--sla-text-muted);
+    font-style: italic;
+}
+
+.sla-sheet .sla-vitals-strip__conditions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sla-sheet .sla-vitals-strip__condition {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--sla-border-strong);
+    border-radius: var(--sla-radius);
+    background: var(--sla-gray-900);
+    color: var(--sla-warning);
+
+    &.is-critical {
+        border-color: var(--sla-danger);
+        color: var(--sla-danger);
+    }
+}

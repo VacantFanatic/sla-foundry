@@ -1149,3 +1149,10 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   change, record computed styles before and after (a scratch Playwright probe) rather than eyeballing.
   After adding a theme, screenshot a real sheet in both themes (`regression-ui-theme.spec.js`
   asserts computed colours; it does not look at pixels).
+- **A new Handlebars partial must be added to `preloadHandlebarsTemplates`, or the whole sheet fails to
+  render.** The vitals strip (`templates/actor/parts/vitals-strip.hbs`) was included by
+  `actor-sheet-v2.hbs` but not listed in `module/helpers/templates.mjs`, so every Operative sheet
+  threw `Failed to render Application "SlaActorSheet-..."` with no mention of the missing partial.
+  Unit tests that read templates passed, because they only check that a template file is referenced.
+  `tests/unit/template-partials-preloaded.test.mjs` now fails when an included partial is missing from
+  the preload list. When a sheet will not render after a template change, check the preload list first.
