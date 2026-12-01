@@ -39,6 +39,32 @@ test.describe('SLA dialogs UI — regression', () => {
         await closeApplicationWindows(page);
     });
 
+    test('XP row — a button labelled XP next to a display-only value, both the same height', async ({ page }) => {
+        const actorId = await createTestActor(page, { xp: { value: 7 } });
+        const sheet = await openActorSheet(page, actorId);
+        const button = sheet.locator('button.xp-button');
+        const value = sheet.locator('.sla-xp-row .sla-xp-value');
+
+        await expect(button).toHaveText('XP');
+        // Still named for what it does
+        await expect(button).toHaveAttribute('aria-label', /experience/i);
+        // Display only: plain text, not a form field
+        await expect(value).toHaveText('7');
+        expect(await value.evaluate((el) => el.tagName)).toBe('OUTPUT');
+        await expect(sheet.locator('.sla-xp-row input')).toHaveCount(0);
+
+        // Same height, and it reads as a button (a filled, bordered control)
+        const [b, v] = await Promise.all([button.boundingBox(), value.boundingBox()]);
+        expect(Math.abs(b.height - v.height)).toBeLessThan(1);
+        const look = await button.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return { fill: style.backgroundColor, border: style.borderTopWidth, cursor: style.cursor };
+        });
+        expect(look.fill).not.toBe('rgba(0, 0, 0, 0)');
+        expect(look.border).toBe('1px');
+        expect(look.cursor).toBe('pointer');
+    });
+
     test('XP dialog (GM mode) — opens from the sheet, updates actor XP, and closes on commit', async ({ page }) => {
         const actorId = await createTestActor(page, { xp: { value: 5 } });
         const sheet = await openActorSheet(page, actorId);

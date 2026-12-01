@@ -108,6 +108,36 @@ test.describe('GM Combat HUD — regression', () => {
         expect(sheetOpen).toBe(false);
     });
 
+    test('the condition toggles sit in a compact 3 x 2 grid, not one tall column', async ({ page }) => {
+        const actorId = await createArmedNpc(page, 'E2E HUD Grid');
+        await page.evaluate((id) => game.sla.openCombatHud(game.actors.get(id)), actorId);
+        const toggles = hud(page).locator('.condition-toggle');
+        await expect(toggles).toHaveCount(6);
+        const boxes = await toggles.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+        const columns = new Set(boxes.map((b) => Math.round(b.x)));
+        const rows = new Set(boxes.map((b) => Math.round(b.y)));
+        expect({ columns: columns.size, rows: rows.size }).toEqual({ columns: 3, rows: 2 });
+    });
+
+    test('nothing in the Status & wounds panel is clipped by the narrow HUD window', async ({ page }) => {
+        const actorId = await createArmedNpc(page, 'E2E HUD Fit');
+        await page.evaluate((id) => game.sla.openCombatHud(game.actors.get(id)), actorId);
+        await expect(hud(page).locator('.condition-toggle')).toHaveCount(6);
+        const overflow = await hud(page).evaluate((el) => {
+            const panel = el.querySelector('.sla-health-row').getBoundingClientRect();
+            const content = el.querySelector('.window-content').getBoundingClientRect();
+            const clipped = [...el.querySelectorAll('.sla-health-row .condition-toggle, .sla-health-row svg')].filter(
+                (node) => node.getBoundingClientRect().right > content.right + 1
+            );
+            return {
+                clipped: clipped.length,
+                rowRight: Math.round(panel.right),
+                contentRight: Math.round(content.right)
+            };
+        });
+        expect(overflow.clipped).toBe(0);
+    });
+
     test('stat button in the HUD posts a roll to chat', async ({ page }) => {
         const actorId = await createArmedNpc(page, 'E2E HUD Roller');
         await page.evaluate((id) => game.sla.openCombatHud(game.actors.get(id)), actorId);

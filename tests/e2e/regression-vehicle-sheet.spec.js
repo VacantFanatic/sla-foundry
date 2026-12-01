@@ -29,6 +29,32 @@ test.describe('SLA vehicle sheet UI — regression', () => {
         await closeApplicationWindows(page);
     });
 
+    test('vehicle sheet — logo and name share one header row, and every stat label fits on one line', async ({
+        page
+    }) => {
+        test.setTimeout(120_000);
+        const actorId = await createTestActor(page, {}, 'vehicle');
+        const sheet = await openActorSheet(page, actorId);
+
+        const logo = await sheet.locator('.threat-header .threat-logo').boundingBox();
+        const name = await sheet.locator('.threat-header .header-name input').boundingBox();
+        const header = await sheet.locator('.threat-header').boundingBox();
+        // Side by side, as on the NPC sheet: the name starts to the right of the logo and level with it, so the
+        // header is one row tall instead of a logo with the name stacked underneath
+        expect(name.x).toBeGreaterThanOrEqual(logo.x + logo.width - 1);
+        expect(name.y).toBeLessThan(logo.y + logo.height);
+        expect(header.height).toBeLessThan(logo.height + 30);
+        // and the name field runs most of the way across, so its underline is not a stub
+        expect(name.width).toBeGreaterThan(header.width * 0.6);
+
+        // "Armor protection value" used to wrap onto three lines and make the boxes uneven
+        const heights = await sheet
+            .locator('.sla-vehicle-stats .threat-box > label')
+            .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+        expect(heights).toHaveLength(5);
+        expect(new Set(heights).size).toBe(1);
+    });
+
     test('vehicle sheet — core fields render and are editable', async ({ page }) => {
         const actorId = await createTestActor(
             page,

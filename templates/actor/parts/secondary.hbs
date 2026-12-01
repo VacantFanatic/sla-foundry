@@ -38,11 +38,9 @@
         </div>
         <div class="compact-row">
             <label title="{{localize 'SLA.ActorSheet.Experience'}}">{{localize "SLA.ActorSheet.Experience"}}</label>
-            <div class="flexrow sla-xp-row">
-                <input aria-label="{{localize 'SLA.ActorSheet.Experience'}}" type="number" name="system.xp.value" value="{{system.xp.value}}" class="sla-input-mini" readonly />
-                <button type="button" class="xp-button sla-xp-button" title="{{localize 'SLA.ActorSheet.ManageXP'}}" aria-label="{{localize 'SLA.ActorSheet.ManageXP'}}">
-                    <i class="fas fa-coins" aria-hidden="true"></i>
-                </button>
+            <div class="sla-xp-row">
+                <output class="sla-xp-value" aria-label="{{localize 'SLA.ActorSheet.Experience'}}">{{system.xp.value}}</output>
+                <button type="button" class="xp-button sla-xp-button" title="{{localize 'SLA.ActorSheet.ManageXP'}}" aria-label="{{localize 'SLA.ActorSheet.ManageXP'}}">{{localize "SLA.ActorSheet.XPButton"}}</button>
             </div>
         </div>
     </div>

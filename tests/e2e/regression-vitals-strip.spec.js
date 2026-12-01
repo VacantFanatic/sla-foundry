@@ -87,4 +87,16 @@ test.describe('Operative sheet — vitals strip', () => {
         await expect(bar).toHaveAttribute('aria-valuenow', now);
         await expect(bar).toHaveAttribute('aria-valuemin', '0');
     });
+
+    test('the Combat tab lays the six condition toggles out as a 3 x 2 grid', async ({ page }) => {
+        const actorId = await createTestActor(page);
+        const sheet = await openActorSheet(page, actorId);
+        await clickActorSheetTab(sheet, 'combat');
+        const toggles = sheet.locator('.sla-vitals-col ~ .sla-wounds-col .condition-toggle');
+        await expect(toggles).toHaveCount(6);
+        const boxes = await toggles.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+        const columns = new Set(boxes.map((b) => Math.round(b.x)));
+        const rows = new Set(boxes.map((b) => Math.round(b.y)));
+        expect({ columns: columns.size, rows: rows.size }).toEqual({ columns: 3, rows: 2 });
+    });
 });

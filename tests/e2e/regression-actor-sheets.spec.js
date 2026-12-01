@@ -36,6 +36,31 @@ test.describe('SLA actor sheet UI — regression', () => {
         await closeApplicationWindows(page);
     });
 
+    test('character sheet — opens at 680px wide with the whole header, including Finance, inside the window', async ({
+        page
+    }) => {
+        const actorId = await createTestActor(page);
+        const sheet = await openActorSheet(page, actorId);
+        const window = await sheet.boundingBox();
+        expect(Math.round(window.width)).toBe(680);
+
+        // At this width the header used to overflow: the left column took 70% and pushed the Finance box (and its
+        // Credits field) past the window's right edge, where it was clipped.
+        const edges = await sheet.evaluate((el) => {
+            const right = (selector) => el.querySelector(selector)?.getBoundingClientRect().right ?? null;
+            return {
+                window: el.getBoundingClientRect().right,
+                finance: right('.finance-box'),
+                credits: right('.finance-box input'),
+                header: right('.header-grid')
+            };
+        });
+        expect(edges.finance).not.toBeNull();
+        expect(edges.finance).toBeLessThanOrEqual(edges.window + 1);
+        expect(edges.credits).toBeLessThanOrEqual(edges.window + 1);
+        expect(edges.header).toBeLessThanOrEqual(edges.window + 1);
+    });
+
     test('character sheet — stats matrix, tab rail, and stat roll control', async ({ page }) => {
         const actorId = await createTestActor(page, {
             stats: { str: { value: 4 }, dex: { value: 3 } }
