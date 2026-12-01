@@ -83,7 +83,7 @@
 
     .skill-group-header td {
         border-top: 2px solid var(--sla-accent);
-        background: rgba(208, 94, 26, 0.1);
+        background: rgba(var(--sla-accent-rgb), 0.1);
         color: var(--sla-accent);
         font-weight: 700;
         padding: 4px 8px;

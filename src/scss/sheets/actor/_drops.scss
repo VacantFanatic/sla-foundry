@@ -15,7 +15,7 @@
     &.is-drag-over {
         border-style: solid;
         border-color: var(--sla-accent);
-        background: rgba(208, 94, 26, 0.12);
+        background: rgba(var(--sla-accent-rgb), 0.12);
         box-shadow: inset 0 0 0 1px var(--sla-accent);
     }
 }

@@ -28,3 +28,6 @@
 // Sheets
 @import 'sheets/actor';
 @import 'sheets/item';
+
+// Opt-in themes (scoped under a body class, so they must come last to win ties)
+@import 'global/theme-new';

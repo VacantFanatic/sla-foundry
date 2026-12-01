@@ -1133,3 +1133,19 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   `Data/systems/sla-industries` for a symbol you just added. Also, don't hard-code a max HP in an
   e2e: a default character's derived `hp.max` was 11, not the 20 written into the fixture; read
   `actor.system.hp.max` back instead.
+- **A theme that overrides `:root` tokens must re-declare any token built from other tokens.** The
+  "New" theme (`src/scss/global/_theme-new.scss`) sets `--sla-bg-dark` and `--sla-accent` under
+  `body.sla-theme-new`, but `--sla-focus-ring` is defined at `:root` as
+  `0 0 0 2px var(--sla-bg-dark), 0 0 0 4px var(--sla-accent)`. A custom property that contains
+  `var()` is resolved where it is declared, so the ring kept Original's colours until it was
+  re-declared under the theme. Also, the raw-hex lint (`scss-colors.test.mjs`) only skips `--token:`
+  definition lines, so a theme file can hold hex values without being added to its allow-list, but
+  `rgba()` literals (the Original orange `208, 94, 26`) were not covered and showed through a recolour;
+  tints now use `rgba(var(--sla-accent-rgb), a)` and the lint rejects the literal. A colour that
+  JS bakes into an inline style has the same trap: the Edit/Play switch read `--sla-accent` once
+  with `getComputedStyle(document.documentElement)`, which cannot see a class on `body`, so its
+  thumb stayed orange under the New theme (the SCSS meant to colour it used the v1 `.window-app`
+  selector and never matched). Inline colours must be `var()` references. To prove Original did not
+  change, record computed styles before and after (a scratch Playwright probe) rather than eyeballing.
+  After adding a theme, screenshot a real sheet in both themes (`regression-ui-theme.spec.js`
+  asserts computed colours; it does not look at pixels).

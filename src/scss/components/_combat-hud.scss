@@ -107,7 +107,7 @@
         gap: 6px;
         padding: 4px 8px;
         font-size: 0.85em;
-        background: rgba(208, 94, 26, 0.15);
+        background: rgba(var(--sla-accent-rgb), 0.15);
         border-bottom: 1px solid var(--sla-border);
 
         &.is-empty {

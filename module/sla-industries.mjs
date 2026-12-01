@@ -32,6 +32,7 @@ import { SLATokenRuler } from './canvas/sla-ruler.mjs';
 // Import helpers.
 import { preloadHandlebarsTemplates } from './helpers/templates.mjs';
 import { normalizeRoundSeconds } from './helpers/game-clock-pure.mjs';
+import { applyUiTheme } from './helpers/ui-theme.mjs';
 import { SETTINGS_NAMESPACE, WORLD_SETTINGS, buildSettingRegistration } from './settings-definitions.mjs';
 import { advanceTime, openGameClock, setDate } from './apps/game-clock.mjs';
 import {
@@ -179,8 +180,14 @@ function validatePackagesCompendium(value) {
 const SETTING_CHANGE_HANDLERS = {
     secondsPerRound: () => applyRoundTime(),
     packagesCompendiumId: validatePackagesCompendium,
-    enableCombatHud: () => applyCombatHudEnabled()
+    enableCombatHud: () => applyCombatHudEnabled(),
+    uiTheme: () => applyCurrentUiTheme()
 };
+
+/** Put the user's chosen theme class on `document.body` (Original adds none). */
+function applyCurrentUiTheme() {
+    applyUiTheme(document.body, game.settings.get(SETTINGS_NAMESPACE, 'uiTheme'));
+}
 
 /**
  * Register every world setting from `settings-definitions.mjs`. Names, hints and choice labels are language keys
@@ -427,6 +434,8 @@ Hooks.once('ready', async function () {
     });
 
     registerSlaHotbar();
+
+    applyCurrentUiTheme();
 
     applyRoundTime();
 

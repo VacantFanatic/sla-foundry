@@ -48,7 +48,7 @@ export async function executeStatRoll(sheet, statKey, overrides = {}) {
     const templateData = {
         outcome: isSuccess ? 'success' : 'fail',
         actorUuid: actor.uuid,
-        itemName: `${statLabel} CHECK`,
+        itemName: statLabel,
         successTotal: finalTotal,
         tooltip: generateSheetTooltip(roll, finalMod, 0, modifierBreakdown),
         skillDice: [],
@@ -77,7 +77,7 @@ export async function executeStatRoll(sheet, statKey, overrides = {}) {
             flags: {
                 sla: buildSlaRollFlags({
                     baseModifier: finalMod,
-                    itemName: `${statLabel} CHECK`,
+                    itemName: statLabel,
                     notes: rollModifierNote,
                     tn: 10
                 })

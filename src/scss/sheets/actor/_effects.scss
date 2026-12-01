@@ -42,7 +42,7 @@
     &:focus-visible {
         color: var(--sla-accent);
         border-color: var(--sla-accent);
-        background: rgba(208, 94, 26, 0.08);
+        background: rgba(var(--sla-accent-rgb), 0.08);
         outline: none;
         box-shadow: none;
     }
@@ -77,7 +77,7 @@
         border-color 0.15s ease;
 
     &:hover {
-        background: rgba(208, 94, 26, 0.08);
+        background: rgba(var(--sla-accent-rgb), 0.08);
         border-color: var(--sla-accent);
     }
 

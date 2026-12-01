@@ -113,7 +113,7 @@
 /* Icon-only rail: compact active — not a full-height orange tile */
 .sla-sheet .sheet-tabs.sla-sheet-tab-rail .item.active {
     color: var(--sla-accent);
-    background: rgba(208, 94, 26, 0.12);
+    background: rgba(var(--sla-accent-rgb), 0.12);
     border-color: var(--sla-accent);
     box-shadow: none;
 }

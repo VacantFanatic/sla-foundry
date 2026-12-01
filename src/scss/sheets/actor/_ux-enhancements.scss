@@ -490,7 +490,7 @@
 .sla-sheet .rollable {
     &:hover {
         color: var(--sla-accent);
-        text-shadow: 0 0 8px rgba(208, 94, 26, 0.5);
+        text-shadow: 0 0 8px rgba(var(--sla-accent-rgb), 0.5);
     }
 
     &:focus-visible {
