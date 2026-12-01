@@ -106,6 +106,8 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
         await page.evaluate(async () => {
             await game.settings.set('sla-industries', 'uiTheme', 'original');
             await game.settings.set('sla-industries', 'enableCombatHud', false);
+            await game.settings.set('sla-industries', 'enableTargetRequiredFeatures', true);
+            for (const message of [...game.messages]) await message.delete();
         });
         await deleteTestActors(page);
         await closeApplicationWindows(page);
@@ -172,6 +174,140 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
             await openActorSheet(page, actorId);
             await page.waitForTimeout(300);
             expect(await findLowContrast(page, 'form.application.sla-industries.actor')).toEqual([]);
+        });
+    }
+
+    for (const theme of ['original', 'new']) {
+        test(`chat cards are readable (${theme} theme)`, async ({ page }) => {
+            await page.evaluate((t) => game.settings.set('sla-industries', 'uiTheme', t), theme);
+            await page.evaluate(async () => {
+                const post = async (name, data) =>
+                    ChatMessage.create({
+                        content: await foundry.applications.handlebars.renderTemplate(
+                            `systems/sla-industries/templates/chat/${name}`,
+                            data
+                        ),
+                        speaker: { alias: 'E2E' }
+                    });
+                await post('reload.hbs', {
+                    weaponName: 'Pistol',
+                    actorName: 'Kade',
+                    magazineName: 'Clip',
+                    ammoLoaded: 12,
+                    magazinesRemaining: 2
+                });
+                await post('drug-use.hbs', { itemName: 'Stim', actorName: 'Kade', duration: '1 hour', remaining: 1 });
+                for (const success of [false, true]) {
+                    await post('toxicant-infection.hbs', {
+                        itemName: 'Spore',
+                        actorName: 'Kade',
+                        sdRaw: 5,
+                        strVal: 4,
+                        total: 9,
+                        infectionRating: 10,
+                        success
+                    });
+                }
+                await post('chat-damage-result.hbs', {
+                    victimName: 'Target',
+                    rawDamage: 8,
+                    effectivePV: 2,
+                    finalDamage: 6,
+                    hpData: { old: 10, new: 4 },
+                    undo: { victimUuid: 'Actor.xyz', undone: false }
+                });
+            });
+            // A real Ebb heal cast renders chat-weapon-rolls.hbs, the busiest card (roll, outcome and action buttons)
+            const actorId = await createTestActor(page, {
+                stats: { flux: { value: 5, max: 6 } },
+                hp: { value: 8, max: 20 },
+                wounds: { torso: true }
+            });
+            await page.evaluate(async (id) => {
+                const actor = game.actors.get(id);
+                await actor.createEmbeddedDocuments('Item', [
+                    { name: 'E2E Discipline', type: 'discipline', system: { rank: 0 } }
+                ]);
+                const [formula] = await actor.createEmbeddedDocuments('Item', [
+                    {
+                        name: 'E2E Heal',
+                        type: 'ebbFormula',
+                        system: {
+                            cost: 1,
+                            formulaRating: 7,
+                            discipline: 'E2E Discipline',
+                            ebbTarget: 'self',
+                            ebbEffect: 'heal',
+                            ebbHealWoundMode: 'or',
+                            removeWounds: 1,
+                            damage: ''
+                        }
+                    }
+                ]);
+                const h = await import('/systems/sla-industries/module/sheets/actor/sheet-helpers.mjs');
+                const stub = {
+                    actor,
+                    _generateTooltip: (r, m, s) => h.generateSheetTooltip(r, m, s),
+                    _resolveDamageDisplay: (x) => h.resolveSheetDamageDisplay(x, actor),
+                    _buildSlaRollFlags: (p) => h.buildSlaRollFlags(p)
+                };
+                const { executeEbbRoll } = await import('/systems/sla-industries/module/sheets/actor/ebb-rolls.mjs');
+                await executeEbbRoll(stub, formula, { situationalModifier: 50 });
+            }, actorId);
+            await page.evaluate(async () => {
+                ui.sidebar?.expand?.();
+                await ui.sidebar?.changeTab?.('chat', 'primary');
+            });
+            await expect(page.locator('#chat .sla-chat-card')).toHaveCount(6, { timeout: 15_000 });
+            expect(await findLowContrast(page, '#chat .sla-chat-card')).toEqual([]);
+        });
+
+        test(`the attack and Ebb cast dialogs are readable (${theme} theme)`, async ({ page }) => {
+            await page.evaluate((t) => game.settings.set('sla-industries', 'uiTheme', t), theme);
+            const actorId = await createTestActor(page, { stats: { flux: { value: 5, max: 6 } } });
+            await page.evaluate(async (id) => {
+                const actor = game.actors.get(id);
+                await actor.createEmbeddedDocuments('Item', [
+                    { name: 'E2E Knife', type: 'weapon', system: { attackType: 'melee', equipped: true } },
+                    { name: 'E2E Discipline', type: 'discipline', system: { rank: 0 } }
+                ]);
+                await actor.createEmbeddedDocuments('Item', [
+                    {
+                        name: 'E2E Bolt',
+                        type: 'ebbFormula',
+                        system: { cost: 1, formulaRating: 7, discipline: 'E2E Discipline', damage: '3' }
+                    }
+                ]);
+            }, actorId);
+            await page.evaluate(() => game.settings.set('sla-industries', 'enableTargetRequiredFeatures', false));
+            const sheet = await openActorSheet(page, actorId);
+            await clickActorSheetTab(sheet, 'combat');
+            await sheet
+                .locator('.item.sla-combat-row')
+                .filter({ hasText: 'E2E Knife' })
+                .locator('a.rollable.sla-combat-action[data-roll-type="item"]')
+                .click();
+            const attack = page.locator('.sla-dialog-window.dialog').last();
+            await expect(attack.locator('input[name="charging"]')).toBeVisible();
+            expect(await findLowContrast(page, '.sla-dialog-window.dialog'), 'attack dialog').toEqual([]);
+            await attack.locator('[data-action="closeDialog"]').first().click();
+
+            await page.evaluate(async (id) => {
+                const actor = game.actors.get(id);
+                const formula = actor.items.find((i) => i.type === 'ebbFormula');
+                const h = await import('/systems/sla-industries/module/sheets/actor/sheet-helpers.mjs');
+                const stub = {
+                    actor,
+                    _generateTooltip: (r, m, s) => h.generateSheetTooltip(r, m, s),
+                    _resolveDamageDisplay: (x) => h.resolveSheetDamageDisplay(x, actor),
+                    _buildSlaRollFlags: (p) => h.buildSlaRollFlags(p)
+                };
+                const { renderEbbCastDialog } =
+                    await import('/systems/sla-industries/module/sheets/actor/ebb-rolls.mjs');
+                renderEbbCastDialog(stub, formula);
+            }, actorId);
+            await expect(page.locator('input[name="situationalModifier"]')).toBeVisible();
+            expect(await findLowContrast(page, '.sla-dialog-window.dialog'), 'Ebb cast dialog').toEqual([]);
         });
     }
 

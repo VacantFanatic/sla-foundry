@@ -399,6 +399,13 @@ body.sla-theme-new {
         border: 4px double var(--sla-chat-accent);
     }
 
+    // The toxicant card takes the Threat accent (ochre here); its header strip is a brown tint in Original,
+    // which reads as an orange leftover on slate, so it sits on the same navy as the other bars.
+    .sla-chat-card.toxicant-infection .drug-header {
+        background: var(--sla-gray-800);
+        color: var(--sla-threat-accent-text);
+    }
+
     .sla-chat-card h3 {
         font-weight: 600;
         font-variant-caps: small-caps;

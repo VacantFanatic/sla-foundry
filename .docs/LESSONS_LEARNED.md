@@ -1193,3 +1193,11 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   same nested selectors (`label`, `input`) the same way, with declarations before nested rules (Sass deprecates the
   other order), keeps the result. Check it with the probe, because moving a rule later in the file can change which
   of two equal-specificity rules wins for a different selector.
+- **A saturated frame colour is not a text colour, and the New theme's pale fields break forced inks.** The Threat
+  sheets' maroon, the Operative orange and the chat danger red are fine as fills and frames but only 2.4 to 4.5:1 as
+  text, and a contrast spec that scanned only the sheets the user had named missed the Operative sheet's rating
+  fields and the chat cards. Scan every surface, in both themes, with the same function. The same scan found the
+  New theme's Credits and Debt fields at 1.5 and 2.4:1: Original forced green and red ink with `!important` on a
+  dark field, and New put a pale field under it. A theme that changes a field's background has to re-check every
+  rule that forces an ink colour on that field (`grep '!important' ... color`). A scanner also needs to know about
+  text that sits on a sibling (the Edit/Play thumb), or it reports a false 1.8:1; test that case on its own.

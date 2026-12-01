@@ -850,6 +850,13 @@ See **Adding a new migration step** under Migration System above.
   `<abbr title="{{localize ...}}">`, and every `<input>` needs an `aria-label` (or a wrapping `<label>`/`for`+`id`;
   avoid fixed ids, which collide when two sheets are open). Both rules are enforced by
   `tests/unit/actor-label-templates.test.mjs`. Only `en.json` was extended: other languages fall back to English.
+- **Contrast is measured, not eyeballed.** `tests/e2e/regression-contrast.spec.js` computes the WCAG ratio of every
+  visible piece of text (4.5:1, or 3:1 for large text) on the Operative, NPC and vehicle sheets, in the Combat HUD,
+  in the attack and Ebb cast dialogs and on the chat cards, in both themes. Any text colour that comes from a
+  saturated fill colour (`--sla-accent`, `--sla-danger`, `--sla-chat-accent`) must use its `-text` variant
+  (`--sla-accent-text`, `--sla-danger-text`, `--sla-chat-accent-text`); the fill colour is for frames, fills and
+  borders. The spec skips the Edit/Play switch labels (they sit on a thumb that is not an ancestor) and checks them in
+  its own test.
 - **Item sheet labels and text** (`src/scss/sheets/item/_labels.scss`, loaded after the themes): type themes tint
   text with `--sla-type-accent`, but a theme must not dim labels with `opacity` (that put them under 4.5:1); use a
   token, not a lower opacity. Meta text (drop hints, empty states, separators) uses `--sla-text-muted`. Label/field
