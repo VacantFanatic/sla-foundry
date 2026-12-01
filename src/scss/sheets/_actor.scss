@@ -25,7 +25,9 @@
 
 /* COLUMN 1: THE CARD (Left) */
 .header-left {
-    flex: 0 0 70%;
+    /* Takes what the portrait and Finance columns leave. A fixed 70% overflowed below about 700px wide and clipped Finance. */
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     background: var(--sla-bg-panel);
@@ -2041,6 +2043,24 @@
 
 .threat-header .header-name {
     flex: 1;
+}
+
+/* The vehicle header (logo + name) uses .threat-header-row, which had no rules, so the name stacked under the logo. It
+   is the same row as the NPC header's .threat-header-main. */
+.threat-header-row {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+
+.threat-header .header-name input {
+    width: 100%;
+}
+
+/* Vehicle stat boxes: every value centred, so the single values line up with the two-part ones (10 / 10) */
+.sla-vehicle-stats .threat-box input {
+    text-align: center;
 }
 
 .threat-body {

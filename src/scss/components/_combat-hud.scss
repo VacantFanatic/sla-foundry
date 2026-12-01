@@ -16,6 +16,25 @@
         overflow: hidden;
     }
 
+    /* Status & wounds in a ~420px window: the vitals sit above the body diagram and the 3 x 2 condition grid. Side by
+       side they were wider than the panel, so the last condition column was cut off. */
+    .sla-health-row {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .sla-vitals-col {
+        flex: 1 1 100%;
+        padding-right: 0;
+        padding-bottom: 8px;
+        border-right: none;
+        border-bottom: 1px solid var(--sla-border);
+    }
+
+    .sla-wounds-col {
+        flex: 0 1 auto;
+    }
+
     .sla-combat-hud__root {
         display: flex;
         flex-direction: column;
