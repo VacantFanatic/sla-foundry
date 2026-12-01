@@ -10,37 +10,38 @@
         {{/if}}
         {{/if}}
         {{> "systems/sla-industries/templates/actor/parts/stats.hbs"}}
+        {{> "systems/sla-industries/templates/actor/parts/vitals-strip.hbs"}}
     </div>
 
     <div class="sla-actor-tabbed-area">
         <section class="sheet-body sla-actor-sheet-body">
 
-            <div class="tab {{tabs.main.cssClass}}" data-group="primary" data-tab="main" role="tabpanel" id="sla-tabpanel-main" aria-labelledby="sla-tab-main">
+            <div class="tab {{tabs.main.cssClass}}" data-group="primary" data-tab="main" role="tabpanel" id="sla-tabpanel-main-{{actor.id}}" aria-labelledby="sla-tab-main-{{actor.id}}">
                 {{> "systems/sla-industries/templates/actor/parts/main-tab.hbs"}}
             </div>
 
-            <div class="tab {{tabs.combat.cssClass}}" data-group="primary" data-tab="combat" role="tabpanel" id="sla-tabpanel-combat" aria-labelledby="sla-tab-combat">
+            <div class="tab {{tabs.combat.cssClass}}" data-group="primary" data-tab="combat" role="tabpanel" id="sla-tabpanel-combat-{{actor.id}}" aria-labelledby="sla-tab-combat-{{actor.id}}">
                 {{> "systems/sla-industries/templates/actor/parts/combat-tab.hbs"}}
             </div>
 
-            <div class="tab {{tabs.inventory.cssClass}}" data-group="primary" data-tab="inventory" role="tabpanel" id="sla-tabpanel-inventory" aria-labelledby="sla-tab-inventory">
+            <div class="tab {{tabs.inventory.cssClass}}" data-group="primary" data-tab="inventory" role="tabpanel" id="sla-tabpanel-inventory-{{actor.id}}" aria-labelledby="sla-tab-inventory-{{actor.id}}">
                 {{> "systems/sla-industries/templates/actor/parts/inventory-tab.hbs"}}
             </div>
 
-            <div class="tab {{tabs.effects.cssClass}}" data-group="primary" data-tab="effects" role="tabpanel" id="sla-tabpanel-effects" aria-labelledby="sla-tab-effects">
+            <div class="tab {{tabs.effects.cssClass}}" data-group="primary" data-tab="effects" role="tabpanel" id="sla-tabpanel-effects-{{actor.id}}" aria-labelledby="sla-tab-effects-{{actor.id}}">
                 {{> "systems/sla-industries/templates/actor/parts/effects-tab.hbs"}}
             </div>
 
-            <div class="tab {{tabs.traits.cssClass}}" data-group="primary" data-tab="traits" role="tabpanel" id="sla-tabpanel-traits" aria-labelledby="sla-tab-traits">
+            <div class="tab {{tabs.traits.cssClass}}" data-group="primary" data-tab="traits" role="tabpanel" id="sla-tabpanel-traits-{{actor.id}}" aria-labelledby="sla-tab-traits-{{actor.id}}">
                 {{> "systems/sla-industries/templates/actor/parts/traits-tab.hbs"}}
             </div>
 
-            <div class="tab {{tabs.notes.cssClass}}" data-group="primary" data-tab="notes" role="tabpanel" id="sla-tabpanel-notes" aria-labelledby="sla-tab-notes">
+            <div class="tab {{tabs.notes.cssClass}}" data-group="primary" data-tab="notes" role="tabpanel" id="sla-tabpanel-notes-{{actor.id}}" aria-labelledby="sla-tab-notes-{{actor.id}}">
                 {{> "systems/sla-industries/templates/actor/parts/notes-tab.hbs"}}
             </div>
 
             {{#if isEbonite}}
-            <div class="tab {{tabs.ebb.cssClass}}" data-group="primary" data-tab="ebb" role="tabpanel" id="sla-tabpanel-ebb" aria-labelledby="sla-tab-ebb">
+            <div class="tab {{tabs.ebb.cssClass}}" data-group="primary" data-tab="ebb" role="tabpanel" id="sla-tabpanel-ebb-{{actor.id}}" aria-labelledby="sla-tab-ebb-{{actor.id}}">
                 {{> "systems/sla-industries/templates/actor/parts/ebb-tab.hbs"}}
             </div>
             {{/if}}
@@ -48,32 +49,32 @@
         </section>
 
         <nav class="sheet-tabs tabs sla-sheet-tab-rail" data-group="primary" role="tablist" aria-label="{{localize 'SLA.ActorSheet.TabNavLabel'}}">
-            <a class="item sla-tab-rail-btn {{tabs.main.cssClass}}" href="#" id="sla-tab-main" role="tab" data-group="primary" data-tab="main" title="{{tabs.main.label}}" aria-label="{{tabs.main.label}}" aria-controls="sla-tabpanel-main">
+            <a class="item sla-tab-rail-btn {{tabs.main.cssClass}}" href="#" id="sla-tab-main-{{actor.id}}" role="tab" data-group="primary" data-tab="main" title="{{tabs.main.label}}" aria-label="{{tabs.main.label}}" aria-controls="sla-tabpanel-main-{{actor.id}}">
                 <i class="fas {{tabs.main.icon}}" aria-hidden="true"></i>
                 <span class="sla-tab-rail-tooltip">{{tabs.main.label}}</span>
             </a>
-            <a class="item sla-tab-rail-btn {{tabs.combat.cssClass}}" href="#" id="sla-tab-combat" role="tab" data-group="primary" data-tab="combat" title="{{tabs.combat.label}}" aria-label="{{tabs.combat.label}}" aria-controls="sla-tabpanel-combat">
+            <a class="item sla-tab-rail-btn {{tabs.combat.cssClass}}" href="#" id="sla-tab-combat-{{actor.id}}" role="tab" data-group="primary" data-tab="combat" title="{{tabs.combat.label}}" aria-label="{{tabs.combat.label}}" aria-controls="sla-tabpanel-combat-{{actor.id}}">
                 <i class="fas {{tabs.combat.icon}}" aria-hidden="true"></i>
                 <span class="sla-tab-rail-tooltip">{{tabs.combat.label}}</span>
             </a>
-            <a class="item sla-tab-rail-btn {{tabs.inventory.cssClass}}" href="#" id="sla-tab-inventory" role="tab" data-group="primary" data-tab="inventory" title="{{tabs.inventory.label}}" aria-label="{{tabs.inventory.label}}" aria-controls="sla-tabpanel-inventory">
+            <a class="item sla-tab-rail-btn {{tabs.inventory.cssClass}}" href="#" id="sla-tab-inventory-{{actor.id}}" role="tab" data-group="primary" data-tab="inventory" title="{{tabs.inventory.label}}" aria-label="{{tabs.inventory.label}}" aria-controls="sla-tabpanel-inventory-{{actor.id}}">
                 <i class="fas {{tabs.inventory.icon}}" aria-hidden="true"></i>
                 <span class="sla-tab-rail-tooltip">{{tabs.inventory.label}}</span>
             </a>
-            <a class="item sla-tab-rail-btn {{tabs.effects.cssClass}}" href="#" id="sla-tab-effects" role="tab" data-group="primary" data-tab="effects" title="{{tabs.effects.label}}" aria-label="{{tabs.effects.label}}" aria-controls="sla-tabpanel-effects">
+            <a class="item sla-tab-rail-btn {{tabs.effects.cssClass}}" href="#" id="sla-tab-effects-{{actor.id}}" role="tab" data-group="primary" data-tab="effects" title="{{tabs.effects.label}}" aria-label="{{tabs.effects.label}}" aria-controls="sla-tabpanel-effects-{{actor.id}}">
                 <i class="fas {{tabs.effects.icon}}" aria-hidden="true"></i>
                 <span class="sla-tab-rail-tooltip">{{tabs.effects.label}}</span>
             </a>
-            <a class="item sla-tab-rail-btn {{tabs.traits.cssClass}}" href="#" id="sla-tab-traits" role="tab" data-group="primary" data-tab="traits" title="{{tabs.traits.label}}" aria-label="{{tabs.traits.label}}" aria-controls="sla-tabpanel-traits">
+            <a class="item sla-tab-rail-btn {{tabs.traits.cssClass}}" href="#" id="sla-tab-traits-{{actor.id}}" role="tab" data-group="primary" data-tab="traits" title="{{tabs.traits.label}}" aria-label="{{tabs.traits.label}}" aria-controls="sla-tabpanel-traits-{{actor.id}}">
                 <i class="fas {{tabs.traits.icon}}" aria-hidden="true"></i>
                 <span class="sla-tab-rail-tooltip">{{tabs.traits.label}}</span>
             </a>
-            <a class="item sla-tab-rail-btn {{tabs.notes.cssClass}}" href="#" id="sla-tab-notes" role="tab" data-group="primary" data-tab="notes" title="{{tabs.notes.label}}" aria-label="{{tabs.notes.label}}" aria-controls="sla-tabpanel-notes">
+            <a class="item sla-tab-rail-btn {{tabs.notes.cssClass}}" href="#" id="sla-tab-notes-{{actor.id}}" role="tab" data-group="primary" data-tab="notes" title="{{tabs.notes.label}}" aria-label="{{tabs.notes.label}}" aria-controls="sla-tabpanel-notes-{{actor.id}}">
                 <i class="fas {{tabs.notes.icon}}" aria-hidden="true"></i>
                 <span class="sla-tab-rail-tooltip">{{tabs.notes.label}}</span>
             </a>
             {{#if isEbonite}}
-            <a class="item sla-tab-rail-btn {{tabs.ebb.cssClass}}" href="#" id="sla-tab-ebb" role="tab" data-group="primary" data-tab="ebb" title="{{tabs.ebb.label}}" aria-label="{{tabs.ebb.label}}" aria-controls="sla-tabpanel-ebb">
+            <a class="item sla-tab-rail-btn {{tabs.ebb.cssClass}}" href="#" id="sla-tab-ebb-{{actor.id}}" role="tab" data-group="primary" data-tab="ebb" title="{{tabs.ebb.label}}" aria-label="{{tabs.ebb.label}}" aria-controls="sla-tabpanel-ebb-{{actor.id}}">
                 <i class="fas {{tabs.ebb.icon}}" aria-hidden="true"></i>
                 <span class="sla-tab-rail-tooltip">{{tabs.ebb.label}}</span>
             </a>

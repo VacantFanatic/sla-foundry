@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+    activeConditions,
     clampHpValue,
     countWounds,
     hpBarState,
@@ -72,5 +73,22 @@ describe('sheet-ux-pure', () => {
 
     it('shouldRedirectEbbTab redirects any other actor type off the ebb tab', () => {
         assert.equal(shouldRedirectEbbTab('vehicle', 'ebb', {}), true);
+    });
+
+    it('activeConditions lists only the conditions that are on, in a stable order, with Critical last', () => {
+        assert.deepEqual(activeConditions(undefined), []);
+        assert.deepEqual(activeConditions({}), []);
+        assert.deepEqual(
+            activeConditions({ stunned: true, bleeding: true, prone: false, critical: true }).map((c) => c.id),
+            ['bleeding', 'stunned', 'critical']
+        );
+    });
+
+    it('activeConditions gives each condition the label key and icon the Status panel uses', () => {
+        const [prone] = activeConditions({ prone: true });
+        assert.deepEqual(prone, { id: 'prone', labelKey: 'SLA.ActorSheet.ConditionProne', icon: 'fa-user-injured' });
+        const [critical] = activeConditions({ critical: true });
+        assert.equal(critical.labelKey, 'SLA.ActorSheet.ConditionCritical');
+        assert.equal(critical.icon, 'fa-skull');
     });
 });

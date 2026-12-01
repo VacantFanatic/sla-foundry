@@ -565,11 +565,18 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         if (!(el instanceof HTMLInputElement)) return;
         const root = this.#formFieldRoot();
         const q = el.value.toLowerCase().trim();
-        for (const row of root.querySelectorAll('.sla-item-effect-row')) {
+        let visible = 0;
+        const rows = root.querySelectorAll('.sla-item-effect-row');
+        for (const row of rows) {
             if (!(row instanceof HTMLElement)) continue;
             const n = (row.dataset.effectName || '').toLowerCase();
-            row.classList.toggle('sla-effect-filtered', Boolean(q) && !n.includes(q));
+            const hide = Boolean(q) && !n.includes(q);
+            row.classList.toggle('sla-effect-filtered', hide);
+            if (!hide) visible++;
         }
+        // A search that hides every row says so, instead of leaving an empty list
+        const none = root.querySelector('.sla-effect-no-results');
+        if (none instanceof HTMLElement) none.hidden = !(q && rows.length && visible === 0);
     };
 
     /** @override */

@@ -22,7 +22,7 @@
                 </tr>
                 {{#each group.items as |skill|}}
                 <tr class="item" data-item-id="{{skill._id}}">
-                    <td class="item-name rollable" data-roll-type="item">{{skill.name}}</td>
+                    <td class="item-name"><span class="rollable" data-roll-type="item">{{skill.name}}</span></td>
                     <td class="sla-col-rank">{{skill.system.rank}}</td>
                     <td class="sla-col-roll">
                         <a class="rollable" data-roll-type="skill" title="{{localize 'SLA.ActorSheet.RollSkill'}}" aria-label="{{localize 'SLA.ActorSheet.RollSkill'}}: {{skill.name}}"><i class="fas fa-dice-d20" aria-hidden="true"></i></a>

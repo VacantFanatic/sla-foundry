@@ -9,8 +9,8 @@
 
     <div class="bulletin-meta" data-colour="{{system.colourCode}}">
         <div class="sla-field bulletin-meta__colour">
-            <label for="bpn-colour-code">{{localize "SLA.ItemSheet.BlueprintNews.ColourCode"}}</label>
-            <select id="bpn-colour-code" name="system.colourCode">
+            <label for="bpn-colour-code-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.ColourCode"}}</label>
+            <select id="bpn-colour-code-{{item.id}}" name="system.colourCode">
                     <option value="" {{#unless system.colourCode}}selected{{/unless}}></option>
                     <option value="blue" {{#if (eq system.colourCode "blue")}}selected{{/if}}>{{localize "SLA.ItemSheet.BlueprintNews.Colour.Blue"}}</option>
                     <option value="white" {{#if (eq system.colourCode "white")}}selected{{/if}}>{{localize "SLA.ItemSheet.BlueprintNews.Colour.White"}}</option>
@@ -26,8 +26,8 @@
             </select>
         </div>
         <div class="sla-field bulletin-meta__rating">
-            <label for="bpn-rating">{{localize "SLA.ItemSheet.BlueprintNews.Rating"}}</label>
-            <input id="bpn-rating" type="number" name="system.rating" value="{{system.rating}}" />
+            <label for="bpn-rating-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.Rating"}}</label>
+            <input id="bpn-rating-{{item.id}}" type="number" name="system.rating" value="{{system.rating}}" />
         </div>
     </div>
 
@@ -61,23 +61,23 @@
     <div class="bulletin-footer">
         <div class="bulletin-footer__flags">
             <div class="sla-field sla-field--toggle">
-                <label for="bpn-station-analysis-toggle">{{localize "SLA.ItemSheet.BlueprintNews.StationAnalysis"}}</label>
-                <input id="bpn-station-analysis-toggle" type="checkbox" name="system.stationAnalysis" {{checked system.stationAnalysis}} />
+                <label for="bpn-station-analysis-toggle-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.StationAnalysis"}}</label>
+                <input id="bpn-station-analysis-toggle-{{item.id}}" type="checkbox" name="system.stationAnalysis" {{checked system.stationAnalysis}} />
             </div>
             <div class="sla-field sla-field--toggle">
-                <label for="bpn-third-eye-news-toggle">{{localize "SLA.ItemSheet.BlueprintNews.ThirdEyeNews"}}</label>
-                <input id="bpn-third-eye-news-toggle" type="checkbox" name="system.thirdEyeNews" {{checked system.thirdEyeNews}} />
+                <label for="bpn-third-eye-news-toggle-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.ThirdEyeNews"}}</label>
+                <input id="bpn-third-eye-news-toggle-{{item.id}}" type="checkbox" name="system.thirdEyeNews" {{checked system.thirdEyeNews}} />
             </div>
         </div>
 
         <div class="bulletin-footer__rewards">
             <div class="sla-field sla-field--compact">
-                <label for="bpn-credits-reward">{{localize "SLA.ItemSheet.BlueprintNews.CreditsReward"}}</label>
-                <input id="bpn-credits-reward" type="text" name="system.creditsReward" value="{{system.creditsReward}}" />
+                <label for="bpn-credits-reward-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.CreditsReward"}}</label>
+                <input id="bpn-credits-reward-{{item.id}}" type="text" name="system.creditsReward" value="{{system.creditsReward}}" />
             </div>
             <div class="sla-field sla-field--compact">
-                <label for="bpn-scl-increase">{{localize "SLA.ItemSheet.BlueprintNews.SclIncrease"}}</label>
-                <input id="bpn-scl-increase" type="text" name="system.sclIncrease" value="{{system.sclIncrease}}" />
+                <label for="bpn-scl-increase-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.SclIncrease"}}</label>
+                <input id="bpn-scl-increase-{{item.id}}" type="text" name="system.sclIncrease" value="{{system.sclIncrease}}" />
             </div>
         </div>
     </div>

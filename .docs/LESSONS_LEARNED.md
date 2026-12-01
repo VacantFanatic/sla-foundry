@@ -1149,3 +1149,27 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   change, record computed styles before and after (a scratch Playwright probe) rather than eyeballing.
   After adding a theme, screenshot a real sheet in both themes (`regression-ui-theme.spec.js`
   asserts computed colours; it does not look at pixels).
+- **A new Handlebars partial must be added to `preloadHandlebarsTemplates`, or the whole sheet fails to
+  render.** The vitals strip (`templates/actor/parts/vitals-strip.hbs`) was included by
+  `actor-sheet-v2.hbs` but not listed in `module/helpers/templates.mjs`, so every Operative sheet
+  threw `Failed to render Application "SlaActorSheet-..."` with no mention of the missing partial.
+  Unit tests that read templates passed, because they only check that a template file is referenced.
+  `tests/unit/template-partials-preloaded.test.mjs` now fails when an included partial is missing from
+  the preload list. When a sheet will not render after a template change, check the preload list first.
+- **A head wound adds Stunned and Bleeding by itself, so a test that then toggles Bleeding flips it OFF about half
+  the time.** `regression-read-only-wounds.spec.js` failed roughly one run in three: the owner clicked the head slot,
+  then clicked the Bleeding toggle, and `toggleStatusEffect` removes a status that is already on. The wound hook adds
+  both statuses a few hundred milliseconds after the update, so which came first depended on timing (it was first
+  blamed on a lost click during the re-render). Use a condition nothing adds automatically (Prone) after a wound, and
+  before blaming a race, snapshot `actor.effects` over time.
+- **Playwright waits forever to click an `aria-disabled` control.** Its "enabled" check includes `aria-disabled`, so a
+  plain click on a control that is deliberately disabled waited out the whole test timeout; use
+  `click({ force: true })` when asserting that a disabled control does nothing.
+- **A second element with an existing class breaks strict-mode locators in other specs.** The vitals strip added a
+  second `.sla-hp-bar__fill` and the effects no-results message a second `.sla-effects-empty`; two older specs failed
+  with "strict mode violation" only in the full run. After adding markup that reuses a class, grep `tests/e2e` for
+  that class and scope the locators (`.sla-vitals-col .sla-hp-bar__fill`, `li.sla-effects-empty`).
+- **ID attributes in sheet templates must carry the document id.** Fixed ids (`id="lad-check"`,
+  `id="sla-tabpanel-main"`) are fine until two sheets are open, then `aria-controls`, `aria-labelledby` and
+  `<label for>` point at whichever came first. `regression-accessibility.spec.js` opens several sheets at once and
+  fails on any duplicate id or dangling reference; use `-{{actor.id}}` / `-{{item.id}}` for new ids.

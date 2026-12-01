@@ -56,6 +56,8 @@ export async function handleSheetClick(sheet, event) {
     const woundSlot = t.closest('.sla-wound-diagram__slot[data-wound]');
     if (woundSlot) {
         event.preventDefault();
+        // Not `isEditable`: that is false for an owner on a "play" sheet. Ownership is what the update needs.
+        if (!sheet.actor.isOwner) return;
         const key = woundSlot.dataset.wound;
         const current = sheet.actor.system.wounds?.[key] ?? false;
         try {
@@ -69,7 +71,7 @@ export async function handleSheetClick(sheet, event) {
     const cond = t.closest('.condition-toggle');
     if (cond) {
         event.preventDefault();
-        if (cond.classList.contains('condition-automatic')) return;
+        if (cond.classList.contains('condition-automatic') || !sheet.actor.isOwner) return;
         const conditionId = cond.dataset.condition;
         if (conditionId) await sheet.actor.toggleStatusEffect(conditionId);
         return;
@@ -178,8 +180,18 @@ export async function handleSheetClick(sheet, event) {
         event.preventDefault();
         const id = effDel.dataset.effectId;
         const effect = id ? sheet.actor.effects.get(id) : null;
-        if (effect) await effect.delete();
-        sheet.render(false);
+        if (!effect) return;
+        // Like deleting an item or removing a species: an effect can carry stat bonuses, so ask first
+        await confirmSheetAction(
+            sheet,
+            game.i18n.localize('SLA.Dialog.Title.RemoveEffect'),
+            `<p>${game.i18n.format('SLA.Dialog.Body.RemoveEffect', { name: foundry.utils.escapeHTML(effect.name) })}</p>`,
+            async () => {
+                await effect.delete();
+                sheet.render(false);
+            },
+            game.i18n.localize('SLA.Dialog.Remove')
+        );
         return;
     }
     const effAdd = t.closest('.sla-effect-create');

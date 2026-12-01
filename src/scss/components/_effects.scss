@@ -19,3 +19,8 @@
     font-size: 0.9rem;
     margin-inline-end: var(--sla-space-1, 4px);
 }
+
+/* "No effects match your search" starts hidden; the empty-state rules set `display`, which would beat the hidden attribute */
+.sla-effect-no-results[hidden] {
+    display: none !important;
+}

@@ -77,3 +77,19 @@
         }
     }
 }
+
+/* Text-size floor. A label or heading must not render below --sla-text-label-min (11px; Josefin Sans has a small
+   x-height, so smaller is unreadable). These were measured on rendered sheets at 9.1px to 10.4px. */
+.sla-sheet {
+    .stat-box label,
+    .stat-box label abbr,
+    .side-box label,
+    .threat-box > label,
+    .threat-ebb-config__toggle,
+    .sla-box-header,
+    .sla-effect-source,
+    [class*='sla-combat-colhead'],
+    [class*='sla-combat-colhead'] abbr {
+        font-size: var(--sla-text-label-min);
+    }
+}

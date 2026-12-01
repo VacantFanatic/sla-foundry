@@ -8,6 +8,25 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Accessibility fixes on sheets.**
+    - Tab, tab-panel and field ids (the LAD box, the effects search, the weapon, armor and Blueprint News toggles) are unique per document. Two open sheets used to share ids, which sent `aria-controls`, `aria-labelledby` and label clicks to the wrong sheet.
+    - The Combat tab HP bar is a real `progressbar`, as in the new vitals strip.
+    - A rollable skill or trait name is a button inside its table cell. A `button` role on the `<td>` itself replaced the cell's table semantics.
+    - Wound slots and condition toggles on a character you only observe are marked disabled and do nothing. They used to run an update that Foundry rejected (a console error and a dead control).
+    - The Edit/Play switch has a 2px keyboard focus ring in the theme's accent colour (Foundry's own was 1px).
+- **Empty and no-result states, and a confirmation before deleting an effect.**
+    - A search on the Effects tab of a character, NPC or item sheet that matches nothing now says "No effects match your search." instead of showing a blank list.
+    - The Luck dialog says when a roll has no skill dice to reroll, the XP dialog says when there is no XP history, and an Ebb discipline with no formulae says so.
+    - Deleting an Active Effect from an actor sheet now asks first, like deleting an item or removing a species, since an effect can carry stat bonuses.
+- **Hard-coded English moved into the language file.** The Combat HUD's INIT label, the NPC stat roll labels, the "Target number" labels on the difficulty buttons, the Arm/Leg in "Inflict Arm Wound", and the XP ledger's entry types (which showed raw words like `stat`) are now translatable. A test fails if a template puts English in an `aria-label`, `title`, `placeholder`, `alt` or `data-label`.
+- **Small text and controls.** Labels and headings that rendered at 9–10px (stat abbreviations, column heads, Initiative, the Edit/Play letters, the NPC and vehicle labels) are now at least 11px, and the XP button and the Edit/Play switch are at least 24px high, so they are easier to read and hit.
+
+### Added
+
+- **A vitals strip above every Operative tab.** HP (as a progress bar with its numbers), the wound count and the active conditions, including Critical, now show above the tabs, so you no longer open the Combat tab to see how hurt a character is. It is a read-only summary; editing stays on the Combat tab. The HP bar is a real `progressbar` for screen readers.
+
 ### Added
 
 - **Optional "New" theme (per user).** A new client setting, _Sheet and chat theme_ (`uiTheme`), switches sheets, dialogs, chat cards and the Combat HUD between **Original** (the default, unchanged) and **New**, a clearance-form look drawn from the 2nd edition book: midnight and slate-blue surfaces, navy small-caps header bars (burgundy on Threat sheets), double-ruled boxes, pale form fields with dark type on actor sheets, Josefin Sans with a Garamond-style serif for prose, and a dimmer terminal green. It switches at once with no reload. Fonts are self-hosted (SIL Open Font License, `assets/fonts/`). Item sheets take the same slate panels, double rules, small-caps headers and pale fields, and keep their per-type accent colours. The Edit/Play switch in the window header and the translucent accent tints now follow the theme too (they were fixed orange). NPC and vehicle sheets get burgundy section bars with white small caps, with ochre kept for labels. Search fields are pale like the other form fields, and the notes editors are midnight instead of black. Ebb formula and discipline fields are readable on the pale field, and the vehicle and NPC bar titles render consistently. Chat cards become slate with a double rule in the outcome colour and small-caps titles, and roll dialogs get a double-ruled window, a small-caps title and pale form fields.

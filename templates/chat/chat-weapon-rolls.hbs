@@ -53,7 +53,7 @@
             <button type="button" class="chat-btn-wound sla-chat-btn sla-chat-btn--danger" data-action="wound" data-location="{{mos.choiceType}}"
                 data-damage-bonus="{{mos.choiceDmg}}" data-base-formula="{{dmgFormula}}" data-ad="{{adValue}}"
                 data-pv-mod="{{pvMod}}" data-ammo-name="{{ammoName}}" data-attack-type="{{attackType}}">
-                {{localize "SLA.Chat.InflictWound" location=(capitalize mos.choiceType)}}
+                {{#if (eq mos.choiceType "arm")}}{{localize "SLA.Chat.InflictWound" location=(localize "SLA.Chat.WoundLocation.arm")}}{{else}}{{localize "SLA.Chat.InflictWound" location=(localize "SLA.Chat.WoundLocation.leg")}}{{/if}}
             </button>
             {{/if}}
 
@@ -126,11 +126,11 @@
     <div class="sla-difficulty-select sla-chat-actions sla-chat-actions--divided">
         <div class="sla-chat-actions__label">{{localize "SLA.Chat.AdjustDifficulty"}}</div>
         <div class="sla-chat-actions sla-chat-actions--row">
-            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="4" title="{{localize 'SLA.Chat.Difficulty.4'}}" aria-label="TN 4: {{localize 'SLA.Chat.Difficulty.4'}}">4</button>
-            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="7" title="{{localize 'SLA.Chat.Difficulty.7'}}" aria-label="TN 7: {{localize 'SLA.Chat.Difficulty.7'}}">7</button>
-            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="10" title="{{localize 'SLA.Chat.Difficulty.10'}}" aria-label="TN 10: {{localize 'SLA.Chat.Difficulty.10'}}">10</button>
-            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="13" title="{{localize 'SLA.Chat.Difficulty.13'}}" aria-label="TN 13: {{localize 'SLA.Chat.Difficulty.13'}}">13</button>
-            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="16" title="{{localize 'SLA.Chat.Difficulty.16'}}" aria-label="TN 16: {{localize 'SLA.Chat.Difficulty.16'}}">16</button>
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="4" title="{{localize 'SLA.Chat.Difficulty.4'}}" aria-label="{{localize 'SLA.Chat.DifficultyAria' tn=4 label=(localize 'SLA.Chat.Difficulty.4')}}">4</button>
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="7" title="{{localize 'SLA.Chat.Difficulty.7'}}" aria-label="{{localize 'SLA.Chat.DifficultyAria' tn=7 label=(localize 'SLA.Chat.Difficulty.7')}}">7</button>
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="10" title="{{localize 'SLA.Chat.Difficulty.10'}}" aria-label="{{localize 'SLA.Chat.DifficultyAria' tn=10 label=(localize 'SLA.Chat.Difficulty.10')}}">10</button>
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="13" title="{{localize 'SLA.Chat.Difficulty.13'}}" aria-label="{{localize 'SLA.Chat.DifficultyAria' tn=13 label=(localize 'SLA.Chat.Difficulty.13')}}">13</button>
+            <button type="button" class="diff-btn sla-diff-btn sla-chat-btn sla-chat-btn--chip" data-tn="16" title="{{localize 'SLA.Chat.Difficulty.16'}}" aria-label="{{localize 'SLA.Chat.DifficultyAria' tn=16 label=(localize 'SLA.Chat.Difficulty.16')}}">16</button>
         </div>
     </div>
     {{/unless}}

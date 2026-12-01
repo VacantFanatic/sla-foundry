@@ -10,6 +10,7 @@ import {
     restoreReturnFocus
 } from '../helpers/dialog-keyboard.mjs';
 import { notify } from '../helpers/notify.mjs';
+import { xpLedgerTypeLabel } from '../helpers/xp-ledger-pure.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -199,6 +200,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 const date = new Date(entry.timestamp);
                 return {
                     ...entry,
+                    typeLabel: xpLedgerTypeLabel(entry.type, (key) => game.i18n.localize(key)),
                     dateFormatted:
                         date.toLocaleDateString() +
                         ' ' +
