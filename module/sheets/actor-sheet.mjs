@@ -232,8 +232,8 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         track.style.setProperty('box-sizing', 'border-box');
         track.style.setProperty('width', '3.75rem');
         track.style.setProperty('min-width', '3.75rem');
-        track.style.setProperty('height', '1.25rem');
-        track.style.setProperty('min-height', '1.25rem');
+        track.style.setProperty('height', '1.5rem');
+        track.style.setProperty('min-height', '1.5rem');
         track.style.setProperty('background', 'var(--sla-switch-track)');
         track.style.setProperty('border', '1px solid rgba(var(--sla-accent-rgb), 0.55)');
         track.style.setProperty('border-radius', '999px');
@@ -248,7 +248,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             lab.style.setProperty('z-index', '2');
             lab.style.setProperty('min-width', '0');
             lab.style.setProperty('font-family', 'var(--sla-switch-font)');
-            lab.style.setProperty('font-size', '0.62rem');
+            lab.style.setProperty('font-size', 'var(--sla-text-label-min)');
             lab.style.setProperty('font-weight', '800');
             lab.style.setProperty('pointer-events', 'none');
             lab.style.setProperty('user-select', 'none');
@@ -283,7 +283,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         el.style.setProperty('min-width', '3.75rem');
         el.style.setProperty('max-width', 'none');
         el.style.setProperty('height', 'auto');
-        el.style.setProperty('min-height', '1.25rem');
+        el.style.setProperty('min-height', '1.5rem');
         el.style.setProperty('max-height', 'none');
         el.style.setProperty('padding', '0');
         el.style.setProperty('margin', '0');
@@ -738,11 +738,18 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const root = this.element;
         if (!(root instanceof HTMLElement)) return;
         const q = el.value.toLowerCase().trim();
-        for (const row of root.querySelectorAll('.sla-effect-row')) {
+        let visible = 0;
+        const rows = root.querySelectorAll('.sla-effect-row');
+        for (const row of rows) {
             if (!(row instanceof HTMLElement)) continue;
             const n = (row.dataset.effectName || '').toLowerCase();
-            row.classList.toggle('sla-effect-filtered', Boolean(q) && !n.includes(q));
+            const hide = Boolean(q) && !n.includes(q);
+            row.classList.toggle('sla-effect-filtered', hide);
+            if (!hide) visible++;
         }
+        // A search that hides every row says so, instead of leaving an empty list
+        const none = root.querySelector('.sla-effect-no-results');
+        if (none instanceof HTMLElement) none.hidden = !(q && rows.length && visible === 0);
     };
 
     /**

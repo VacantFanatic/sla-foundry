@@ -50,6 +50,8 @@ test.describe('SLA dialogs UI — regression', () => {
         await expect(dialog.locator('input[name="xpChange"]')).toBeVisible();
         await expect(dialog.locator('input[name="xpReason"]')).toBeVisible();
         await expect(dialog.locator('.xp-dialog[role="dialog"]')).toHaveAttribute('aria-label', /Experience Points/);
+        // A new character has no XP history, so the ledger area says so
+        await expect(dialog.locator('.xp-ledger-empty')).toBeVisible();
 
         await dialog.locator('input[name="xpChange"]').fill('10');
         await dialog.locator('input[name="xpReason"]').fill('E2E dialog test');
@@ -123,6 +125,8 @@ test.describe('SLA dialogs UI — regression', () => {
         await expect(dialog).toHaveAttribute('role', 'dialog');
         await expect(dialog.locator('[data-action="rerollSd"]')).toBeVisible();
         await expect(dialog.locator('input[name="modAmount"]')).toBeVisible();
+        // A stat check has no skill dice, so the reroll section explains that instead of showing nothing
+        await expect(dialog.locator('.sla-dialog-dice-list .sla-dialog-hint')).toBeVisible();
 
         await dialog.locator('[data-action="addMod"]').click();
 

@@ -35,6 +35,8 @@
                         aria-label="{{localize 'SLA.LuckDialog.DieLabel' n=this.n total=this.total}}">
                     <span class="sla-dialog-die-value{{#if this.isHit}} is-hit{{/if}}">{{this.total}}</span>
                 </label>
+                {{else}}
+                <p class="sla-dialog-hint">{{localize "SLA.LuckDialog.NoDice"}}</p>
                 {{/each}}
             </div>
 

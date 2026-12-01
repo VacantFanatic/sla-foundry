@@ -18,7 +18,7 @@
                 <tbody>
                     {{#each traits as |trait|}}
                     <tr class="item" data-item-id="{{trait._id}}">
-                        <td class="item-name rollable" data-roll-type="item">{{trait.name}}</td>
+                        <td class="item-name"><span class="rollable" data-roll-type="item">{{trait.name}}</span></td>
                         <td class="sla-col-rank">{{trait.system.rank}}</td>
                         <td class="sla-col-type">{{trait.system.type}}</td>
                         <td class="sla-col-cost">{{trait.system.xpCost}}</td>
@@ -59,7 +59,7 @@
                         <td class="item-image sla-col-image">
                             <img src="{{item.img}}" width="24" height="24" alt="" />
                         </td>
-                        <td class="item-name rollable" data-roll-type="item">{{item.name}}</td>
+                        <td class="item-name"><span class="rollable" data-roll-type="item">{{item.name}}</span></td>
                         <td class="sla-col-rank">{{item.system.infectionRating}}</td>
                         <td class="item-controls sla-col-actions">
                             <a class="item-control item-use-toxicant" title="{{localize 'SLA.ActorSheet.InfectionTest'}}" aria-label="{{localize 'SLA.ActorSheet.InfectionTest'}}"><i class="fas fa-biohazard" aria-hidden="true"></i></a>

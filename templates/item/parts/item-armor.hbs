@@ -40,8 +40,8 @@
             <span class="sla-section__icon"><i class="fas fa-shield" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Armor.ShieldSection"}}</span>
             <span class="sla-section__action sla-field sla-field--toggle">
-                <label for="armor-shield-toggle">{{localize "SLA.ItemSheet.Armor.IsShield"}}</label>
-                <input id="armor-shield-toggle" type="checkbox" name="system.isShield" {{checked system.isShield}} />
+                <label for="armor-shield-toggle-{{item.id}}">{{localize "SLA.ItemSheet.Armor.IsShield"}}</label>
+                <input id="armor-shield-toggle-{{item.id}}" type="checkbox" name="system.isShield" {{checked system.isShield}} />
             </span>
         </div>
 
@@ -67,16 +67,16 @@
             <span class="sla-section__icon"><i class="fas fa-microchip" aria-hidden="true"></i></span>
             <span class="sla-section__title">{{localize "SLA.ItemSheet.Armor.PoweredSystems"}}</span>
             <span class="sla-section__action sla-field sla-field--toggle">
-                <label for="armor-powered-toggle">{{localize "SLA.ItemSheet.Armor.Enable"}}</label>
-                <input id="armor-powered-toggle" type="checkbox" name="system.powered" {{checked system.powered}} />
+                <label for="armor-powered-toggle-{{item.id}}">{{localize "SLA.ItemSheet.Armor.Enable"}}</label>
+                <input id="armor-powered-toggle-{{item.id}}" type="checkbox" name="system.powered" {{checked system.powered}} />
             </span>
         </div>
 
         {{#if system.powered}}
         <div class="powersuit-telemetry__systems-grid">
             <div class="sla-field sla-field--toggle sla-field--compact">
-                <label for="armor-powersuit-toggle">{{localize "SLA.ItemSheet.Armor.IsPowersuit"}}</label>
-                <input id="armor-powersuit-toggle" type="checkbox" name="system.powersuit" {{checked system.powersuit}} />
+                <label for="armor-powersuit-toggle-{{item.id}}">{{localize "SLA.ItemSheet.Armor.IsPowersuit"}}</label>
+                <input id="armor-powersuit-toggle-{{item.id}}" type="checkbox" name="system.powersuit" {{checked system.powersuit}} />
             </div>
             <div class="sla-field sla-field--inline sla-field--compact">
                 <label for="sla-{{item.id}}-system-dexCap">{{localize "SLA.ItemSheet.Armor.DexCap"}}</label>

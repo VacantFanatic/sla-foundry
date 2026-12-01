@@ -19,7 +19,9 @@ const {
     closeApplicationWindows
 } = require('./fixtures');
 
-test.describe.configure({ timeout: 60_000 });
+// On the CI runners dialog and multi-sheet work runs about 4x slower than locally (the XP dialog Escape test takes
+// about 50s and the duplicate-id test about 57s), so the default 60s left no headroom.
+test.describe.configure({ timeout: 180_000 });
 
 test.describe('SLA accessibility — keyboard-only regression', () => {
     test.beforeEach(async ({ page }) => {
@@ -218,5 +220,165 @@ test.describe('SLA accessibility — keyboard-only regression', () => {
         await expect(
             page.locator('#file-picker, .application.file-picker, .application.filepicker, .filepicker').first()
         ).toBeVisible();
+    });
+
+    test('two open sheets of the same kind never share an element id', async ({ page }) => {
+        // Duplicate ids break aria-controls, aria-labelledby and <label for>, which then point at the wrong sheet.
+        const itemIds = [];
+        try {
+            const actorIds = [
+                await createTestActor(page),
+                await createTestActor(page),
+                await createTestActor(page, {}, 'npc')
+            ];
+            for (const type of ['weapon', 'weapon', 'armor', 'armor', 'blueprintNews', 'blueprintNews']) {
+                itemIds.push(await createWorldItem(page, type));
+            }
+            await page.evaluate(
+                async ({ actors, items }) => {
+                    for (const id of actors) await game.actors.get(id).sheet.render(true);
+                    for (const id of items) await game.items.get(id).sheet.render(true);
+                },
+                { actors: actorIds, items: itemIds }
+            );
+            await expect(page.locator('.application.sla-industries')).toHaveCount(actorIds.length + itemIds.length, {
+                timeout: 20_000
+            });
+            await page.waitForTimeout(500);
+
+            const result = await page.evaluate(() => {
+                const scope = [...document.querySelectorAll('.application.sla-industries')];
+                const seen = new Map();
+                for (const win of scope) {
+                    for (const el of win.querySelectorAll('[id]')) seen.set(el.id, (seen.get(el.id) ?? 0) + 1);
+                }
+                const duplicates = [...seen].filter(([, n]) => n > 1).map(([id, n]) => `${id} x${n}`);
+                // Every reference must resolve to exactly one element
+                const dangling = [];
+                for (const win of scope) {
+                    for (const el of win.querySelectorAll('[aria-controls],[aria-labelledby],label[for]')) {
+                        for (const attr of ['aria-controls', 'aria-labelledby', 'for']) {
+                            const ref = el.getAttribute(attr);
+                            if (ref && document.querySelectorAll(`[id="${CSS.escape(ref)}"]`).length !== 1) {
+                                dangling.push(`${attr}="${ref}"`);
+                            }
+                        }
+                    }
+                }
+                return { duplicates, dangling: [...new Set(dangling)] };
+            });
+            expect(result.duplicates).toEqual([]);
+            expect(result.dangling).toEqual([]);
+        } finally {
+            await closeApplicationWindows(page);
+            await page.evaluate(async (ids) => {
+                for (const id of ids) await game.items.get(id)?.delete();
+            }, itemIds);
+        }
+    });
+
+    test('rollable skill and trait names are buttons inside the cell, not a role on the table cell', async ({
+        page
+    }) => {
+        const actorId = await createTestActor(page);
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('Item', [
+                { name: 'E2E Skill', type: 'skill', system: { rank: 1 } },
+                { name: 'E2E Trait', type: 'trait' }
+            ]);
+        }, actorId);
+        const sheet = await openActorSheet(page, actorId);
+        await expect(sheet.locator('td.item-name')).not.toHaveCount(0);
+        // A role on <td> replaces its cell semantics for screen readers
+        await expect(sheet.locator('td[role]')).toHaveCount(0);
+        const name = sheet.locator('td.item-name > .rollable').first();
+        await expect(name).toHaveAttribute('role', 'button');
+        await expect(name).toHaveAttribute('tabindex', '0');
+        await name.focus();
+        await page.keyboard.press('Enter');
+        await expect
+            .poll(() => page.evaluate(() => game.messages.size > 0 || document.querySelector('.sla-dialog-window')))
+            .toBeTruthy();
+    });
+
+    test('the Edit/Play switch shows a focus ring when reached by keyboard', async ({ page }) => {
+        const actorId = await createTestActor(page);
+        const sheet = await openActorSheet(page, actorId);
+        const toggle = sheet.locator('.sla-header-stat-switch');
+        await expect(toggle).toBeVisible();
+        // Reach it by keyboard so :focus-visible applies (a programmatic focus() alone does not): step to the next
+        // control and back
+        await toggle.focus();
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(toggle).toBeFocused();
+        const outline = await toggle.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+        });
+        expect(outline.style).not.toBe('none');
+        expect(outline.width).toBeGreaterThanOrEqual(2);
+    });
+
+    test('visible text on the actor sheets is at least 11px, and the small controls are at least 24px', async ({
+        page
+    }) => {
+        test.setTimeout(120_000);
+        // Josefin Sans has a small x-height; below 11px labels stop being legible. Measured on rendered sheets.
+        const tooSmall = () =>
+            page.evaluate(() => {
+                const out = [];
+                for (const win of document.querySelectorAll('.application.sla-industries')) {
+                    for (const el of win.querySelectorAll('*')) {
+                        const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+                        if (!hasText) continue;
+                        const style = getComputedStyle(el);
+                        const box = el.getBoundingClientRect();
+                        if (style.display === 'none' || style.visibility === 'hidden' || !box.width || !box.height)
+                            continue;
+                        const px = parseFloat(style.fontSize);
+                        if (px < 10.9)
+                            out.push(
+                                `${px.toFixed(1)}px ${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 20)}"`
+                            );
+                    }
+                }
+                return [...new Set(out)];
+            });
+
+        const characterId = await createTestActor(page);
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('Item', [
+                { name: 'E2E Knife', type: 'weapon', system: { equipped: true } },
+                { name: 'E2E Vest', type: 'armor', system: { equipped: true } }
+            ]);
+        }, characterId);
+        const sheet = await openActorSheet(page, characterId);
+        for (const tab of ['main', 'combat', 'inventory', 'effects', 'traits', 'notes']) {
+            await sheet.locator(`nav.sheet-tabs a[data-tab="${tab}"]`).evaluate((el) => el.click());
+            await page.waitForTimeout(200);
+            expect(await tooSmall(), `Operative ${tab} tab`).toEqual([]);
+        }
+
+        // Small controls: the XP button and the Edit/Play switch
+        await sheet.locator('nav.sheet-tabs a[data-tab="main"]').evaluate((el) => el.click());
+        for (const selector of ['.sla-xp-button', '.sla-header-stat-switch']) {
+            const box = await sheet.locator(selector).first().boundingBox();
+            expect(box.height, `${selector} height`).toBeGreaterThanOrEqual(24);
+            expect(box.width, `${selector} width`).toBeGreaterThanOrEqual(24);
+        }
+        await closeApplicationWindows(page);
+
+        const npcId = await createTestActor(page, {}, 'npc');
+        const vehicleId = await createTestActor(page, {}, 'vehicle');
+        for (const [id, label] of [
+            [npcId, 'NPC'],
+            [vehicleId, 'vehicle']
+        ]) {
+            await openActorSheet(page, id);
+            await page.waitForTimeout(300);
+            expect(await tooSmall(), `${label} sheet`).toEqual([]);
+            await closeApplicationWindows(page);
+        }
     });
 });

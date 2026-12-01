@@ -594,15 +594,30 @@ test.describe('GM: handleSheetClick dispatch (document API)', () => {
             deleteBtn.className = 'sla-effect-delete';
             deleteBtn.dataset.effectId = createdId;
             await handleSheetClick(sheet, { target: deleteBtn, preventDefault: () => {} });
+            // Deleting asks first: the effect survives until the dialog is confirmed
+            const existsBeforeConfirm = Boolean(game.actors.get(actor.id).effects.get(createdId));
+            const dialog = [...document.querySelectorAll('.sla-dialog-window')].pop();
+            dialog?.querySelector('[data-action="confirmDialog"]')?.click();
+            const deadline = Date.now() + 5000;
+            while (game.actors.get(actor.id).effects.get(createdId) && Date.now() < deadline) {
+                await new Promise((resolve) => setTimeout(resolve, 100));
+            }
             const existsAfterDelete = Boolean(game.actors.get(actor.id).effects.get(createdId));
 
             await actor.delete();
-            return { createdId: Boolean(createdId), disabledAfterCreate, disabledAfterToggle, existsAfterDelete };
+            return {
+                createdId: Boolean(createdId),
+                disabledAfterCreate,
+                disabledAfterToggle,
+                existsBeforeConfirm,
+                existsAfterDelete
+            };
         });
 
         expect(result.createdId).toBe(true);
         expect(result.disabledAfterCreate).toBe(false);
         expect(result.disabledAfterToggle).toBe(true);
+        expect(result.existsBeforeConfirm).toBe(true);
         expect(result.existsAfterDelete).toBe(false);
     });
 

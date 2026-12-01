@@ -39,7 +39,7 @@
                         {{#each ledgerEntries}}
                         <tr>
                             <td class="xp-date">{{this.dateFormatted}}</td>
-                            <td><span class="xp-type xp-type--{{this.type}}">{{this.type}}</span></td>
+                            <td><span class="xp-type xp-type--{{this.type}}">{{this.typeLabel}}</span></td>
                             <td>{{this.description}}</td>
                             <td class="is-num xp-delta {{#if (gt this.xpChange 0)}}is-gain{{else if (lt this.xpChange 0)}}is-loss{{else}}is-zero{{/if}}">
                                 {{#if (gt this.xpChange 0)}}+{{/if}}{{this.xpChange}}
@@ -54,6 +54,8 @@
             </div>
         </div>
     </fieldset>
+    {{else}}
+    <p class="sla-dialog-hint xp-ledger-empty">{{localize "SLA.XPDialog.LedgerEmpty"}}</p>
     {{/if}}
 
     {{else}}

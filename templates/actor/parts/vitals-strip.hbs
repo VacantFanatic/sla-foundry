@@ -1,0 +1,22 @@
+{{!-- Read-only summary of HP, wounds and conditions, shown above every tab. Editing stays on the Combat tab, so there is
+no second set of inputs with the same field names. --}}
+<div class="sla-vitals-strip{{#if hpBar.isCriticalHp}} is-critical-hp{{/if}}" role="group" aria-label="{{localize 'SLA.ActorSheet.VitalsSummary'}}">
+    <div class="sla-vitals-strip__hp">
+        <span class="sla-vitals-strip__label">{{localize "SLA.ActorSheet.HitPoints"}}</span>
+        <div class="sla-hp-bar__track sla-vitals-strip__bar" role="progressbar" aria-label="{{localize 'SLA.ActorSheet.HitPoints'}}" aria-valuemin="0" aria-valuemax="{{system.hp.max}}" aria-valuenow="{{system.hp.value}}" aria-valuetext="{{system.hp.value}} / {{system.hp.max}}">
+            <div class="sla-hp-bar__fill is-{{hpBar.tone}}" style="width: {{hpBar.percent}}%;"></div>
+        </div>
+        <span class="sla-vitals-strip__value">{{system.hp.value}} / {{system.hp.max}}</span>
+    </div>
+    <div class="sla-vitals-strip__status">
+        {{#if woundCount}}<span class="sla-vitals-strip__wounds">{{woundCountLabel}}</span>{{/if}}
+        {{#if activeConditions.length}}
+        <ul class="sla-vitals-strip__conditions" aria-label="{{localize 'SLA.ActorSheet.VitalsConditions'}}">
+            {{#each activeConditions}}
+            <li class="sla-vitals-strip__condition is-{{id}}" title="{{localize labelKey}}"><i class="fas {{icon}}" aria-hidden="true"></i><span class="element-invisible">{{localize labelKey}}</span></li>
+            {{/each}}
+        </ul>
+        {{/if}}
+        {{#unless woundCount}}{{#unless activeConditions.length}}<span class="sla-vitals-strip__clear">{{localize "SLA.ActorSheet.VitalsClear"}}</span>{{/unless}}{{/unless}}
+    </div>
+</div>

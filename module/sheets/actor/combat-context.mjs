@@ -2,14 +2,14 @@
  * Vitals context (HP bar, wound count, condition toggles) shared by the actor sheets and the GM Combat HUD,
  * so both render `wounds.hbs` from identical data.
  */
-import { countWounds, hpBarState } from './sheet-ux-pure.mjs';
+import { activeConditions, countWounds, hpBarState } from './sheet-ux-pure.mjs';
 
 /** Togglable conditions mirrored from Active Effects. Critical is derived from HP, never toggled. */
 const TOGGLE_CONDITION_IDS = ['bleeding', 'burning', 'stunned', 'prone', 'immobile'];
 
 /**
  * @param {Actor} actor
- * @returns {{ woundCount: number, woundCountLabel?: string, hpBar: { percent: number, tone: string, isCriticalHp: boolean } }}
+ * @returns {{ woundCount: number, woundCountLabel?: string, hpBar: { percent: number, tone: string, isCriticalHp: boolean }, activeConditions: { id: string, labelKey: string, icon: string }[] }}
  */
 export function buildVitalsContext(actor) {
     const system = actor.system;
@@ -34,6 +34,9 @@ export function buildVitalsContext(actor) {
     for (const statusId of TOGGLE_CONDITION_IDS) {
         system.conditions[statusId] = actor.effects.some((e) => e.statuses.has(statusId));
     }
+
+    // After the sync above, so a status effect on the token shows up in the compact vitals strip too
+    out.activeConditions = activeConditions(system.conditions);
 
     return out;
 }

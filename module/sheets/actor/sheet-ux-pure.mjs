@@ -120,3 +120,22 @@ export function shouldRedirectEbbTab(actorType, tab, { isEbonite = false, ebbEna
     if (actorType === 'npc') return !ebbEnabled;
     return true;
 }
+
+/** Conditions in display order, with the label key and Font Awesome icon the Status & wounds panel uses for each. */
+const CONDITION_DISPLAY = Object.freeze([
+    { id: 'bleeding', labelKey: 'SLA.ActorSheet.ConditionBleeding', icon: 'fa-tint' },
+    { id: 'burning', labelKey: 'SLA.ActorSheet.ConditionBurning', icon: 'fa-fire' },
+    { id: 'stunned', labelKey: 'SLA.ActorSheet.ConditionStunned', icon: 'fa-dizzy' },
+    { id: 'prone', labelKey: 'SLA.ActorSheet.ConditionProne', icon: 'fa-user-injured' },
+    { id: 'immobile', labelKey: 'SLA.ActorSheet.ConditionImmobile', icon: 'fa-lock' },
+    { id: 'critical', labelKey: 'SLA.ActorSheet.ConditionCritical', icon: 'fa-skull' }
+]);
+
+/**
+ * The conditions that are currently on, for the compact vitals strip that every Operative tab shows.
+ * @param {Record<string, boolean>|undefined} conditions `system.conditions`
+ * @returns {{ id: string, labelKey: string, icon: string }[]} In display order, Critical last.
+ */
+export function activeConditions(conditions) {
+    return CONDITION_DISPLAY.filter((c) => Boolean(conditions?.[c.id])).map((c) => ({ ...c }));
+}
