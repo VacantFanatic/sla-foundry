@@ -727,3 +727,76 @@ test.describe('Trait items confer their Active Effects on grant/revoke (#363)', 
         await page.evaluate((id) => game.actors.get(id)?.delete(), actorId);
     });
 });
+
+test.describe('SLA actor sheet — empty and no-result states', () => {
+    test.beforeEach(async ({ page }) => {
+        test.skip(!process.env.FOUNDRY_USER, 'Set FOUNDRY_USER');
+        await joinGame(page);
+        await waitForSLASystem(page);
+        const gm = await page.evaluate(() => game.user?.isGM === true);
+        test.skip(!gm, 'Requires GM — use a Gamemaster account for FOUNDRY_USER');
+        await page.evaluate(() => {
+            if (globalThis.game?.paused) globalThis.game.togglePause();
+        });
+        await dismissFoundryNotifications(page);
+    });
+
+    test.afterEach(async ({ page }) => {
+        await deleteTestActors(page);
+        await closeApplicationWindows(page);
+    });
+
+    test('a search that matches nothing says so, and clearing it hides the message', async ({ page }) => {
+        const actorId = await createTestActor(page);
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('ActiveEffect', [{ name: 'Adrenaline' }]);
+        }, actorId);
+        const sheet = await openActorSheet(page, actorId);
+        await clickActorSheetTab(sheet, 'effects');
+        const search = sheet.locator('input.sla-effect-search');
+        const none = sheet.locator('.sla-effect-no-results');
+        await expect(none).toBeHidden();
+
+        await search.fill('zzz');
+        await expect(none).toBeVisible();
+        await expect(sheet.locator('.sla-effect-row:visible')).toHaveCount(0);
+
+        await search.fill('adren');
+        await expect(none).toBeHidden();
+        await expect(sheet.locator('.sla-effect-row:visible')).toHaveCount(1);
+    });
+
+    test('deleting an effect asks first: cancel keeps it, confirm removes it', async ({ page }) => {
+        const actorId = await createTestActor(page);
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('ActiveEffect', [{ name: 'Adrenaline' }]);
+        }, actorId);
+        const sheet = await openActorSheet(page, actorId);
+        await clickActorSheetTab(sheet, 'effects');
+        const effectCount = () => page.evaluate((id) => game.actors.get(id).effects.size, actorId);
+
+        await sheet.locator('.sla-effect-delete').first().click();
+        const dialog = page.locator('.sla-dialog-window').last();
+        await expect(dialog).toBeVisible();
+        await expect(dialog).toContainText('Adrenaline');
+        await dialog.locator('[data-action="closeDialog"]').click();
+        await expect(dialog).toBeHidden();
+        expect(await effectCount()).toBe(1);
+
+        await sheet.locator('.sla-effect-delete').first().click();
+        await page.locator('.sla-dialog-window [data-action="confirmDialog"]').last().click();
+        await expect.poll(effectCount).toBe(0);
+    });
+
+    test('an Ebb discipline with no formulae says so', async ({ page }) => {
+        const actorId = await createTestActor(page, { ebb: { enabled: true } }, 'npc');
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('Item', [{ name: 'E2E Discipline', type: 'discipline' }]);
+        }, actorId);
+        const sheet = await openActorSheet(page, actorId);
+        await clickActorSheetTab(sheet, 'ebb');
+        const card = sheet.locator('.sla-ebb-discipline-card', { hasText: 'E2E Discipline' });
+        await expect(card).toBeVisible();
+        await expect(card.locator('.sla-ebb-empty')).toBeVisible();
+    });
+});

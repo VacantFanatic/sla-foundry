@@ -180,8 +180,18 @@ export async function handleSheetClick(sheet, event) {
         event.preventDefault();
         const id = effDel.dataset.effectId;
         const effect = id ? sheet.actor.effects.get(id) : null;
-        if (effect) await effect.delete();
-        sheet.render(false);
+        if (!effect) return;
+        // Like deleting an item or removing a species: an effect can carry stat bonuses, so ask first
+        await confirmSheetAction(
+            sheet,
+            game.i18n.localize('SLA.Dialog.Title.RemoveEffect'),
+            `<p>${game.i18n.format('SLA.Dialog.Body.RemoveEffect', { name: foundry.utils.escapeHTML(effect.name) })}</p>`,
+            async () => {
+                await effect.delete();
+                sheet.render(false);
+            },
+            game.i18n.localize('SLA.Dialog.Remove')
+        );
         return;
     }
     const effAdd = t.closest('.sla-effect-create');
