@@ -63,6 +63,8 @@ function findLowContrast(page, rootSelector) {
                 const box = el.getBoundingClientRect();
                 if (style.display === 'none' || style.visibility === 'hidden' || !box.width || !box.height) continue;
                 if (el.closest('[hidden], .element-invisible')) continue;
+                // Switch labels sit on a thumb that is not an ancestor; they have their own test below
+                if (el.classList.contains('sla-header-stat-switch-label')) continue;
                 const fg = parse(style.color);
                 fg.a *= opacityOf(el);
                 const bg = background(el);
@@ -78,7 +80,7 @@ function findLowContrast(page, rootSelector) {
                         .slice(0, 2)
                         .join('.');
                     failures.push(
-                        `${ratio.toFixed(2)}:1 ${el.tagName.toLowerCase()}${cls ? '.' + cls : ''} "${(el.textContent || el.value || '').trim().slice(0, 24)}"`
+                        `${ratio.toFixed(2)}:1 ${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}${el.name ? `[${el.name}]` : ''} "${(el.textContent || el.value || '').trim().slice(0, 24)}"`
                     );
                 }
             }
@@ -132,6 +134,31 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
             }
         });
 
+        test(`Operative sheet text is readable on every tab (${theme} theme)`, async ({ page }) => {
+            await page.evaluate((t) => game.settings.set('sla-industries', 'uiTheme', t), theme);
+            const actorId = await createTestActor(page, { ebb: { enabled: true } });
+            await page.evaluate(async (id) => {
+                const actor = game.actors.get(id);
+                await actor.createEmbeddedDocuments('Item', [
+                    { name: 'E2E Pistol', type: 'weapon', system: { equipped: true } },
+                    { name: 'E2E Rations', type: 'item' },
+                    { name: 'E2E Discipline', type: 'discipline' }
+                ]);
+                await actor.createEmbeddedDocuments('ActiveEffect', [{ name: 'E2E Effect' }]);
+            }, actorId);
+            const sheet = await openActorSheet(page, actorId);
+            const failures = [];
+            for (const tab of ['stats', 'combat', 'inventory', 'effects', 'skills', 'ebb', 'notes']) {
+                const link = sheet.locator(`nav.sheet-tabs a[data-tab="${tab}"]`);
+                if (!(await link.count())) continue;
+                await clickActorSheetTab(sheet, tab);
+                await page.waitForTimeout(300);
+                const found = await findLowContrast(page, 'form.application.sla-industries.actor');
+                failures.push(...found.map((f) => `${tab}: ${f}`));
+            }
+            expect(failures).toEqual([]);
+        });
+
         test(`vehicle sheet text is readable (${theme} theme)`, async ({ page }) => {
             await page.evaluate((t) => game.settings.set('sla-industries', 'uiTheme', t), theme);
             const actorId = await createTestActor(
@@ -147,6 +174,48 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
             expect(await findLowContrast(page, 'form.application.sla-industries.actor')).toEqual([]);
         });
     }
+
+    test('the Edit/Play switch labels are readable in both themes and both states', async ({ page }) => {
+        const actorId = await createTestActor(page);
+        const sheet = await openActorSheet(page, actorId);
+        const toggle = sheet.locator('.sla-header-stat-switch');
+        await expect(toggle).toBeVisible();
+        const ratios = () =>
+            page.evaluate(() => {
+                const parse = (v) => v.match(/[\d.]+/g).map(Number);
+                const lum = ([r, g, b]) => {
+                    const f = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+                    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+                };
+                const blend = (fg, bg) => {
+                    const a = fg[3] ?? 1;
+                    return [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a));
+                };
+                const ratio = (fg, bg) => {
+                    const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+                    return (hi + 0.05) / (lo + 0.05);
+                };
+                const css = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+                const track = parse(css('.sla-header-stat-switch-track', 'backgroundColor'));
+                const thumb = parse(css('.sla-header-stat-switch-thumb', 'backgroundColor'));
+                const play = document.querySelector('.sla-header-stat-switch').classList.contains('is-play');
+                const [active, dim] = play ? ['right', 'left'] : ['left', 'right'];
+                const ink = (side) => parse(css(`.sla-header-stat-switch-label--${side}`, 'color'));
+                return {
+                    active: ratio(blend(ink(active), thumb), thumb),
+                    dim: ratio(blend(ink(dim), track), track)
+                };
+            });
+        for (const theme of ['original', 'new']) {
+            await page.evaluate((t) => game.settings.set('sla-industries', 'uiTheme', t), theme);
+            for (let flips = 0; flips < 2; flips++) {
+                const r = await ratios();
+                expect(r.active, `${theme} active label`).toBeGreaterThanOrEqual(4.5);
+                expect(r.dim, `${theme} inactive label`).toBeGreaterThanOrEqual(4.5);
+                await toggle.click();
+            }
+        }
+    });
 
     test('Combat HUD stat buttons stay readable when hovered or focused', async ({ page }) => {
         await page.evaluate(() => game.settings.set('sla-industries', 'enableCombatHud', true));

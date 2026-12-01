@@ -34,7 +34,7 @@
 
     &:hover,
     &:focus-visible {
-        color: var(--sla-accent);
+        color: var(--sla-accent-text);
         outline: none;
         box-shadow: 0 0 0 1px var(--sla-accent);
     }
@@ -219,7 +219,7 @@
 
 .sla-sheet .sla-combat-weapon-icon {
     margin-right: 4px;
-    color: var(--sla-accent);
+    color: var(--sla-accent-text);
     opacity: 0.85;
 }
 
@@ -311,7 +311,7 @@
         font-size: 0.8rem;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--sla-accent);
+        color: var(--sla-accent-text);
         text-align: center;
         padding: 4px;
         border-bottom: 1px solid var(--sla-border);
@@ -508,12 +508,12 @@
 /* Rollable focus on dark sheets */
 .sla-sheet .rollable {
     &:hover {
-        color: var(--sla-accent);
+        color: var(--sla-accent-text);
         text-shadow: 0 0 8px rgba(var(--sla-accent-rgb), 0.5);
     }
 
     &:focus-visible {
-        color: var(--sla-accent);
+        color: var(--sla-accent-text);
         outline: 2px solid var(--sla-accent);
         outline-offset: 2px;
         text-shadow: none;

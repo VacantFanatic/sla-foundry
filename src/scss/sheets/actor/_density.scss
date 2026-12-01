@@ -124,7 +124,7 @@
 
 /* Icon-only rail: compact active — not a full-height orange tile */
 .sla-sheet .sheet-tabs.sla-sheet-tab-rail .item.active {
-    color: var(--sla-accent);
+    color: var(--sla-accent-text);
     background: rgba(var(--sla-accent-rgb), 0.12);
     border-color: var(--sla-accent);
     box-shadow: none;
@@ -195,7 +195,7 @@
 
 .sla-sheet .sla-wound-summary {
     font-size: 0.72rem;
-    color: var(--sla-accent);
+    color: var(--sla-accent-text);
     font-weight: 700;
     margin-bottom: 4px;
 }

@@ -104,7 +104,7 @@ body.sla-theme-new {
     --sla-accent-rgb: 220, 58, 65;
     // Edit/Play switch in the window header
     --sla-switch-track: var(--sla-gray-600);
-    --sla-switch-ink: var(--sla-gray-900);
+    --sla-switch-ink: #000;
     --sla-switch-font: var(--sla-font-mono);
 
     // Threat and vehicle sheets: ochre, so they stay distinct from the red Operative sheets
@@ -162,6 +162,35 @@ body.sla-theme-new {
         color: #fff;
         border-bottom-color: var(--sla-gray-800);
     }
+}
+
+/* The book's divider motif: a small diamond before each section-bar title. Drawn with an absolutely positioned
+   pseudo-element so the bar's own flex layout (title left, buttons right) is unchanged. */
+body.sla-theme-new .sla-sheet .sla-header-bar {
+    position: relative;
+    padding-left: 1.7rem;
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        width: 0.42rem;
+        height: 0.42rem;
+        background: var(--sla-accent-text);
+        transform: translateY(-50%) rotate(45deg);
+        pointer-events: none;
+    }
+}
+
+/* Credits and debt are green and red text forced with !important; on the pale New field they are 1.5 and 2.4:1.
+   Darker inks of the same hues keep the meaning at 4.5:1 or better. */
+body.sla-theme-new .sla-sheet .sla-field--finance-credits input {
+    color: #135c26 !important;
+}
+
+body.sla-theme-new .sla-sheet .sla-field--finance-debt input {
+    color: #9b1c24 !important;
 }
 
 /* ==========================================
