@@ -125,7 +125,7 @@ form.application.sla-industries.item .sheet-body.single-view .sheet-description 
 }
 
 .sheet-body.single-view .sheet-description prose-mirror.editor,
-.sheet-body .tab.description prose-mirror.editor {
+#{$sla-scope} .sheet-body .tab.description prose-mirror.editor {
     flex: 1;
     min-height: 0;
     display: flex;

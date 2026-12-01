@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The system's styles no longer restyle Foundry's own windows.** Rules for `select`, `.form-group`, `.rollable`, the ProseMirror editor toolbar and the `.sheet-*` classes were written without a scope, so Foundry's own dialogs and Configure Settings picked up the system's dark dropdowns and form spacing while this system's world was open. They are now scoped to the system's sheets, dialogs, chat cards and Combat HUD. The system's own windows look exactly as before (checked by comparing the computed styles of about 7,000 elements across sheets, dialogs, chat and the HUD in both themes); only Foundry's windows change, back to Foundry's own look.
+
 ### Changed
 
 - **The Operative sheet opens narrower, at 680px (was 850px).** The header no longer overflows at that width: the left column takes what the portrait and Finance columns leave instead of a fixed 70%, which had pushed Finance (and its Credits field) past the window edge. You can still resize the sheet.
