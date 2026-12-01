@@ -20,6 +20,7 @@ New entries go under `## [Unreleased]`.
     - A search on the Effects tab of a character, NPC or item sheet that matches nothing now says "No effects match your search." instead of showing a blank list.
     - The Luck dialog says when a roll has no skill dice to reroll, the XP dialog says when there is no XP history, and an Ebb discipline with no formulae says so.
     - Deleting an Active Effect from an actor sheet now asks first, like deleting an item or removing a species, since an effect can carry stat bonuses.
+- **Hard-coded English moved into the language file.** The Combat HUD's INIT label, the NPC stat roll labels, the "Target number" labels on the difficulty buttons, the Arm/Leg in "Inflict Arm Wound", and the XP ledger's entry types (which showed raw words like `stat`) are now translatable. A test fails if a template puts English in an `aria-label`, `title`, `placeholder`, `alt` or `data-label`.
 - **Small text and controls.** Labels and headings that rendered at 9–10px (stat abbreviations, column heads, Initiative, the Edit/Play letters, the NPC and vehicle labels) are now at least 11px, and the XP button and the Edit/Play switch are at least 24px high, so they are easier to read and hit.
 
 ### Added
