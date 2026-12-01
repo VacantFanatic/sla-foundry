@@ -480,14 +480,6 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             context.isEbonite = false;
         }
 
-        context.enrichedBiography = await foundry.applications.ux.TextEditor.enrichHTML(this.actor.system.biography, {
-            async: true,
-            relativeTo: this.actor
-        });
-        context.enrichedAppearance = await foundry.applications.ux.TextEditor.enrichHTML(this.actor.system.appearance, {
-            async: true,
-            relativeTo: this.actor
-        });
         context.enrichedNotes = await foundry.applications.ux.TextEditor.enrichHTML(this.actor.system.notes, {
             async: true,
             relativeTo: this.actor

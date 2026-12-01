@@ -99,4 +99,20 @@ test.describe('Operative sheet — vitals strip', () => {
         const rows = new Set(boxes.map((b) => Math.round(b.y)));
         expect({ columns: columns.size, rows: rows.size }).toEqual({ columns: 3, rows: 2 });
     });
+
+    test('the wound diagram is big enough to hit: the body is at least 120px tall and the smallest limb at least 13px wide', async ({
+        page
+    }) => {
+        const actorId = await createTestActor(page);
+        const sheet = await openActorSheet(page, actorId);
+        await clickActorSheetTab(sheet, 'combat');
+        const sizes = await sheet.locator('.sla-wound-diagram').evaluate((svg) => ({
+            height: svg.getBoundingClientRect().height,
+            smallest: Math.min(
+                ...[...svg.querySelectorAll('.sla-wound-diagram__slot')].map((el) => el.getBoundingClientRect().width)
+            )
+        }));
+        expect(sizes.height).toBeGreaterThanOrEqual(120);
+        expect(sizes.smallest).toBeGreaterThanOrEqual(13);
+    });
 });
