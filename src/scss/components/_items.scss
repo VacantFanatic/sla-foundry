@@ -33,12 +33,6 @@
     color: $c-tan;
 
     // Child lists
-    .item-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
-
     // Item Name
     .item-name {
         flex: 2;
@@ -88,36 +82,5 @@
         }
     }
 
-    .item-prop {
-        text-align: center;
-        border-left: 1px solid var(--sla-gray-200);
-        border-right: 1px solid var(--sla-gray-200);
-        font-size: 12px;
-    }
-
     // Section Header
-    .items-header {
-        height: 28px;
-        margin: 2px 0;
-        padding: 0;
-        align-items: center;
-        background: rgba(0, 0, 0, 0.05);
-        border: $border-groove;
-        font-weight: bold;
-        > * {
-            font-size: 12px;
-            text-align: center;
-        }
-        .item-name {
-            padding-left: 5px;
-            text-align: left;
-            // font-size: 16px;
-        }
-    }
-}
-
-// Example style for Boilerplate (can be removed if not needed).
-.item-formula {
-    flex: 0 0 200px;
-    padding: 0 8px;
 }

@@ -136,7 +136,6 @@ body.sla-theme-new .sla-sheet.threat-sheet {
    Header bars: navy, white small caps, a burgundy rule under them
    ========================================== */
 body.sla-theme-new {
-    .sla-sheet .header-section-title,
     .sla-sheet .sla-header-bar,
     .sla-sheet .sla-table thead th {
         background: var(--sla-gray-800);
@@ -158,23 +157,10 @@ body.sla-theme-new {
     }
 
     // Threat sheets use the burgundy bar, as the book's creature stat blocks do
-    .sla-sheet.threat-sheet .header-section-title,
     .sla-sheet.threat-sheet .sla-header-bar {
         background: var(--sla-brand);
         color: #fff;
         border-bottom-color: var(--sla-gray-800);
-    }
-
-    // A small diamond before each section title: the book's divider ornament, drawn in CSS so it reads as nothing
-    .sla-sheet .header-section-title::before {
-        content: '';
-        display: inline-block;
-        width: 0.38em;
-        height: 0.38em;
-        margin-right: 0.7em;
-        border: 1px solid currentcolor;
-        transform: rotate(45deg);
-        vertical-align: 0.12em;
     }
 }
 

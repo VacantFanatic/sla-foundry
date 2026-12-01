@@ -36,19 +36,6 @@
     color: var(--sla-text-light);
 }
 
-.header-section-title {
-    background: var(--sla-gray-800);
-    color: var(--sla-accent);
-    font-family: var(--sla-font-header);
-    font-weight: 700;
-    text-transform: uppercase;
-    padding: 4px;
-    margin: -8px -8px 8px -8px;
-    border-bottom: 1px solid var(--sla-border);
-    text-align: center;
-    letter-spacing: 1px;
-}
-
 .header-fields {
     display: flex;
     flex-direction: column;
@@ -190,30 +177,6 @@
     color: var(--sla-text-light);
     display: flex;
     flex-direction: column;
-
-    .finance-header {
-        color: var(--sla-text-soft);
-        font-weight: 700;
-        font-family: var(--sla-font-header);
-        font-size: 11px;
-        text-transform: uppercase;
-        margin-bottom: 2px;
-    }
-
-    .finance-title {
-        color: var(--sla-accent);
-        font-family: var(--sla-font-header);
-        font-weight: 700;
-        font-size: 16px;
-        border-bottom: 2px solid var(--sla-accent);
-        margin-bottom: 5px;
-    }
-
-    .finance-body input {
-        width: 98% !important;
-        margin: 0 auto !important;
-        display: block !important;
-    }
 }
 
 /* CHIPS (Header) */
@@ -264,42 +227,8 @@
     justify-content: center;
 }
 
-/* Operative sheet: sliding Edit (E) | Play (P) switch in window header */
-/* Foundry forces header buttons to a fixed square — override so the pill track can show */
-.window-app .window-header .sla-stat-sheet-header-mode {
-    display: flex;
-    align-items: center;
-    flex: 0 0 auto;
-    margin-right: 0.35rem;
-}
-
-.window-app .window-header .sla-stat-sheet-header-mode .sla-header-stat-switch {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    background: transparent !important;
-    cursor: pointer;
-    width: auto !important;
-    min-width: 3.75rem;
-    max-width: none !important;
-    height: auto !important;
-    min-height: 1.25rem;
-    max-height: none !important;
-    flex: 0 0 auto;
-    overflow: visible !important;
-    line-height: 1;
-    box-shadow: none !important;
-}
-
-.window-app .window-header .sla-header-stat-switch--static {
-    cursor: default;
-    pointer-events: none;
-    opacity: 0.88;
-}
-
+/* Operative sheet: sliding Edit (E) | Play (P) switch in window header. Its layout is inline (see actor-sheet.mjs), because
+   Foundry's header CSS forces header buttons to a fixed square. */
 /* Keyboard focus ring for the Edit/Play switch. Foundry's own ring is 1px; this is 2px in the theme's accent text colour.
    (The old rules here used the v1 `.window-app` class, which v14 windows lack, so they never matched; the old hover
    rule also lost to the track's inline border.) */
@@ -368,28 +297,6 @@
     background-color: var(--sla-bg-panel) !important;
     border-top: 2px solid var(--sla-border);
     border-bottom: 2px solid var(--sla-border);
-}
-
-.rating-block {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #000 !important;
-    border: 1px solid var(--sla-border);
-    padding: 2px 5px;
-    height: 30px;
-    position: relative;
-    border-radius: var(--sla-radius);
-
-    &::after {
-        content: '';
-        position: absolute;
-        bottom: 2px;
-        left: 5px;
-        right: 5px;
-        height: 2px;
-        background: var(--sla-accent);
-    }
 }
 
 .rating-label {
@@ -1068,32 +975,6 @@
     }
 }
 
-.item-chip {
-    flex: 1;
-    height: 100%;
-    background: var(--sla-gray-700);
-    border: 1px solid var(--sla-success);
-    display: flex;
-    align-items: center;
-    padding: 2px;
-    color: #fff;
-
-    img {
-        height: 24px !important;
-        width: 24px !important;
-        margin-right: 5px;
-        border: 1px solid var(--sla-gray-500);
-        background: #000;
-        object-fit: cover;
-    }
-
-    .chip-name {
-        flex: 1;
-        font-weight: bold;
-        color: var(--sla-success);
-    }
-}
-
 .sla-sheet .item .item-image {
     flex: 0 0 30px !important;
     width: 30px !important;
@@ -1114,42 +995,6 @@
 /* ==========================================
    8. WOUNDS & CONDITIONS
    ========================================== */
-.wound-section-title {
-    font-weight: 700;
-    font-family: var(--sla-font-header);
-    color: var(--sla-accent);
-    text-transform: uppercase;
-    border-bottom: 1px solid var(--sla-border);
-    margin-bottom: 5px;
-    padding-bottom: 2px;
-    font-size: 0.85em;
-    letter-spacing: 1px;
-}
-
-.wound-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 10px;
-}
-
-.wound-entry {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #000;
-    border: 1px solid var(--sla-border);
-    padding: 4px 8px;
-    border-radius: var(--sla-radius);
-
-    label {
-        font-size: 0.9em;
-        font-weight: bold;
-        color: var(--sla-text-light);
-        cursor: pointer;
-    }
-}
-
 .condition-grid {
     display: flex;
     justify-content: space-between;
@@ -1244,21 +1089,6 @@
 /* ==========================================
    9. WEAPON FIRING MODES GRID
    ========================================== */
-.firing-mode-grid.header {
-    display: grid;
-    grid-template-columns: 40px 1fr 60px 60px;
-    gap: 5px;
-    align-items: center;
-    padding: 2px 4px;
-    background: var(--sla-gray-800);
-    border-bottom: 1px solid var(--sla-gray-600);
-    color: var(--sla-text-dim);
-    font-family: var(--sla-font-header);
-    font-weight: 700;
-    font-size: 0.75em;
-    text-transform: uppercase;
-}
-
 .firing-mode-row {
     display: grid;
     grid-template-columns: 40px 1fr 60px 60px;

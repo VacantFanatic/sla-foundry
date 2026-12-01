@@ -6,10 +6,6 @@
 @import '../utils/mixins';
 @import '../utils/variables';
 
-.item-form {
-    font-family: $font-primary;
-}
-
 #{$sla-scope} .sheet-header {
     flex: 0 auto;
     overflow: hidden;
@@ -51,14 +47,4 @@
 #{$sla-scope} .sheet-body .tab,
 #{$sla-scope} .sheet-body .tab .editor {
     height: 100%;
-}
-
-.tox {
-    .tox-editor-container {
-        background: $c-white;
-    }
-
-    .tox-edit-area {
-        padding: 0 8px;
-    }
 }

@@ -1,8 +1,7 @@
 /**
  * Skill + trait themes — Field Manual / Personnel Annotation (#243 phase 5).
  *
- * Replaces the legacy `.academic-paper` layout for skills and traits.
- * Legacy `.academic-paper` selectors remain as aliases for backward compatibility.
+ * Replaces the old academic-paper layout for skills and traits.
  */
 
 .sla-item-root.skill-theme {
@@ -143,36 +142,3 @@ form.application.sla-industries.item .personnel-annotation .sla-field > label {
 }
 
 /* Legacy aliases — keep current visuals intact for external CSS */
-.academic-paper {
-    padding: 20px;
-    font-family: var(--sla-font-mono);
-    background: var(--sla-bg-dark);
-    color: var(--sla-text-light);
-    border-radius: 4px;
-    height: 100%;
-}
-
-.academic-paper .line-item {
-    display: flex;
-    align-items: baseline;
-    border-bottom: 1px dotted var(--sla-border);
-    margin-bottom: 8px;
-    padding-bottom: 2px;
-}
-
-.academic-paper label {
-    flex: 0 0 auto;
-    font-weight: bold;
-    margin-right: 10px;
-    color: var(--sla-text-light);
-}
-
-.academic-paper input:not([type='checkbox']),
-.academic-paper select {
-    flex: 1;
-    background: rgba(0, 0, 0, 0.3) !important;
-    border: 1px solid var(--sla-border) !important;
-    font-family: inherit;
-    font-size: 1.1em;
-    color: var(--sla-text-light) !important;
-}

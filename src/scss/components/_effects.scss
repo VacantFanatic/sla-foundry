@@ -1,15 +1,10 @@
 .effects .item {
     .effect-source,
-    .effect-duration,
-    .effect-controls {
+    .effect-duration {
         text-align: center;
         border-left: 1px solid var(--sla-gray-200);
         border-right: 1px solid var(--sla-gray-200);
         font-size: 12px;
-    }
-
-    .effect-controls {
-        border: none;
     }
 }
 
