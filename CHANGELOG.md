@@ -16,6 +16,7 @@ New entries go under `## [Unreleased]`.
     - A rollable skill or trait name is a button inside its table cell. A `button` role on the `<td>` itself replaced the cell's table semantics.
     - Wound slots and condition toggles on a character you only observe are marked disabled and do nothing. They used to run an update that Foundry rejected (a console error and a dead control).
     - The Edit/Play switch has a 2px keyboard focus ring in the theme's accent colour (Foundry's own was 1px).
+- **Small text and controls.** Labels and headings that rendered at 9–10px (stat abbreviations, column heads, Initiative, the Edit/Play letters, the NPC and vehicle labels) are now at least 11px, and the XP button and the Edit/Play switch are at least 24px high, so they are easier to read and hit.
 
 ### Added
 

@@ -317,4 +317,66 @@ test.describe('SLA accessibility — keyboard-only regression', () => {
         expect(outline.style).not.toBe('none');
         expect(outline.width).toBeGreaterThanOrEqual(2);
     });
+
+    test('visible text on the actor sheets is at least 11px, and the small controls are at least 24px', async ({
+        page
+    }) => {
+        test.setTimeout(120_000);
+        // Josefin Sans has a small x-height; below 11px labels stop being legible. Measured on rendered sheets.
+        const tooSmall = () =>
+            page.evaluate(() => {
+                const out = [];
+                for (const win of document.querySelectorAll('.application.sla-industries')) {
+                    for (const el of win.querySelectorAll('*')) {
+                        const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+                        if (!hasText) continue;
+                        const style = getComputedStyle(el);
+                        const box = el.getBoundingClientRect();
+                        if (style.display === 'none' || style.visibility === 'hidden' || !box.width || !box.height)
+                            continue;
+                        const px = parseFloat(style.fontSize);
+                        if (px < 10.9)
+                            out.push(
+                                `${px.toFixed(1)}px ${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 20)}"`
+                            );
+                    }
+                }
+                return [...new Set(out)];
+            });
+
+        const characterId = await createTestActor(page);
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('Item', [
+                { name: 'E2E Knife', type: 'weapon', system: { equipped: true } },
+                { name: 'E2E Vest', type: 'armor', system: { equipped: true } }
+            ]);
+        }, characterId);
+        const sheet = await openActorSheet(page, characterId);
+        for (const tab of ['main', 'combat', 'inventory', 'effects', 'traits', 'notes']) {
+            await sheet.locator(`nav.sheet-tabs a[data-tab="${tab}"]`).evaluate((el) => el.click());
+            await page.waitForTimeout(200);
+            expect(await tooSmall(), `Operative ${tab} tab`).toEqual([]);
+        }
+
+        // Small controls: the XP button and the Edit/Play switch
+        await sheet.locator('nav.sheet-tabs a[data-tab="main"]').evaluate((el) => el.click());
+        for (const selector of ['.sla-xp-button', '.sla-header-stat-switch']) {
+            const box = await sheet.locator(selector).first().boundingBox();
+            expect(box.height, `${selector} height`).toBeGreaterThanOrEqual(24);
+            expect(box.width, `${selector} width`).toBeGreaterThanOrEqual(24);
+        }
+        await closeApplicationWindows(page);
+
+        const npcId = await createTestActor(page, {}, 'npc');
+        const vehicleId = await createTestActor(page, {}, 'vehicle');
+        for (const [id, label] of [
+            [npcId, 'NPC'],
+            [vehicleId, 'vehicle']
+        ]) {
+            await openActorSheet(page, id);
+            await page.waitForTimeout(300);
+            expect(await tooSmall(), `${label} sheet`).toEqual([]);
+            await closeApplicationWindows(page);
+        }
+    });
 });
