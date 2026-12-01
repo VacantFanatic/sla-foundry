@@ -91,7 +91,8 @@ test.describe('SLA item sheet UI — regression', () => {
 
         await clickItemSheetTab(sheet, 'effects');
         await expect(sheet.locator('.sla-item-effects .sla-section__title')).toHaveText('Active Effects');
-        await expect(sheet.locator('.sla-effects-empty')).toHaveText('No active effects.');
+        // `li`: the tab also holds a hidden "no effects match your search" paragraph with the same class
+        await expect(sheet.locator('li.sla-effects-empty')).toHaveText('No active effects.');
         await expect(sheet.locator('.sla-item-effect-create')).toBeVisible();
     });
 

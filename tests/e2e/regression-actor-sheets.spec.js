@@ -145,7 +145,8 @@ test.describe('SLA actor sheet UI — regression', () => {
         // confirmed live: .sla-hp-bar__fill has a real, non-empty bounding box only after
         // switching tabs (it's found-but-hidden beforehand, not simply slow to render).
         await clickActorSheetTab(sheet, 'combat');
-        await expect(sheet.locator('.sla-hp-bar__fill.is-critical')).toBeVisible();
+        // Scoped to the Combat tab's panel: the vitals strip above the tabs has an HP bar too
+        await expect(sheet.locator('.sla-vitals-col .sla-hp-bar__fill.is-critical')).toBeVisible();
     });
 
     test('character sheet — LAD checkbox survives Edit/Play mode toggle (#348)', async ({ page }) => {

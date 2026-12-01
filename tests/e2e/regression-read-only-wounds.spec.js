@@ -77,20 +77,20 @@ test.describe('wound diagram and conditions — observer vs owner', () => {
     test('an observer sees the controls disabled and cannot change wounds or conditions', async () => {
         const sheet = await openCombatTab(observer.page);
         const headSlot = sheet.locator('.sla-wound-diagram__slot[data-wound="head"]');
-        const bleeding = sheet.locator('.condition-toggle[data-condition="bleeding"]');
+        const prone = sheet.locator('.condition-toggle[data-condition="prone"]');
         await expect(headSlot).toHaveAttribute('aria-disabled', 'true');
-        await expect(bleeding).toHaveAttribute('aria-disabled', 'true');
+        await expect(prone).toHaveAttribute('aria-disabled', 'true');
 
         await headSlot.click({ force: true });
         // `force`: Playwright would otherwise wait forever for an aria-disabled control to become enabled
-        await bleeding.click({ force: true });
+        await prone.click({ force: true });
         await observer.page.waitForTimeout(800);
 
         const state = await gm.evaluate((id) => {
             const actor = game.actors.get(id);
-            return { head: actor.system.wounds.head, bleeding: actor.effects.some((e) => e.statuses.has('bleeding')) };
+            return { head: actor.system.wounds.head, prone: actor.effects.some((e) => e.statuses.has('prone')) };
         }, setup.actorId);
-        expect(state).toEqual({ head: false, bleeding: false });
+        expect(state).toEqual({ head: false, prone: false });
         expect(observer.errors.filter((e) => /Error updating wound|permission/i.test(e))).toEqual([]);
     });
 
@@ -101,10 +101,16 @@ test.describe('wound diagram and conditions — observer vs owner', () => {
         await headSlot.click();
         await expect.poll(() => gm.evaluate((id) => game.actors.get(id).system.wounds.head, setup.actorId)).toBe(true);
 
-        await sheet.locator('.condition-toggle[data-condition="bleeding"]').click();
+        // A head wound also adds Stunned and Bleeding by itself (a game rule), so toggling Bleeding here would flip it
+        // OFF depending on timing: use a condition nothing adds automatically. The head update also re-renders the
+        // owner's sheet, and a click during that render is lost, so wait for the new controls to be ready first.
+        await expect(headSlot).toHaveClass(/is-wounded/);
+        const prone = sheet.locator('.condition-toggle[data-condition="prone"][data-sla-action]');
+        await prone.waitFor({ timeout: 15_000 });
+        await prone.click();
         await expect
             .poll(() =>
-                gm.evaluate((id) => game.actors.get(id).effects.some((e) => e.statuses.has('bleeding')), setup.actorId)
+                gm.evaluate((id) => game.actors.get(id).effects.some((e) => e.statuses.has('prone')), setup.actorId)
             )
             .toBe(true);
     });
