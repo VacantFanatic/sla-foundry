@@ -86,6 +86,9 @@ body.sla-theme-new {
     // The pale form fields and their ink
     --sla-field-bg: #e0e0e0;
     --sla-field-ink: #151a22;
+    // Credits (green) and debt (red) inks that stay readable on the pale field
+    --sla-field-ink-success: #135c26;
+    --sla-field-ink-danger: #9b1c24;
     --sla-field-placeholder: #4d5868;
 
     // Text
@@ -104,7 +107,7 @@ body.sla-theme-new {
     --sla-accent-rgb: 220, 58, 65;
     // Edit/Play switch in the window header
     --sla-switch-track: var(--sla-gray-600);
-    --sla-switch-ink: var(--sla-gray-900);
+    --sla-switch-ink: #000;
     --sla-switch-font: var(--sla-font-mono);
 
     // Threat and vehicle sheets: ochre, so they stay distinct from the red Operative sheets
@@ -162,6 +165,35 @@ body.sla-theme-new {
         color: #fff;
         border-bottom-color: var(--sla-gray-800);
     }
+}
+
+/* The book's divider motif: a small diamond before each section-bar title. Drawn with an absolutely positioned
+   pseudo-element so the bar's own flex layout (title left, buttons right) is unchanged. */
+body.sla-theme-new .sla-sheet .sla-header-bar {
+    position: relative;
+    padding-left: 1.7rem;
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        width: 0.42rem;
+        height: 0.42rem;
+        background: var(--sla-accent-text);
+        transform: translateY(-50%) rotate(45deg);
+        pointer-events: none;
+    }
+}
+
+/* Credits and debt are green and red text forced with !important; on the pale New field they are 1.5 and 2.4:1.
+   Darker inks of the same hues keep the meaning at 4.5:1 or better. */
+body.sla-theme-new .sla-sheet .sla-field--finance-credits input {
+    color: var(--sla-field-ink-success) !important;
+}
+
+body.sla-theme-new .sla-sheet .sla-field--finance-debt input {
+    color: var(--sla-field-ink-danger) !important;
 }
 
 /* ==========================================
@@ -365,6 +397,13 @@ body.sla-theme-new {
         background: var(--sla-bg-panel);
         // Keeps the outcome colour (success, fail, heal) the card already sets on --sla-chat-accent
         border: 4px double var(--sla-chat-accent);
+    }
+
+    // The toxicant card takes the Threat accent (ochre here); its header strip is a brown tint in Original,
+    // which reads as an orange leftover on slate, so it sits on the same navy as the other bars.
+    .sla-chat-card.toxicant-infection .drug-header {
+        background: var(--sla-gray-800);
+        color: var(--sla-threat-accent-text);
     }
 
     .sla-chat-card h3 {

@@ -245,7 +245,7 @@
     background: transparent !important;
     border: 1px solid var(--sla-border) !important;
     border-radius: var(--sla-radius);
-    color: var(--sla-accent) !important;
+    color: var(--sla-accent-text) !important;
 }
 
 .sla-sheet .sla-stat-readonly {
@@ -255,7 +255,7 @@
     min-width: 3rem;
     font-size: 1.25em;
     font-weight: bold;
-    color: var(--sla-accent);
+    color: var(--sla-accent-text);
 }
 
 .sla-sheet .sla-stat-effective-hint {
@@ -396,7 +396,7 @@
 
 .sla-sheet .sla-combat-loadout .sla-combat-group-header {
     background: var(--sla-gray-800);
-    color: var(--sla-accent);
+    color: var(--sla-accent-text);
     font-size: 0.85em;
     padding: 2px 8px;
     font-weight: bold;
@@ -529,7 +529,7 @@
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-action .fa-crosshairs {
-    color: var(--sla-accent);
+    color: var(--sla-accent-text);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-action .fa-droplet {
@@ -537,7 +537,7 @@
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-reload-empty {
-    color: var(--sla-accent);
+    color: var(--sla-accent-text);
 }
 
 .sla-sheet .sla-combat-loadout .sla-combat-reload-ready {
@@ -641,7 +641,7 @@
 /* Toggle Button (The magic wand/edit button) */
 #{$sla-scope} .editor-edit {
     background: var(--sla-gray-700) !important;
-    color: var(--sla-accent) !important;
+    color: var(--sla-accent-text) !important;
     border: 1px solid var(--sla-accent) !important;
     box-shadow: 0 0 5px #000;
 }
@@ -846,7 +846,7 @@
     /* Condition Colors */
     &.active {
         background: var(--sla-gray-600);
-        color: var(--sla-accent);
+        color: var(--sla-accent-text);
         border-color: var(--sla-accent);
         box-shadow: 0 0 8px var(--sla-accent-faint);
     }
@@ -1165,7 +1165,7 @@
     text-align: center;
     background: transparent !important;
     border: none !important;
-    color: var(--sla-accent) !important;
+    color: var(--sla-accent-text) !important;
     font-weight: bold;
     font-size: 1.4em;
     text-shadow: none;
@@ -1213,7 +1213,7 @@
         cursor: pointer;
 
         &:hover {
-            color: var(--sla-accent);
+            color: var(--sla-accent-text);
         }
     }
 }
@@ -1631,7 +1631,7 @@
     &.is-active:active {
         border-color: var(--sla-accent) !important;
         background: color-mix(in srgb, var(--sla-accent) 18%, transparent) !important;
-        color: var(--sla-accent);
+        color: var(--sla-accent-text);
     }
 
     &.is-active {

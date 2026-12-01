@@ -182,7 +182,7 @@
         color: #fff;
 
         &.is-accent {
-            color: var(--sla-accent);
+            color: var(--sla-accent-text);
         }
 
         &.is-info {
@@ -298,7 +298,7 @@
 
     .sla-chat-actions__title {
         font-weight: 600;
-        color: var(--sla-accent);
+        color: var(--sla-accent-text);
     }
 
     .sla-chat-check {
@@ -458,7 +458,7 @@
     // Icon colour coding: meaning by colour, never by colour alone (every icon keeps its glyph
     // and the button keeps its name).
     .sla-icon--attack {
-        color: var(--sla-accent);
+        color: var(--sla-accent-text);
     }
 
     .sla-icon--damage {
@@ -585,9 +585,12 @@ $_sla-chat-dark-row-selectors: (
 /* Damage Result Card */
 .sla-chat-card.damage-result {
     --sla-chat-accent: var(--sla-danger);
+    // The frame can be a saturated fill colour; text in the same hue needs the lighter variant to reach 4.5:1
+    --sla-chat-accent-text: var(--sla-danger-text);
 
     &.is-heal {
         --sla-chat-accent: var(--sla-heal);
+        --sla-chat-accent-text: var(--sla-heal-text);
     }
 
     .damage-header {
@@ -595,7 +598,7 @@ $_sla-chat-dark-row-selectors: (
         margin-bottom: 6px;
         padding-bottom: 2px;
         border-bottom: $border-width solid var(--sla-border);
-        color: var(--sla-chat-accent);
+        color: var(--sla-chat-accent-text, var(--sla-chat-accent));
         font-size: 1.1em;
     }
 
@@ -623,7 +626,7 @@ $_sla-chat-dark-row-selectors: (
         }
 
         .final-value {
-            color: var(--sla-danger);
+            color: var(--sla-danger-text);
             font-size: 1.2em;
 
             &.heal-value {
@@ -700,7 +703,7 @@ $_sla-chat-dark-row-selectors: (
         margin-bottom: 6px;
         padding-bottom: 2px;
         border-bottom: $border-width solid var(--sla-border);
-        color: var(--sla-accent);
+        color: var(--sla-accent-text);
         font-size: 1.1em;
     }
 
