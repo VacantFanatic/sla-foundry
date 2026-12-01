@@ -76,4 +76,15 @@ test.describe('Operative sheet — vitals strip', () => {
         await expect(strip.locator('.sla-vitals-strip__value')).toHaveText(`1 / ${max}`);
         await expect(strip.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
     });
+
+    test('the Combat tab HP bar is a progressbar with the same value as the strip', async ({ page }) => {
+        const actorId = await createTestActor(page);
+        const sheet = await openActorSheet(page, actorId);
+        await clickActorSheetTab(sheet, 'combat');
+        const bar = sheet.locator('.sla-vitals-col .sla-hp-bar__track');
+        await expect(bar).toHaveAttribute('role', 'progressbar');
+        const now = await sheet.locator('.sla-vitals-strip').getByRole('progressbar').getAttribute('aria-valuenow');
+        await expect(bar).toHaveAttribute('aria-valuenow', now);
+        await expect(bar).toHaveAttribute('aria-valuemin', '0');
+    });
 });

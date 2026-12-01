@@ -219,4 +219,102 @@ test.describe('SLA accessibility — keyboard-only regression', () => {
             page.locator('#file-picker, .application.file-picker, .application.filepicker, .filepicker').first()
         ).toBeVisible();
     });
+
+    test('two open sheets of the same kind never share an element id', async ({ page }) => {
+        // Duplicate ids break aria-controls, aria-labelledby and <label for>, which then point at the wrong sheet.
+        const itemIds = [];
+        try {
+            const actorIds = [
+                await createTestActor(page),
+                await createTestActor(page),
+                await createTestActor(page, {}, 'npc')
+            ];
+            for (const type of ['weapon', 'weapon', 'armor', 'armor', 'blueprintNews', 'blueprintNews']) {
+                itemIds.push(await createWorldItem(page, type));
+            }
+            await page.evaluate(
+                async ({ actors, items }) => {
+                    for (const id of actors) await game.actors.get(id).sheet.render(true);
+                    for (const id of items) await game.items.get(id).sheet.render(true);
+                },
+                { actors: actorIds, items: itemIds }
+            );
+            await expect(page.locator('.application.sla-industries')).toHaveCount(actorIds.length + itemIds.length, {
+                timeout: 20_000
+            });
+            await page.waitForTimeout(500);
+
+            const result = await page.evaluate(() => {
+                const scope = [...document.querySelectorAll('.application.sla-industries')];
+                const seen = new Map();
+                for (const win of scope) {
+                    for (const el of win.querySelectorAll('[id]')) seen.set(el.id, (seen.get(el.id) ?? 0) + 1);
+                }
+                const duplicates = [...seen].filter(([, n]) => n > 1).map(([id, n]) => `${id} x${n}`);
+                // Every reference must resolve to exactly one element
+                const dangling = [];
+                for (const win of scope) {
+                    for (const el of win.querySelectorAll('[aria-controls],[aria-labelledby],label[for]')) {
+                        for (const attr of ['aria-controls', 'aria-labelledby', 'for']) {
+                            const ref = el.getAttribute(attr);
+                            if (ref && document.querySelectorAll(`[id="${CSS.escape(ref)}"]`).length !== 1) {
+                                dangling.push(`${attr}="${ref}"`);
+                            }
+                        }
+                    }
+                }
+                return { duplicates, dangling: [...new Set(dangling)] };
+            });
+            expect(result.duplicates).toEqual([]);
+            expect(result.dangling).toEqual([]);
+        } finally {
+            await closeApplicationWindows(page);
+            await page.evaluate(async (ids) => {
+                for (const id of ids) await game.items.get(id)?.delete();
+            }, itemIds);
+        }
+    });
+
+    test('rollable skill and trait names are buttons inside the cell, not a role on the table cell', async ({
+        page
+    }) => {
+        const actorId = await createTestActor(page);
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('Item', [
+                { name: 'E2E Skill', type: 'skill', system: { rank: 1 } },
+                { name: 'E2E Trait', type: 'trait' }
+            ]);
+        }, actorId);
+        const sheet = await openActorSheet(page, actorId);
+        await expect(sheet.locator('td.item-name')).not.toHaveCount(0);
+        // A role on <td> replaces its cell semantics for screen readers
+        await expect(sheet.locator('td[role]')).toHaveCount(0);
+        const name = sheet.locator('td.item-name > .rollable').first();
+        await expect(name).toHaveAttribute('role', 'button');
+        await expect(name).toHaveAttribute('tabindex', '0');
+        await name.focus();
+        await page.keyboard.press('Enter');
+        await expect
+            .poll(() => page.evaluate(() => game.messages.size > 0 || document.querySelector('.sla-dialog-window')))
+            .toBeTruthy();
+    });
+
+    test('the Edit/Play switch shows a focus ring when reached by keyboard', async ({ page }) => {
+        const actorId = await createTestActor(page);
+        const sheet = await openActorSheet(page, actorId);
+        const toggle = sheet.locator('.sla-header-stat-switch');
+        await expect(toggle).toBeVisible();
+        // Reach it by keyboard so :focus-visible applies (a programmatic focus() alone does not): step to the next
+        // control and back
+        await toggle.focus();
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(toggle).toBeFocused();
+        const outline = await toggle.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+        });
+        expect(outline.style).not.toBe('none');
+        expect(outline.width).toBeGreaterThanOrEqual(2);
+    });
 });

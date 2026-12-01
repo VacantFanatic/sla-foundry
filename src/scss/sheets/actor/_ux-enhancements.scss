@@ -151,9 +151,9 @@
     padding-top: 0;
 }
 
-/* Wound diagram — SVG silhouette */
+/* Wound diagram — SVG silhouette. Its height is set once, in actor/_density.scss (this file used to set a second,
+   losing value). */
 .sla-sheet .sla-wound-diagram {
-    height: 100px;
     width: auto;
     flex-shrink: 0;
     overflow: visible;
@@ -588,4 +588,17 @@
         border-color: var(--sla-danger);
         color: var(--sla-danger);
     }
+}
+
+/* A rollable item name sits in an inner element, not on the <td>: a role on a table cell would replace its cell
+   semantics. The inner element fills the cell so the whole cell is still the click target. */
+.sla-sheet td.item-name > .rollable {
+    display: block;
+}
+
+/* Wound slots and condition toggles on a sheet the viewer does not own: shown, but visibly not clickable */
+.sla-sheet .sla-wound-diagram__slot[aria-disabled='true'],
+.sla-sheet .condition-toggle[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
 }

@@ -163,7 +163,7 @@ test.describe('SLA item sheet UI — regression', () => {
         await expect(sheet.locator('input[name="system.pvMelee"]')).toHaveCount(0);
         await expect(sheet.locator('input[name="system.pvRanged"]')).toHaveCount(0);
 
-        await sheet.locator('#armor-shield-toggle').check();
+        await sheet.locator('[id^="armor-shield-toggle-"]').check();
 
         await expect(sheet.locator('input[name="system.pv"]')).toHaveCount(0);
         await expect(sheet.locator('input[name="system.pvMelee"]')).toBeVisible();
@@ -174,7 +174,7 @@ test.describe('SLA item sheet UI — regression', () => {
         const itemId = await createWorldItem(page, 'armor', { pv: 0, isShield: false });
         const sheet = await openItemSheet(page, itemId);
 
-        await sheet.locator('#armor-shield-toggle').check();
+        await sheet.locator('[id^="armor-shield-toggle-"]').check();
         await sheet.locator('input[name="system.pvMelee"]').fill('2');
         await sheet.locator('input[name="system.pvMelee"]').blur();
         await sheet.locator('input[name="system.pvRanged"]').fill('2');
@@ -437,7 +437,7 @@ test.describe('SLA item sheet UI — regression', () => {
 
         const attributesTab = sheet.locator('nav.sheet-tabs a[data-tab="attributes"]');
         await expect(attributesTab).toHaveAttribute('aria-selected', 'true');
-        await expect(attributesTab).toHaveAttribute('aria-controls', 'sla-item-tabpanel-attributes');
+        await expect(attributesTab).toHaveAttribute('aria-controls', /^sla-item-tabpanel-attributes-\w+$/);
 
         await clickItemSheetTab(sheet, 'description');
         await expect(sheet.locator('nav.sheet-tabs a[data-tab="description"]')).toHaveAttribute(

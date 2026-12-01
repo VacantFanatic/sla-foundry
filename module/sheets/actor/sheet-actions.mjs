@@ -56,6 +56,8 @@ export async function handleSheetClick(sheet, event) {
     const woundSlot = t.closest('.sla-wound-diagram__slot[data-wound]');
     if (woundSlot) {
         event.preventDefault();
+        // Not `isEditable`: that is false for an owner on a "play" sheet. Ownership is what the update needs.
+        if (!sheet.actor.isOwner) return;
         const key = woundSlot.dataset.wound;
         const current = sheet.actor.system.wounds?.[key] ?? false;
         try {
@@ -69,7 +71,7 @@ export async function handleSheetClick(sheet, event) {
     const cond = t.closest('.condition-toggle');
     if (cond) {
         event.preventDefault();
-        if (cond.classList.contains('condition-automatic')) return;
+        if (cond.classList.contains('condition-automatic') || !sheet.actor.isOwner) return;
         const conditionId = cond.dataset.condition;
         if (conditionId) await sheet.actor.toggleStatusEffect(conditionId);
         return;

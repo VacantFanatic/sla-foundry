@@ -152,7 +152,7 @@ test.describe('SLA actor sheet UI — regression', () => {
         const actorId = await createTestActor(page);
         const sheet = await openActorSheet(page, actorId);
 
-        const ladCheckbox = sheet.locator('#lad-check');
+        const ladCheckbox = sheet.locator('[id^="lad-check-"]');
         await ladCheckbox.check();
         await expect(ladCheckbox).toBeChecked();
 
@@ -216,7 +216,7 @@ test.describe('SLA actor sheet UI — regression', () => {
 
         const mainTab = sheet.locator('nav.sheet-tabs a[data-tab="main"]');
         await expect(mainTab).toHaveAttribute('aria-selected', 'true');
-        await expect(mainTab).toHaveAttribute('aria-controls', 'sla-tabpanel-main');
+        await expect(mainTab).toHaveAttribute('aria-controls', /^sla-tabpanel-main-\w+$/);
 
         await clickActorSheetTab(sheet, 'combat');
         await expect(sheet.locator('nav.sheet-tabs a[data-tab="combat"]')).toHaveAttribute('aria-selected', 'true');

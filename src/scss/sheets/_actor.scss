@@ -298,15 +298,11 @@
     opacity: 0.88;
 }
 
-.window-app
-    .window-header
-    .sla-header-stat-switch:not(.sla-header-stat-switch--static):hover
-    .sla-header-stat-switch-track {
-    border-color: rgba(255, 255, 255, 0.38);
-}
-
-.window-app .window-header .sla-header-stat-switch:not(.sla-header-stat-switch--static):focus-visible {
-    outline: 1px solid var(--sla-accent);
+/* Keyboard focus ring for the Edit/Play switch. Foundry's own ring is 1px; this is 2px in the theme's accent text colour.
+   (The old rules here used the v1 `.window-app` class, which v14 windows lack, so they never matched; the old hover
+   rule also lost to the track's inline border.) */
+.application .window-header .sla-header-stat-switch:not(.sla-header-stat-switch--static):focus-visible {
+    outline: 2px solid var(--sla-accent-text);
     outline-offset: 2px;
 }
 

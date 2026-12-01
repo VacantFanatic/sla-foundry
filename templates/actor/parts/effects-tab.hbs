@@ -9,8 +9,8 @@
     <p class="sla-effects-hint">{{localize "SLA.ActorSheet.ActiveEffectsHint"}}</p>
 
     <div class="sla-effects-toolbar">
-        <label class="element-invisible" for="sla-actor-effect-search">{{localize "SLA.ActorSheet.SearchEffects"}}</label>
-        <input type="search" class="sla-effect-search" id="sla-actor-effect-search" placeholder="{{localize 'SLA.ActorSheet.SearchEffects'}}" autocomplete="off" />
+        <label class="element-invisible" for="sla-actor-effect-search-{{actor.id}}">{{localize "SLA.ActorSheet.SearchEffects"}}</label>
+        <input type="search" class="sla-effect-search" id="sla-actor-effect-search-{{actor.id}}" placeholder="{{localize 'SLA.ActorSheet.SearchEffects'}}" autocomplete="off" />
     </div>
 
     <ol class="items-list sla-effects-list">

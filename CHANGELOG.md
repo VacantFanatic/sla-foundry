@@ -8,6 +8,15 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Accessibility fixes on sheets.**
+    - Tab, tab-panel and field ids (the LAD box, the effects search, the weapon, armor and Blueprint News toggles) are unique per document. Two open sheets used to share ids, which sent `aria-controls`, `aria-labelledby` and label clicks to the wrong sheet.
+    - The Combat tab HP bar is a real `progressbar`, as in the new vitals strip.
+    - A rollable skill or trait name is a button inside its table cell. A `button` role on the `<td>` itself replaced the cell's table semantics.
+    - Wound slots and condition toggles on a character you only observe are marked disabled and do nothing. They used to run an update that Foundry rejected (a console error and a dead control).
+    - The Edit/Play switch has a 2px keyboard focus ring in the theme's accent colour (Foundry's own was 1px).
+
 ### Added
 
 - **A vitals strip above every Operative tab.** HP (as a progress bar with its numbers), the wound count and the active conditions, including Critical, now show above the tabs, so you no longer open the Combat tab to see how hurt a character is. It is a read-only summary; editing stays on the Combat tab. The HP bar is a real `progressbar` for screen readers.

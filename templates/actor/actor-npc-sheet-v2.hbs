@@ -132,7 +132,7 @@
 
         <div class="sla-actor-tabbed-area threat-tabbed-area">
             <section class="sheet-body sla-actor-sheet-body">
-                <div class="tab {{tabs.combat.cssClass}}" data-group="primary" data-tab="combat" role="tabpanel" id="sla-npc-tabpanel-combat" aria-labelledby="sla-npc-tab-combat">
+                <div class="tab {{tabs.combat.cssClass}}" data-group="primary" data-tab="combat" role="tabpanel" id="sla-npc-tabpanel-combat-{{actor.id}}" aria-labelledby="sla-npc-tab-combat-{{actor.id}}">
                     {{!-- Wounds / Conditions --}}
                     {{> "systems/sla-industries/templates/actor/parts/wounds.hbs"}}
 
@@ -140,13 +140,13 @@
                     {{> "systems/sla-industries/templates/actor/parts/combat-loadout.hbs"}}
                 </div>
 
-                <div class="tab {{tabs.skills.cssClass}}" data-group="primary" data-tab="skills" role="tabpanel" id="sla-npc-tabpanel-skills" aria-labelledby="sla-npc-tab-skills">
+                <div class="tab {{tabs.skills.cssClass}}" data-group="primary" data-tab="skills" role="tabpanel" id="sla-npc-tabpanel-skills-{{actor.id}}" aria-labelledby="sla-npc-tab-skills-{{actor.id}}">
                     <div class="threat-content-box sla-skills-threat">
                         {{> "systems/sla-industries/templates/actor/parts/skills.hbs"}}
                     </div>
                 </div>
 
-                <div class="tab {{tabs.notes.cssClass}}" data-group="primary" data-tab="notes" role="tabpanel" id="sla-npc-tabpanel-notes" aria-labelledby="sla-npc-tab-notes">
+                <div class="tab {{tabs.notes.cssClass}}" data-group="primary" data-tab="notes" role="tabpanel" id="sla-npc-tabpanel-notes-{{actor.id}}" aria-labelledby="sla-npc-tab-notes-{{actor.id}}">
                     <div class="threat-section-bar">{{localize "SLA.Label.Notes"}}</div>
                     {{#unless system.notes}}
                     <div class="sla-empty-state">{{localize "SLA.ActorSheet.NotesEmpty"}}</div>
@@ -160,51 +160,51 @@
                     </div>
                 </div>
 
-                <div class="tab {{tabs.inventory.cssClass}}" data-group="primary" data-tab="inventory" role="tabpanel" id="sla-npc-tabpanel-inventory" aria-labelledby="sla-npc-tab-inventory">
+                <div class="tab {{tabs.inventory.cssClass}}" data-group="primary" data-tab="inventory" role="tabpanel" id="sla-npc-tabpanel-inventory-{{actor.id}}" aria-labelledby="sla-npc-tab-inventory-{{actor.id}}">
                     {{> "systems/sla-industries/templates/actor/parts/inventory-tab.hbs"}}
                 </div>
 
-                <div class="tab {{tabs.effects.cssClass}}" data-group="primary" data-tab="effects" role="tabpanel" id="sla-npc-tabpanel-effects" aria-labelledby="sla-npc-tab-effects">
+                <div class="tab {{tabs.effects.cssClass}}" data-group="primary" data-tab="effects" role="tabpanel" id="sla-npc-tabpanel-effects-{{actor.id}}" aria-labelledby="sla-npc-tab-effects-{{actor.id}}">
                     {{> "systems/sla-industries/templates/actor/parts/effects-tab.hbs"}}
                 </div>
 
                 {{#if npcEbbEnabled}}
-                <div class="tab {{tabs.ebb.cssClass}}" data-group="primary" data-tab="ebb" role="tabpanel" id="sla-npc-tabpanel-ebb" aria-labelledby="sla-npc-tab-ebb">
+                <div class="tab {{tabs.ebb.cssClass}}" data-group="primary" data-tab="ebb" role="tabpanel" id="sla-npc-tabpanel-ebb-{{actor.id}}" aria-labelledby="sla-npc-tab-ebb-{{actor.id}}">
                     {{> "systems/sla-industries/templates/actor/parts/ebb-tab.hbs"}}
                 </div>
                 {{/if}}
             </section>
 
             <nav class="sheet-tabs tabs sla-sheet-tab-rail" data-group="primary" role="tablist" aria-label="{{localize 'SLA.ActorSheet.TabNavLabel'}}">
-                <a class="item sla-tab-rail-btn {{tabs.combat.cssClass}}" href="#" id="sla-npc-tab-combat" role="tab" data-group="primary" data-tab="combat"
-                    title="{{tabs.combat.label}}" aria-label="{{tabs.combat.label}}" aria-controls="sla-npc-tabpanel-combat">
+                <a class="item sla-tab-rail-btn {{tabs.combat.cssClass}}" href="#" id="sla-npc-tab-combat-{{actor.id}}" role="tab" data-group="primary" data-tab="combat"
+                    title="{{tabs.combat.label}}" aria-label="{{tabs.combat.label}}" aria-controls="sla-npc-tabpanel-combat-{{actor.id}}">
                     <i class="fas {{tabs.combat.icon}}" aria-hidden="true"></i>
                     <span class="sla-tab-rail-tooltip">{{tabs.combat.label}}</span>
                 </a>
-                <a class="item sla-tab-rail-btn {{tabs.inventory.cssClass}}" href="#" id="sla-npc-tab-inventory" role="tab" data-group="primary" data-tab="inventory"
-                    title="{{tabs.inventory.label}}" aria-label="{{tabs.inventory.label}}" aria-controls="sla-npc-tabpanel-inventory">
+                <a class="item sla-tab-rail-btn {{tabs.inventory.cssClass}}" href="#" id="sla-npc-tab-inventory-{{actor.id}}" role="tab" data-group="primary" data-tab="inventory"
+                    title="{{tabs.inventory.label}}" aria-label="{{tabs.inventory.label}}" aria-controls="sla-npc-tabpanel-inventory-{{actor.id}}">
                     <i class="fas {{tabs.inventory.icon}}" aria-hidden="true"></i>
                     <span class="sla-tab-rail-tooltip">{{tabs.inventory.label}}</span>
                 </a>
-                <a class="item sla-tab-rail-btn {{tabs.effects.cssClass}}" href="#" id="sla-npc-tab-effects" role="tab" data-group="primary" data-tab="effects"
-                    title="{{tabs.effects.label}}" aria-label="{{tabs.effects.label}}" aria-controls="sla-npc-tabpanel-effects">
+                <a class="item sla-tab-rail-btn {{tabs.effects.cssClass}}" href="#" id="sla-npc-tab-effects-{{actor.id}}" role="tab" data-group="primary" data-tab="effects"
+                    title="{{tabs.effects.label}}" aria-label="{{tabs.effects.label}}" aria-controls="sla-npc-tabpanel-effects-{{actor.id}}">
                     <i class="fas {{tabs.effects.icon}}" aria-hidden="true"></i>
                     <span class="sla-tab-rail-tooltip">{{tabs.effects.label}}</span>
                 </a>
-                <a class="item sla-tab-rail-btn {{tabs.skills.cssClass}}" href="#" id="sla-npc-tab-skills" role="tab" data-group="primary" data-tab="skills"
-                    title="{{tabs.skills.label}}" aria-label="{{tabs.skills.label}}" aria-controls="sla-npc-tabpanel-skills">
+                <a class="item sla-tab-rail-btn {{tabs.skills.cssClass}}" href="#" id="sla-npc-tab-skills-{{actor.id}}" role="tab" data-group="primary" data-tab="skills"
+                    title="{{tabs.skills.label}}" aria-label="{{tabs.skills.label}}" aria-controls="sla-npc-tabpanel-skills-{{actor.id}}">
                     <i class="fas {{tabs.skills.icon}}" aria-hidden="true"></i>
                     <span class="sla-tab-rail-tooltip">{{tabs.skills.label}}</span>
                 </a>
                 {{#if npcEbbEnabled}}
-                <a class="item sla-tab-rail-btn {{tabs.ebb.cssClass}}" href="#" id="sla-npc-tab-ebb" role="tab" data-group="primary" data-tab="ebb"
-                    title="{{ebbResourceLabel}}" aria-label="{{ebbResourceLabel}}" aria-controls="sla-npc-tabpanel-ebb">
+                <a class="item sla-tab-rail-btn {{tabs.ebb.cssClass}}" href="#" id="sla-npc-tab-ebb-{{actor.id}}" role="tab" data-group="primary" data-tab="ebb"
+                    title="{{ebbResourceLabel}}" aria-label="{{ebbResourceLabel}}" aria-controls="sla-npc-tabpanel-ebb-{{actor.id}}">
                     <i class="fas {{tabs.ebb.icon}}" aria-hidden="true"></i>
                     <span class="sla-tab-rail-tooltip">{{ebbResourceLabel}}</span>
                 </a>
                 {{/if}}
-                <a class="item sla-tab-rail-btn {{tabs.notes.cssClass}}" href="#" id="sla-npc-tab-notes" role="tab" data-group="primary" data-tab="notes"
-                    title="{{tabs.notes.label}}" aria-label="{{tabs.notes.label}}" aria-controls="sla-npc-tabpanel-notes">
+                <a class="item sla-tab-rail-btn {{tabs.notes.cssClass}}" href="#" id="sla-npc-tab-notes-{{actor.id}}" role="tab" data-group="primary" data-tab="notes"
+                    title="{{tabs.notes.label}}" aria-label="{{tabs.notes.label}}" aria-controls="sla-npc-tabpanel-notes-{{actor.id}}">
                     <i class="fas {{tabs.notes.icon}}" aria-hidden="true"></i>
                     <span class="sla-tab-rail-tooltip">{{tabs.notes.label}}</span>
                 </a>
