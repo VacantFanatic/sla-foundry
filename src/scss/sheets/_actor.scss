@@ -2045,6 +2045,24 @@
     flex: 1;
 }
 
+/* The vehicle header (logo + name) uses .threat-header-row, which had no rules, so the name stacked under the logo. It
+   is the same row as the NPC header's .threat-header-main. */
+.threat-header-row {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+
+.threat-header .header-name input {
+    width: 100%;
+}
+
+/* Vehicle stat boxes: every value centred, so the single values line up with the two-part ones (10 / 10) */
+.sla-vehicle-stats .threat-box input {
+    text-align: center;
+}
+
 .threat-body {
     padding: 5px;
 }

@@ -12,6 +12,7 @@ New entries go under `## [Unreleased]`.
 
 - **The Operative sheet opens narrower, at 680px (was 850px).** The header no longer overflows at that width: the left column takes what the portrait and Finance columns leave instead of a fixed 70%, which had pushed Finance (and its Credits field) past the window edge. You can still resize the sheet.
 - **The six condition toggles form a 3 × 2 grid** on the Combat tab and in the Combat HUD, instead of a wrapping row that collapsed into one tall column in a narrow window. In the HUD, the vitals now sit above the body diagram and the grid so nothing is cut off.
+- **The vehicle sheet header is tidier.** The logo and the name sit on one row (as on the NPC sheet) instead of the name stacked under the logo, the name field runs the full width, the stat boxes use "Armor PV" instead of a label that wrapped onto three lines, and their values are centred.
 - **The Experience row on the Main tab** now shows the XP total as plain, display-only text next to a filled button labelled "XP" (it was a coin icon beside a form-field-looking box). The two are the same height.
 
 ### Fixed
