@@ -53,7 +53,21 @@ form.application.sla-industries.item .ammo-label__stamp {
 form.application.sla-industries.item .ammo-label__grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    column-gap: 8px;
+    // No row gap: each field spans three rows (label, control, hint) and carries its own bottom margin, so an empty
+    // hint row costs nothing
+    row-gap: 0;
+}
+
+/* Fields in one row share their label, control and hint rows (a subgrid), so a label that wraps to two lines ("Clip
+   size (override)") no longer drops its input below the neighbouring field's. */
+form.application.sla-industries.item .ammo-label__grid > .sla-field {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    margin-bottom: 8px;
+    align-content: start;
 }
 
 form.application.sla-industries.item .ammo-label .sla-field > label {

@@ -10,6 +10,10 @@ New entries go under `## [Unreleased]`.
 
 ### Fixed
 
+- **Magazine sheet: Clip Size and Ammo Type line up.** The Clip Size label wraps to two lines ("Clip size (override)"), which dropped its input 16px below the Ammo Type select beside it. The fields in a row now share label, control and hint rows, so the controls stay level however a label or hint wraps.
+
+### Fixed
+
 - **Low-contrast text on the Threat, Operative and chat-card surfaces.** Text that used the frame accent colour (the Threat sheets' maroon, the Operative sheet's orange) was 2.4 to 4.0:1 on the dark panels, under the 4.5:1 minimum. It now uses the existing lighter accent-text colour: the Combat tab's WEAPONS bar and the vehicle and NPC weapon names, the rating values (Body, Brains, Bravado), and chat-card titles and icons. Original's orange text is slightly lighter as a result; fills, frames and buttons are unchanged. The Edit/Play switch's inactive label is lighter, and in the New theme the Credits and Debt fields use darker green and red on the pale field (they were 1.5 and 2.4:1), the damage result's title and final-loss figure are lighter, and the toxicant card's brown header strip sits on the navy used by the other bars.
 - **The New theme's section bars have the book's diamond** before the title (drawn in CSS, New only).
 - **The wound diagram is bigger** (128px tall, was 86px) on the Combat tab and in the Combat HUD, so the narrow limbs are easier to hit. The keyboard path is unchanged.
