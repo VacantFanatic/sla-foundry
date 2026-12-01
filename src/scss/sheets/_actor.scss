@@ -25,7 +25,9 @@
 
 /* COLUMN 1: THE CARD (Left) */
 .header-left {
-    flex: 0 0 70%;
+    /* Takes what the portrait and Finance columns leave. A fixed 70% overflowed below about 700px wide and clipped Finance. */
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     background: var(--sla-bg-panel);

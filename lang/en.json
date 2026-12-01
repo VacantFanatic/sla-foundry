@@ -123,6 +123,7 @@
     "SLA.ActorSheet.WearArmor": "Wear armor",
     "SLA.ActorSheet.RemoveArmor": "Remove armor",
     "SLA.ActorSheet.ManageXP": "Manage experience",
+    "SLA.ActorSheet.XPButton": "XP",
     "SLA.ActorSheet.HitPoints": "Hit points",
     "SLA.ActorSheet.VitalsSummary": "Vitals",
     "SLA.ActorSheet.VitalsConditions": "Active conditions",

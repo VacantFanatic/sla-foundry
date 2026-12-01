@@ -78,7 +78,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             },
             classes: ['sla-industries', 'sheet', 'actor'],
             position: {
-                width: 850,
+                width: 680,
                 height: 850
             },
             window: {
