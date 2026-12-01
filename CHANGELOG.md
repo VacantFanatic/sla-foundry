@@ -8,19 +8,12 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
-### Fixed
+## [2.21.0] - 2026-12-01
 
-- **Magazine sheet: Clip Size and Ammo Type line up.** The Clip Size label wraps to two lines ("Clip size (override)"), which dropped its input 16px below the Ammo Type select beside it. The fields in a row now share label, control and hint rows, so the controls stay level however a label or hint wraps.
+### Added
 
-### Fixed
-
-- **Low-contrast text on the Threat, Operative and chat-card surfaces.** Text that used the frame accent colour (the Threat sheets' maroon, the Operative sheet's orange) was 2.4 to 4.0:1 on the dark panels, under the 4.5:1 minimum. It now uses the existing lighter accent-text colour: the Combat tab's WEAPONS bar and the vehicle and NPC weapon names, the rating values (Body, Brains, Bravado), and chat-card titles and icons. Original's orange text is slightly lighter as a result; fills, frames and buttons are unchanged. The Edit/Play switch's inactive label is lighter, and in the New theme the Credits and Debt fields use darker green and red on the pale field (they were 1.5 and 2.4:1), the damage result's title and final-loss figure are lighter, and the toxicant card's brown header strip sits on the navy used by the other bars.
-- **The New theme's section bars have the book's diamond** before the title (drawn in CSS, New only).
-- **The wound diagram is bigger** (128px tall, was 86px) on the Combat tab and in the Combat HUD, so the narrow limbs are easier to hit. The keyboard path is unchanged.
-- **The sheet no longer renders the unused Biography and Appearance text on every render.** The fields and their data are untouched.
-- **The system's styles no longer restyle Foundry's own windows.** Rules for `select`, `.form-group`, `.rollable`, the ProseMirror editor toolbar and the `.sheet-*` classes were written without a scope, so Foundry's own dialogs and Configure Settings picked up the system's dark dropdowns and form spacing while this system's world was open. They are now scoped to the system's sheets, dialogs, chat cards and Combat HUD. The system's own windows look exactly as before (checked by comparing the computed styles of about 7,000 elements across sheets, dialogs, chat and the HUD in both themes); only Foundry's windows change, back to Foundry's own look.
-- **About 600 lines of unused styles removed.** Rules for classes that no template or module uses (old catalogue, academic-paper and dossier-paper layouts, flex and grid utilities, a stub item theme, dead Finance and wound-list rules, v1-only window rules, unused Sass mixins and variables) are gone. Nothing on screen changes: the computed styles of the system's own windows are identical before and after.
-- **Duplicated style rules merged.** Twenty rules (the stat boxes, side boxes and rating fields, the tab rail, condition toggles, wound diagram and summary, finance fields, the granted-skill chips, firing-mode rows and others) were defined twice, in two places, and the final look depended on which came last. Each is now one rule. The computed styles of the system's own windows are identical before and after, including edit mode, wounds and conditions, and hover and focus states.
+- **Optional "New" theme (per user).** A new client setting, _Sheet and chat theme_ (`uiTheme`), switches sheets, dialogs, chat cards and the Combat HUD between **Original** (the default, unchanged) and **New**, a clearance-form look drawn from the 2nd edition book: midnight and slate-blue surfaces, navy small-caps header bars (burgundy on Threat sheets), double-ruled boxes, pale form fields with dark type on actor sheets, Josefin Sans with a Garamond-style serif for prose, and a dimmer terminal green. It switches at once with no reload. Fonts are self-hosted (SIL Open Font License, `assets/fonts/`). Item sheets take the same slate panels, double rules, small-caps headers and pale fields, and keep their per-type accent colours. The Edit/Play switch in the window header and the translucent accent tints now follow the theme too (they were fixed orange). NPC and vehicle sheets get burgundy section bars with white small caps, with ochre kept for labels. Search fields are pale like the other form fields, and the notes editors are midnight instead of black. Ebb formula and discipline fields are readable on the pale field, and the vehicle and NPC bar titles render consistently. Chat cards become slate with a double rule in the outcome colour and small-caps titles, and roll dialogs get a double-ruled window, a small-caps title and pale form fields.
+- **A vitals strip above every Operative tab.** HP (as a progress bar with its numbers), the wound count and the active conditions, including Critical, now show above the tabs, so you no longer open the Combat tab to see how hurt a character is. It is a read-only summary; editing stays on the Combat tab. The HP bar is a real `progressbar` for screen readers.
 
 ### Changed
 
@@ -31,6 +24,15 @@ New entries go under `## [Unreleased]`.
 
 ### Fixed
 
+- **Magazine sheet: Clip Size and Ammo Type line up.** The Clip Size label wraps to two lines ("Clip size (override)"), which dropped its input 16px below the Ammo Type select beside it. The fields in a row now share label, control and hint rows, so the controls stay level however a label or hint wraps.
+- **Low-contrast text on the Threat, Operative and chat-card surfaces.** Text that used the frame accent colour (the Threat sheets' maroon, the Operative sheet's orange) was 2.4 to 4.0:1 on the dark panels, under the 4.5:1 minimum. It now uses the existing lighter accent-text colour: the Combat tab's WEAPONS bar and the vehicle and NPC weapon names, the rating values (Body, Brains, Bravado), and chat-card titles and icons. Original's orange text is slightly lighter as a result; fills, frames and buttons are unchanged. The Edit/Play switch's inactive label is lighter, and in the New theme the Credits and Debt fields use darker green and red on the pale field (they were 1.5 and 2.4:1), the damage result's title and final-loss figure are lighter, and the toxicant card's brown header strip sits on the navy used by the other bars.
+- **The New theme's section bars have the book's diamond** before the title (drawn in CSS, New only).
+- **The wound diagram is bigger** (128px tall, was 86px) on the Combat tab and in the Combat HUD, so the narrow limbs are easier to hit. The keyboard path is unchanged.
+- **The sheet no longer renders the unused Biography and Appearance text on every render.** The fields and their data are untouched.
+- **The system's styles no longer restyle Foundry's own windows.** Rules for `select`, `.form-group`, `.rollable`, the ProseMirror editor toolbar and the `.sheet-*` classes were written without a scope, so Foundry's own dialogs and Configure Settings picked up the system's dark dropdowns and form spacing while this system's world was open. They are now scoped to the system's sheets, dialogs, chat cards and Combat HUD. The system's own windows look exactly as before (checked by comparing the computed styles of about 7,000 elements across sheets, dialogs, chat and the HUD in both themes); only Foundry's windows change, back to Foundry's own look.
+- **About 600 lines of unused styles removed.** Rules for classes that no template or module uses (old catalogue, academic-paper and dossier-paper layouts, flex and grid utilities, a stub item theme, dead Finance and wound-list rules, v1-only window rules, unused Sass mixins and variables) are gone. Nothing on screen changes: the computed styles of the system's own windows are identical before and after.
+- **Duplicated style rules merged.** Twenty rules (the stat boxes, side boxes and rating fields, the tab rail, condition toggles, wound diagram and summary, finance fields, the granted-skill chips, firing-mode rows and others) were defined twice, in two places, and the final look depended on which came last. Each is now one rule. The computed styles of the system's own windows are identical before and after, including edit mode, wounds and conditions, and hover and focus states.
+- **Stat roll cards no longer read "STR CHECK CHECK".** The stat roll passed a label that already ended in CHECK and the card added another. The title is now "STR CHECK".
 - **Accessibility fixes on sheets.**
     - Tab, tab-panel and field ids (the LAD box, the effects search, the weapon, armor and Blueprint News toggles) are unique per document. Two open sheets used to share ids, which sent `aria-controls`, `aria-labelledby` and label clicks to the wrong sheet.
     - The Combat tab HP bar is a real `progressbar`, as in the new vitals strip.
@@ -43,18 +45,6 @@ New entries go under `## [Unreleased]`.
     - Deleting an Active Effect from an actor sheet now asks first, like deleting an item or removing a species, since an effect can carry stat bonuses.
 - **Hard-coded English moved into the language file.** The Combat HUD's INIT label, the NPC stat roll labels, the "Target number" labels on the difficulty buttons, the Arm/Leg in "Inflict Arm Wound", and the XP ledger's entry types (which showed raw words like `stat`) are now translatable. A test fails if a template puts English in an `aria-label`, `title`, `placeholder`, `alt` or `data-label`.
 - **Small text and controls.** Labels and headings that rendered at 9–10px (stat abbreviations, column heads, Initiative, the Edit/Play letters, the NPC and vehicle labels) are now at least 11px, and the XP button and the Edit/Play switch are at least 24px high, so they are easier to read and hit.
-
-### Added
-
-- **A vitals strip above every Operative tab.** HP (as a progress bar with its numbers), the wound count and the active conditions, including Critical, now show above the tabs, so you no longer open the Combat tab to see how hurt a character is. It is a read-only summary; editing stays on the Combat tab. The HP bar is a real `progressbar` for screen readers.
-
-### Added
-
-- **Optional "New" theme (per user).** A new client setting, _Sheet and chat theme_ (`uiTheme`), switches sheets, dialogs, chat cards and the Combat HUD between **Original** (the default, unchanged) and **New**, a clearance-form look drawn from the 2nd edition book: midnight and slate-blue surfaces, navy small-caps header bars (burgundy on Threat sheets), double-ruled boxes, pale form fields with dark type on actor sheets, Josefin Sans with a Garamond-style serif for prose, and a dimmer terminal green. It switches at once with no reload. Fonts are self-hosted (SIL Open Font License, `assets/fonts/`). Item sheets take the same slate panels, double rules, small-caps headers and pale fields, and keep their per-type accent colours. The Edit/Play switch in the window header and the translucent accent tints now follow the theme too (they were fixed orange). NPC and vehicle sheets get burgundy section bars with white small caps, with ochre kept for labels. Search fields are pale like the other form fields, and the notes editors are midnight instead of black. Ebb formula and discipline fields are readable on the pale field, and the vehicle and NPC bar titles render consistently. Chat cards become slate with a double rule in the outcome colour and small-caps titles, and roll dialogs get a double-ruled window, a small-caps title and pale form fields.
-
-### Fixed
-
-- **Stat roll cards no longer read "STR CHECK CHECK".** The stat roll passed a label that already ended in CHECK and the card added another. The title is now "STR CHECK".
 
 ## [2.20.0] - 2026-11-30
 
