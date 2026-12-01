@@ -6,11 +6,7 @@
 @import '../utils/mixins';
 @import '../utils/variables';
 
-.item-form {
-    font-family: $font-primary;
-}
-
-.sheet-header {
+#{$sla-scope} .sheet-header {
     flex: 0 auto;
     overflow: hidden;
     @include flex-between;
@@ -43,22 +39,12 @@
     }
 }
 
-.sheet-tabs {
+#{$sla-scope} .sheet-tabs {
     flex: 0;
 }
 
-.sheet-body,
-.sheet-body .tab,
-.sheet-body .tab .editor {
+#{$sla-scope} .sheet-body,
+#{$sla-scope} .sheet-body .tab,
+#{$sla-scope} .sheet-body .tab .editor {
     height: 100%;
-}
-
-.tox {
-    .tox-editor-container {
-        background: $c-white;
-    }
-
-    .tox-edit-area {
-        padding: 0 8px;
-    }
 }

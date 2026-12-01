@@ -25,6 +25,7 @@
 .sla-sheet .sla-stat-play-base-label {
     font-size: 0.85em;
     color: var(--sla-text-dim);
+    white-space: nowrap;
 }
 
 .sla-sheet .stat-box.sla-stat-box-mode-play .sla-stat-play-hit {
@@ -160,12 +161,6 @@
 
 /* Wound diagram — SVG silhouette. Its height is set once, in actor/_density.scss (this file used to set a second,
    losing value). */
-.sla-sheet .sla-wound-diagram {
-    width: auto;
-    flex-shrink: 0;
-    overflow: visible;
-}
-
 .sla-sheet .sla-wound-diagram__slot {
     fill: rgba(255, 255, 255, 0.04);
     stroke: var(--sla-gray-500);
@@ -197,25 +192,7 @@
     }
 }
 
-.sla-sheet .sla-wound-summary {
-    font-size: 0.8rem;
-    color: var(--sla-accent);
-    font-weight: 700;
-    margin-bottom: 6px;
-}
-
 /* Condition toggles — focus ring (size in _density.scss) */
-.sla-sheet .condition-toggle {
-    &[role='button']:focus-visible {
-        outline: 2px solid var(--sla-accent);
-        outline-offset: 2px;
-    }
-
-    &.active {
-        box-shadow: inset 0 0 0 2px currentColor;
-    }
-}
-
 .sla-sheet .condition-automatic {
     opacity: 0.85;
     cursor: help;
@@ -260,6 +237,7 @@
 
 /* Tab rail — show tooltip on focus for keyboard users */
 .sla-sheet .sheet-tabs.sla-sheet-tab-rail .sla-tab-rail-btn {
+    position: relative;
     &:focus-visible .sla-tab-rail-tooltip {
         opacity: 1;
         visibility: visible;
@@ -445,13 +423,6 @@
     min-height: 0;
     padding: 5px;
     background: #000;
-}
-
-.sla-sheet .sla-finance-fields {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 6px 8px 8px;
 }
 
 .sla-sheet .sla-col-rank,

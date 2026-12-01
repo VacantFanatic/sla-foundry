@@ -11,16 +11,8 @@ form.application.sla-industries.item {
     .sla-field > label,
     .inventory-slip .sla-field > label,
     .dossier-stat-limit > label,
-    .bulletin-sidebar__label,
-    .bulletin-sidebar__rating label,
     .bulletin-details-hint {
         opacity: 1;
-    }
-
-    // Size floor.
-    .bulletin-sidebar__label,
-    .bulletin-sidebar__rating label {
-        font-size: max(var(--sla-text-label-min), 0.6875rem);
     }
 
     // Meta text (the specific selectors beat the per-theme #888 hints).
@@ -34,19 +26,6 @@ form.application.sla-industries.item {
 
     // Blueprint News colour-code sidebar: the default (no colour chosen) used dark text on the mid-blue frame
     // (2.7:1), and grey and jade were just under 4.5:1.
-    .bulletin-sidebar:not([data-colour]),
-    .bulletin-sidebar[data-colour=''] {
-        --bpn-colour-fg: #f2f6ff;
-    }
-
-    .bulletin-sidebar[data-colour='grey'] {
-        --bpn-colour-bg: #626977;
-    }
-
-    .bulletin-sidebar[data-colour='jade'] {
-        --bpn-colour-fg: #04150f;
-    }
-
     .dossier-panel__sep,
     .sla-pv-gauge__resist-sep {
         opacity: 1;

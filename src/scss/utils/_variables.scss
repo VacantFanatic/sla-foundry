@@ -17,10 +17,7 @@ $padding-sm: 5px;
 $padding-md: 10px;
 $padding-lg: 20px;
 
-$margin-xs: 2px;
-$margin-sm: 5px;
 $margin-md: 10px;
-$margin-lg: 20px;
 
 // ==========================================
 // BORDERS
@@ -46,4 +43,8 @@ $c-tan: #444;
 // ==========================================
 $transition-fast: 0.15s ease;
 $transition-base: 0.2s ease;
-$transition-slow: 0.3s ease;
+
+// Where the system's own UI lives. Rules for generic elements (select, .form-group, .rollable, the ProseMirror toolbar,
+// .sheet-*) go under this scope so they do not restyle Foundry's own windows. :where() adds no specificity, so a rule
+// keeps exactly the weight it had when it was unscoped.
+$sla-scope: ':where(.sla-industries, .sla-sheet, .sla-item-root, .sla-dialog-window, .sla-chat-card, .sla-combat-hud)';

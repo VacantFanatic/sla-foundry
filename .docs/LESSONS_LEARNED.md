@@ -1173,3 +1173,23 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   `id="sla-tabpanel-main"`) are fine until two sheets are open, then `aria-controls`, `aria-labelledby` and
   `<label for>` point at whichever came first. `regression-accessibility.spec.js` opens several sheets at once and
   fails on any duplicate id or dangling reference; use `-{{actor.id}}` / `-{{item.id}}` for new ids.
+- **Prove a "no visible change" stylesheet cleanup with a computed-style snapshot, not by eye.** Stage 3 removed
+  about 600 lines, scoped the global rules and merged 20 duplicated rules. A throwaway Playwright probe walked 84
+  surfaces (every Operative, NPC and vehicle tab, 14 item types, dialogs, a chat card, the HUD, edit mode,
+  wounded and critical states, hover and focus, both themes), recorded about 45 computed properties plus the
+  rounded size of every element (about 9,900 elements), and diffed before against after. Run the probe twice on the
+  same build first: the only noise was a 0.016px auto-margin, so the diff treats sub-0.05px differences as equal.
+  Include states (a rule that only matters when a toggle is active is invisible in a default snapshot) and a few of
+  Foundry's own windows (the Create Actor dialog, Configure Settings), because the point of scoping a rule is that
+  those _do_ change.
+- **A class that no template mentions is a dead rule, but grep for it as a whole word.** `effect-source` looked unused
+  because the only match was inside `sla-effect-source`. And the reverse: a theme rule can target a class the markup
+  stopped using, so it never applies. The New theme's `.header-section-title` bars and its diamond ornament were
+  dead for that reason (the Finance heading is a `<summary>`), and the diamond was described in a changelog entry and
+  a commit message without ever having been seen. Check a claimed visual effect with a computed-style assertion or a
+  screenshot of the real element before writing it down.
+- **Merge duplicated CSS rules property by property, not by pasting.** For two rules with the same selector the
+  later declaration wins, except that an earlier `!important` beats a later plain one; a block that merges the
+  same nested selectors (`label`, `input`) the same way, with declarations before nested rules (Sass deprecates the
+  other order), keeps the result. Check it with the probe, because moving a rule later in the file can change which
+  of two equal-specificity rules wins for a different selector.

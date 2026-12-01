@@ -14,7 +14,7 @@ form.application.sla-industries.item,
     font-family: var(--sla-font-mono);
 }
 
-.rollable {
+#{$sla-scope} .rollable {
     &:hover,
     &:focus {
         color: #000;
