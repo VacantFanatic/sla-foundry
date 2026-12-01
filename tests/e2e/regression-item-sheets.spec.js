@@ -156,6 +156,29 @@ test.describe('SLA item sheet UI — regression', () => {
         await expect(sheet.locator('.sla-drop__hint')).toHaveText('Drop Weapon Here');
     });
 
+    test('magazine sheet — Clip Size and Ammo Type controls line up even though the Clip Size label wraps', async ({
+        page
+    }) => {
+        const itemId = await createWorldItem(page, 'magazine', {
+            ammoCapacity: 10,
+            ammoType: 'he',
+            linkedWeapon: 'E2E Pistol'
+        });
+        const sheet = await openItemSheet(page, itemId);
+        const capacity = sheet.locator('input[name="system.ammoCapacity"]');
+        const type = sheet.locator('select[name="system.ammoType"]');
+        await expect(capacity).toBeVisible();
+
+        for (const theme of ['original', 'new']) {
+            await page.evaluate((t) => game.settings.set('sla-industries', 'uiTheme', t), theme);
+            const tops = await Promise.all(
+                [capacity, type].map((el) => el.evaluate((n) => n.getBoundingClientRect().y))
+            );
+            expect(Math.abs(tops[0] - tops[1]), `${theme}: input and select tops differ`).toBeLessThanOrEqual(1);
+        }
+        await page.evaluate(() => game.settings.set('sla-industries', 'uiTheme', 'original'));
+    });
+
     test('armor sheet — shield checkbox reveals melee/ranged PV fields and hides generic PV', async ({ page }) => {
         const itemId = await createWorldItem(page, 'armor', { pv: 6, isShield: false });
         const sheet = await openItemSheet(page, itemId);
