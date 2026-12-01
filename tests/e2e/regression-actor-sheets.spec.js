@@ -730,6 +730,10 @@ test.describe('Trait items confer their Active Effects on grant/revoke (#363)', 
 });
 
 test.describe('SLA actor sheet — empty and no-result states', () => {
+    // The confirmation dialog test opens and closes two dialogs; on the CI runners dialog work is slow (the existing
+    // XP dialog Escape test takes about 50s there), so this block gets real headroom over the file's 60s default.
+    test.describe.configure({ timeout: 180_000 });
+
     test.beforeEach(async ({ page }) => {
         test.skip(!process.env.FOUNDRY_USER, 'Set FOUNDRY_USER');
         await joinGame(page);

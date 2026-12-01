@@ -19,7 +19,9 @@ const {
     closeApplicationWindows
 } = require('./fixtures');
 
-test.describe.configure({ timeout: 60_000 });
+// On the CI runners dialog and multi-sheet work runs about 4x slower than locally (the XP dialog Escape test takes
+// about 50s and the duplicate-id test about 57s), so the default 60s left no headroom.
+test.describe.configure({ timeout: 180_000 });
 
 test.describe('SLA accessibility — keyboard-only regression', () => {
     test.beforeEach(async ({ page }) => {
