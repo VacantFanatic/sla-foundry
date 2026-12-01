@@ -46,6 +46,8 @@
 }
 
 .sla-sheet .sla-finance-fields {
+    display: flex;
+    flex-direction: column;
     gap: 4px;
     padding: 4px 6px 6px;
 }
@@ -82,13 +84,23 @@
 
 /* --- Tab rail ------------------------------------------------------------ */
 .sla-sheet .sheet-tabs.sla-sheet-tab-rail {
+    flex-direction: column;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
     width: 34px;
     padding: 4px 2px;
-    gap: 2px;
+    margin: 0;
+    margin-bottom: 0;
+    background: var(--sla-gray-800);
+    border: 1px solid var(--sla-border);
+    border-top: 2px solid var(--sla-accent);
+    border-radius: var(--sla-radius);
+    border-bottom: none;
     overflow: visible;
     overflow-y: visible;
-    flex-shrink: 0;
-    border-bottom: none;
 }
 
 .sla-sheet .sheet-tabs.sla-sheet-tab-rail .item,
@@ -128,12 +140,32 @@
 }
 
 .sla-sheet .sheet-tabs.sla-sheet-tab-rail .sla-tab-rail-tooltip {
-    font-size: 0.68rem;
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-right: 8px;
     padding: 2px 6px;
+    background: var(--sla-bg-dark);
+    border: 1px solid var(--sla-border);
+    color: var(--sla-text-light);
+    font-family: var(--sla-font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: none;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease;
+    z-index: 2;
 }
 
 /* --- Wounds & conditions ------------------------------------------------- */
 .sla-sheet .sla-wound-diagram {
+    width: auto;
+    flex-shrink: 0;
+    overflow: visible;
     height: 86px;
 }
 
@@ -152,9 +184,18 @@
     max-height: 32px;
     font-size: 0.95rem;
     flex: 0 0 32px;
+    &[role='button']:focus-visible {
+        outline: 2px solid var(--sla-accent);
+        outline-offset: 2px;
+    }
+    &.active {
+        box-shadow: inset 0 0 0 2px currentColor;
+    }
 }
 
 .sla-sheet .sla-wound-summary {
     font-size: 0.72rem;
+    color: var(--sla-accent);
+    font-weight: 700;
     margin-bottom: 4px;
 }

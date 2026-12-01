@@ -222,9 +222,11 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
     background: var(--sla-type-accent-soft, rgba(0, 0, 0, 0.2));
     border: 2px dashed var(--sla-type-frame, var(--sla-border));
     padding: 5px;
+    border-radius: 4px;
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
+    transition: all 0.2s ease;
 }
 
 .granted-skill-chip {
@@ -235,6 +237,7 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
     padding: 2px;
     border-radius: 4px;
     gap: 5px;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
     height: 32px;
 }
 
@@ -249,5 +252,7 @@ form.application.sla-industries.item .dossier-grants .sla-drop__hint {
 }
 
 .granted-skill-chip .delete-grant:hover {
+    opacity: 1;
+    text-shadow: 0 0 5px red;
     color: var(--sla-danger-text);
 }

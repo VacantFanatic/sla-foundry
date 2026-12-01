@@ -180,11 +180,38 @@ form.application.sla-industries.item .firing-mode-table input[type='number']:foc
 /* Legacy flex firing-mode selectors — kept for backward compatibility */
 .firing-mode-row {
     display: flex;
+    grid-template-columns: 40px 1fr 60px 60px;
+    gap: 5px;
     align-items: center;
     padding: 4px 5px;
-    background: rgba(0, 0, 0, 0.2);
     border-bottom: 1px solid var(--sla-gray-600);
     transition: background 0.2s;
+    min-height: 30px;
+    background: rgba(0, 0, 0, 0.2);
+    &:not(.enabled) {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    &.enabled {
+        background: rgba(var(--sla-accent-rgb), 0.1);
+        border-left: 3px solid var(--sla-accent);
+
+        .col-name {
+            color: var(--sla-accent);
+            font-weight: 700;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 1);
+        }
+    }
+    input[type='number'] {
+        height: 22px !important;
+        width: 100% !important;
+        font-size: 0.9em;
+        background: #000 !important;
+        border: 1px solid var(--sla-border) !important;
+        text-align: center;
+        color: #fff !important;
+        border-radius: 3px;
+    }
 }
 
 .firing-mode-row:hover {

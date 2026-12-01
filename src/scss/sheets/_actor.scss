@@ -276,12 +276,6 @@
     border-color: var(--sla-success) !important;
 }
 
-.sla-sheet .sla-stat-play-base-label {
-    font-size: 0.7em;
-    color: var(--sla-text-dim);
-    white-space: nowrap;
-}
-
 .sla-sheet .stat-box.sla-stat-box-mode-play .sla-stat-play-total {
     line-height: 1.2;
 }
@@ -297,125 +291,6 @@
     background-color: var(--sla-bg-panel) !important;
     border-top: 2px solid var(--sla-border);
     border-bottom: 2px solid var(--sla-border);
-}
-
-.rating-label {
-    font-weight: 700;
-    font-family: var(--sla-font-header);
-    color: var(--sla-text-soft);
-    font-size: 0.8em;
-}
-
-.rating-val {
-    width: 50px !important;
-    text-align: center;
-    background: transparent !important;
-    border: none !important;
-    color: var(--sla-accent) !important;
-    font-weight: bold;
-    font-size: 1.4em;
-    text-shadow: none;
-}
-
-.stat-box {
-    display: flex;
-    align-items: center;
-    background: #000 !important;
-    border: 1px solid var(--sla-border);
-    height: 28px;
-    padding-right: 5px;
-    border-radius: var(--sla-radius);
-
-    label {
-        flex: 0 0 50px;
-        background: var(--sla-bg-panel) !important;
-        color: var(--sla-text-light);
-        font-weight: 700;
-        font-family: var(--sla-font-header);
-        font-size: 0.8em;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 5px;
-        border-right: 1px solid var(--sla-border);
-    }
-
-    input {
-        flex: 1;
-        background: transparent !important;
-        border: none !important;
-        text-align: center;
-        font-weight: bold;
-        font-size: 1.1em;
-        color: #fff !important;
-    }
-
-    .rollable,
-    .stat-row .rollable {
-        color: var(--sla-text-dim);
-        cursor: pointer;
-
-        &:hover {
-            color: var(--sla-accent);
-        }
-    }
-}
-
-.side-col {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    justify-content: space-between;
-}
-
-.side-box {
-    background: #000 !important;
-    border: 1px solid var(--sla-border);
-    text-align: center;
-    padding: 2px;
-    border-radius: var(--sla-radius);
-
-    label {
-        display: block;
-        color: var(--sla-text-soft);
-        font-size: 0.7em;
-        font-family: var(--sla-font-header);
-        font-weight: 700;
-    }
-
-    input {
-        width: 100%;
-        background: transparent !important;
-        color: #fff !important;
-        font-weight: bold;
-        text-align: center;
-        border: none !important;
-    }
-
-    &.init {
-        background: var(--sla-accent) !important;
-        border: 1px solid var(--sla-accent);
-        cursor: pointer;
-        transition: all 0.2s ease;
-        box-shadow: 0 0 5px var(--sla-accent-faint);
-
-        &:hover {
-            background: var(--sla-ember) !important;
-            box-shadow: 0 0 15px var(--sla-accent);
-        }
-
-        label,
-        .init-val {
-            color: #000 !important;
-            font-weight: 900;
-            text-shadow: none;
-        }
-
-        .init-val {
-            font-size: 1.6em;
-        }
-    }
 }
 
 /* ==========================================
@@ -506,18 +381,6 @@
     display: flex;
     align-items: center;
     min-height: 28px;
-}
-
-.sla-header-bar-small {
-    background-color: rgba(var(--sla-accent-rgb), 0.2);
-    color: var(--sla-text-light);
-    font-family: var(--sla-font-header);
-    padding: 2px 5px;
-    font-weight: 700;
-    font-size: 0.8em;
-    border-bottom: 1px solid var(--sla-gray-600);
-    text-transform: uppercase;
-    letter-spacing: 1px;
 }
 
 .sla-sheet .scroll-list {
@@ -727,24 +590,6 @@
 }
 
 /* Vertical icon rail (operative sheet nav after .sheet-body) */
-.sla-sheet .sheet-tabs.sla-sheet-tab-rail {
-    flex-direction: column;
-    flex: 0 0 auto;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 4px;
-    width: 38px;
-    padding: 6px 4px;
-    margin: 0;
-    margin-bottom: 0;
-    background: var(--sla-gray-800);
-    border: 1px solid var(--sla-border);
-    border-top: 2px solid var(--sla-accent);
-    border-radius: var(--sla-radius);
-    border-bottom: none;
-}
-
 .sla-sheet .sheet-tabs.sla-sheet-tab-rail .item {
     flex: 0 0 auto;
     display: flex;
@@ -757,32 +602,6 @@
     border: none;
     font-size: 0.85rem;
     text-transform: none;
-}
-
-.sla-sheet .sheet-tabs.sla-sheet-tab-rail .sla-tab-rail-btn {
-    position: relative;
-}
-
-.sla-sheet .sheet-tabs.sla-sheet-tab-rail .sla-tab-rail-tooltip {
-    position: absolute;
-    right: 100%;
-    top: 50%;
-    transform: translateY(-50%);
-    margin-right: 8px;
-    padding: 2px 8px;
-    background: var(--sla-bg-dark);
-    border: 1px solid var(--sla-border);
-    color: var(--sla-text-light);
-    font-family: var(--sla-font-mono);
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: none;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.15s ease;
-    z-index: 2;
 }
 
 .sla-sheet .sheet-tabs.sla-sheet-tab-rail .sla-tab-rail-btn:hover .sla-tab-rail-tooltip {
@@ -1089,44 +908,6 @@
 /* ==========================================
    9. WEAPON FIRING MODES GRID
    ========================================== */
-.firing-mode-row {
-    display: grid;
-    grid-template-columns: 40px 1fr 60px 60px;
-    gap: 5px;
-    align-items: center;
-    padding: 4px;
-    border-bottom: 1px solid var(--sla-gray-700);
-    transition: background 0.2s;
-    min-height: 30px;
-
-    &:not(.enabled) {
-        opacity: 0.4;
-        pointer-events: none;
-    }
-
-    &.enabled {
-        background: rgba(var(--sla-accent-rgb), 0.1);
-        border-left: 3px solid var(--sla-accent);
-
-        .col-name {
-            color: var(--sla-accent);
-            font-weight: 700;
-            text-shadow: 0 0 5px rgba(0, 0, 0, 1);
-        }
-    }
-
-    input[type='number'] {
-        height: 22px !important;
-        width: 100% !important;
-        font-size: 0.9em;
-        background: #000 !important;
-        border: 1px solid var(--sla-border) !important;
-        text-align: center;
-        color: #fff !important;
-        border-radius: 3px;
-    }
-}
-
 /* ==========================================
    13. THREAT SHEET THEMES 
    ========================================== */
@@ -1158,13 +939,6 @@
         font-weight: bold;
         font-family: var(--sla-font-header);
     }
-}
-
-.threat-body {
-    flex: 1;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--sla-accent) #000;
 }
 
 .threat-logo {
@@ -1381,33 +1155,66 @@
 
 .rating-label {
     font-weight: bold;
+    font-family: var(--sla-font-header);
     color: var(--sla-caution);
     font-size: 0.9em;
 }
 
 .rating-val {
-    width: 30px;
+    width: 50px !important;
     text-align: center;
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid var(--sla-gray-500);
-    color: var(--sla-caution);
+    background: transparent !important;
+    border: none !important;
+    color: var(--sla-accent) !important;
     font-weight: bold;
+    font-size: 1.4em;
+    text-shadow: none;
+    border-bottom: 1px solid var(--sla-gray-500);
 }
 
 .stat-box {
-    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    background: #000 !important;
     border: 1px solid var(--sla-gray-600);
+    height: 28px;
+    padding-right: 5px;
     border-radius: 3px;
     padding: 4px;
     text-align: center;
-
     label {
-        display: block;
-        font-size: 0.8em;
+        flex: 0 0 50px;
+        background: var(--sla-bg-panel) !important;
         color: var(--sla-text-muted);
+        font-weight: 700;
+        font-family: var(--sla-font-header);
+        font-size: 0.8em;
+        height: 100%;
+        display: block;
+        align-items: center;
+        justify-content: center;
+        margin-right: 5px;
+        border-right: 1px solid var(--sla-border);
         margin-bottom: 2px;
         text-transform: uppercase;
+    }
+    input {
+        flex: 1;
+        background: transparent !important;
+        border: none !important;
+        text-align: center;
+        font-weight: bold;
+        font-size: 1.1em;
+        color: #fff !important;
+    }
+    .rollable,
+    .stat-row .rollable {
+        color: var(--sla-text-dim);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--sla-accent);
+        }
     }
 }
 
@@ -1415,30 +1222,54 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
+    justify-content: space-between;
     width: 70px;
 }
 
 .side-box {
-    background: var(--sla-gray-800);
+    background: #000 !important;
     border: 1px solid var(--sla-border);
-    border-radius: 4px;
-    padding: 4px;
     text-align: center;
-
+    padding: 4px;
+    border-radius: 4px;
     label {
         display: block;
-        font-size: 0.75em;
         color: var(--sla-caution);
+        font-size: 0.75em;
+        font-family: var(--sla-font-header);
+        font-weight: 700;
     }
-
     input {
         width: 100%;
-        text-align: center;
-        background: transparent;
-        border: none;
-        color: #fff;
+        background: transparent !important;
+        color: #fff !important;
         font-weight: bold;
+        text-align: center;
+        border: none !important;
         font-size: 1.1em;
+    }
+    &.init {
+        background: var(--sla-accent) !important;
+        border: 1px solid var(--sla-accent);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 0 5px var(--sla-accent-faint);
+
+        &:hover {
+            background: var(--sla-ember) !important;
+            box-shadow: 0 0 15px var(--sla-accent);
+        }
+
+        label,
+        .init-val {
+            color: #000 !important;
+            font-weight: 900;
+            text-shadow: none;
+        }
+
+        .init-val {
+            font-size: 1.6em;
+        }
     }
 }
 
@@ -1514,35 +1345,10 @@
 /* ==========================================
    17. SKILL GRANT CHIPS (Species/Packages/Weapons)
    ========================================== */
-.skill-grant-area {
-    min-height: 40px;
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px dashed var(--sla-gray-500);
-    padding: 5px;
-    border-radius: 4px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    transition: all 0.2s ease;
-}
-
 .skill-grant-area.filled {
     border: 1px solid var(--sla-border);
     /* Solid border when populated */
     background: rgba(0, 0, 0, 0.4);
-}
-
-.granted-skill-chip {
-    display: flex;
-    align-items: center;
-    background: #000;
-    /* Darker background for contrast */
-    border: 1px solid var(--sla-accent);
-    /* Accent border */
-    padding: 2px 6px;
-    border-radius: 4px;
-    gap: 8px;
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
 }
 
 .granted-skill-chip:hover {
@@ -1573,19 +1379,6 @@
     font-size: 1em;
     opacity: 0.8;
     transition: opacity 0.2s;
-}
-
-.granted-skill-chip button.delete-grant {
-    background: transparent;
-    border: none;
-    margin: 0;
-    font: inherit;
-    line-height: 1;
-}
-
-.granted-skill-chip .delete-grant:hover {
-    opacity: 1;
-    text-shadow: 0 0 5px red;
 }
 
 /* ==========================================
@@ -1894,6 +1687,10 @@
 }
 
 .threat-body {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sla-accent) #000;
     padding: 5px;
 }
 
