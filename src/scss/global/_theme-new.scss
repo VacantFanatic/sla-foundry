@@ -86,6 +86,9 @@ body.sla-theme-new {
     // The pale form fields and their ink
     --sla-field-bg: #e0e0e0;
     --sla-field-ink: #151a22;
+    // Credits (green) and debt (red) inks that stay readable on the pale field
+    --sla-field-ink-success: #135c26;
+    --sla-field-ink-danger: #9b1c24;
     --sla-field-placeholder: #4d5868;
 
     // Text
@@ -186,11 +189,11 @@ body.sla-theme-new .sla-sheet .sla-header-bar {
 /* Credits and debt are green and red text forced with !important; on the pale New field they are 1.5 and 2.4:1.
    Darker inks of the same hues keep the meaning at 4.5:1 or better. */
 body.sla-theme-new .sla-sheet .sla-field--finance-credits input {
-    color: #135c26 !important;
+    color: var(--sla-field-ink-success) !important;
 }
 
 body.sla-theme-new .sla-sheet .sla-field--finance-debt input {
-    color: #9b1c24 !important;
+    color: var(--sla-field-ink-danger) !important;
 }
 
 /* ==========================================
