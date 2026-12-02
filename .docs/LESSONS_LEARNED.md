@@ -1201,3 +1201,10 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   dark field, and New put a pale field under it. A theme that changes a field's background has to re-check every
   rule that forces an ink colour on that field (`grep '!important' ... color`). A scanner also needs to know about
   text that sits on a sibling (the Edit/Play thumb), or it reports a false 1.8:1; test that case on its own.
+- **A required check that can "pass" without running is worse than a missing one.** The `e2e` job skipped every
+  test step when Foundry credentials were absent, and had `continue-on-error: true`, so it reported success. A
+  Dependabot-triggered run gets no Actions secrets (only Dependabot secrets), so every Dependabot PR (for example
+  #460) showed four green `e2e` shards with steps 6 to 12 all `skipped`, while a run for the same commit started by
+  the maintainer ran the real suite. Check what a green check did, not only its colour: list the steps
+  (`gh api repos/<owner>/<repo>/actions/runs/<id>/jobs`) and look for `skipped`. A gate must fail when its inputs
+  are missing, and secrets a gate needs must exist for every actor that can trigger it.
