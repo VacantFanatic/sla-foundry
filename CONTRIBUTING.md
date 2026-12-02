@@ -67,6 +67,14 @@ npm run build:css
 
 CI will run Prettier, unit tests, and dist validation automatically. A maintainer will review and merge once checks are green.
 
+Open a [draft pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/changing-the-stage-of-a-pull-request) while work is in progress and mark it ready for review when CI is green. The PR description is prefilled from [`.github/pull_request_template.md`](.github/pull_request_template.md).
+
+### Further reading
+
+- [GitHub pull requests documentation](https://docs.github.com/en/pull-requests)
+- [Creating a pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request)
+- [Merging a pull request](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request)
+
 ## Reporting bugs
 
 Open a [GitHub issue](https://github.com/VacantFanatic/sla-foundry/issues) with:
