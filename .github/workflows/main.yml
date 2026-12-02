@@ -100,14 +100,14 @@ jobs:
             - name: Validate dist artifacts
               run: npm run validate:dist
 
-    # Optional, best-effort E2E gate: only runs when Foundry download credentials are
-    # configured as repo secrets (see .docs/AGENTS.md), and only against same-repo
-    # branches/PRs so those secrets are never exposed to a fork. Starts as
-    # continue-on-error while it proves out; a maintainer can drop that once it's
-    # reliably green. Foundry VTT requires a maintainer-owned license — set
+    # Required E2E gate: runs only against same-repo branches/PRs so the Foundry secrets are
+    # never exposed to a fork. Foundry VTT requires a maintainer-owned license — set
     # FOUNDRY_RELEASE_URL (or FOUNDRY_USERNAME + FOUNDRY_ACCOUNT_PASSWORD),
-    # FOUNDRY_LICENSE_KEY, FOUNDRY_USER and FOUNDRY_PASSWORD under repo Settings → Secrets
-    # to enable it; without them this job no-ops. Runs on pushes to main and on same-repo pull
+    # FOUNDRY_LICENSE_KEY, FOUNDRY_USER and FOUNDRY_PASSWORD under repo Settings → Secrets and
+    # variables → Actions (see .docs/AGENTS.md), and the same names under Dependabot, because a
+    # Dependabot-triggered run does not receive Actions secrets. Without credentials the job
+    # FAILS: a passing no-op would satisfy the required e2e checks without running a single test.
+    # Runs on pushes to main and on same-repo pull
     # requests, but not for docs-only changes (see the `changes` job). `always()` is needed here:
     # without a status function a job is skipped whenever a job upstream of it was skipped.
     #
@@ -126,7 +126,6 @@ jobs:
             (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
         # Pinned: ubuntu-latest now resolves to 26.04, which this Playwright cannot install a browser on.
         runs-on: ubuntu-24.04
-        continue-on-error: true
         strategy:
             fail-fast: false
             matrix:
@@ -155,8 +154,8 @@ jobs:
               id: creds
               run: |
                   if [[ -z "${FOUNDRY_RELEASE_URL}" && -z "${FOUNDRY_USERNAME}" ]]; then
-                    echo "No Foundry download credentials configured (FOUNDRY_RELEASE_URL / FOUNDRY_USERNAME) — skipping E2E. See .docs/AGENTS.md." >&2
-                    echo "present=false" >> "$GITHUB_OUTPUT"
+                    echo "::error::No Foundry download credentials (FOUNDRY_RELEASE_URL / FOUNDRY_USERNAME). Add them as Actions secrets, and as Dependabot secrets for Dependabot PRs. See .docs/AGENTS.md."
+                    exit 1
                   else
                     echo "present=true" >> "$GITHUB_OUTPUT"
                   fi

@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Changed
+
+- **Item sheets no longer show Qty on armor and weapons.** They are single items, so the field only caused confusion. Quantity stays on gear, drugs, explosives and clips, where it is the stack count, and on clips it is now labelled _Clips in stack_ so it is not mistaken for the clip size. Existing data is untouched.
+
 ## [2.21.0] - 2026-12-01
 
 ### Added

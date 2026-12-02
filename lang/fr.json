@@ -53,6 +53,7 @@
     "SLA.ItemSheet.Field.Weight": "Poids",
     "SLA.ItemSheet.Field.Cost": "Coût",
     "SLA.ItemSheet.Field.Qty": "Qté",
+    "SLA.ItemSheet.Field.QtyClips": "Chargeurs en pile",
     "SLA.ItemSheet.UnlinkSkill": "Retirer la compétence",
     "SLA.ItemSheet.UnlinkWeapon": "Retirer l'arme",
     "SLA.ItemSheet.Weapon.Stamp": "Catalogue d'artillerie",

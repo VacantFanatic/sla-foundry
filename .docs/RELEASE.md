@@ -149,4 +149,14 @@ tag at build time (source keeps the previous value between releases; that's expe
 | `release.yml`                 | Push to `main` (release PR merge), `X.Y.Z` tag, or manual | Builds zip, creates draft stable release for the version and `latest`              |
 | `foundry_manifest_update.yml` | `release: published`                                      | Notifies Foundry package browser                                                   |
 
+## Further reading
+
+- [Pull requests (GitHub Docs)](https://docs.github.com/en/pull-requests): index for everything below
+- [Merging a pull request](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request): merge methods
+- [Automatically merging a pull request](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/automatically-merging-a-pull-request)
+- [Approving a pull request with required reviews](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews)
+- [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets): the `Main Branch protect` ruleset and its required checks
+- [Troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
+- [Semantic Versioning](https://semver.org/)
+
 The `scripts/resolve-prerelease-tag.mjs` module handles tag parsing for `pre-release.yml` and is covered by unit tests in `tests/unit/resolve-prerelease-tag.test.mjs`.
