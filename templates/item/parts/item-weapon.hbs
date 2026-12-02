@@ -4,7 +4,7 @@
     <div class="cannon-catalogue__stamp">{{localize "SLA.ItemSheet.Weapon.Stamp"}}</div>
 
     <div class="cannon-catalogue__grid">
-        {{> "systems/sla-industries/templates/item/parts/item-weight-cost-qty.hbs"}}
+        {{> "systems/sla-industries/templates/item/parts/item-weight-cost-qty.hbs" hideQty=true}}
 
         <div class="sla-field sla-field--compact">
             <label for="sla-{{item.id}}-system-attackType">{{localize "SLA.ItemSheet.Weapon.Type"}}</label>

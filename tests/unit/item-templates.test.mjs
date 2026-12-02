@@ -84,3 +84,20 @@ for (const [file, path] of targets) {
         }
     });
 }
+
+test('Qty input is hidden on non-stackable item sheets (armor, weapon) and kept on stackable ones', () => {
+    const partial = readFileSync(join(itemDir, 'parts/item-weight-cost-qty.hbs'), 'utf8');
+    assert.match(partial, /\{\{#unless hideQty\}\}[\s\S]*name="system\.quantity"[\s\S]*\{\{\/unless\}\}/);
+    const hides = (type) =>
+        /item-weight-cost-qty\.hbs"[^}]*hideQty=true/.test(
+            readFileSync(join(itemDir, `parts/item-${type}.hbs`), 'utf8')
+        );
+    for (const type of ['armor', 'weapon']) assert.ok(hides(type), `${type} should hide Qty`);
+    for (const type of ['item', 'drug', 'explosive', 'magazine']) assert.ok(!hides(type), `${type} should show Qty`);
+});
+
+test('magazine sheet labels its quantity as a stack of clips', () => {
+    const src = readFileSync(join(itemDir, 'parts/item-magazine.hbs'), 'utf8');
+    assert.match(src, /qtyLabel="SLA\.ItemSheet\.Field\.QtyClips"/);
+    assert.ok('SLA.ItemSheet.Field.QtyClips' in en);
+});
