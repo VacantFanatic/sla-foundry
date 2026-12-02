@@ -199,6 +199,7 @@
     "SLA.ItemSheet.Field.Weight": "Weight",
     "SLA.ItemSheet.Field.Cost": "Cost",
     "SLA.ItemSheet.Field.Qty": "Qty",
+    "SLA.ItemSheet.Field.QtyClips": "Clips in stack",
     "SLA.ItemSheet.UnlinkSkill": "Unlink skill",
     "SLA.ItemSheet.UnlinkWeapon": "Unlink weapon",
     "SLA.ItemSheet.Weapon.Stamp": "Cannon Catalogue",

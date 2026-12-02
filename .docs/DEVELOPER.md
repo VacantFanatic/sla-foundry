@@ -712,6 +712,10 @@ Templates carry no static inline styles (use a class in `src/scss`; only render-
 gauge width may stay inline) and every template must be included or loaded by code.
 `tests/unit/template-inline-styles.test.mjs` enforces both.
 
+### Item sheet quantity
+
+The shared `item-weight-cost-qty.hbs` partial renders Weight, Cost and Qty. Armor and weapon pass `hideQty=true` because they are single items (not in `STACKABLE_ITEM_TYPES`); `system.quantity` stays in their schema and still multiplies encumbrance. Clips pass `qtyLabel` so the field reads "Clips in stack".
+
 ### Item sheet theme classes
 
 The item sheet part is mounted with `root: true`, so Foundry drops the template's wrapper `div`. The sheet re-adds
