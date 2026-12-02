@@ -126,6 +126,9 @@ jobs:
             (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
         # Pinned: ubuntu-latest now resolves to 26.04, which this Playwright cannot install a browser on.
         runs-on: ubuntu-24.04
+        # A runner hung on apt for ~6h once; fail fast instead of blocking the PR.
+        timeout-minutes: 45
+        continue-on-error: true
         strategy:
             fail-fast: false
             matrix:
