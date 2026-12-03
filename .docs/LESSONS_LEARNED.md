@@ -1224,3 +1224,10 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   `{ currentTarget: el }`. When delegating, give the handler the matched element (a shim, or read `ev.target`), and test
   through the real `<select>`/button, since calling the handler directly with a fake event hides this.
   The same test caught a second bug: choosing the blank option deleted `pendingUpgrades.skills['']` (the select's empty value) instead of the skill, so a cleared upgrade still cost XP. Key by `data-skill-id`, not `select.value`, when the value can be empty.
+- **A workaround you repeat every session is a bug in the tooling, not a step.** Cloud e2e runs needed a temporary
+  `executablePath` edit in `playwright.config.js` (to be reverted before committing) and a manual copy of `dist/` into
+  Foundry's own `Data/systems/sla-industries`, because `npm run build` never touches that copy and specs ran against
+  stale code. The session-start hook's `npm install` also rewrote `package-lock.json` (npm 10 drops `libc` fields),
+  dirtying every session's tree. All three are now fixed in code: the config auto-falls back to the sandbox browser only
+  when the pinned one is missing, `tests/e2e/global-setup.js` re-syncs Foundry's copy before each cloud run, and the hook
+  uses `npm ci`. When a doc says "temporarily edit X, then revert", fix X so nobody has to.
