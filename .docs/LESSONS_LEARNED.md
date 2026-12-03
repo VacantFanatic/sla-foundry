@@ -160,7 +160,7 @@ window.innerWidth)` inside a running test), and it explains genuine "element is 
   warning toast that intercepts pointer events for anything behind it. This directly broke
   `regression-sla.spec.js`'s Settings test (clicking into the settings config app hung at
   1280x720) — not a stale selector as first suspected. Scoping `test.use({ viewport: { width:
-  1920, height: 1080 } })` to just that one test _did_ make the warning go away, but it also
+1920, height: 1080 } })` to just that one test _did_ make the warning go away, but it also
   reproduced the same rendering flakiness the paragraph above warns about (two separate runs of
   the identical scoped-viewport test gave different, non-deterministic results — one found every
   setting label instantly, the next couldn't find even the first one after 15s), so it's not a
