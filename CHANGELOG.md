@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.22.0] - 2026-12-03
+
 ### Changed
 
 - **Roll visibility choices say who sees the roll.** "Private GM" and "Blind GM" were easy to mix up. The roll dialogs now offer _Everyone sees it_, _GM and me (players do not see it)_, _GM only (I do not see the result)_ and _Only me_, and the GM badges read _GM and roller_, _GM only — roller cannot see_ and _Only roller_. The README and world settings doc have a table of who sees what. Behavior is unchanged.
