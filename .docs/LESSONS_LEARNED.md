@@ -1224,4 +1224,10 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   dirtying every session's tree. All three are now fixed in code: the config auto-falls back to the sandbox browser only
   when the pinned one is missing, `tests/e2e/global-setup.js` re-syncs Foundry's copy before each cloud run, and the hook
   uses `npm ci`. When a doc says "temporarily edit X, then revert", fix X so nobody has to.
+- **Drive UI sync from the full control list, not from a sparse state map.** The XP dialog's
+  `_updatePendingUpgrades` (`module/apps/xp-dialog.mjs`) looped over `pendingUpgrades.stats`, but `_decreaseStat`
+  deletes a stat's key at 0, so the loop never reached it again and its "+1" badge and enabled -1 button stayed
+  stale (#473). The "hide it" branch was dead code. When state is stored sparsely and entries get deleted, iterate
+  the rendered rows (or a fixed key list) and default the missing value, and put the per-row decision in a pure
+  helper (`xp-stat-display-pure.mjs`) a unit test can pin. Test the "undo back to empty" path, not only "add".
 - **`@use` hoists CSS; a mid-file `@import` cannot just become `@use`.** Migrating SCSS off `@import` (#478), `sheets/_actor.scss` imported `actor/index` in the middle of the file, so a plain `@use` would have moved those rules to the top and changed which rule wins. `@include meta.load-css('actor/index')` at the same spot keeps the order. Also, `@use ... as *` of two modules that define the same variable is an error, and `utils/_colors` and `utils/_typography` silently duplicated `utils/_variables`; delete duplicates rather than aliasing them. Verify a Sass refactor by diffing the compiled CSS with comments stripped before and after (comments from `@use`d modules move), not by eye.

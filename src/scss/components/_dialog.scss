@@ -515,8 +515,24 @@ label.sla-dialog-field {
     }
 
     .xp-pending-stat {
-        font-size: 0.8em;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: $padding-sm;
+        padding: 2px $padding-sm;
+        border: $border-width solid var(--sla-success);
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--sla-success) 15%, transparent);
         color: var(--sla-success);
+        font-size: 0.9em;
+
+        &[hidden] {
+            display: none;
+        }
+
+        .xp-pending-label {
+            font-weight: 600;
+        }
     }
 
     .xp-upgrade-list {

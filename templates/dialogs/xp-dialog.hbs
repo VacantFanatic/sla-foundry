@@ -77,7 +77,7 @@
             <p class="sla-dialog-note">{{localize "SLA.XPDialog.StatNote"}}</p>
             <div class="xp-stat-grid">
                 {{#each stats}}
-                <div class="stat-upgrade-control">
+                <div class="stat-upgrade-control" data-stat="{{this.key}}">
                     <span class="sla-dialog-field__label">{{this.name}}</span>
                     <div class="xp-stat-row">
                         <span class="xp-current-value">{{localize "SLA.XPDialog.Current" value=this.currentValue}}</span>
@@ -91,7 +91,8 @@
                         </button>
                     </div>
                     <div class="xp-pending-stat pending-stat-{{this.key}}" hidden>
-                        +<span class="pending-stat-value">0</span>
+                        <span class="xp-pending-label">{{localize "SLA.XPDialog.PendingRank"}}</span>
+                        <strong class="pending-stat-change">{{this.currentValue}}</strong>
                     </div>
                 </div>
                 {{/each}}
