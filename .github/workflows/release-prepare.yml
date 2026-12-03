@@ -23,7 +23,7 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Check out main
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
               with:
                   ref: main
                   # With a personal access token (secret RELEASE_PR_TOKEN) the pushes and PR below start the normal CI
@@ -31,7 +31,7 @@ jobs:
                   # the release PR has no checks until someone pushes to its branch.
                   token: ${{ secrets.RELEASE_PR_TOKEN || secrets.GITHUB_TOKEN }}
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v6
               with:
                   node-version: '22'
                   cache: npm

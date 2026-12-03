@@ -30,7 +30,7 @@ jobs:
         outputs:
             docs_only: ${{ steps.detect.outputs.docs_only }}
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
                   fetch-depth: 0
 
@@ -71,9 +71,9 @@ jobs:
         if: always() && (github.event_name == 'pull_request' || needs.changes.outputs.docs_only != 'true')
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v6
               with:
                   node-version: '22'
                   cache: npm
@@ -143,9 +143,9 @@ jobs:
             FOUNDRY_ACCOUNT_PASSWORD: ${{ secrets.FOUNDRY_ACCOUNT_PASSWORD }}
             FOUNDRY_LICENSE_KEY: ${{ secrets.FOUNDRY_LICENSE_KEY }}
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v6
               with:
                   node-version: '22'
                   cache: npm
@@ -177,7 +177,7 @@ jobs:
             # FOUNDRY_RELEASE_URL's timed URL, which expires within minutes.
             - name: Cache Foundry release download
               if: steps.creds.outputs.present == 'true'
-              uses: actions/cache@v4
+              uses: actions/cache@v6
               with:
                   path: ${{ env.FOUNDRY_DATA_DIR }}/container_cache
                   key: foundry-release-${{ hashFiles('system.json') }}
