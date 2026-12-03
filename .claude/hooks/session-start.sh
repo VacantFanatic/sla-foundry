@@ -14,7 +14,9 @@ fi
 cd "$CLAUDE_PROJECT_DIR"
 
 # --- Core JS toolchain (needed for build/format/unit tests regardless of Foundry) ---
-npm install
+# `npm ci`, not `npm install`: install rewrites package-lock.json (npm 10 drops the `libc` fields),
+# leaving every session with a dirty tree and a spurious lockfile diff.
+npm ci --no-audit --no-fund
 
 chmod +x scripts/*.sh
 

@@ -1,4 +1,19 @@
-const { defineConfig, devices } = require('@playwright/test');
+const { existsSync } = require('node:fs');
+const { chromium, defineConfig, devices } = require('@playwright/test');
+
+/**
+ * Browser fallback for sandboxes whose pre-installed Chromium doesn't match the pinned
+ * `@playwright/test` revision (Claude Code on the web: /opt/pw-browsers/chromium). Only kicks in
+ * when the pinned build is genuinely missing, so CI and local dev (which install the pinned build
+ * via `npm run test:e2e:install`) keep using it. Override with PLAYWRIGHT_CHROMIUM_EXECUTABLE.
+ */
+function resolveChromiumExecutable() {
+    if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE) return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+    const fallback = '/opt/pw-browsers/chromium';
+    if (!existsSync(chromium.executablePath()) && existsSync(fallback)) return fallback;
+    return undefined;
+}
+const chromiumExecutable = resolveChromiumExecutable();
 
 /**
  * E2E tests against a running Foundry instance (not started by Playwright).
@@ -14,6 +29,9 @@ const { defineConfig, devices } = require('@playwright/test');
  */
 module.exports = defineConfig({
     testDir: './tests/e2e',
+    // Re-installs the working tree into the local Foundry data dir in cloud sessions so specs never
+    // run against a stale copy of the system (see tests/e2e/global-setup.js).
+    globalSetup: './tests/e2e/global-setup.js',
     // Playwright's own default is 30s, which a single test cannot meet on a loaded CI runner: every
     // test pays a full /join page load plus world boot before its first assertion (~10s unloaded
     // here, ~2-3x that on CI), and the shared-license four-Foundry CI setup runs on slow shared
@@ -56,7 +74,8 @@ module.exports = defineConfig({
             // Foundry's minimum explicitly.
             use: {
                 ...devices['Desktop Chrome'],
-                viewport: { width: 1366, height: 768 }
+                viewport: { width: 1366, height: 768 },
+                ...(chromiumExecutable ? { launchOptions: { executablePath: chromiumExecutable } } : {})
             }
         }
     ]

@@ -1217,3 +1217,10 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   from the same window, and compare per-test durations (`gh api .../actions/jobs/<id>/logs`). Keep shards small
   enough that a runner twice as slow still finishes: the matrix is now 6 shards, and renaming the checks means the
   `Main Branch protect` ruleset's required `e2e (shard N/M)` names must be updated by the repo owner.
+- **A workaround you repeat every session is a bug in the tooling, not a step.** Cloud e2e runs needed a temporary
+  `executablePath` edit in `playwright.config.js` (to be reverted before committing) and a manual copy of `dist/` into
+  Foundry's own `Data/systems/sla-industries`, because `npm run build` never touches that copy and specs ran against
+  stale code. The session-start hook's `npm install` also rewrote `package-lock.json` (npm 10 drops `libc` fields),
+  dirtying every session's tree. All three are now fixed in code: the config auto-falls back to the sandbox browser only
+  when the pinned one is missing, `tests/e2e/global-setup.js` re-syncs Foundry's copy before each cloud run, and the hook
+  uses `npm ci`. When a doc says "temporarily edit X, then revert", fix X so nobody has to.
