@@ -138,10 +138,12 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 (ev) => {
                     const sel = ev.target;
                     if (!(sel instanceof HTMLSelectElement)) return;
-                    if (sel.name === 'skill-upgrade') this._selectSkillUpgrade(ev);
-                    else if (sel.name === 'discipline-upgrade') this._selectDisciplineUpgrade(ev);
-                    else if (sel.name === 'new-skill') this._selectNewSkill(ev);
-                    else if (sel.name === 'new-discipline') this._selectNewDiscipline(ev);
+                    // Delegated listener: ev.currentTarget is the dialog root, so hand the handlers the select.
+                    const shim = { currentTarget: sel };
+                    if (sel.name === 'skill-upgrade') this._selectSkillUpgrade(shim);
+                    else if (sel.name === 'discipline-upgrade') this._selectDisciplineUpgrade(shim);
+                    else if (sel.name === 'new-skill') this._selectNewSkill(shim);
+                    else if (sel.name === 'new-discipline') this._selectNewDiscipline(shim);
                 },
                 { signal }
             );
@@ -288,7 +290,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 this.pendingUpgrades.skills[skillId] = { newRank, skillName: skill.name };
             }
         } else {
-            delete this.pendingUpgrades.skills[skillId];
+            delete this.pendingUpgrades.skills[select.dataset.skillId];
         }
         this._refreshUI();
     }
@@ -305,7 +307,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 this.pendingUpgrades.disciplines[disciplineId] = { newRank, disciplineName: discipline.name };
             }
         } else {
-            delete this.pendingUpgrades.disciplines[disciplineId];
+            delete this.pendingUpgrades.disciplines[select.dataset.disciplineId];
         }
         this._refreshUI();
     }

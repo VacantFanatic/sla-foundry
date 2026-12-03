@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **XP dialog adds the cost of a skill or discipline upgrade.** Choosing _Increase to Rank N_, _Learn new skill_ or _Learn new discipline_ left Total XP cost at 0, so Commit upgrades had nothing to commit. The selection never reached the cost calculation; it now does. Picking _No change_ again also clears the cost now.
+
 ## [2.22.0] - 2026-12-03
 
 ### Changed

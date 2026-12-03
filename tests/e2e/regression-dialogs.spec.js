@@ -107,6 +107,63 @@ test.describe('SLA dialogs UI — regression', () => {
         expect(box.y + box.height).toBeLessThanOrEqual(win.y + win.height);
     });
 
+    test('XP dialog (player mode) — picking an upgrade in a select adds to the Total cost', async ({ page }) => {
+        test.setTimeout(120_000);
+        const actorId = await createTestActor(page, { xp: { value: 50 }, finance: { credits: 1000 } });
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('Item', [
+                { name: 'E2E Skill', type: 'skill', system: { rank: 1 } },
+                { name: 'E2E Discipline', type: 'discipline', system: { rank: 1 } }
+            ]);
+            // Player view: the upgrade selects only exist for non-GM users.
+            Object.defineProperty(game.user, 'isGM', { configurable: true, get: () => false });
+            const { XPDialog } = await import('/systems/sla-industries/module/apps/xp-dialog.mjs');
+            await XPDialog.create(game.actors.get(id));
+        }, actorId);
+
+        try {
+            const dialog = page.locator('.xp-dialog-window').last();
+            const xp = dialog.locator('.total-cost-xp');
+            const credits = dialog.locator('.total-cost-credits');
+            const skill = dialog.locator('select[name="skill-upgrade"]');
+            const discipline = dialog.locator('select[name="discipline-upgrade"]');
+            await expect(xp).toHaveText('0');
+
+            // Skill rank 1 -> 2 costs 2 + 3 x 1
+            await skill.selectOption({ index: 1 });
+            await expect(xp).toHaveText('5');
+            await expect(dialog.locator('[data-action="xpCommit"]')).toBeEnabled();
+            // Rank 4 adds 500 credits
+            await skill.selectOption({ index: 3 });
+            await expect(credits).toHaveText('500');
+            await skill.selectOption({ index: 0 });
+            await expect(xp).toHaveText('0');
+            await expect(credits).toHaveText('0');
+
+            // Discipline rank 1 -> 2 costs 5, and rank 4 costs a further 3 XP
+            await discipline.selectOption({ index: 1 });
+            await expect(xp).toHaveText('5');
+            await discipline.selectOption({ index: 3 });
+            await expect(xp).toHaveText('8');
+
+            // New skill / new discipline cost 2 XP each (on top of the 8 above)
+            const newSkill = dialog.locator('select[name="new-skill"]');
+            if ((await newSkill.locator('option').count()) > 1) {
+                await newSkill.selectOption({ index: 1 });
+                await expect(xp).toHaveText('10');
+            }
+            const newDiscipline = dialog.locator('select[name="new-discipline"]');
+            if ((await newDiscipline.locator('option').count()) > 1) {
+                await newDiscipline.selectOption({ index: 1 });
+                await expect(xp).not.toHaveText('8');
+            }
+        } finally {
+            await page.evaluate(() => {
+                delete game.user.isGM;
+            });
+        }
+    });
+
     test('XP dialog — Cancel closes without changing actor XP', async ({ page }) => {
         const actorId = await createTestActor(page, { xp: { value: 5 } });
         const sheet = await openActorSheet(page, actorId);
