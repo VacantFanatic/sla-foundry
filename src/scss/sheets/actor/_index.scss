@@ -1,11 +1,12 @@
 /**
  * Actor sheet UX modules (#244 actor-sheet rollout).
  */
-@import 'effects';
-@import 'fields';
-@import 'drops';
-@import 'ux-enhancements';
-@import 'responsive';
-@import 'density';
-@import 'icons';
-@import 'labels';
+
+@forward 'effects';
+@forward 'fields';
+@forward 'drops';
+@forward 'ux-enhancements';
+@forward 'responsive';
+@forward 'density';
+@forward 'icons';
+@forward 'labels';

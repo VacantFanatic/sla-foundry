@@ -3,8 +3,8 @@
  * Uses mixins and variables for consistency
  */
 
-@import '../utils/mixins';
-@import '../utils/variables';
+@use '../utils/variables' as *;
+@use '../utils/mixins' as *;
 
 /* ==========================================
    0. FONTS

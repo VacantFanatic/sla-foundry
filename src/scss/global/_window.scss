@@ -3,9 +3,10 @@
  * Optimized with variables
  */
 
-@import '../utils/variables';
-
 /* Scope SLA typography to system UI; avoid changing unrelated Foundry windows */
+
+@use '../utils/variables' as *;
+
 .sla-industries.sheet,
 .sla-sheet.standard-form,
 .sla-item-root.standard-form,

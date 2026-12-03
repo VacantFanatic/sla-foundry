@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Changed
+
+- **SCSS builds without Sass deprecation warnings.** `src/scss` moved from `@import` to `@use` / `@forward` (`@import` is removed in Dart Sass 3.0). The compiled CSS rules are unchanged. The duplicate `utils/_colors` and `utils/_typography` partials, which repeated variables in `utils/_variables`, were removed.
+
 ## [2.22.0] - 2026-12-03
 
 ### Changed

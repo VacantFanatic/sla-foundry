@@ -3,6 +3,8 @@
  * These are available at runtime and can be overridden
  */
 
+@use '../utils/variables' as *;
+
 :root {
     // Colors
     --sla-bg-dark: #1a1a25;
