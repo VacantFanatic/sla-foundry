@@ -216,6 +216,7 @@ status() {
 
 case "$cmd" in
   prepare) prepare ;;
+  sync) sync_system_install ;;
   start) start ;;
   status) status ;;
   bootstrap)
@@ -229,5 +230,5 @@ case "$cmd" in
     fi
     bootstrap_users
     ;;
-  *) echo "Usage: $0 {prepare|start|status|bootstrap}" >&2; exit 1 ;;
+  *) echo "Usage: $0 {prepare|start|status|bootstrap|sync}" >&2; exit 1 ;;
 esac
