@@ -54,6 +54,19 @@ drag-and-drop character creation tools.
 - **The Ebb:**
     - Support for **Flux** tracking.
     - Discipline and Formula rolls calculate Success Die + Skill Dice automatically.
+- **Roll Visibility:** stat, skill, weapon, explosive and Ebb roll dialogs let you choose who sees
+  the roll. The sheet header's **Blind** button applies _GM only_ to your rolls by default.
+
+    | Choice                            | You see the result | GM sees it | Other players see it |
+    | --------------------------------- | ------------------ | ---------- | -------------------- |
+    | Everyone sees it                  | Yes                | Yes        | Yes                  |
+    | GM and me (players do not see it) | Yes                | Yes        | No                   |
+    | GM only (I do not see the result) | No                 | Yes        | No                   |
+    | Only me                           | Yes                | No         | No                   |
+
+    These are Foundry's Public, Private GM, Blind GM and Self rolls, named by who sees them. The GM
+    gets a badge on non-public cards. See [`.docs/WORLD_SETTINGS.md`](.docs/WORLD_SETTINGS.md#who-sees-each-roll).
+
 - **Active Effects:**
     - Operatives have an **Effects** tab and support Foundry **Active Effects** for temporary
       modifiers (e.g. drugs, poison, stance) and a persistent roll modifier. See
