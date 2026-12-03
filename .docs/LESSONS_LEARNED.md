@@ -1208,3 +1208,12 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   the maintainer ran the real suite. Check what a green check did, not only its colour: list the steps
   (`gh api repos/<owner>/<repo>/actions/runs/<id>/jobs`) and look for `skipped`. A gate must fail when its inputs
   are missing, and secrets a gate needs must exist for every actor that can trigger it.
+- **Compare a slow CI job against an unrelated PR before blaming the change under test.** Shard 1 of the 4-shard `e2e`
+  matrix timed out at 45 minutes on a Playwright 1.59 to 1.65 Dependabot PR (#465), twice, with all 75 of its tests
+  passing but each 1.5 to 3 times slower than on `main`. That looked like the new Playwright, but a labels-only PR
+  (#468) hit the same wall in the same hours, and shard 4 there lost its Foundry mid-run and failed every later
+  test at about 32 s each. The cause was slow runners with about 75 tests per shard, not the dependency; the PR
+  was closed on the wrong diagnosis. Before attributing a timeout to a diff, find a run with no related change
+  from the same window, and compare per-test durations (`gh api .../actions/jobs/<id>/logs`). Keep shards small
+  enough that a runner twice as slow still finishes: the matrix is now 6 shards, and renaming the checks means the
+  `Main Branch protect` ruleset's required `e2e (shard N/M)` names must be updated by the repo owner.
