@@ -1,4 +1,5 @@
-{{!-- Shared Weight/Cost/Qty fields, used by every physical inventory item type --}}
+{{!-- Shared Weight/Cost/Qty fields, used by every physical inventory item type.
+     Params: hideQty (armor, weapon: single items, not stackable), qtyLabel (optional lang key) --}}
 <div class="sla-field sla-field--compact">
     <label for="sla-{{item.id}}-system-weight">{{localize "SLA.ItemSheet.Field.Weight"}}</label>
     <input id="sla-{{item.id}}-system-weight" type="number" name="system.weight" value="{{system.weight}}" step="0.1" />
@@ -7,7 +8,9 @@
     <label for="sla-{{item.id}}-system-price">{{localize "SLA.ItemSheet.Field.Cost"}}</label>
     <input id="sla-{{item.id}}-system-price" type="number" name="system.price" value="{{system.price}}" />
 </div>
+{{#unless hideQty}}
 <div class="sla-field sla-field--compact">
-    <label for="sla-{{item.id}}-system-quantity">{{localize "SLA.ItemSheet.Field.Qty"}}</label>
+    <label for="sla-{{item.id}}-system-quantity">{{#if qtyLabel}}{{localize qtyLabel}}{{else}}{{localize "SLA.ItemSheet.Field.Qty"}}{{/if}}</label>
     <input id="sla-{{item.id}}-system-quantity" type="number" name="system.quantity" value="{{system.quantity}}" />
 </div>
+{{/unless}}

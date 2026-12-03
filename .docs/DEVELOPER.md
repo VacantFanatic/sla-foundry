@@ -311,11 +311,11 @@ E2E tests require:
 - GM-only steps skip automatically if the user is not a Gamemaster.
 
 `test:e2e:regression`, `test:e2e:operators`, and `test:e2e:visual` all run as separate steps in
-`.github/workflows/main.yml`'s `e2e` job (gated on Foundry download credentials being configured —
-see that job's own comments). The job runs on pushes to `main` and on same-repo pull requests, and is
+`.github/workflows/main.yml`'s `e2e` job (it fails when Foundry download credentials are missing — they must exist as
+Actions secrets and as Dependabot secrets — see that job's own comments). The job runs on pushes to `main` and on same-repo pull requests, and is
 skipped when the change is documentation only (every changed file is `*.md`, under `.docs/`, or
 `LICENSE*`; the `changes` job decides). `build` still runs on docs-only PRs, because Prettier also checks the
-markdown. The job is `continue-on-error`, so it reports on the PR without blocking a merge. The job is a 4-shard matrix: each shard boots its own Foundry and runs
+markdown. The four shard checks are required by the `Main Branch protect` ruleset, so they block a merge. The job is a 4-shard matrix: each shard boots its own Foundry and runs
 `test:e2e:regression -- --shard=N/4`; `test:e2e:operators` runs only on shard 1 and `test:e2e:visual` only
 on shard 4, so each runs exactly once. `playwright.config.js` sets `fullyParallel: true` with `workers: 1`:
 that makes `--shard` split individual tests rather than whole files (otherwise the 15-minute
@@ -711,6 +711,10 @@ The `SLATokenRuler` colors the movement ruler in real-time as a token is dragged
 Templates carry no static inline styles (use a class in `src/scss`; only render-time values such as a
 gauge width may stay inline) and every template must be included or loaded by code.
 `tests/unit/template-inline-styles.test.mjs` enforces both.
+
+### Item sheet quantity
+
+The shared `item-weight-cost-qty.hbs` partial renders Weight, Cost and Qty. Armor and weapon pass `hideQty=true` because they are single items (not in `STACKABLE_ITEM_TYPES`); `system.quantity` stays in their schema and still multiplies encumbrance. Clips pass `qtyLabel` so the field reads "Clips in stack".
 
 ### Item sheet theme classes
 
