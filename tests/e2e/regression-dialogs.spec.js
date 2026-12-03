@@ -87,6 +87,37 @@ test.describe('SLA dialogs UI — regression', () => {
         await expect(dialog).toHaveCount(0);
     });
 
+    test('XP dialog (player mode) — -1 clears the pending stat badge and the cost (#473)', async ({ page }) => {
+        const actorId = await createTestActor(page, { xp: { value: 20 } });
+        const sheet = await openActorSheet(page, actorId);
+        // The e2e user is a GM; present as a non-GM only while the real dialog is created from the sheet button.
+        await page.evaluate(() => Object.defineProperty(game.user, 'isGM', { get: () => false, configurable: true }));
+        await sheet.locator('.xp-button').click();
+        const dialog = page.locator('.xp-dialog-window').last();
+        await expect(dialog.locator('.xp-stat-grid')).toBeVisible();
+        await page.evaluate(() => delete game.user.isGM);
+        const row = dialog.locator('.stat-upgrade-control[data-stat="cha"]');
+        const badge = row.locator('.xp-pending-stat');
+        const inc = row.locator('[data-action="increase-stat"]');
+        const dec = row.locator('[data-action="decrease-stat"]');
+
+        await expect(badge).toBeHidden();
+        await expect(dec).toBeDisabled();
+
+        await inc.click();
+        await expect(badge).toBeVisible();
+        await expect(badge).toContainText('Pending: +1 rank');
+        await expect(badge).toContainText('→');
+        await expect(inc).toBeDisabled();
+        await expect(dialog.locator('.total-cost-xp')).not.toHaveText('0');
+
+        await dec.click();
+        await expect(badge).toBeHidden();
+        await expect(dec).toBeDisabled();
+        await expect(inc).toBeEnabled();
+        await expect(dialog.locator('.total-cost-xp')).toHaveText('0');
+    });
+
     test('XP dialog — resizable, and the Commit footer stays on screen when the window is short', async ({ page }) => {
         const actorId = await createTestActor(page, { xp: { value: 5 } });
         const sheet = await openActorSheet(page, actorId);

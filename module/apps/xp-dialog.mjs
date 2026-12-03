@@ -12,6 +12,7 @@ import {
 import { isEbonite } from '../helpers/ebb-species.mjs';
 import { notify } from '../helpers/notify.mjs';
 import { xpLedgerTypeLabel } from '../helpers/xp-ledger-pure.mjs';
+import { statPendingView } from '../helpers/xp-stat-display-pure.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -358,23 +359,29 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     /**
+     * Sync every stat row with the queued increases. Drives off the rows, not the pending map: a stat reduced
+     * back to 0 is deleted from the map, so iterating the map would never clear its indicator (#473).
      * @param {HTMLElement} root
      */
     _updatePendingUpgrades(root) {
-        for (const [statKey, increase] of Object.entries(this.pendingUpgrades.stats)) {
-            if (increase > 0) {
-                const statDisplay = root.querySelector(`.pending-stat-${statKey}`);
-                if (statDisplay) statDisplay.hidden = false;
-                const val = statDisplay?.querySelector('.pending-stat-value');
-                if (val) val.textContent = String(increase);
-                const decBtn = root.querySelector(`button[data-action='decrease-stat'][data-stat='${statKey}']`);
-                if (decBtn) decBtn.disabled = false;
-            } else {
-                const statDisplay = root.querySelector(`.pending-stat-${statKey}`);
-                if (statDisplay) statDisplay.hidden = true;
-                const decBtn = root.querySelector(`button[data-action='decrease-stat'][data-stat='${statKey}']`);
-                if (decBtn) decBtn.disabled = true;
-            }
+        for (const row of root.querySelectorAll('.stat-upgrade-control[data-stat]')) {
+            const statKey = row.dataset.stat;
+            const current = this.actor.system.stats[statKey]?.value || 0;
+            const view = statPendingView(this.pendingUpgrades.stats[statKey], current);
+
+            const badge = row.querySelector('.xp-pending-stat');
+            if (badge) badge.hidden = !view.hasPending;
+            const change = row.querySelector('.pending-stat-change');
+            if (change)
+                change.textContent = game.i18n.format('SLA.XPDialog.PendingChange', {
+                    from: current,
+                    to: view.newValue
+                });
+
+            const incBtn = row.querySelector("button[data-action='increase-stat']");
+            if (incBtn) incBtn.disabled = !view.canIncrease;
+            const decBtn = row.querySelector("button[data-action='decrease-stat']");
+            if (decBtn) decBtn.disabled = !view.canDecrease;
         }
     }
 

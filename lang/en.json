@@ -640,6 +640,8 @@
     "SLA.XPDialog.StatImprovements": "Stat improvements",
     "SLA.XPDialog.StatNote": "Cost: 5 + current rank XP per increase. Each stat can only be improved by 1 rank per downtime.",
     "SLA.XPDialog.Current": "Current: {value}",
+    "SLA.XPDialog.PendingRank": "Pending: +1 rank",
+    "SLA.XPDialog.PendingChange": "{from} → {to}",
     "SLA.XPDialog.IncreaseStat": "Increase {stat}",
     "SLA.XPDialog.DecreaseStat": "Decrease {stat}",
     "SLA.XPDialog.SkillImprovements": "Skill improvements",

@@ -534,7 +534,7 @@ Players spend XP to purchase upgrades during downtime. Changes are queued as pen
 | Discipline rank increase | `2 + (3 × current_rank)`     | — (+3 XP at rank 4) |
 | Stat increase (+1)       | `5 + current_value` per rank | —                   |
 
-Each stat can increase by at most **1 rank per downtime period**. When STR increases, HP value and max are both incremented immediately to account for the new hit point.
+Each stat can increase by at most **1 rank per downtime period**. Each stat row shows a _Pending: +1 rank_ badge (`current → new`) while an increase is queued; `_updatePendingUpgrades` syncs every row from `statPendingView` (`module/helpers/xp-stat-display-pure.mjs`), enabling +1 only with nothing queued and -1 only with one queued. When STR increases, HP value and max are both incremented immediately to account for the new hit point.
 
 ### XP ledger
 

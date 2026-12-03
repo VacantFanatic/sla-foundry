@@ -11,6 +11,13 @@ New entries go under `## [Unreleased]`.
 ### Changed
 
 - **The XP dialog hides Ebb discipline improvements for non-Ebonites.** A character who is not an Ebonite can't use the Ebb, so the discipline panel and the _Learn new discipline_ list no longer appear when buying upgrades. Ebonites see it as before. The Ebonite check (species name contains "ebonite") is now shared with the Ebb tab.
+### Fixed
+
+- **Downtime stat improvements: -1 now clears the pending indicator.** After +1 then -1 on a stat, the cost went back down but the green "+1" stayed and -1 stayed enabled. The row now always matches the pending state, and +1 is disabled once a stat has its one rank queued.
+
+### Changed
+
+- **The pending stat increase is easier to see.** It is now a highlighted badge reading _Pending: +1 rank_ with the change (for example _0 → 1_), instead of a small "+1" that looked like the button.
 
 ## [2.22.0] - 2026-12-03
 
