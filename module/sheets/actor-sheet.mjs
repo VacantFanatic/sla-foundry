@@ -1,6 +1,7 @@
 /**
  * SLA actor sheet (Application V2).
  */
+import { isEbonite } from '../helpers/ebb-species.mjs';
 import { prepareItems } from '../helpers/items.mjs';
 import { applyMeleeModifiers, applyRangedModifiers } from '../helpers/modifiers.mjs';
 import { addActorItemToHotbar } from '../helpers/sla-hotbar.mjs';
@@ -92,8 +93,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
     /** @returns {boolean} */
     #actorIsEbonite() {
-        const species = this.actor.items.find((i) => i.type === 'species');
-        return Boolean(species?.name?.toLowerCase().includes('ebonite'));
+        return isEbonite(this.actor);
     }
 
     /**
@@ -474,11 +474,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         context.packageItem = this.actor.items.find((i) => i.type === 'package');
 
         // --- CHECK IF EBONITE ---
-        if (context.speciesItem && context.speciesItem.name) {
-            context.isEbonite = context.speciesItem.name.toLowerCase().includes('ebonite');
-        } else {
-            context.isEbonite = false;
-        }
+        context.isEbonite = isEbonite(this.actor);
 
         context.enrichedNotes = await foundry.applications.ux.TextEditor.enrichHTML(this.actor.system.notes, {
             async: true,

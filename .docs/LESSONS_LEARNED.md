@@ -1217,3 +1217,12 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   from the same window, and compare per-test durations (`gh api .../actions/jobs/<id>/logs`). Keep shards small
   enough that a runner twice as slow still finishes: the matrix is now 6 shards, and renaming the checks means the
   `Main Branch protect` ruleset's required `e2e (shard N/M)` names must be updated by the repo owner.
+- **A cloud session's Foundry serves a copy of `dist/`, so `npm run build` alone does not update it, and a GM
+  cannot see player-only UI.** Editing `templates/dialogs/xp-dialog.hbs` (#471) and rebuilding left the e2e run
+  asserting against the old template, which looked like a logic bug. The system Foundry loads lives in
+  `/root/foundry-data/Data/systems/sla-industries` (the session-start hook installs it); after a rebuild copy `dist/`
+  there (`cp -a dist/. …`; `rsync` is not installed, and `cloud-foundry.sh prepare` targets a different data dir)
+  before running specs. The XP dialog's skill and discipline panels also render only in player mode
+  (`{{#if isGM}}` shows the ledger form instead), and the e2e user is a GM, so the spec overrides `game.user.isGM`
+  with `Object.defineProperty` and restores it. A test that opens the dialog as the GM passes whether or not the
+  panel is gated.
