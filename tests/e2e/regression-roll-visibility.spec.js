@@ -624,7 +624,7 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             }
             await roller.page.waitForTimeout(1000);
             const card = (page) => page.locator(`#chat .chat-message[data-message-id="${id}"]`);
-            await expect(card(gm).locator('.sla-visibility-badge')).toHaveText('Blind');
+            await expect(card(gm).locator('.sla-visibility-badge')).toHaveText('GM only — roller cannot see');
             await expect(card(roller.page).locator('.sla-blind-placeholder')).toHaveText('Blind roll — result hidden');
             await expect(card(roller.page).locator('.sla-visibility-badge')).toHaveCount(0);
             await expect(card(observer.page).locator('.sla-visibility-badge')).toHaveCount(0);
@@ -635,7 +635,7 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
             await roller.page.waitForTimeout(1000);
             await expect(card(gm).locator('.sla-visibility-badge').last()).toBeVisible();
             await expect(gm.locator(`#chat .chat-message[data-message-id="${gmId}"] .sla-visibility-badge`)).toHaveText(
-                'Private GM'
+                'GM and roller'
             );
 
             const [{ id: publicId }] = await rollInMode(ROLL_TYPES[0], 'public');

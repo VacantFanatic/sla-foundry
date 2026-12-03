@@ -191,11 +191,22 @@ Picks the look of SLA sheets, dialogs, chat cards and the Combat HUD for you onl
 
 These settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.
 
+### Who sees each roll
+
+| Choice in the dialog              | Foundry name    | Roller sees it | GM sees it | Other players see it | GM badge                    |
+| --------------------------------- | --------------- | -------------- | ---------- | -------------------- | --------------------------- |
+| Everyone sees it                  | Public Roll     | yes            | yes        | yes                  | none                        |
+| GM and me (players do not see it) | Private GM Roll | yes            | yes        | no                   | GM and roller               |
+| GM only (I do not see the result) | Blind GM Roll   | no             | yes        | no                   | GM only — roller cannot see |
+| Only me                           | Self Roll       | yes            | no         | no                   | Only roller (GM rolls only) |
+
+The difference between the two GM choices is whether the roller sees their own result. Use _GM and me_ for a secret roll you still want to read, and _GM only_ when the GM should rule on a result you must not see. A player who rolls GM only sees "Blind roll — result hidden" on their own card.
+
 ### Show roll visibility in stat and skill roll dialogs
 
 **Key:** `askRollVisibility` | **Default:** on
 
-Clicking a stat or skill roll on a sheet opens a pre-roll dialog with a Situational Modifier and, with this setting on, a **Roll Visibility** select (Public, Private GM, Blind GM or Self), preselected to the chat bar's current mode. **Alt-click** a stat or skill roll to preselect Blind. Turning this setting off removes the select (the dialog and its modifier stay) and the roll uses the default visibility. Hotbar macros open the same dialog. Weapon, explosive and Ebb dialogs always carry a **Roll Visibility** select.
+Clicking a stat or skill roll on a sheet opens a pre-roll dialog with a Situational Modifier and, with this setting on, a **Roll Visibility** select (see [Who sees each roll](#who-sees-each-roll)), preselected to the chat bar's current mode. **Alt-click** a stat or skill roll to preselect _GM only_. Turning this setting off removes the select (the dialog and its modifier stay) and the roll uses the default visibility. Hotbar macros open the same dialog. Weapon, explosive and Ebb dialogs always carry a **Roll Visibility** select.
 
 ### Hide Dice So Nice dice on rolls you cannot see
 
@@ -207,6 +218,6 @@ Only matters with the optional **Dice So Nice** module. When on, the system list
 
 **Key:** `blindRollToggle` | **Default:** off | not listed in the settings window
 
-The **Blind** button in the character and NPC sheet header turns it on and off. While on, every roll that does not ask for a specific visibility (sheet, hotbar, dialogs, toxicant tests) is blind, and dialogs preselect Blind. A roll or dialog that chooses a visibility explicitly wins. The roller of a blind roll sees "Blind roll — result hidden"; the GM sees the result and a Blind / Private GM / Self badge on non-public cards. As in core Foundry, the hiding is client-side.
+The **Blind** button in the character and NPC sheet header turns it on and off. While on, every roll that does not ask for a specific visibility (sheet, hotbar, dialogs, toxicant tests) is blind, and dialogs preselect Blind. A roll or dialog that chooses a visibility explicitly wins. The roller of a blind roll sees "Blind roll — result hidden"; the GM sees the result and a badge on non-public cards saying who else can see it. As in core Foundry, the hiding is client-side.
 
 ---

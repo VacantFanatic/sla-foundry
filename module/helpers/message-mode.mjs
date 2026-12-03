@@ -48,17 +48,29 @@ export function resolveRollMode(requested) {
  * @param {Record<string, { label?: string }>} modes `CONFIG.ChatMessage.modes`
  * @param {(key: string) => string} localize
  * @param {string} selected mode to preselect
+ * @param {Record<string, string>} [labelKeys] language keys that replace a mode's core label
  * @returns {{ value: string, label: string, selected: boolean }[]}
  */
-export function buildVisibilityChoices(modes, localize, selected) {
+export function buildVisibilityChoices(modes, localize, selected, labelKeys = {}) {
     return Object.entries(modes ?? {})
         .filter(([value]) => value !== 'ic')
         .map(([value, mode]) => ({
             value,
-            label: mode?.label ? localize(mode.label) : value,
+            label: labelKeys[value] ? localize(labelKeys[value]) : mode?.label ? localize(mode.label) : value,
             selected: value === selected
         }));
 }
+
+/**
+ * Plain-language labels that say who sees the roll. Core's "Private GM Roll" and "Blind GM Roll"
+ * read almost the same, so the system names each choice by its audience instead.
+ */
+export const VISIBILITY_LABEL_KEYS = {
+    public: 'SLA.RollVisibility.Mode.public',
+    gm: 'SLA.RollVisibility.Mode.gm',
+    blind: 'SLA.RollVisibility.Mode.blind',
+    self: 'SLA.RollVisibility.Mode.self'
+};
 
 /**
  * Visibility choices from Foundry's live configuration.
@@ -70,7 +82,8 @@ export function getVisibilityChoices(selected) {
     return buildVisibilityChoices(
         CONFIG.ChatMessage.modes,
         (key) => game.i18n.localize(key),
-        resolveRollMode(selected)
+        resolveRollMode(selected),
+        VISIBILITY_LABEL_KEYS
     );
 }
 
