@@ -138,6 +138,48 @@ test.describe('SLA dialogs UI — regression', () => {
         expect(box.y + box.height).toBeLessThanOrEqual(win.y + win.height);
     });
 
+    test('XP dialog (player mode) — Ebb discipline panel is shown for Ebonites and hidden for everyone else', async ({
+        page
+    }) => {
+        const humanId = await createTestActor(page, { xp: { value: 5 } });
+        const ebboniteId = await createTestActor(page, { xp: { value: 5 } });
+        await page.evaluate(async (id) => {
+            await game.actors.get(id).createEmbeddedDocuments('Item', [{ name: 'Ebonite', type: 'species' }]);
+        }, ebboniteId);
+
+        // The discipline panel only exists in player mode (the GM sees the XP ledger form instead).
+        const setGM = (value) =>
+            page.evaluate((v) => {
+                if (v === null) delete game.user.isGM;
+                else Object.defineProperty(game.user, 'isGM', { configurable: true, get: () => v });
+            }, value);
+
+        try {
+            for (const [actorId, visible] of [
+                [humanId, false],
+                [ebboniteId, true]
+            ]) {
+                const sheet = await openActorSheet(page, actorId);
+                await setGM(false);
+                await sheet.locator('.xp-button').click();
+                const dialog = page.locator('.xp-dialog-window').last();
+                await expect(dialog.locator('.xp-dialog[role="dialog"]')).toHaveAttribute(
+                    'aria-label',
+                    /Spend Experience Points/
+                );
+                await expect(dialog.locator('legend', { hasText: /Ebb discipline improvements/i })).toHaveCount(
+                    visible ? 1 : 0
+                );
+                await expect(dialog.locator('select[name="new-discipline"]')).toHaveCount(visible ? 1 : 0);
+                await dialog.locator('[data-action="xpCancel"]').click();
+                await expect(dialog).toHaveCount(0);
+                await setGM(null);
+            }
+        } finally {
+            await setGM(null);
+        }
+    });
+
     test('XP dialog — Cancel closes without changing actor XP', async ({ page }) => {
         const actorId = await createTestActor(page, { xp: { value: 5 } });
         const sheet = await openActorSheet(page, actorId);

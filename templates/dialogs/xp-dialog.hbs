@@ -132,6 +132,7 @@
         </div>
     </fieldset>
 
+    {{#if isEbonite}}
     {{!-- DISCIPLINE UPGRADES --}}
     <fieldset class="sla-panel sla-dialog-panel">
         <legend class="sla-header-bar-small">{{localize "SLA.XPDialog.DisciplineImprovements"}}</legend>
@@ -163,6 +164,7 @@
             </div>
         </div>
     </fieldset>
+    {{/if}}
 
     {{!-- COST SUMMARY: aria-live so a screen reader hears the total change and any shortfall --}}
     <fieldset class="sla-panel sla-dialog-panel">
