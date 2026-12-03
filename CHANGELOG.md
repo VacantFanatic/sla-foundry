@@ -8,6 +8,14 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Downtime stat improvements: -1 now clears the pending indicator.** After +1 then -1 on a stat, the cost went back down but the green "+1" stayed and -1 stayed enabled. The row now always matches the pending state, and +1 is disabled once a stat has its one rank queued.
+
+### Changed
+
+- **The pending stat increase is easier to see.** It is now a highlighted badge reading _Pending: +1 rank_ with the change (for example _0 → 1_), instead of a small "+1" that looked like the button.
+
 ## [2.22.0] - 2026-12-03
 
 ### Changed

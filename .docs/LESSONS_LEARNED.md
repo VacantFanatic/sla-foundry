@@ -1217,3 +1217,9 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   from the same window, and compare per-test durations (`gh api .../actions/jobs/<id>/logs`). Keep shards small
   enough that a runner twice as slow still finishes: the matrix is now 6 shards, and renaming the checks means the
   `Main Branch protect` ruleset's required `e2e (shard N/M)` names must be updated by the repo owner.
+- **Drive UI sync from the full control list, not from a sparse state map.** The XP dialog's
+  `_updatePendingUpgrades` (`module/apps/xp-dialog.mjs`) looped over `pendingUpgrades.stats`, but `_decreaseStat`
+  deletes a stat's key at 0, so the loop never reached it again and its "+1" badge and enabled -1 button stayed
+  stale (#473). The "hide it" branch was dead code. When state is stored sparsely and entries get deleted, iterate
+  the rendered rows (or a fixed key list) and default the missing value, and put the per-row decision in a pure
+  helper (`xp-stat-display-pure.mjs`) a unit test can pin. Test the "undo back to empty" path, not only "add".
