@@ -127,6 +127,12 @@ describe('buildVisibilityChoices', () => {
         );
     });
 
+    test('label keys replace the core label for the modes they name', () => {
+        const choices = buildVisibilityChoices(modes, localize, 'public', { blind: 'SLA.Mode.blind' });
+        assert.equal(choices[2].label, 'L(SLA.Mode.blind)');
+        assert.equal(choices[1].label, 'L(CHAT.GM)');
+    });
+
     test('falls back to the key when a mode has no label', () => {
         const [choice] = buildVisibilityChoices({ public: {} }, localize, 'public');
         assert.equal(choice.label, 'public');
