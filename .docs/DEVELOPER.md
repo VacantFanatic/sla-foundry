@@ -315,8 +315,8 @@ E2E tests require:
 Actions secrets and as Dependabot secrets — see that job's own comments). The job runs on pushes to `main` and on same-repo pull requests, and is
 skipped when the change is documentation only (every changed file is `*.md`, under `.docs/`, or
 `LICENSE*`; the `changes` job decides). `build` still runs on docs-only PRs, because Prettier also checks the
-markdown. The four shard checks are required by the `Main Branch protect` ruleset, so they block a merge. The job is a 4-shard matrix: each shard boots its own Foundry and runs
-`test:e2e:regression -- --shard=N/4`; `test:e2e:operators` runs only on shard 1 and `test:e2e:visual` only
+markdown. The six shard checks are required by the `Main Branch protect` ruleset, so they block a merge. The job is a 6-shard matrix: each shard boots its own Foundry and runs
+`test:e2e:regression -- --shard=N/6`; `test:e2e:operators` runs only on shard 1 and `test:e2e:visual` only
 on shard 4, so each runs exactly once. `playwright.config.js` sets `fullyParallel: true` with `workers: 1`:
 that makes `--shard` split individual tests rather than whole files (otherwise the 15-minute
 `regression-item-sheets` file bounds a shard), while each Foundry still runs one test at a time. Never raise

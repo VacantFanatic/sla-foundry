@@ -132,8 +132,8 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                shard: [1, 2, 3, 4]
-                shard_total: [4]
+                shard: [1, 2, 3, 4, 5, 6]
+                shard_total: [6]
         env:
             FOUNDRY_DATA_DIR: ${{ github.workspace }}/.foundry-data
             FOUNDRY_USER: ${{ secrets.FOUNDRY_USER }}
