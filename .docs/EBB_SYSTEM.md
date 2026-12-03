@@ -11,6 +11,8 @@ The Ebb is available only to **Ebonite** operatives. The system identifies Eboni
 - The actor sheet shows an **Ebb** sidebar tab containing Disciplines and nested Formulas.
 - The **Combat** tab shows wounds and loadout only (no Ebb content).
 
+The check is `isEbonite(actor)` in `module/helpers/ebb-species.mjs`, shared by the actor sheet and the XP dialog; the XP dialog's **Ebb discipline improvements** panel is shown only for Ebonites.
+
 Non-Ebonite actors never see the Ebb tab. If an actor had a saved active tab of `ebb` before gaining/losing Ebonite status, the sheet redirects to **Combat** automatically.
 
 ---

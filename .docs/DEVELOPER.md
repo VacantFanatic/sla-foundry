@@ -35,6 +35,7 @@ sla-industries/
 │   │   ├── dice-animation.mjs  # Dice So Nice args that follow a message's visibility (Luck rerolls)
 │   │   ├── message-mode.mjs    # Roll visibility: resolveRollMode, evaluateRoll, postRollMessage, getMessageMode, badge/placeholder rules
 │   │   ├── drop-handlers.mjs   # Item drop linking (weapon→magazine, skill→weapon, etc.)
+│   │   ├── ebb-species.mjs     # isEbonite(actor): species name contains "ebonite" (sheet Ebb tab, XP dialog)
 │   │   ├── ebb-flux.mjs        # Critical Ebb flux regain/revoke
 │   │   ├── ebb-mos.mjs         # Ebb MOS damage bonus (pure function)
 │   │   ├── inventory-stack.mjs # Stackable item drop merge and migration consolidation
