@@ -1217,12 +1217,14 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   from the same window, and compare per-test durations (`gh api .../actions/jobs/<id>/logs`). Keep shards small
   enough that a runner twice as slow still finishes: the matrix is now 6 shards, and renaming the checks means the
   `Main Branch protect` ruleset's required `e2e (shard N/M)` names must be updated by the repo owner.
-- **A cloud session's Foundry serves a copy of `dist/`, so `npm run build` alone does not update it, and a GM
-  cannot see player-only UI.** Editing `templates/dialogs/xp-dialog.hbs` (#471) and rebuilding left the e2e run
-  asserting against the old template, which looked like a logic bug. The system Foundry loads lives in
-  `/root/foundry-data/Data/systems/sla-industries` (the session-start hook installs it); after a rebuild copy `dist/`
-  there (`cp -a dist/. …`; `rsync` is not installed, and `cloud-foundry.sh prepare` targets a different data dir)
-  before running specs. The XP dialog's skill and discipline panels also render only in player mode
-  (`{{#if isGM}}` shows the ledger form instead), and the e2e user is a GM, so the spec overrides `game.user.isGM`
-  with `Object.defineProperty` and restores it. A test that opens the dialog as the GM passes whether or not the
-  panel is gated.
+- **A GM cannot see player-only UI, so a GM-mode e2e test proves nothing about it.** The XP dialog's skill and
+  discipline panels render only in player mode (`{{#if isGM}}` shows the ledger form instead), and the e2e user is
+  a GM. The #471 spec therefore overrides `game.user.isGM` with `Object.defineProperty` before opening the dialog
+  and restores it afterwards; a test that opens the dialog as the GM passes whether or not the Ebb panel is gated.
+- **A workaround you repeat every session is a bug in the tooling, not a step.** Cloud e2e runs needed a temporary
+  `executablePath` edit in `playwright.config.js` (to be reverted before committing) and a manual copy of `dist/` into
+  Foundry's own `Data/systems/sla-industries`, because `npm run build` never touches that copy and specs ran against
+  stale code. The session-start hook's `npm install` also rewrote `package-lock.json` (npm 10 drops `libc` fields),
+  dirtying every session's tree. All three are now fixed in code: the config auto-falls back to the sandbox browser only
+  when the pinned one is missing, `tests/e2e/global-setup.js` re-syncs Foundry's copy before each cloud run, and the hook
+  uses `npm ci`. When a doc says "temporarily edit X, then revert", fix X so nobody has to.

@@ -40,8 +40,8 @@ environment's configuration can do), not something fixable from inside a session
     or changing them.
 
 2. **`.claude/hooks/session-start.sh`** (registered via `.claude/settings.json`'s `SessionStart`
-   hook) runs automatically on every session boot when `CLAUDE_CODE_REMOTE=true`: `npm install`,
-   makes `scripts/*.sh` executable, installs any of `ripgrep`/`curl`/`docker.io` that are
+   hook) runs automatically on every session boot when `CLAUDE_CODE_REMOTE=true`: `npm ci`
+   (not `npm install`, which rewrites `package-lock.json`), makes `scripts/*.sh` executable, installs any of `ripgrep`/`curl`/`docker.io` that are
    missing, then best-effort runs `scripts/ensure-docker.sh` → `scripts/cloud-foundry.sh prepare`
    → `scripts/cloud-foundry.sh start`. Every Foundry step is wrapped so a missing credential or a
    transient Docker/network hiccup never blocks the session from starting — so a session may
@@ -72,16 +72,16 @@ environment's configuration can do), not something fixable from inside a session
   `foundry` container fails auth or download with a `self-signed certificate in certificate
 chain` error, this is the first thing to check (see `/root/.ccr/README.md`).
 - **The pre-installed Chromium doesn't match `@playwright/test`'s expected browser revision**
-  (this environment's Chromium at `/opt/pw-browsers/chromium` vs. whatever revision the pinned
-  `@playwright/test` version wants — `npx playwright install` will try to download the "right"
-  one, which the outbound proxy may or may not allow). `scripts/foundry-bootstrap.mjs` and
-  `scripts/ensure-foundry-user.mjs` both already fall back to `/opt/pw-browsers/chromium` when
-  present. Running `npx playwright test` **directly** in this sandbox (as opposed to through
-  `npm run test:e2e:*`, and as opposed to CI, which downloads its own matching browser via
-  `npm run test:e2e:install`) needs the same fallback added temporarily to
-  `playwright.config.js`'s `projects[0].use.launchOptions.executablePath` —
-  **revert that change before committing**; it must never land in a real commit, since CI needs
-  the real pinned browser, not this sandbox's substitute.
+  (`/opt/pw-browsers/chromium` vs. the pinned revision). `playwright.config.js` handles this itself:
+  it uses `/opt/pw-browsers/chromium` only when the pinned build is missing (CI and local dev keep
+  the pinned one), or whatever `PLAYWRIGHT_CHROMIUM_EXECUTABLE` points at; `scripts/foundry-bootstrap.mjs`
+  and `scripts/ensure-foundry-user.mjs` have the same fallback. **No temporary config edit is needed**
+  — run `npx playwright test` or `npm run test:e2e:*` as-is.
+- **Foundry serves its own copy of the system**, `$FOUNDRY_DATA_DIR/Data/systems/sla-industries`, not
+  the working tree or `dist/` — `npm run build` alone never updates it. `tests/e2e/global-setup.js`
+  re-syncs it (`bash scripts/cloud-foundry.sh sync`, also `npm run foundry:sync`) before every
+  Playwright run in a cloud session, so e2e always tests your current edits. It is skipped in CI and
+  with `SLA_SKIP_FOUNDRY_SYNC=1`.
 - Redact secret env var values before printing or logging them for debugging (e.g. `sed -E
 's/(PASSWORD|LICENSE_KEY|USERNAME)=.*/\1=<redacted>/'` over `env | grep -i FOUNDRY`) — never
   print `FOUNDRY_ACCOUNT_PASSWORD`/`FOUNDRY_LICENSE_KEY` in the clear.
