@@ -11,6 +11,11 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **XP dialog adds the cost of a skill or discipline upgrade.** Choosing _Increase to Rank N_, _Learn new skill_ or _Learn new discipline_ left Total XP cost at 0, so Commit upgrades had nothing to commit. The selection never reached the cost calculation; it now does. Picking _No change_ again also clears the cost now.
+- **Downtime stat improvements: -1 now clears the pending indicator.** After +1 then -1 on a stat, the cost went back down but the green "+1" stayed and -1 stayed enabled. The row now always matches the pending state, and +1 is disabled once a stat has its one rank queued.
+
+### Changed
+
+- **The pending stat increase is easier to see.** It is now a highlighted badge reading _Pending: +1 rank_ with the change (for example _0 → 1_), instead of a small "+1" that looked like the button.
 
 ## [2.22.0] - 2026-12-03
 
