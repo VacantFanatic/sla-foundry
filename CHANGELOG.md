@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.24.0] - 2026-12-04
+
 ### Added
 
 - **Items have three carry states: Owned, Carried, Equipped (#485).** Owned items are not on the character (no encumbrance, not in the Combat loadout), Carried items weigh you down but are not in use, Equipped items are in use. Each state has its own icon and row colour on the Inventory tab, which has a stash control for leaving an item behind. Existing equipped items stay Equipped and everything else becomes Carried, so current encumbrance does not change.
