@@ -282,5 +282,21 @@
     "SLA.CombatHud.SettingAutoOpen": "Ouvrir le HUD de combat au début du combat",
     "SLA.CombatHud.SettingAutoOpenHint": "Ne s'applique que si Utiliser le HUD de combat est activé. MJ uniquement. Ouvre automatiquement le HUD de combat au début d'une rencontre, pour jouer le tour de chaque combattant sans ouvrir sa fiche.",
     "SLA.CombatHud.Keybinding": "Afficher/masquer le HUD de combat",
-    "SLA.CombatHud.KeybindingHint": "Affiche ou masque le panneau HUD de combat."
+    "SLA.CombatHud.KeybindingHint": "Affiche ou masque le panneau HUD de combat.",
+    "SLA.RollVisibility.Label": "Visibilité du jet",
+    "SLA.RollVisibility.AskSettingName": "Afficher la visibilité du jet dans les dialogues de jet de caractéristique et de compétence",
+    "SLA.RollVisibility.AskSettingHint": "Ajoute un choix de visibilité du jet (Tout le monde, MJ et moi, MJ seul, Moi seul) aux dialogues de jet de caractéristique et de compétence. Alt-clic sur un jet de caractéristique ou de compétence pour présélectionner MJ seul.",
+    "SLA.RollVisibility.BlindToggleShort": "À l'aveugle",
+    "SLA.RollVisibility.BlindToggleOn": "Le jet MJ à l'aveugle est activé : seul le MJ voit le résultat de vos jets, pas vous. Cliquez pour le désactiver.",
+    "SLA.RollVisibility.BlindToggleOff": "Le jet MJ à l'aveugle est désactivé. Cliquez pour rendre vos jets aveugles.",
+    "SLA.RollVisibility.Mode.public": "Tout le monde le voit",
+    "SLA.RollVisibility.Mode.gm": "MJ et moi (les joueurs ne le voient pas)",
+    "SLA.RollVisibility.Mode.blind": "MJ seul (je ne vois pas le résultat)",
+    "SLA.RollVisibility.Mode.self": "Moi seul",
+    "SLA.RollVisibility.Badge.blind": "MJ seul — le lanceur ne voit pas",
+    "SLA.RollVisibility.Badge.gm": "MJ et lanceur",
+    "SLA.RollVisibility.Badge.self": "Lanceur seul",
+    "SLA.RollVisibility.BlindPlaceholder": "Jet à l'aveugle — résultat masqué",
+    "SLA.RollVisibility.HideDiceSettingName": "Masquer les dés Dice So Nice des jets que vous ne pouvez pas voir",
+    "SLA.RollVisibility.HideDiceSettingHint": "Avec Dice So Nice installé, n'anime pas les dés sur votre écran pour les jets à l'aveugle, MJ seul ou personnels que vous n'avez pas le droit de voir. Désactivez si Dice So Nice les masque déjà et que vous constatez un comportement en double."
 }
