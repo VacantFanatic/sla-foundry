@@ -1217,6 +1217,13 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   from the same window, and compare per-test durations (`gh api .../actions/jobs/<id>/logs`). Keep shards small
   enough that a runner twice as slow still finishes: the matrix is now 6 shards, and renaming the checks means the
   `Main Branch protect` ruleset's required `e2e (shard N/M)` names must be updated by the repo owner.
+- **A delegated listener's `ev.currentTarget` is the element it is attached to, not the one that was clicked or changed.**
+  `XPDialog._onRender` (`module/apps/xp-dialog.mjs`) handled `change` on the dialog root and passed the raw event to
+  `_selectSkillUpgrade` and friends, which read `event.currentTarget` as the `<select>`. They got the root instead, so
+  no upgrade was ever recorded and Total XP stayed 0 (#472). The click handlers beside it already passed
+  `{ currentTarget: el }`. When delegating, give the handler the matched element (a shim, or read `ev.target`), and test
+  through the real `<select>`/button, since calling the handler directly with a fake event hides this.
+  The same test caught a second bug: choosing the blank option deleted `pendingUpgrades.skills['']` (the select's empty value) instead of the skill, so a cleared upgrade still cost XP. Key by `data-skill-id`, not `select.value`, when the value can be empty.
 - **A GM cannot see player-only UI, so a GM-mode e2e test proves nothing about it.** The XP dialog's skill and
   discipline panels render only in player mode (`{{#if isGM}}` shows the ledger form instead), and the e2e user is
   a GM. The #471 spec therefore overrides `game.user.isGM` with `Object.defineProperty` before opening the dialog
