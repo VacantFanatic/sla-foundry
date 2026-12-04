@@ -15,7 +15,7 @@ Foundry VTT game system (SLA Industries). Open only the doc the task needs.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — workflow, branching, TDD, PRs
 - [.docs/DEVELOPER.md](.docs/DEVELOPER.md) — architecture, data models, migrations, recipes
 - [.docs/DESIGN_PRINCIPLES.md](.docs/DESIGN_PRINCIPLES.md) — tiebreaker for real tradeoffs
-- [.docs/LESSONS_LEARNED.md](.docs/LESSONS_LEARNED.md) — past footguns; read before non-trivial changes
+- [.docs/LESSONS_LEARNED.md](.docs/LESSONS_LEARNED.md) — index of past footguns; open only the matching `.docs/lessons/<area>.md`
 - [.docs/API.md](.docs/API.md) — `game.sla` public API
 - [.docs/EFFECT_TRIGGERS_DESIGN.md](.docs/EFFECT_TRIGGERS_DESIGN.md) — effect triggers, `syncEffects`, `applyOn`
 - [.docs/EBB_SYSTEM.md](.docs/EBB_SYSTEM.md), [.docs/WORLD_SETTINGS.md](.docs/WORLD_SETTINGS.md), [.docs/item_setup.md](.docs/item_setup.md) — gameplay systems
@@ -25,11 +25,11 @@ Foundry VTT game system (SLA Industries). Open only the doc the task needs.
 
 ## Rules
 
-- Non-trivial change: skim DEVELOPER.md, DESIGN_PRINCIPLES.md and LESSONS_LEARNED.md first.
+- Non-trivial change: skim DEVELOPER.md and DESIGN_PRINCIPLES.md, then read only the `.docs/lessons/` area file(s) matching the change.
 - Release work: read RELEASE.md. Merge features to `main` with no version bump; one release PR carries the rc.
 - A passing test must exercise the real user path (render the real template/sheet), not a hand-built shortcut.
 - Change markup/selectors/layout → update affected tests in the same change.
 - Change data/document classes → update DEVELOPER.md (and API.md if `game.sla` changed) in the same change.
 - Reply to every review comment on a PR you drive, even briefly.
-- New non-obvious lesson → add to LESSONS_LEARNED.md before ending the turn.
+- New non-obvious lesson → add to the matching `.docs/lessons/` area file before ending the turn.
 - Cost reminder: when a task is routine (renames, formatting, boilerplate) suggest `/model` to a smaller model; when switching to an unrelated task or the session is long, suggest `/clear` (or `/compact` with a focus hint).
