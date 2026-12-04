@@ -1,4 +1,36 @@
 {
+    "permissions": {
+        "deny": [
+            "Read(./node_modules/**)",
+            "Read(./dist/**)",
+            "Read(./.package-stage/**)",
+            "Read(./package-lock.json)",
+            "Read(./coverage/**)",
+            "Read(./playwright-report/**)",
+            "Read(./test-results/**)",
+            "Read(./css/*.css)",
+            "Read(./*.zip)",
+            "mcp__Gmail",
+            "mcp__Google_Calendar",
+            "mcp__Google_Drive",
+            "mcp__Coinbase",
+            "mcp__plugin_pdf-viewer_pdf",
+            "mcp__plugin_data_amplitude",
+            "mcp__plugin_data_amplitude-eu",
+            "mcp__plugin_data_hex",
+            "mcp__plugin_data_bigquery",
+            "mcp__plugin_data_definite",
+            "mcp__plugin_design_atlassian",
+            "mcp__plugin_design_figma",
+            "mcp__plugin_design_intercom",
+            "mcp__plugin_design_linear",
+            "mcp__plugin_design_notion",
+            "mcp__plugin_design_slack",
+            "mcp__plugin_design_asana",
+            "mcp__plugin_productivity_clickup",
+            "mcp__plugin_productivity_monday"
+        ]
+    },
     "hooks": {
         "SessionStart": [
             {
