@@ -344,6 +344,8 @@ npm run validate:package # also validate zip layout
 npm run watch       # live SCSS recompile
 ```
 
+SCSS uses the module system (`@use` / `@forward`; `@import` is deprecated). A partial that needs `$` variables or mixins starts with `@use '../utils/variables' as *;` and/or `@use '../utils/mixins' as *;` (it no longer inherits them from the entry file). `sla-industries.scss` `@use`s the CSS-emitting partials in cascade order, `global/theme-new` last. `sheets/actor/_index.scss` and `sheets/item/_index.scss` `@forward` their parts. `sheets/_actor.scss` pulls in `actor/index` with `meta.load-css` mid-file on purpose: a `@use` must be first in a file, which would move that CSS to the top and change the cascade.
+
 ### GitHub release
 
 See [`RELEASE.md`](RELEASE.md) for the full release process, including pre-release candidates and the stable promotion checklist.

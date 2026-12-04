@@ -3,8 +3,8 @@
  * Optimized with mixins
  */
 
-@import '../utils/mixins';
-@import '../utils/variables';
+@use '../utils/variables' as *;
+@use '../utils/mixins' as *;
 
 #{$sla-scope} .sheet-header {
     flex: 0 auto;

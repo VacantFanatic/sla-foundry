@@ -1,4 +1,8 @@
 /* Numeric readouts (ammo, quantity): UI font + tabular figures (replaces Courier in templates) */
+
+@use '../utils/variables' as *;
+@use 'sass:meta';
+
 .sla-stat-readout {
     font-family: var(--sla-font-mono);
     font-weight: 600;
@@ -1582,7 +1586,7 @@
     padding: 16px 8px;
 }
 
-@import 'actor/index';
+@include meta.load-css('actor/index');
 
 /* "Blind GM Roll" toggle in the sheet window header (#420): a compact icon button. Off is a dim eye; on is an
    accent, struck-through eye with a faint tint and a dot, so the state reads without any label. */

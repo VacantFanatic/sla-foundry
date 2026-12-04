@@ -7,8 +7,8 @@
  * the `--sla-*` tokens in global/_variables.scss, never from hex strings passed in from JS.
  */
 
-@import '../utils/mixins';
-@import '../utils/variables';
+@use '../utils/variables' as *;
+@use '../utils/mixins' as *;
 
 .sla-chat-card {
     --sla-chat-accent: var(--sla-accent);

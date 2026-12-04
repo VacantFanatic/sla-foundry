@@ -3,6 +3,9 @@
  */
 
 /* Stat play-mode colors (replaces inline template styles) */
+
+@use '../../utils/mixins' as *;
+
 .sla-sheet .sla-stat-play-total {
     font-size: 1.35em;
     font-weight: 700;

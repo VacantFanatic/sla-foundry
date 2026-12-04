@@ -19,6 +19,7 @@ New entries go under `## [Unreleased]`.
 ### Changed
 
 - **The pending stat increase is easier to see.** It is now a highlighted badge reading _Pending: +1 rank_ with the change (for example _0 → 1_), instead of a small "+1" that looked like the button.
+- **SCSS builds without Sass deprecation warnings.** `src/scss` moved from `@import` to `@use` / `@forward` (`@import` is removed in Dart Sass 3.0). The compiled CSS rules are unchanged. The duplicate `utils/_colors` and `utils/_typography` partials, which repeated variables in `utils/_variables`, were removed.
 
 ## [2.22.0] - 2026-12-03
 
