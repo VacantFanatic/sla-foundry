@@ -10,7 +10,8 @@ on:
     pull_request:
         branches:
             - main
-    # Merge queue: the same required checks must run on the queue's temporary
+    # Merge queue (GitHub only offers it to organization-owned repos, so it is unused while this repo
+    # is owned by a user account): the same required checks must run on the queue's temporary
     # gh-readonly-queue/main/... branch, or a queued PR waits forever for them.
     merge_group:
 
