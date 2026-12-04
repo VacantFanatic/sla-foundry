@@ -31,7 +31,7 @@ HP-bar assertion missing a tab switch after the bar moved into `combat-tab.hbs`)
 
 When a change adds, renames, or reshapes a field on `module/data/actor.mjs` / `module/data/item.mjs`
 or changes behavior in `module/documents/actor.mjs`, `module/documents/item.mjs`,
-`module/documents/derived/*.mjs`, update [DEVELOPER.md](DEVELOPER.md) (and [API.md](API.md) if the
+`module/documents/derived/*.mjs`, update the matching [dev/](dev/) file (and [API.md](API.md) if the
 public `game.sla` surface changed) in the same change. Stale docs fail silently (see the EBB_SYSTEM
 "Success Through Experience" entry in [LESSONS_LEARNED.md](LESSONS_LEARNED.md)).
 

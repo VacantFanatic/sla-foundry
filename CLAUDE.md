@@ -13,7 +13,7 @@ Foundry VTT game system (SLA Industries). Open only the doc the task needs.
 ## Docs (read on demand, not up front)
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — workflow, branching, TDD, PRs
-- [.docs/DEVELOPER.md](.docs/DEVELOPER.md) — architecture, data models, migrations, recipes
+- [.docs/DEVELOPER.md](.docs/DEVELOPER.md) — index of `.docs/dev/` area files (architecture, data models, API/hooks, rolls/combat, sheets/UI, testing, recipes); open only the matching one
 - [.docs/DESIGN_PRINCIPLES.md](.docs/DESIGN_PRINCIPLES.md) — tiebreaker for real tradeoffs
 - [.docs/LESSONS_LEARNED.md](.docs/LESSONS_LEARNED.md) — index of past footguns; open only the matching `.docs/lessons/<area>.md`
 - [.docs/API.md](.docs/API.md) — `game.sla` public API
@@ -25,11 +25,11 @@ Foundry VTT game system (SLA Industries). Open only the doc the task needs.
 
 ## Rules
 
-- Non-trivial change: skim DEVELOPER.md and DESIGN_PRINCIPLES.md, then read only the `.docs/lessons/` area file(s) matching the change.
+- Non-trivial change: skim DESIGN_PRINCIPLES.md, read the matching `.docs/dev/` file, then read only the `.docs/lessons/` area file(s) matching the change.
 - Release work: read RELEASE.md. Merge features to `main` with no version bump; one release PR carries the rc.
 - A passing test must exercise the real user path (render the real template/sheet), not a hand-built shortcut.
 - Change markup/selectors/layout → update affected tests in the same change.
-- Change data/document classes → update DEVELOPER.md (and API.md if `game.sla` changed) in the same change.
+- Change data/document classes → update the matching `.docs/dev/` file (and API.md if `game.sla` changed) in the same change.
 - Reply to every review comment on a PR you drive, even briefly.
 - New non-obvious lesson → add to the matching `.docs/lessons/` area file before ending the turn.
 - Cost reminder: when a task is routine (renames, formatting, boilerplate) suggest `/model` to a smaller model; when switching to an unrelated task or the session is long, suggest `/clear` (or `/compact` with a focus hint).

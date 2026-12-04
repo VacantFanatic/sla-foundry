@@ -70,7 +70,7 @@ drag-and-drop character creation tools.
 - **Active Effects:**
     - Operatives have an **Effects** tab and support Foundry **Active Effects** for temporary
       modifiers (e.g. drugs, poison, stance) and a persistent roll modifier. See
-      [`.docs/DEVELOPER.md`](.docs/DEVELOPER.md#active-effects-and-stats) for setup details.
+      [`.docs/DEVELOPER.md`](.docs/dev/data-models.md#active-effects-and-stats) for setup details.
 - **Compendiums:** Ships with pre-built packs for Skills, Traits, Species, Disciplines,
   Quick Start Gear, and Vehicles. Entries provide names and mechanical values only — see
   [License & Credits](#license--credits) for why description/rules text is left blank.
@@ -110,7 +110,7 @@ The system runs without add-ons. These community modules are commonly paired wit
 - **[Autocomplete Inline Properties](https://foundryvtt.com/packages/autocomplete-inline-properties/)**
   — Autocomplete and browsing for **Active Effect** attribute keys and other inline property
   fields. Helpful when configuring stat bonus effects; see
-  [Active Effects and stats](.docs/DEVELOPER.md#active-effects-and-stats) in the developer guide
+  [Active Effects and stats](.docs/dev/data-models.md#active-effects-and-stats) in the developer guide
   for attribute key conventions.
 
 ## Documentation
