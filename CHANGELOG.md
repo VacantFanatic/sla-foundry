@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **GM roll visibility badge no longer wraps into a tall narrow column.** On chat cards the badge (for example _GM only — roller cannot see_) was squeezed beside the name and time. It now stays on one line, on its own row when the header is tight.
+
 ## [2.24.0] - 2026-12-04
 
 ### Added

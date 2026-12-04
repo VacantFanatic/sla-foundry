@@ -792,9 +792,20 @@ $_sla-chat-dark-row-selectors: (
 }
 
 /* Roll visibility (#420): GM badge on non-public cards and the roller's blind placeholder */
+// Foundry's header is a non-wrapping flex row, so a long badge label was squeezed into a tall narrow column.
+// Let the header wrap and keep the badge on its own right-aligned line, on one line of text.
+.message-header:has(> .sla-visibility-badge) {
+    flex-wrap: wrap;
+}
+
 .sla-visibility-badge {
+    flex: 0 0 auto;
     margin-left: auto;
-    padding: 0 0.4rem;
+    padding: 0.1rem 0.4rem;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     border-radius: 3px;
     font-size: 0.7rem;
     font-weight: bold;
