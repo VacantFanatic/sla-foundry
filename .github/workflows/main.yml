@@ -10,10 +10,14 @@ on:
     pull_request:
         branches:
             - main
+    # Merge queue: the same required checks must run on the queue's temporary
+    # gh-readonly-queue/main/... branch, or a queued PR waits forever for them.
+    merge_group:
 
 # A newer push to a pull request cancels that PR's still-running pipeline (each run starts four
 # Foundry instances on the shared license). Pushes to main get a group of their own (the run id),
-# so none is ever cancelled or dropped from the queue.
+# so none is ever cancelled or dropped from the queue. Merge queue runs (merge_group) are never
+# cancelled either, for the same reason.
 concurrency:
     group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -23,7 +27,7 @@ jobs:
     # A change that only touches documentation (*.md files, .docs/, LICENSE) has no code or
     # tests to run, so the e2e job is skipped for it, on pushes to main and on pull requests.
     # The build job (Prettier also checks the markdown) is skipped for docs-only pushes to main
-    # but always runs on pull requests, since it is the check PRs are gated on. Any doubt (no
+    # but always runs on pull requests and merge queue entries, since it is the check they are gated on. Any doubt (no
     # usable base commit, empty diff) fails open: docs_only=false and the full pipeline runs.
     changes:
         runs-on: ubuntu-latest
@@ -39,7 +43,8 @@ jobs:
               env:
                   # push: the previous tip of main. pull_request: the PR's base; github.sha is then
                   # the merge commit, which contains the base, so the diff is exactly the PR's change.
-                  BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+                  # merge_group: the queue entry's base (main plus any entries ahead of it).
+                  BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'merge_group' && github.event.merge_group.base_sha || github.event.before }}
                   HEAD_SHA: ${{ github.sha }}
               run: |
                   if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]] || ! git cat-file -e "$BASE_SHA" 2>/dev/null; then
@@ -68,7 +73,7 @@ jobs:
 
     build:
         needs: changes
-        if: always() && (github.event_name == 'pull_request' || needs.changes.outputs.docs_only != 'true')
+        if: always() && (github.event_name != 'push' || needs.changes.outputs.docs_only != 'true')
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
@@ -123,7 +128,7 @@ jobs:
         needs: [changes, build]
         if: >-
             always() && needs.build.result == 'success' && needs.changes.outputs.docs_only != 'true' &&
-            (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+            (github.event_name == 'push' || github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository)
         # Pinned: ubuntu-latest now resolves to 26.04, which this Playwright cannot install a browser on.
         runs-on: ubuntu-24.04
         # A runner hung on apt for ~6h once; fail fast instead of blocking the PR.

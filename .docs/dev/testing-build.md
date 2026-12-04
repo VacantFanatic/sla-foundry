@@ -49,7 +49,7 @@ E2E tests require:
 Actions secrets and as Dependabot secrets — see that job's own comments). The job runs on pushes to `main` and on same-repo pull requests, and is
 skipped when the change is documentation only (every changed file is `*.md`, under `.docs/`, or
 `LICENSE*`; the `changes` job decides). `build` still runs on docs-only PRs, because Prettier also checks the
-markdown. The six shard checks are required by the `Main Branch protect` ruleset, so they block a merge. The job is a 6-shard matrix: each shard boots its own Foundry and runs
+markdown. The six shard checks are required by the `Main Branch protect` ruleset, so they block a merge. The workflow also triggers on `merge_group` (the GitHub merge queue): the queue runs the same `build` and `e2e` checks on a temporary `gh-readonly-queue/main/...` branch, `build` always runs there (even for docs-only entries), and the `changes` job diffs against `github.event.merge_group.base_sha`. The job is a 6-shard matrix: each shard boots its own Foundry and runs
 `test:e2e:regression -- --shard=N/6`; `test:e2e:operators` runs only on shard 1 and `test:e2e:visual` only
 on shard 4, so each runs exactly once. `playwright.config.js` sets `fullyParallel: true` with `workers: 1`:
 that makes `--shard` split individual tests rather than whole files (otherwise the 15-minute
