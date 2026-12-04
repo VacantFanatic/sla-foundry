@@ -8,6 +8,17 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Added
+
+- **Items have three carry states: Owned, Carried, Equipped (#485).** Owned items are not on the character (no encumbrance, not in the Combat loadout), Carried items weigh you down but are not in use, Equipped items are in use. Each state has its own icon and row colour on the Inventory tab, which has a stash control for leaving an item behind. Existing equipped items stay Equipped and everything else becomes Carried, so current encumbrance does not change.
+- **Hand limit.** A character can equip two one-handed weapons or one two-handed weapon (weapons have a Hands field; characters have 2 hands, editable on the Inventory tab). Natural weapons never count: Punch/Kick, Teeth/Claws, or any weapon marked _Natural weapon_. World setting _Limit equipped weapons to hands_.
+- **Automatic dual wielding.** The attack dialog preselects dual wielding when two Pistol weapons are equipped, applies the penalty (-2 same target, -4 different targets) to all dice, reduces it to 0 / -2 for the Ambidextrous trait, and refuses non-Pistol weapons, suppressive fire and aiming. World setting _Automatic dual wielding_ turns the automation off for manual play.
+
+### Changed
+
+- **The Combat loadout lists equipped items only, and equipping happens on the Inventory tab.** The equip toggle is gone from the character's Combat tab and Combat HUD (NPCs keep theirs). Thrown explosives stay listed while Carried.
+- **The dual wielding penalty applies to all dice, not only the Success Die**, as the rulebook says.
+
 ## [2.23.1] - 2026-12-04
 
 ### Fixed

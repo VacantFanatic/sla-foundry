@@ -181,3 +181,7 @@ drug-theme">` never reaches the DOM. Every per-type theme rule written against i
   stale (#473). The "hide it" branch was dead code. When state is stored sparsely and entries get deleted, iterate
   the rendered rows (or a fixed key list) and default the missing value, and put the per-row decision in a pure
   helper (`xp-stat-display-pure.mjs`) a unit test can pin. Test the "undo back to empty" path, not only "add".
+- **Inside `{{#each}}` a partial's plain variable is looked up on the row, not the sheet.** `{{#unless hideEquipToggle}}`
+  in `combat-loadout.hbs` read `item.hideEquipToggle` (undefined), so the loadout still rendered its equip toggle; the
+  render-the-real-sheet e2e test found it, the template string test passed. Use `@root.<name>` for sheet-level flags
+  used inside a loop.

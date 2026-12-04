@@ -181,3 +181,5 @@ The Duration text on a drug, the game clock, the `secondsPerRound` world setting
 documented in [item_setup.md](item_setup.md) and [DEVELOPER.md](DEVELOPER.md) ("Active Effects and stats").
 They sit beside this design rather than in it: durations are a property of the copied effect, while this document
 decides when a copy is made or removed.
+
+> Note (issue #485): `applyOn: 'owned'` means the item exists on the actor. It is unrelated to the **Owned** carry state (`system.carryState`, not on the character). `system.equipped` is still the trigger input: it stays equal to `carryState === 'equipped'`, so these triggers did not change.

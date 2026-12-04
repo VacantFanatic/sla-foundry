@@ -1,10 +1,32 @@
+import { CARRY_STATES, resolveCarryState } from '../documents/derived/carry-state.mjs';
+
+/**
+ * Owned / Carried / Equipped; `equipped` below is kept in step with it (see carry-state.mjs). It has no stored
+ * default on purpose: a document saved before the field existed keeps deriving it from `equipped` (see
+ * `prepareBaseData`), which an initial value would overwrite with "carried".
+ */
+const carryStateField = () =>
+    new foundry.data.fields.StringField({
+        required: false,
+        nullable: false,
+        initial: undefined,
+        choices: [...CARRY_STATES],
+        blank: false
+    });
+
 export class SlaItemData extends foundry.abstract.TypeDataModel {
+    prepareBaseData() {
+        super.prepareBaseData();
+        this.carryState = resolveCarryState(this);
+    }
+
     static defineSchema() {
         const fields = foundry.data.fields;
         return {
             weight: new fields.NumberField({ initial: 0, min: 0 }),
             price: new fields.NumberField({ initial: 0, min: 0 }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
+            carryState: carryStateField(),
             equipped: new fields.BooleanField({ initial: false }),
             typeNote: new fields.StringField({ initial: '' }),
             description: new fields.HTMLField()
@@ -13,6 +35,11 @@ export class SlaItemData extends foundry.abstract.TypeDataModel {
 }
 
 export class SlaExplosiveData extends foundry.abstract.TypeDataModel {
+    prepareBaseData() {
+        super.prepareBaseData();
+        this.carryState = resolveCarryState(this);
+    }
+
     static defineSchema() {
         const fields = foundry.data.fields;
         return {
@@ -25,6 +52,7 @@ export class SlaExplosiveData extends foundry.abstract.TypeDataModel {
             weight: new fields.NumberField({ initial: 1, min: 0 }),
             price: new fields.NumberField({ initial: 15, min: 0 }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
+            carryState: carryStateField(),
             equipped: new fields.BooleanField({ initial: false }),
             description: new fields.HTMLField()
         };
@@ -72,6 +100,11 @@ export class SlaTraitData extends foundry.abstract.TypeDataModel {
 }
 
 export class SlaWeaponData extends foundry.abstract.TypeDataModel {
+    prepareBaseData() {
+        super.prepareBaseData();
+        this.carryState = resolveCarryState(this);
+    }
+
     static defineSchema() {
         const fields = foundry.data.fields;
         return {
@@ -114,7 +147,11 @@ export class SlaWeaponData extends foundry.abstract.TypeDataModel {
             weight: new fields.NumberField({ initial: 1, min: 0 }),
             price: new fields.NumberField({ initial: 100, min: 0 }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
+            carryState: carryStateField(),
             equipped: new fields.BooleanField({ initial: false }),
+            // Hands needed to wield it: 1 (one-handed) or 2 (two-handed). Natural weapons use none.
+            hands: new fields.NumberField({ initial: 1, min: 1, max: 2, integer: true }),
+            natural: new fields.BooleanField({ initial: false }),
             powersuitAttack: new fields.BooleanField({ initial: false }),
             attackPenalty: new fields.NumberField({ initial: 0 }),
             adFromStrMinus: new fields.NumberField({ initial: 0, min: 0 }),
@@ -125,6 +162,11 @@ export class SlaWeaponData extends foundry.abstract.TypeDataModel {
 }
 
 export class SlaArmorData extends foundry.abstract.TypeDataModel {
+    prepareBaseData() {
+        super.prepareBaseData();
+        this.carryState = resolveCarryState(this);
+    }
+
     static defineSchema() {
         const fields = foundry.data.fields;
         return {
@@ -136,6 +178,7 @@ export class SlaArmorData extends foundry.abstract.TypeDataModel {
             weight: new fields.NumberField({ initial: 2, min: 0 }),
             price: new fields.NumberField({ initial: 200, min: 0 }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
+            carryState: carryStateField(),
             equipped: new fields.BooleanField({ initial: false }),
             description: new fields.HTMLField(),
             powered: new fields.BooleanField({ initial: false }),
@@ -195,12 +238,18 @@ export class SlaDisciplineData extends foundry.abstract.TypeDataModel {
 }
 
 export class SlaDrugData extends foundry.abstract.TypeDataModel {
+    prepareBaseData() {
+        super.prepareBaseData();
+        this.carryState = resolveCarryState(this);
+    }
+
     static defineSchema() {
         const fields = foundry.data.fields;
         return {
             price: new fields.NumberField({ initial: 50, min: 0 }),
             weight: new fields.NumberField({ initial: 0.1, min: 0 }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
+            carryState: carryStateField(),
             equipped: new fields.BooleanField({ initial: false }),
             active: new fields.BooleanField({ initial: false }),
             addiction: new fields.NumberField({ initial: 10 }),

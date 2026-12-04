@@ -23,7 +23,7 @@ sla-industries/
 │   │   ├── registry.mjs        # ACTOR_DATA_MODELS / ITEM_DATA_MODELS lookup maps
 │   │   └── model-type-keys.mjs # Document type key lists (kept in sync with system.json)
 │   ├── documents/
-│   │   ├── derived/            # Pure derived-data calculators (encumbrance, wounds, penalties)
+│   │   ├── derived/            # Pure derived-data calculators (encumbrance, wounds, penalties, carry-state)
 │   │   ├── actor.mjs           # SlaActor — derived data, active effects, HP sync
 │   │   └── item.mjs            # SlaItem
 │   ├── helpers/

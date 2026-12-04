@@ -32,12 +32,20 @@ for (const [file, path] of targets) {
     });
 }
 
-test('equipped state differs by glyph, not just colour', () => {
-    for (const file of ['combat-loadout.hbs', 'inventory-tab.hbs']) {
-        const src = readFileSync(join(dir, file), 'utf8');
-        assert.match(src, /fa-check-circle sla-combat-equipped/, file);
-        assert.match(src, /far fa-circle sla-combat-unequipped/, file);
-    }
+test('carry state differs by glyph, not just colour', () => {
+    // Inventory: three states (issue #485), each with its own glyph and its own accessible name.
+    const inventory = readFileSync(join(dir, 'inventory-tab.hbs'), 'utf8');
+    assert.match(inventory, /fa-warehouse sla-carry-owned/);
+    assert.match(inventory, /fa-suitcase sla-carry-carried/);
+    assert.match(inventory, /fa-check-circle sla-combat-equipped/);
+    assert.match(inventory, /CarryState\.OwnedAction/);
+    assert.match(inventory, /CarryState\.CarriedAction/);
+    assert.match(inventory, /CarryState\.EquippedAction/);
+    // Combat loadout: the toggle only remains for NPCs; characters change gear on the Inventory tab.
+    const loadout = readFileSync(join(dir, 'combat-loadout.hbs'), 'utf8');
+    assert.match(loadout, /\{\{#unless @root.hideEquipToggle\}\}/);
+    assert.match(loadout, /fa-check-circle sla-combat-equipped/);
+    assert.match(loadout, /far fa-circle sla-combat-unequipped/);
 });
 
 test('weapon-type glyph is not the Attack action glyph', () => {

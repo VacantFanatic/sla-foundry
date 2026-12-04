@@ -9,6 +9,7 @@ import {
     setToxicantImmunityThisEncounter
 } from '../helpers/toxicant-scope.mjs';
 import { notify } from '../helpers/notify.mjs';
+import { checkEquipHands, normalizeCarryState, reconcileCarryChanges } from './derived/carry-state.mjs';
 
 /** Serializes each item's effect syncs (delete stale copies, then create) so overlapping triggers can't double-create. */
 const effectSyncQueue = createKeyedQueue();
@@ -88,15 +89,42 @@ export class SlaItem extends Item {
 
     /**
      * Set this item's equipped state and sync its embedded Active Effects onto the actor to
-     * match (applied while equipped, removed when unequipped).
+     * match (applied while equipped, removed when unequipped). Unequipping leaves the item Carried.
      * @param {boolean} equipped
-     * @returns {Promise<boolean>} The new equipped state.
+     * @returns {Promise<boolean>} The equipped state afterwards (false if the hand limit blocked equipping).
      */
     async setEquipped(equipped) {
-        await this.update({ 'system.equipped': equipped });
+        return (await this.setCarryState(equipped ? 'equipped' : 'carried')) === 'equipped';
+    }
+
+    /**
+     * Set this item to Owned, Carried or Equipped (issue #485). `_preUpdate` keeps `system.equipped` in step and
+     * enforces the hand limit; the actor's update hook syncs Active Effects for the change.
+     * @param {'owned'|'carried'|'equipped'} state
+     * @returns {Promise<'owned'|'carried'|'equipped'>} The state afterwards (unchanged if the hand limit blocked it).
+     */
+    async setCarryState(state) {
+        await this.update({ 'system.carryState': normalizeCarryState(state) });
         // The actor's update hook syncs effects for this change (and for any other writer); wait for it.
         await this.effectsSettled();
-        return equipped;
+        return normalizeCarryState(this.system.carryState);
+    }
+
+    /**
+     * Would equipping this weapon take more hands than its character has? Only characters are limited
+     * (NPCs and vehicles attack freely), and only while the `enforceHandLimit` world setting is on.
+     * @returns {{ allowed: boolean, used: number, needed: number, limit: number }}
+     */
+    checkHandLimit() {
+        const open = { allowed: true, used: 0, needed: 0, limit: 0 };
+        const actor = this.actor;
+        if (this.type !== 'weapon' || actor?.type !== 'character') return open;
+        if (!game.settings.get('sla-industries', 'enforceHandLimit')) return open;
+        return checkEquipHands({
+            items: Array.from(actor.items),
+            candidate: this,
+            handLimit: actor.system.hands
+        });
     }
 
     /**
@@ -192,10 +220,50 @@ export class SlaItem extends Item {
     }
 
     /**
+     * Keep `carryState` and `equipped` consistent on creation, and refuse to start a weapon equipped when the
+     * character has no free hands for it (it is created Carried instead, with a warning).
+     * @override
+     */
+    async _preCreate(data, options, user) {
+        const allowed = await super._preCreate(data, options, user);
+        if (allowed === false) return false;
+        if (!('carryState' in this.system)) return;
+
+        let state = normalizeCarryState(this.system.carryState);
+        if (state === 'equipped' && !this.checkHandLimit().allowed) {
+            state = 'carried';
+            notify.warn('SLA.Notify.Hands.CreatedCarried', { item: this.name });
+        }
+        this.updateSource({ 'system.carryState': state, 'system.equipped': state === 'equipped' });
+    }
+
+    /**
      * @override
      */
     async _preUpdate(changed, options, user) {
-        await super._preUpdate(changed, options, user);
+        const allowed = await super._preUpdate(changed, options, user);
+        if (allowed === false) return false;
+
+        if ('carryState' in this.system) {
+            const carry = reconcileCarryChanges(changed, this.system);
+            if (carry['system.carryState'] !== undefined) {
+                const next = carry['system.carryState'];
+                if (next === 'equipped' && this.system.carryState !== 'equipped') {
+                    const hands = this.checkHandLimit();
+                    if (!hands.allowed) {
+                        notify.warn('SLA.Notify.Hands.Exceeded', {
+                            item: this.name,
+                            needed: hands.needed,
+                            used: hands.used,
+                            limit: hands.limit
+                        });
+                        return false;
+                    }
+                }
+                foundry.utils.setProperty(changed, 'system.carryState', carry['system.carryState']);
+                foundry.utils.setProperty(changed, 'system.equipped', carry['system.carryState'] === 'equipped');
+            }
+        }
 
         if ((this.type === 'skill' || this.type === 'discipline') && changed.system) {
             if (changed.system.rank !== undefined) {

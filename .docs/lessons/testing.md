@@ -254,3 +254,5 @@ window.innerWidth)` inside a running test), and it explains genuine "element is 
   discipline panels render only in player mode (`{{#if isGM}}` shows the ledger form instead), and the e2e user is
   a GM. The #471 spec therefore overrides `game.user.isGM` with `Object.defineProperty` before opening the dialog
   and restores it afterwards; a test that opens the dialog as the GM passes whether or not the Ebb panel is gated.
+- **`createEmbeddedDocuments` does not return the documents in input order.** A test that took `created[0]` as "the
+  weapon" got the trait that was created in the same call. Find by type or name.

@@ -131,11 +131,14 @@
                 <label class="sla-dialog-row">
                     <span>{{localize "SLA.AttackDialog.DualWielding"}}</span>
                     <select name="dual" class="sla-dialog-select">
-                        <option value="0">{{localize "SLA.AttackDialog.DualNo"}}</option>
-                        <option value="-2">{{localize "SLA.AttackDialog.DualSame"}}</option>
-                        <option value="-4">{{localize "SLA.AttackDialog.DualDiff"}}</option>
+                        <option value="none" {{#unless dualPreselect}}selected{{/unless}}>{{localize "SLA.AttackDialog.DualNo"}}</option>
+                        <option value="same" {{#if dualPreselect}}selected{{/if}}>{{localize "SLA.AttackDialog.DualSame" n=dualSame}}</option>
+                        <option value="different">{{localize "SLA.AttackDialog.DualDiff" n=dualDifferent}}</option>
                     </select>
                 </label>
+                {{#if dualAmbidextrous}}
+                <p class="sla-dialog-hint">{{localize "SLA.AttackDialog.DualAmbidextrous"}}</p>
+                {{/if}}
             </div>
 
             <hr class="sla-dialog-divider sla-dialog-divider--dashed" />

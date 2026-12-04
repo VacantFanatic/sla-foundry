@@ -8,6 +8,7 @@ import { clampHpValue } from './sheet-ux-pure.mjs';
 import { buildSpeciesRemovalUpdates } from './sheet-actions-pure.mjs';
 import { handleSheetRoll } from './sheet-rolls.mjs';
 import { notify } from '../../helpers/notify.mjs';
+import { nextCarryState } from '../../documents/derived/carry-state.mjs';
 
 /** @param {import('../actor-sheet.mjs').SlaActorSheet} sheet */
 export async function openActorImagePicker(sheet) {
@@ -123,7 +124,17 @@ export async function handleSheetClick(sheet, event) {
         const item = li?.dataset.itemId ? sheet.actor.items.get(li.dataset.itemId) : null;
         if (!item) return;
         if (item.type === 'drug') await item.toggleActive();
-        else await item.setEquipped(!item.system.equipped);
+        else await item.setCarryState(nextCarryState(item.system.carryState));
+        return;
+    }
+
+    // Leave an item behind (Owned: no encumbrance, not on the character).
+    const itemStash = t.closest('.item-stash');
+    if (itemStash && sheet.actor.isOwner) {
+        event.preventDefault();
+        const li = itemStash.closest('.item');
+        const item = li?.dataset.itemId ? sheet.actor.items.get(li.dataset.itemId) : null;
+        if (item) await item.setCarryState('owned');
         return;
     }
 

@@ -185,7 +185,11 @@ toggle could not be performed.
 Executes the same action as clicking an item's equip/holster toggle on an actor sheet, without
 requiring a rendered sheet. Only applies to item types that have that toggle on the sheet:
 `weapon`, `armor`, and `item` (Gear). Syncs the item's embedded Active Effects onto the actor to
-match the new state (applied while equipped, removed when unequipped).
+match the new state (applied while equipped, removed when unequipped). Equipping sets the item's
+`system.carryState` to `equipped`; unequipping sets it to `carried`. Equipping a weapon that would
+exceed the character's hands (see the `enforceHandLimit` world setting) is refused with a warning, and
+the returned `equipped` state is then `false`. See also `item.setCarryState('owned' | 'carried' |
+'equipped')` in [data-models.md](../dev/data-models.md).
 
 ### Errors
 

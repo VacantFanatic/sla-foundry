@@ -13,6 +13,8 @@ export class SlaCharacterData extends foundry.abstract.TypeDataModel {
     static defineSchema() {
         const fields = foundry.data.fields;
         return {
+            // Hands available for wielding weapons (issue #485); the equip hand limit uses it.
+            hands: new fields.NumberField({ initial: 2, min: 0, max: 8, integer: true }),
             biography: new fields.HTMLField(),
             appearance: new fields.HTMLField(),
             notes: new fields.HTMLField(),
