@@ -7,6 +7,8 @@
  * has bespoke side-by-side rank+description layout).
  */
 
+@use '../../utils/variables' as *;
+
 .sla-item-root .sheet-tabs,
 form.application.sla-industries.item .sheet-tabs {
     flex: 0 0 auto;

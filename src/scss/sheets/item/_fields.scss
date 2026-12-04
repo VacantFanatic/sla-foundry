@@ -16,6 +16,9 @@
  */
 
 /* Item name heading – font + colour */
+
+@use '../../utils/mixins' as *;
+
 .sla-industries.sheet.item .sla-item-root .sheet-header h1.charname,
 form.application.sla-industries.item .sla-item-root .sheet-header h1.charname,
 form.application.sla-industries.item .sheet-header h1.charname {

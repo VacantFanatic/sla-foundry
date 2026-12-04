@@ -9,8 +9,8 @@
  * list.
  */
 
-@import '../utils/mixins';
-@import '../utils/variables';
+@use '../utils/variables' as *;
+@use '../utils/mixins' as *;
 
 .sla-dialog-window.dialog {
     --sla-dialog-accent: var(--sla-accent);

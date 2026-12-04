@@ -9,6 +9,7 @@ import {
     focusInitialControl,
     restoreReturnFocus
 } from '../helpers/dialog-keyboard.mjs';
+import { isEbonite } from '../helpers/ebb-species.mjs';
 import { notify } from '../helpers/notify.mjs';
 import { xpLedgerTypeLabel } from '../helpers/xp-ledger-pure.mjs';
 import { statPendingView } from '../helpers/xp-stat-display-pure.mjs';
@@ -190,7 +191,9 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             ? (await skillCompendium.getDocuments()).sort((a, b) => a.name.localeCompare(b.name))
             : [];
 
-        const disciplineCompendium = game.packs.get('sla-industries.disciplines');
+        // The Ebb is Ebonite-only: other actors get no discipline panel, so skip loading the compendium.
+        const actorIsEbonite = isEbonite(actor);
+        const disciplineCompendium = actorIsEbonite ? game.packs.get('sla-industries.disciplines') : null;
         const availableDisciplines = disciplineCompendium
             ? (await disciplineCompendium.getDocuments()).sort((a, b) => a.name.localeCompare(b.name))
             : [];
@@ -213,6 +216,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
         const templateData = {
             isGM,
+            isEbonite: actorIsEbonite,
             currentXP,
             currentCredits,
             ledgerEntries: ledgerEntries.length > 0 ? ledgerEntries : null,

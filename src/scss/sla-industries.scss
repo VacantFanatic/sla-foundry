@@ -2,30 +2,26 @@
    SLA Industries 2E - Main SCSS
    ========================================== */
 
-// Import order matters - variables and mixins first
-@import 'utils/variables';
-@import 'utils/typography';
-@import 'utils/mixins';
-@import 'utils/colors';
+// Order matters: @use emits each module's CSS in this order, so keep theme-new last.
 
 // Global styles
-@import 'global/variables';
-@import 'global/base';
-@import 'global/window';
+@use 'global/variables';
+@use 'global/base';
+@use 'global/window';
 
 // Components
-@import 'components/dialog';
-@import 'components/game-clock';
-@import 'components/chat';
-@import 'components/forms';
-@import 'components/items';
-@import 'components/effects';
-@import 'components/resource';
-@import 'components/combat-hud';
+@use 'components/dialog';
+@use 'components/game-clock';
+@use 'components/chat';
+@use 'components/forms';
+@use 'components/items';
+@use 'components/effects';
+@use 'components/resource';
+@use 'components/combat-hud';
 
 // Sheets
-@import 'sheets/actor';
-@import 'sheets/item';
+@use 'sheets/actor';
+@use 'sheets/item';
 
 // Opt-in themes (scoped under a body class, so they must come last to win ties)
-@import 'global/theme-new';
+@use 'global/theme-new';

@@ -4,6 +4,8 @@
  * _dialog.scss); only the layout the shared classes cannot express is defined here.
  */
 
+@use '../utils/mixins' as *;
+
 .sla-game-clock {
     .sla-game-clock-root {
         display: flex;

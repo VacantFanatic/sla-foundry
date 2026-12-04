@@ -8,24 +8,24 @@
  *      the legacy _item.scss until per-type Phase 2 PRs land).
  */
 
-@import 'tokens';
-@import 'base';
-@import 'fields';
-@import 'sections';
-@import 'drops';
-@import 'tabs';
-@import 'effects';
+@forward 'tokens';
+@forward 'base';
+@forward 'fields';
+@forward 'sections';
+@forward 'drops';
+@forward 'tabs';
+@forward 'effects';
 
-@import 'themes/skill-trait';
-@import 'themes/generic';
-@import 'themes/catalogue';
-@import 'themes/weapon';
-@import 'themes/magazine';
-@import 'themes/armor';
-@import 'themes/explosive';
-@import 'themes/drug';
-@import 'themes/toxicant';
-@import 'themes/spectral';
-@import 'themes/dossier';
-@import 'themes/blueprint-news';
-@import 'labels';
+@forward 'themes/skill-trait';
+@forward 'themes/generic';
+@forward 'themes/catalogue';
+@forward 'themes/weapon';
+@forward 'themes/magazine';
+@forward 'themes/armor';
+@forward 'themes/explosive';
+@forward 'themes/drug';
+@forward 'themes/toxicant';
+@forward 'themes/spectral';
+@forward 'themes/dossier';
+@forward 'themes/blueprint-news';
+@forward 'labels';

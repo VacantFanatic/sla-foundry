@@ -1224,6 +1224,10 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   `{ currentTarget: el }`. When delegating, give the handler the matched element (a shim, or read `ev.target`), and test
   through the real `<select>`/button, since calling the handler directly with a fake event hides this.
   The same test caught a second bug: choosing the blank option deleted `pendingUpgrades.skills['']` (the select's empty value) instead of the skill, so a cleared upgrade still cost XP. Key by `data-skill-id`, not `select.value`, when the value can be empty.
+- **A GM cannot see player-only UI, so a GM-mode e2e test proves nothing about it.** The XP dialog's skill and
+  discipline panels render only in player mode (`{{#if isGM}}` shows the ledger form instead), and the e2e user is
+  a GM. The #471 spec therefore overrides `game.user.isGM` with `Object.defineProperty` before opening the dialog
+  and restores it afterwards; a test that opens the dialog as the GM passes whether or not the Ebb panel is gated.
 - **A workaround you repeat every session is a bug in the tooling, not a step.** Cloud e2e runs needed a temporary
   `executablePath` edit in `playwright.config.js` (to be reverted before committing) and a manual copy of `dist/` into
   Foundry's own `Data/systems/sla-industries`, because `npm run build` never touches that copy and specs ran against
@@ -1237,3 +1241,4 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   stale (#473). The "hide it" branch was dead code. When state is stored sparsely and entries get deleted, iterate
   the rendered rows (or a fixed key list) and default the missing value, and put the per-row decision in a pure
   helper (`xp-stat-display-pure.mjs`) a unit test can pin. Test the "undo back to empty" path, not only "add".
+- **`@use` hoists CSS; a mid-file `@import` cannot just become `@use`.** Migrating SCSS off `@import` (#478), `sheets/_actor.scss` imported `actor/index` in the middle of the file, so a plain `@use` would have moved those rules to the top and changed which rule wins. `@include meta.load-css('actor/index')` at the same spot keeps the order. Also, `@use ... as *` of two modules that define the same variable is an error, and `utils/_colors` and `utils/_typography` silently duplicated `utils/_variables`; delete duplicates rather than aliasing them. Verify a Sass refactor by diffing the compiled CSS with comments stripped before and after (comments from `@use`d modules move), not by eye.

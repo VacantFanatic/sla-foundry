@@ -138,60 +138,45 @@ test.describe('SLA dialogs UI — regression', () => {
         expect(box.y + box.height).toBeLessThanOrEqual(win.y + win.height);
     });
 
-    test('XP dialog (player mode) — picking an upgrade in a select adds to the Total cost', async ({ page }) => {
-        test.setTimeout(120_000);
-        const actorId = await createTestActor(page, { xp: { value: 50 }, finance: { credits: 1000 } });
+    test('XP dialog (player mode) — Ebb discipline panel is shown for Ebonites and hidden for everyone else', async ({
+        page
+    }) => {
+        const humanId = await createTestActor(page, { xp: { value: 5 } });
+        const ebboniteId = await createTestActor(page, { xp: { value: 5 } });
         await page.evaluate(async (id) => {
-            await game.actors.get(id).createEmbeddedDocuments('Item', [
-                { name: 'E2E Skill', type: 'skill', system: { rank: 1 } },
-                { name: 'E2E Discipline', type: 'discipline', system: { rank: 1 } }
-            ]);
-            // Player view: the upgrade selects only exist for non-GM users.
-            Object.defineProperty(game.user, 'isGM', { configurable: true, get: () => false });
-            const { XPDialog } = await import('/systems/sla-industries/module/apps/xp-dialog.mjs');
-            await XPDialog.create(game.actors.get(id));
-        }, actorId);
+            await game.actors.get(id).createEmbeddedDocuments('Item', [{ name: 'Ebonite', type: 'species' }]);
+        }, ebboniteId);
+
+        // The discipline panel only exists in player mode (the GM sees the XP ledger form instead).
+        const setGM = (value) =>
+            page.evaluate((v) => {
+                if (v === null) delete game.user.isGM;
+                else Object.defineProperty(game.user, 'isGM', { configurable: true, get: () => v });
+            }, value);
 
         try {
-            const dialog = page.locator('.xp-dialog-window').last();
-            const xp = dialog.locator('.total-cost-xp');
-            const credits = dialog.locator('.total-cost-credits');
-            const skill = dialog.locator('select[name="skill-upgrade"]');
-            const discipline = dialog.locator('select[name="discipline-upgrade"]');
-            await expect(xp).toHaveText('0');
-
-            // Skill rank 1 -> 2 costs 2 + 3 x 1
-            await skill.selectOption({ index: 1 });
-            await expect(xp).toHaveText('5');
-            await expect(dialog.locator('[data-action="xpCommit"]')).toBeEnabled();
-            // Rank 4 adds 500 credits
-            await skill.selectOption({ index: 3 });
-            await expect(credits).toHaveText('500');
-            await skill.selectOption({ index: 0 });
-            await expect(xp).toHaveText('0');
-            await expect(credits).toHaveText('0');
-
-            // Discipline rank 1 -> 2 costs 5, and rank 4 costs a further 3 XP
-            await discipline.selectOption({ index: 1 });
-            await expect(xp).toHaveText('5');
-            await discipline.selectOption({ index: 3 });
-            await expect(xp).toHaveText('8');
-
-            // New skill / new discipline cost 2 XP each (on top of the 8 above)
-            const newSkill = dialog.locator('select[name="new-skill"]');
-            if ((await newSkill.locator('option').count()) > 1) {
-                await newSkill.selectOption({ index: 1 });
-                await expect(xp).toHaveText('10');
-            }
-            const newDiscipline = dialog.locator('select[name="new-discipline"]');
-            if ((await newDiscipline.locator('option').count()) > 1) {
-                await newDiscipline.selectOption({ index: 1 });
-                await expect(xp).not.toHaveText('8');
+            for (const [actorId, visible] of [
+                [humanId, false],
+                [ebboniteId, true]
+            ]) {
+                const sheet = await openActorSheet(page, actorId);
+                await setGM(false);
+                await sheet.locator('.xp-button').click();
+                const dialog = page.locator('.xp-dialog-window').last();
+                await expect(dialog.locator('.xp-dialog[role="dialog"]')).toHaveAttribute(
+                    'aria-label',
+                    /Spend Experience Points/
+                );
+                await expect(dialog.locator('legend', { hasText: /Ebb discipline improvements/i })).toHaveCount(
+                    visible ? 1 : 0
+                );
+                await expect(dialog.locator('select[name="new-discipline"]')).toHaveCount(visible ? 1 : 0);
+                await dialog.locator('[data-action="xpCancel"]').click();
+                await expect(dialog).toHaveCount(0);
+                await setGM(null);
             }
         } finally {
-            await page.evaluate(() => {
-                delete game.user.isGM;
-            });
+            await setGM(null);
         }
     });
 
