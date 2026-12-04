@@ -8,19 +8,18 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.23.0] - 2026-12-04
+
 ### Changed
 
 - **The XP dialog hides Ebb discipline improvements for non-Ebonites.** A character who is not an Ebonite can't use the Ebb, so the discipline panel and the _Learn new discipline_ list no longer appear when buying upgrades. Ebonites see it as before. The Ebonite check (species name contains "ebonite") is now shared with the Ebb tab.
+- **The pending stat increase is easier to see.** It is now a highlighted badge reading _Pending: +1 rank_ with the change (for example _0 → 1_), instead of a small "+1" that looked like the button.
+- **SCSS builds without Sass deprecation warnings.** `src/scss` moved from `@import` to `@use` / `@forward` (`@import` is removed in Dart Sass 3.0). The compiled CSS rules are unchanged. The duplicate `utils/_colors` and `utils/_typography` partials, which repeated variables in `utils/_variables`, were removed.
 
 ### Fixed
 
 - **XP dialog adds the cost of a skill or discipline upgrade.** Choosing _Increase to Rank N_, _Learn new skill_ or _Learn new discipline_ left Total XP cost at 0, so Commit upgrades had nothing to commit. The selection never reached the cost calculation; it now does. Picking _No change_ again also clears the cost now.
 - **Downtime stat improvements: -1 now clears the pending indicator.** After +1 then -1 on a stat, the cost went back down but the green "+1" stayed and -1 stayed enabled. The row now always matches the pending state, and +1 is disabled once a stat has its one rank queued.
-
-### Changed
-
-- **The pending stat increase is easier to see.** It is now a highlighted badge reading _Pending: +1 rank_ with the change (for example _0 → 1_), instead of a small "+1" that looked like the button.
-- **SCSS builds without Sass deprecation warnings.** `src/scss` moved from `@import` to `@use` / `@forward` (`@import` is removed in Dart Sass 3.0). The compiled CSS rules are unchanged. The duplicate `utils/_colors` and `utils/_typography` partials, which repeated variables in `utils/_variables`, were removed.
 
 ## [2.22.0] - 2026-12-03
 
