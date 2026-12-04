@@ -48,6 +48,7 @@ test('the selector covers every control the sheet click handler acts on', () => 
         '.item-delete',
         '.item-create',
         '.item-toggle',
+        '.item-stash',
         '.item-reload',
         '.item-roll-damage',
         '.item-use-drug',

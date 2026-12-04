@@ -89,6 +89,7 @@ export async function handlePackageDrop(sheet, itemData) {
 }
 
 async function createEquippedItem(sheet, itemData) {
+    foundry.utils.setProperty(itemData, 'system.carryState', 'equipped');
     foundry.utils.setProperty(itemData, 'system.equipped', true);
     const created = await sheet.actor.createEmbeddedDocuments('Item', [itemData]);
     const [item] = created;

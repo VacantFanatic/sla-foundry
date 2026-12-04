@@ -26,6 +26,17 @@
             <input id="sla-{{item.id}}-system-ad" type="number" name="system.ad" value="{{system.ad}}" />
         </div>
         <div class="sla-field sla-field--compact">
+            <label for="sla-{{item.id}}-system-hands">{{localize "SLA.ItemSheet.Weapon.Hands"}}</label>
+            <select id="sla-{{item.id}}-system-hands" name="system.hands">
+                <option value="1" {{#if (eq system.hands 1)}}selected{{/if}}>{{localize "SLA.ItemSheet.Weapon.OneHanded"}}</option>
+                <option value="2" {{#if (eq system.hands 2)}}selected{{/if}}>{{localize "SLA.ItemSheet.Weapon.TwoHanded"}}</option>
+            </select>
+        </div>
+        <div class="sla-field sla-field--compact">
+            <label for="sla-{{item.id}}-system-natural" title="{{localize 'SLA.ItemSheet.Weapon.NaturalHint'}}">{{localize "SLA.ItemSheet.Weapon.Natural"}}</label>
+            <input id="sla-{{item.id}}-system-natural" type="checkbox" name="system.natural" {{checked system.natural}} title="{{localize 'SLA.ItemSheet.Weapon.NaturalHint'}}" />
+        </div>
+        <div class="sla-field sla-field--compact">
             <label for="sla-{{item.id}}-system-range">{{localize "SLA.ItemSheet.Weapon.Range"}}</label>
             <input id="sla-{{item.id}}-system-range" type="text" name="system.range" value="{{system.range}}" />
         </div>

@@ -55,6 +55,8 @@ export const WORLD_SETTINGS = Object.freeze([
         default: DEFAULT_SECONDS_PER_ROUND,
         min: 0
     },
+    { key: 'enforceHandLimit', group: 'combat', config: true, type: 'boolean', default: true },
+    { key: 'enableAutomaticDualWielding', group: 'combat', config: true, type: 'boolean', default: true },
 
     // ---- Ranged attacks and ammo -----------------------------------------------------------------------------
     { key: 'enableTargetRequiredFeatures', group: 'ranged', config: true, type: 'boolean', default: true },

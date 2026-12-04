@@ -25,7 +25,7 @@ sla-industries/
 │   │   ├── registry.mjs        # ACTOR_DATA_MODELS / ITEM_DATA_MODELS lookup maps
 │   │   └── model-type-keys.mjs # Document type key lists (kept in sync with system.json)
 │   ├── documents/
-│   │   ├── derived/            # Pure derived-data calculators (encumbrance, wounds, penalties)
+│   │   ├── derived/            # Pure derived-data calculators (encumbrance, wounds, penalties, carry-state)
 │   │   ├── actor.mjs           # SlaActor — derived data, active effects, HP sync
 │   │   └── item.mjs            # SlaItem
 │   ├── helpers/
@@ -122,7 +122,43 @@ All schema definitions live in `module/data/actor.mjs` and `module/data/item.mjs
 | `toxicant`    | `SlaToxicantData`   | infectionRating, vector, progression, treatment, treatmentRating                                                                                   |
 | `species`     | `SlaSpeciesData`    | hp, luck, flux, move, stats (min/max per stat), skills                                                                                             |
 | `package`     | `SlaPackageData`    | requirements (stat min values), skills                                                                                                             |
-| `item` (gear) | `SlaItemData`       | weight, price, quantity, equipped                                                                                                                  |
+| `item` (gear) | `SlaItemData`       | weight, price, quantity, carryState, equipped                                                                                                      |
+
+### Item carry states, hands and dual wielding
+
+Source: `module/documents/derived/carry-state.mjs` (pure), `SlaItem#setCarryState` / `_preCreate` / `_preUpdate`
+(`module/documents/item.mjs`), `module/data/item.mjs`, `module/sheets/actor/weapon-rolls.mjs`
+
+Every `item`, `weapon`, `armor`, `explosive` and `drug` item has `system.carryState`: `owned` (not on the
+character: no encumbrance, never in the Combat loadout), `carried` (on them, not in use: encumbrance) or `equipped`
+(in use: encumbrance, listed in the Combat loadout). **`carryState` is the source of truth; `system.equipped` is kept
+equal to `carryState === 'equipped'`** so effect triggers, damage maths, the hotbar and the public API keep working.
+`SlaItem#_preUpdate` reconciles every writer (an update naming `carryState` wins over one naming `equipped`; clearing
+`equipped` on an Owned item leaves it Owned), so `setEquipped(bool)`, a macro's `update({ 'system.equipped': true })`
+and the sheet all agree. The schema field has no stored default: documents saved before it existed derive it in
+`prepareBaseData` (`equipped: true` becomes Equipped, anything else Carried, so encumbrance totals do not change) and
+the real value is written the first time the item is created or updated. Do not give it an `initial` or a
+`migrateData` hook: the first would reset equipped items to Carried and the second also runs on partial updates.
+The effect-trigger `applyOn: 'owned'` means "while the actor has the item at all"; it is unrelated to the Owned state.
+
+- **Inventory tab** is the only place a character changes gear. The main control (`.item-toggle`) moves Owned ->
+  Carried -> Equipped -> Carried (`nextCarryState`); `.item-stash` leaves an item behind as Owned. Each state has its
+  own glyph (`fa-warehouse` / `fa-suitcase` / `fa-check-circle`), row text colour (`sla-carry-row--<state>`), tooltip
+  and `data-carry-state`. The loadout toggle remains only for NPCs (`hideEquipToggle`, read as `@root.` inside the
+  `{{#each}}`).
+- **Combat loadout** (character sheet and Combat HUD) is built by `prepareItems(items, rollData, { loadoutOnly })`:
+  equipped weapons and armor, plus thrown explosives that are Carried or Equipped (`isInCombatLoadout`). NPCs and
+  vehicles keep every weapon and armor piece.
+- **Encumbrance**: `computeCarriedItemWeight` returns 0 for Owned items.
+- **Hands**: `system.hands` on a character (default 2, editable on the Inventory tab), `system.hands` on a weapon (1 or 2) and `system.natural` (or a built-in natural weapon name) exempt a weapon. `SlaItem#checkHandLimit` is enforced in
+  `_preUpdate` (the equip is refused with a warning) and `_preCreate` (the weapon is created Carried) for character
+  actors only, while the `enforceHandLimit` world setting is on.
+- **Dual wielding** (`weapon-rolls.mjs`): the attack dialog's `dual` select is `none | same | different`.
+  `dualWieldPenalty` gives -2 / -4 (0 / -2 with an item named Ambidextrous of type `trait`) applied to **all dice**
+  (`mods.allDice`); with `enableAutomaticDualWielding` on it also refuses non-Pistol weapons, suppressive fire and
+  aiming (`validateDualWield`) before any ammo is spent, preselects `same` when a second equipped Pistol weapon exists
+  (`canDualWield`) and applies Ambidextrous. Off, it is the plain manual dropdown. Each of the two weapons is rolled as
+  its own attack; the system does not yet roll both shots from one click.
 
 ### Active Effects and stats
 
@@ -837,7 +873,7 @@ See **Adding a new migration step** under Migration System above.
 - **Actor sheet icons** (`src/scss/sheets/actor/_icons.scss`, loaded after `_density`): the sheet stays icon-first, so
   meaning comes from one tone per verb/state using the shared `--sla-*` tokens (Attack accent, Damage danger,
   Reload info/warning, equipped success, Ebb purple, Critical danger). Colour is never the only signal: every icon
-  keeps a distinct glyph (equipped = `fa-check-circle`, not equipped = `far fa-circle`; weapon-type = `fa-gun`/
+  keeps a distinct glyph (carry state = `fa-warehouse` owned / `fa-suitcase` carried / `fa-check-circle` equipped; weapon-type = `fa-gun`/
   `fa-hand-fist`, Attack = `fa-crosshairs`), an `aria-label` on its control, and `aria-hidden` on the `<i>`
   (`tests/unit/actor-icon-templates.test.mjs`). Purple is reserved for Ebb. Resting icons use `--sla-text-muted`/
   `--sla-text-dim`, not raw greys below 3:1.

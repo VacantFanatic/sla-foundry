@@ -133,7 +133,7 @@ export async function applyRangedModifiers(item, form, mods, notes, flags, optio
 
     // 5. OTHER INPUTS (Cover, Aiming, etc.)
     mods.successDie += Number(form.cover?.value) || 0;
-    mods.successDie += Number(form.dual?.value) || 0;
+    // Dual wielding is applied to all dice by processWeaponRoll (it needs the actor's traits and settings).
 
     if (form.targetMoved?.checked) mods.successDie -= 1;
     if (form.blind?.checked) mods.allDice -= 1;

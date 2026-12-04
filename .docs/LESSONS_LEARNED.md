@@ -1243,3 +1243,20 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   helper (`xp-stat-display-pure.mjs`) a unit test can pin. Test the "undo back to empty" path, not only "add".
 - **`@use` hoists CSS; a mid-file `@import` cannot just become `@use`.** Migrating SCSS off `@import` (#478), `sheets/_actor.scss` imported `actor/index` in the middle of the file, so a plain `@use` would have moved those rules to the top and changed which rule wins. `@include meta.load-css('actor/index')` at the same spot keeps the order. Also, `@use ... as *` of two modules that define the same variable is an error, and `utils/_colors` and `utils/_typography` silently duplicated `utils/_variables`; delete duplicates rather than aliasing them. Verify a Sass refactor by diffing the compiled CSS with comments stripped before and after (comments from `@use`d modules move), not by eye.
 - **A `continue` in a commit loop silently drops side effects the cost loop still charges.** `XpDialog._commitChanges` skipped `isNew` skills/disciplines (`continue`) while `_calculateCosts` still billed 2 XP each, so players paid with no ledger entry and no item. When cost and commit are separate loops, handle every branch the cost loop counts, and pin the pairing (cost, ledger row, document change) in a test.
+- **`TypeDataModel.migrateData` also runs on partial update data, so a "derive X from Y when X is missing" migration
+  corrupts updates.** Adding `carryState` (#485) with a `migrateData` that set it from `equipped` made
+  `item.update({ 'system.equipped': false })` on an Owned item turn into `carryState: 'carried'`, because the update
+  looked like a legacy document. The e2e spec `regression-carry-state.spec.js` caught it; the unit tests (which called the
+  pure migration directly) did not. Give the field no stored default and derive the legacy value in `prepareBaseData`,
+  then write the real value on the next create/update. Also: an `initial` on the new field would have silently reset
+  every previously equipped item to Carried.
+- **Inside `{{#each}}` a partial's plain variable is looked up on the row, not the sheet.** `{{#unless hideEquipToggle}}`
+  in `combat-loadout.hbs` read `item.hideEquipToggle` (undefined), so the loadout still rendered its equip toggle; the
+  render-the-real-sheet e2e test found it, the template string test passed. Use `@root.<name>` for sheet-level flags
+  used inside a loop.
+- **`createEmbeddedDocuments` does not return the documents in input order.** A test that took `created[0]` as "the
+  weapon" got the trait that was created in the same call. Find by type or name.
+- **Do not widen one flag when the rule needs three states.** `equipped` could not say "owned but not carried" (zero
+  encumbrance), so rather than overloading it the state became `carryState` with `equipped` kept as a synced, derived
+  mirror written only in `SlaItem#_preUpdate`/`_preCreate` (design principles 3 and 5). Every other reader of `equipped`
+  (effects, armor, hotbar, gates) kept working without edits.

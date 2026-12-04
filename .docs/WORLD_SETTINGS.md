@@ -52,6 +52,22 @@ Set it to `0` to keep combat and the clock separate. Outside combat a rounds-bas
 
 ---
 
+### Limit equipped weapons to hands
+
+**Key:** `enforceHandLimit` | **Default:** on
+
+A character can have **two one-handed weapons** (a pistol and a knife) or **one two-handed weapon** Equipped, never more than their hands allow. Each weapon's **Hands** field (one- or two-handed) is on the weapon sheet, and the character's **Hands** (2 by default, editable on the Inventory tab) is the limit. Equipping past it is blocked with a warning, from every path (sheet toggle, drop, macro). A weapon created already Equipped with no free hands is added Carried instead. **Natural weapons** (Punch/Kick, Teeth/Claws, or any weapon marked **Natural weapon**) never use a hand. Only characters are limited; NPCs and vehicles are not. Turn it off to allow any number of equipped weapons.
+
+---
+
+### Automatic dual wielding
+
+**Key:** `enableAutomaticDualWielding` | **Default:** on
+
+Dual wielding fires two weapons as one action. The rulebook penalty is **-2 to all dice on both rolls** against the same target and **-4** against different targets. With this on, the attack dialog preselects "same target" when the attacker and a second equipped weapon both use the **Pistol** skill, and the dropdown shows the penalty for that character (an **Ambidextrous** trait reduces it to **0 / -2**). Dual wielding is refused for non-Pistol weapons, and with suppressive fire or aiming. Turn it off to get the plain dropdown (-2 / -4, nothing preselected, no Ambidextrous reduction, no restrictions) and apply the rules by hand.
+
+---
+
 ## Ranged attacks and ammo
 
 ### Require a target to attack

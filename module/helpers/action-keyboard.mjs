@@ -19,6 +19,7 @@ export const SHEET_ACTION_PARTS = Object.freeze([
     '.item-roll-damage',
     '.item-reload',
     '.item-toggle',
+    '.item-stash',
     '.item-use-drug',
     '.item-use-toxicant',
     '.item-edit',

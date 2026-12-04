@@ -4,6 +4,7 @@
 
 import { t } from './chat/text.mjs';
 import { resolveClipCapacity } from '../sheets/actor/reload-pure.mjs';
+import { isInCombatLoadout } from '../documents/derived/carry-state.mjs';
 
 const NON_RELOADABLE_SKILLS = new Set(['melee', 'unarmed']);
 
@@ -40,9 +41,11 @@ export function incrementSkillRank(rank) {
  * Prepares and organizes items for display in the actor sheet.
  * @param {Array} items - The actor's items collection.
  * @param {Object} rollData - The actor's roll data for resolving formulas.
+ * @param {{ loadoutOnly?: boolean }} [options] `loadoutOnly` (characters) lists only what the Combat loadout shows:
+ *   equipped weapons and armor, plus carried explosives. NPCs and vehicles keep every weapon and armor piece.
  * @returns {Object} Organized item data structure.
  */
-export function prepareItems(items, rollData) {
+export function prepareItems(items, rollData, options = {}) {
     const buckets = initPrepareItemBuckets();
     classifyItems(items, rollData, buckets);
     sortPreparedBuckets(buckets);
@@ -54,8 +57,8 @@ export function prepareItems(items, rollData) {
         traits: buckets.traits,
         disciplines: nestedDisciplines,
         skillsByStat: buckets.skillsByStat,
-        weapons: buckets.combatAttackItems,
-        armors: buckets.armors,
+        weapons: options.loadoutOnly ? buckets.combatAttackItems.filter(isInCombatLoadout) : buckets.combatAttackItems,
+        armors: options.loadoutOnly ? buckets.armors.filter(isInCombatLoadout) : buckets.armors,
         skills: buckets.skills
     };
 }

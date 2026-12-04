@@ -238,6 +238,57 @@
     border: 1px solid rgba(57, 255, 20, 0.35);
 }
 
+.sla-sheet .sla-hands-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sla-sheet .sla-hands-summary--over {
+    color: var(--sla-warning);
+}
+
+.sla-sheet .sla-hands-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    input {
+        width: 3rem;
+    }
+}
+
+.sla-sheet .sla-inventory-owned-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 5px;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    border-radius: 3px;
+    color: var(--sla-text-dim);
+    border: 1px solid var(--sla-text-dim);
+}
+
+/* Carry state (issue #485): the icon + badge carry the state, the row text colour reinforces it.
+   Owned = muted (not on the character), Carried = normal, Equipped = accent (in active use). */
+.sla-sheet .sla-carry-row--owned .item-name a {
+    color: var(--sla-text-dim);
+    font-style: italic;
+}
+
+.sla-sheet .sla-carry-row--equipped .item-name a {
+    color: var(--sla-success);
+}
+
+.sla-sheet .sla-carry-toggle .sla-carry-owned {
+    color: var(--sla-text-dim);
+}
+
+.sla-sheet .sla-carry-toggle .sla-carry-carried {
+    color: var(--sla-info);
+}
+
 /* Tab rail — show tooltip on focus for keyboard users */
 .sla-sheet .sheet-tabs.sla-sheet-tab-rail .sla-tab-rail-btn {
     position: relative;
