@@ -32,3 +32,4 @@ Foundry VTT game system (SLA Industries). Open only the doc the task needs.
 - Change data/document classes → update DEVELOPER.md (and API.md if `game.sla` changed) in the same change.
 - Reply to every review comment on a PR you drive, even briefly.
 - New non-obvious lesson → add to LESSONS_LEARNED.md before ending the turn.
+- Cost reminder: when a task is routine (renames, formatting, boilerplate) suggest `/model` to a smaller model; when switching to an unrelated task or the session is long, suggest `/clear` (or `/compact` with a focus hint).
