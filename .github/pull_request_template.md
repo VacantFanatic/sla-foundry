@@ -11,4 +11,4 @@
 - [ ] `npm run format:check` and `npm run test:unit` pass
 - [ ] `CHANGELOG.md` entry added under `## [Unreleased]` (no version bump, no `## [X.Y.Z]` heading)
 - [ ] Tests updated for any markup, `data-*` or CSS class change
-- [ ] `.docs/DEVELOPER.md` / `.docs/API.md` updated if a data model, document class or `game.sla` API changed
+- [ ] `.docs/dev/*.md` / `.docs/API.md` updated if a data model, document class or `game.sla` API changed
