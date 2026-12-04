@@ -547,6 +547,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         const updates = {};
         const ledgerEntries = [];
         const itemUpdates = [];
+        const newItemIds = { skills: [], disciplines: [] };
 
         for (const [statKey, increase] of Object.entries(this.pendingUpgrades.stats)) {
             if (increase > 0) {
@@ -579,7 +580,17 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
         for (const [skillId, data] of Object.entries(this.pendingUpgrades.skills)) {
             if (data.isNew) {
-                continue;
+                const source = game.packs.get('sla-industries.skills')?.index.get(skillId);
+                const name = source?.name ?? skillId;
+                ledgerEntries.push({
+                    timestamp: Date.now(),
+                    type: 'skill',
+                    description: `${name} learned at rank 1`,
+                    xpChange: -2,
+                    creditChange: 0,
+                    details: { skillId: skillId, skillName: name, oldRank: 0, newRank: 1 }
+                });
+                newItemIds.skills.push(skillId);
             } else {
                 const skill = this.actor.items.get(skillId);
                 if (skill) {
@@ -609,7 +620,17 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
         for (const [disciplineId, data] of Object.entries(this.pendingUpgrades.disciplines)) {
             if (data.isNew) {
-                continue;
+                const source = game.packs.get('sla-industries.disciplines')?.index.get(disciplineId);
+                const name = source?.name ?? disciplineId;
+                ledgerEntries.push({
+                    timestamp: Date.now(),
+                    type: 'discipline',
+                    description: `${name} learned at rank 1`,
+                    xpChange: -2,
+                    creditChange: 0,
+                    details: { disciplineId: disciplineId, disciplineName: name, oldRank: 0, newRank: 1 }
+                });
+                newItemIds.disciplines.push(disciplineId);
             } else {
                 const discipline = this.actor.items.get(disciplineId);
                 if (discipline) {
@@ -658,6 +679,21 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
         for (const { item, update } of itemUpdates) {
             await item.update(update);
+        }
+
+        for (const packName of ['skills', 'disciplines']) {
+            const pack = game.packs.get(`sla-industries.${packName}`);
+            const docs = (await Promise.all(newItemIds[packName].map((id) => pack?.getDocument(id)))).filter(Boolean);
+            if (docs.length) {
+                await this.actor.createEmbeddedDocuments(
+                    'Item',
+                    docs.map((d) => {
+                        const data = d.toObject();
+                        data.system.rank = '1';
+                        return data;
+                    })
+                );
+            }
         }
 
         notify.info(totalCredits > 0 ? 'SLA.XPDialog.InfoCommittedCredits' : 'SLA.XPDialog.InfoCommitted', {

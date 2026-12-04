@@ -22,6 +22,7 @@ New entries go under `## [Unreleased]`.
 
 ### Fixed
 
+- **XP ledger records newly learned skills and disciplines.** Committing _Learn new skill_ or _Learn new discipline_ charged the XP but wrote no ledger entry (and never added the item to the sheet). It now logs a Skill/Discipline entry (-2 XP) and adds the item at rank 1.
 - **XP dialog adds the cost of a skill or discipline upgrade.** Choosing _Increase to Rank N_, _Learn new skill_ or _Learn new discipline_ left Total XP cost at 0, so Commit upgrades had nothing to commit. The selection never reached the cost calculation; it now does. Picking _No change_ again also clears the cost now.
 - **Downtime stat improvements: -1 now clears the pending indicator.** After +1 then -1 on a stat, the cost went back down but the green "+1" stayed and -1 stayed enabled. The row now always matches the pending state, and +1 is disabled once a stat has its one rank queued.
 
