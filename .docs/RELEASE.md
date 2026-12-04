@@ -70,7 +70,7 @@ Then, on the release branch:
 2. Doc sync review: read back over the entry and check whether any of it touched a data model class
    (`module/data/actor.mjs`, `module/data/item.mjs`), a document class (`module/documents/actor.mjs`,
    `module/documents/item.mjs`, `module/documents/derived/*.mjs`), or the public `game.sla` API surface. If so,
-   confirm [.docs/DEVELOPER.md](DEVELOPER.md) (and [.docs/API.md](API.md) for API changes) already describes it
+   confirm [.docs/dev/](dev/) (and [.docs/API.md](API.md) for API changes) already describes it
    — don't assume the PR that made the change updated the docs; check. See
    [.docs/LESSONS_LEARNED.md](LESSONS_LEARNED.md) for what happens when a doc drifts from the code it describes.
 

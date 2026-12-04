@@ -81,4 +81,4 @@ SCSS uses the module system (`@use` / `@forward`; `@import` is deprecated). A pa
 
 ### GitHub release
 
-See [`RELEASE.md`](RELEASE.md) for the full release process, including pre-release candidates and the stable promotion checklist.
+See [`RELEASE.md`](../RELEASE.md) for the full release process, including pre-release candidates and the stable promotion checklist.

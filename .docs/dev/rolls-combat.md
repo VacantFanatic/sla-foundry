@@ -114,7 +114,7 @@ then the chat bar. `resolveRollMode()` implements the last two, so any code path
 macros, the loadout damage button, toxicant tests) honours the toggle. Dialogs build their select with
 `getVisibilityChoices()` (drops "Public as Character" and relabels modes by audience via `VISIBILITY_LABEL_KEYS`) and read it back with `readMessageModeFromForm()`.
 `SLAChat.applyRollVisibilityMarkers` adds the GM badge and the roller's "Blind roll — result hidden"
-placeholder on render. Settings: [WORLD_SETTINGS.md](WORLD_SETTINGS.md#roll-visibility-per-user-client-settings).
+placeholder on render. Settings: [WORLD_SETTINGS.md](../WORLD_SETTINGS.md#roll-visibility-per-user-client-settings).
 Spec: `tests/e2e/regression-roll-visibility.spec.js` (three clients).
 
 ### Step 4 — Damage application

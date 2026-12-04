@@ -14,7 +14,7 @@ Step-by-step file checklists for the most frequent contribution types.
 4. `module/data/registry.mjs` — import the new class and add it to `ACTOR_DATA_MODELS`.
 5. Add a sheet class under `module/sheets/` (or reuse an existing one) and register it in `module/sla-industries.mjs` via `foundry.documents.collections.Actors.registerSheet('sla-industries', <SheetClass>, { types: ['<type>'], makeDefault: true })`.
 6. Add the Handlebars template under `templates/actor/` and list it in `module/helpers/templates.mjs` (`preloadHandlebarsTemplates`).
-7. Add a unit test in `tests/unit/` for any new pure derived-data logic (see Test-driven development in [CLAUDE.md](../CLAUDE.md)).
+7. Add a unit test in `tests/unit/` for any new pure derived-data logic (see Test-driven development in [CLAUDE.md](../../CLAUDE.md)).
 
 ### Add a new item type
 
@@ -37,7 +37,7 @@ Step-by-step file checklists for the most frequent contribution types.
 
 1. Implement the function in the relevant helper module (e.g. `module/helpers/sla-hotbar.mjs`).
 2. Register it on the `game.sla` object during the `init` hook in `module/sla-industries.mjs`.
-3. Document it in [.docs/API.md](API.md), following that file's existing entry template (Added in /
+3. Document it in [.docs/API.md](../API.md), following that file's existing entry template (Added in /
    Signature / Parameters / Returns / Behavior / Errors / Example / Source).
 4. Add a unit test in `tests/unit/` if the function contains non-trivial logic.
 

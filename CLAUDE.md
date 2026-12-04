@@ -16,9 +16,9 @@ Foundry VTT game system (SLA Industries). Open only the doc the task needs.
 - [.docs/DEVELOPER.md](.docs/DEVELOPER.md) — index of `.docs/dev/` area files (architecture, data models, API/hooks, rolls/combat, sheets/UI, testing, recipes); open only the matching one
 - [.docs/DESIGN_PRINCIPLES.md](.docs/DESIGN_PRINCIPLES.md) — tiebreaker for real tradeoffs
 - [.docs/LESSONS_LEARNED.md](.docs/LESSONS_LEARNED.md) — index of past footguns; open only the matching `.docs/lessons/<area>.md`
-- [.docs/API.md](.docs/API.md) — `game.sla` public API
+- [.docs/API.md](.docs/API.md) — `game.sla` API index; entries in `.docs/api/` (open the matching file)
 - [.docs/EFFECT_TRIGGERS_DESIGN.md](.docs/EFFECT_TRIGGERS_DESIGN.md) — effect triggers, `syncEffects`, `applyOn`
-- [.docs/EBB_SYSTEM.md](.docs/EBB_SYSTEM.md), [.docs/WORLD_SETTINGS.md](.docs/WORLD_SETTINGS.md), [.docs/item_setup.md](.docs/item_setup.md) — gameplay systems
+- [.docs/EBB_SYSTEM.md](.docs/EBB_SYSTEM.md), [.docs/WORLD_SETTINGS.md](.docs/WORLD_SETTINGS.md), [.docs/item_setup.md](.docs/item_setup.md) (index of `.docs/items/` area files) — gameplay systems
 - [.docs/RELEASE.md](.docs/RELEASE.md) — release flow (release PR → rc → merge)
 - [.docs/WORKFLOW_RULES.md](.docs/WORKFLOW_RULES.md) — test-quality, test/doc sync, release rules in detail
 - [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md) — add entries under `## [Unreleased]`
