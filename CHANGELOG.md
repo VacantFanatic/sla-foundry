@@ -18,6 +18,7 @@ New entries go under `## [Unreleased]`.
 
 ### Changed
 
+- **Merging a PR no longer forces every other open PR to resync and re-run CI.** The `Main Branch protect` ruleset no longer requires branches to be up to date; CI still runs on `main` after every merge. The workflow also runs on `merge_group`, ready for a GitHub merge queue if the repo ever moves to an organization.
 - **The Combat loadout lists equipped items only, and equipping happens on the Inventory tab.** The equip toggle is gone from the character's Combat tab and Combat HUD (NPCs keep theirs). Thrown explosives stay listed while Carried.
 - **The dual wielding penalty applies to all dice, not only the Success Die**, as the rulebook says.
 

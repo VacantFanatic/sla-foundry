@@ -7,7 +7,7 @@ on:
     workflow_dispatch:
         inputs:
             tag_name:
-                description: 'Pre-release tag (e.g. pre-2.8.2-rc1). Leave blank to use the next rc number for the version in system.json.'
+                description: 'Pre-release tag (e.g. pre-2.8.2-rc1). Leave blank to use the next rc for the version the release will carry (calculated from the changelog on main).'
                 required: false
                 type: string
     push:
@@ -40,11 +40,9 @@ jobs:
                   elif [ -n "$INPUT_TAG" ]; then
                     echo "tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
                   else
-                    # Run from the release PR's branch with no tag: the next rc for the version in system.json.
+                    # Run from main (version calculated from the changelog) or a release/* branch: the next free rc.
                     git fetch --tags --quiet
-                    VERSION=$(node ./.github/workflows/get-version.js)
-                    LAST=$(git tag -l "pre-${VERSION}-rc*" | sed -E "s/^pre-${VERSION}-rc//" | sort -n | tail -1)
-                    echo "tag=pre-${VERSION}-rc$(( ${LAST:-0} + 1 ))" >> "$GITHUB_OUTPUT"
+                    node scripts/next-prerelease.mjs --branch "$GITHUB_REF_NAME" | grep '^tag=' >> "$GITHUB_OUTPUT"
                   fi
 
             - name: Resolve version from tag
@@ -57,11 +55,13 @@ jobs:
             - name: Verify package.json and system.json versions match
               run: node scripts/validate-dist.mjs --sync-only
 
-            - name: Verify tag matches system.json version
+            - name: Verify tag matches the release target
+              # On main system.json still holds the last release, so the target is calculated from the changelog
+              # (the same calculation the release PR uses); on a release/* branch it is system.json's version.
               run: |
-                  MANIFEST_VERSION=$(node ./.github/workflows/get-version.js)
-                  if [ "$MANIFEST_VERSION" != "${{ steps.get-version.outputs.base_version }}" ]; then
-                    echo "Tag base version (${{ steps.get-version.outputs.base_version }}) does not match system.json ($MANIFEST_VERSION)"
+                  TARGET=$(node scripts/next-prerelease.mjs --target | sed -n 's/^target=//p')
+                  if [ -z "$TARGET" ] || [ "$TARGET" != "${{ steps.get-version.outputs.base_version }}" ]; then
+                    echo "Tag base version (${{ steps.get-version.outputs.base_version }}) does not match the release target (${TARGET:-none})"
                     exit 1
                   fi
 
@@ -105,6 +105,8 @@ jobs:
                   commit: ${{ github.sha }}
                   body: |
                       **Pre-release build — for private testing only.**
+
+                      Built from commit `${{ github.sha }}`. Merging anything to `main` after this commit means the release needs a new candidate.
 
                       This release will not appear as an update for standard users.
 

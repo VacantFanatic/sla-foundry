@@ -183,3 +183,16 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   dirtying every session's tree. All three are now fixed in code: the config auto-falls back to the sandbox browser only
   when the pinned one is missing, `tests/e2e/global-setup.js` re-syncs Foundry's copy before each cloud run, and the hook
   uses `npm ci`. When a doc says "temporarily edit X, then revert", fix X so nobody has to.
+- **GitHub's merge queue exists only for organization-owned repos; check `owner.type` before proposing it.** With the
+  ruleset's "require branches to be up to date" policy, every merge made every other PR stale and forced a resync plus
+  a full re-run (build and 6 e2e shards on one Foundry license). A merge queue was added to the workflow
+  (`merge_group` trigger) and documented, but the "Require merge queue" rule never appears for a repo owned by a user
+  account (`gh api repos/<owner>/<repo> --jq .owner.type` says `User`). The fix here is to turn off the policy in the
+  `Main Branch protect` ruleset (owner-only, not doable from a PR); `main` CI catches interactions after merge. If the
+  repo moves to an organization, a queue needs every required check to run on `merge_group` and every
+  `github.event.pull_request` expression fixed (they are empty there), or queued PRs wait forever.
+- **Don't make CI install a package for a one-line need.** The e2e job installed `ripgrep` with `apt-get` only because
+  `scripts/cloud-foundry.sh`'s `foundry_join_ready` called `rg` for two string matches. When the runner's apt mirror
+  failed ("Unable to locate package ripgrep"), shard 6/6 went red before any test ran, on a PR that only bumped version
+  files. The script now uses `grep`, which every runner and container has, and the install step is gone. Prefer
+  POSIX tools in scripts that CI and cloud sessions both run; each extra install is a network dependency.
