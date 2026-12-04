@@ -1,13 +1,18 @@
+import { carriesWeight } from './carry-state.mjs';
+
 /**
  * Pure encumbrance and armor PV helpers for actor derived data.
  */
 
 /**
- * @param {{ type?: string, system?: { weight?: number, quantity?: number, powered?: boolean, resistance?: { value?: number } } }} item
+ * Weight an item adds to encumbrance. Owned items are not on the character, so they weigh nothing; Carried and
+ * Equipped items count in full.
+ * @param {{ type?: string, system?: { carryState?: string, weight?: number, quantity?: number, powered?: boolean, resistance?: { value?: number } } }} item
  * @returns {number}
  */
 export function computeCarriedItemWeight(item) {
     const d = item.system ?? {};
+    if (!carriesWeight(d.carryState)) return 0;
     let itemWeight = d.weight || 0;
 
     if (item.type === 'armor' && d.powered) {

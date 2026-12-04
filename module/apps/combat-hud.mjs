@@ -195,7 +195,10 @@ export class SlaCombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
             actor.type === 'npc' ? game.settings.get('sla-industries', 'enableNPCWoundTracking') : true;
         context.hasVitals = actor.type === 'character' || actor.type === 'npc';
 
-        const itemData = prepareItems(Array.from(actor.items), actor.getRollData());
+        const itemData = prepareItems(Array.from(actor.items), actor.getRollData(), {
+            loadoutOnly: actor.type === 'character'
+        });
+        context.hideEquipToggle = actor.type === 'character';
         context.weapons = equippedFirst(itemData.weapons);
         context.armors = itemData.armors;
         context.skills = itemData.skills;

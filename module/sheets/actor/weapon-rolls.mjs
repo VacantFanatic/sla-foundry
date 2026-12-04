@@ -26,6 +26,12 @@ import {
     resolveWeaponMosOutcome
 } from './roll-math.mjs';
 import { notify } from '../../helpers/notify.mjs';
+import {
+    canDualWield,
+    dualWieldPenalty,
+    hasAmbidextrous,
+    validateDualWield
+} from '../../documents/derived/carry-state.mjs';
 import { strong, t } from '../../helpers/chat/text.mjs';
 
 async function rerollDieKeepHighest(currentResult) {
@@ -157,6 +163,64 @@ function buildWeaponRollTemplateData(
 }
 
 /**
+ * Dual wielding dropdown data for the attack dialog (issue #485). With automatic dual wielding on, the penalties
+ * shown are the character's (Ambidextrous reduces them) and "same target" is preselected when a second equipped
+ * Pistol weapon makes this a dual-wield attack. With it off the plain -2 / -4 table is shown and nothing is
+ * preselected.
+ * @param {Actor} actor
+ * @param {Item} item
+ * @param {boolean} isMelee
+ */
+export function buildDualWieldDialogData(actor, item, isMelee) {
+    const auto = game.settings.get('sla-industries', 'enableAutomaticDualWielding');
+    const ambidextrous = auto && hasAmbidextrous(Array.from(actor.items));
+    return {
+        dualSame: dualWieldPenalty('same', ambidextrous),
+        dualDifferent: dualWieldPenalty('different', ambidextrous),
+        dualAmbidextrous: ambidextrous,
+        dualPreselect: Boolean(auto && !isMelee && canDualWield({ attacker: item, items: Array.from(actor.items) }))
+    };
+}
+
+const DUAL_WIELD_WARNINGS = {
+    notPistol: 'SLA.Notify.Attack.DualNotPistol',
+    suppressive: 'SLA.Notify.Attack.DualSuppressive',
+    aiming: 'SLA.Notify.Attack.DualAiming'
+};
+
+/**
+ * Apply the dual wielding choice from the attack dialog: -2 / -4 (0 / -2 Ambidextrous) to ALL dice, per the
+ * rulebook ("applied to all dice on both rolls to hit"). Automatic mode also refuses non-Pistol weapons,
+ * suppressive fire and aiming.
+ * @returns {boolean} false when the attack must be cancelled.
+ */
+function applyDualWielding({ actor, item, form, mods, notes }) {
+    const choice = String(form.dual?.value ?? 'none');
+    if (choice !== 'same' && choice !== 'different') return true;
+
+    const auto = game.settings.get('sla-industries', 'enableAutomaticDualWielding');
+    if (auto) {
+        const problem = validateDualWield({
+            choice,
+            weapon: item,
+            fireMode: String(form.fireMode?.value ?? ''),
+            aimSd: mods.aimSd,
+            aimAuto: mods.aimAuto
+        });
+        if (problem) {
+            notify.warn(DUAL_WIELD_WARNINGS[problem]);
+            return false;
+        }
+    }
+
+    const ambidextrous = auto && hasAmbidextrous(Array.from(actor.items));
+    const penalty = dualWieldPenalty(choice, ambidextrous);
+    mods.allDice += penalty;
+    notes.push(t('SLA.Chat.Note.DualWielding', { n: penalty }));
+    return true;
+}
+
+/**
  * @param {import('../actor-sheet.mjs').SlaActorSheet} sheet
  * @param {Item} item
  * @param {boolean} isMelee
@@ -193,6 +257,7 @@ export async function renderAttackDialog(sheet, item, isMelee) {
         modifier: sheet.actor.system.rollModifier?.total ?? 0,
         visibilityChoices: getVisibilityChoices(),
         recoil: isMelee ? item.system.recoil || 0 : validModes[defaultModeKey]?.recoil || 0,
+        ...buildDualWieldDialogData(sheet.actor, item, isMelee),
         canAim: ['pistol', 'rifle'].includes((item.system.skill || '').toLowerCase()),
         aimLimit: (() => {
             const sKey = (item.system.skill || '').toLowerCase();
@@ -253,6 +318,8 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
         notify.warn('SLA.Notify.Attack.AimExceedsRank', { aim: totalAim, rank });
         return;
     }
+
+    if (!isMelee && !applyDualWielding({ actor: sheet.actor, item, form, mods, notes })) return;
 
     const rangedContext = sheet._resolveRangedAttackContext(item, isMelee);
 

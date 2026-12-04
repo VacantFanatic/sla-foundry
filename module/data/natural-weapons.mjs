@@ -15,7 +15,9 @@ export const NATURAL_WEAPONS = {
             skill: 'unarmed',
             weight: 0,
             price: 0,
+            carryState: 'equipped',
             equipped: true,
+            natural: true,
             description: '<p>Natural unarmed attack.</p>'
         }
     },
@@ -35,7 +37,9 @@ export const NATURAL_WEAPONS = {
             skill: 'unarmed',
             weight: 0,
             price: 0,
+            carryState: 'equipped',
             equipped: true,
+            natural: true,
             description: '<p>Natural weapons for Stormers.</p>'
         }
     },
@@ -55,7 +59,9 @@ export const NATURAL_WEAPONS = {
             skill: 'unarmed',
             weight: 0,
             price: 0,
+            carryState: 'equipped',
             equipped: true,
+            natural: true,
             description: '<p>Natural weapon for Neophrons.</p>'
         }
     }

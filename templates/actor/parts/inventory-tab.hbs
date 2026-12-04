@@ -4,6 +4,17 @@
         <a class="item-create" data-type="item" title="{{localize 'SLA.ActorSheet.CreateItem'}}" aria-label="{{localize 'SLA.ActorSheet.CreateItem'}}"><i class="fas fa-plus" aria-hidden="true"></i></a>
     </div>
     <p class="sla-section-hint">{{localize "SLA.ActorSheet.InventoryHint"}}</p>
+    {{#if hideEquipToggle}}
+    <p class="sla-section-hint sla-hands-summary {{#if handsOver}}sla-hands-summary--over{{/if}}" data-hands-used="{{handsUsed}}">
+        {{localize "SLA.ActorSheet.HandsInUse" used=handsUsed limit=system.hands}}
+        {{#if editable}}
+        <label class="sla-hands-edit">
+            <span>{{localize "SLA.ActorSheet.Hands"}}</span>
+            <input type="number" name="system.hands" value="{{system.hands}}" min="0" max="8" step="1" aria-label="{{localize 'SLA.ActorSheet.Hands'}}" />
+        </label>
+        {{/if}}
+    </p>
+    {{/if}}
 
     <div class="scroll-list">
         <table class="sla-table">
@@ -19,23 +30,41 @@
                 </thead>
                 <tbody>
                     {{#each section.items as |item|}}
-                    <tr class="item" data-item-id="{{item._id}}">
+                    <tr class="item sla-carry-row sla-carry-row--{{item.system.carryState}}" data-item-id="{{item._id}}" data-carry-state="{{item.system.carryState}}">
                         <td class="item-image sla-col-image">
                             <img src="{{item.img}}" width="24" height="24" alt="" />
                         </td>
                         <td class="item-name">
                             <a class="rollable" data-roll-type="item">{{item.name}}</a>
-                            {{#if item.system.equipped}}
+                            {{#if (eq item.system.carryState "equipped")}}
                             <span class="sla-inventory-equipped-badge">{{localize "SLA.ActorSheet.InventoryEquipped"}}</span>
+                            {{else if (eq item.system.carryState "owned")}}
+                            <span class="sla-inventory-owned-badge">{{localize "SLA.ActorSheet.CarryState.Owned"}}</span>
                             {{/if}}
                         </td>
                         <td class="sla-col-qty">{{item.system.quantity}}</td>
                         <td class="sla-col-wt">{{item.system.weight}}</td>
                         <td class="item-controls sla-col-actions">
-                            {{#if (or (eq item.type "weapon") (or (eq item.type "armor") (eq item.type "item")))}}
-                            <a class="item-toggle" title="{{#if item.system.equipped}}{{localize 'SLA.ActorSheet.HolsterItem'}}{{else}}{{localize 'SLA.ActorSheet.EquipItem'}}{{/if}}" aria-label="{{#if item.system.equipped}}{{localize 'SLA.ActorSheet.HolsterItem'}}{{else}}{{localize 'SLA.ActorSheet.EquipItem'}}{{/if}}">
-                                {{#if item.system.equipped}}<i class="fas fa-check-circle sla-combat-equipped" aria-hidden="true"></i>{{else}}<i class="far fa-circle sla-combat-unequipped" aria-hidden="true"></i>{{/if}}
+                            {{#if (or (eq item.type "weapon") (or (eq item.type "armor") (or (eq item.type "explosive") (eq item.type "item"))))}}
+                            {{#if (eq item.system.carryState "owned")}}
+                            <a class="item-toggle sla-carry-toggle" title="{{localize 'SLA.ActorSheet.CarryState.OwnedAction'}}" aria-label="{{localize 'SLA.ActorSheet.CarryState.OwnedAction'}}: {{item.name}}">
+                                <i class="fas fa-warehouse sla-carry-owned" aria-hidden="true"></i>
                             </a>
+                            {{else if (eq item.system.carryState "equipped")}}
+                            <a class="item-toggle sla-carry-toggle" title="{{localize 'SLA.ActorSheet.CarryState.EquippedAction'}}" aria-label="{{localize 'SLA.ActorSheet.CarryState.EquippedAction'}}: {{item.name}}">
+                                <i class="fas fa-check-circle sla-combat-equipped" aria-hidden="true"></i>
+                            </a>
+                            <a class="item-stash sla-carry-toggle" title="{{localize 'SLA.ActorSheet.CarryState.StashAction'}}" aria-label="{{localize 'SLA.ActorSheet.CarryState.StashAction'}}: {{item.name}}">
+                                <i class="fas fa-warehouse sla-carry-owned" aria-hidden="true"></i>
+                            </a>
+                            {{else}}
+                            <a class="item-toggle sla-carry-toggle" title="{{localize 'SLA.ActorSheet.CarryState.CarriedAction'}}" aria-label="{{localize 'SLA.ActorSheet.CarryState.CarriedAction'}}: {{item.name}}">
+                                <i class="fas fa-suitcase sla-carry-carried" aria-hidden="true"></i>
+                            </a>
+                            <a class="item-stash sla-carry-toggle" title="{{localize 'SLA.ActorSheet.CarryState.StashAction'}}" aria-label="{{localize 'SLA.ActorSheet.CarryState.StashAction'}}: {{item.name}}">
+                                <i class="fas fa-warehouse sla-carry-owned" aria-hidden="true"></i>
+                            </a>
+                            {{/if}}
                             {{/if}}
                             {{#if (eq item.type "drug")}}
                             <a class="item-control item-use-drug" title="{{localize 'SLA.ActorSheet.ConsumeDrug'}}" aria-label="{{localize 'SLA.ActorSheet.ConsumeDrug'}}"><i class="fas fa-syringe" aria-hidden="true"></i></a>

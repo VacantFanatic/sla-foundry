@@ -53,6 +53,7 @@
                     {{else}}
                     <span class="sla-combat-action-spacer" aria-hidden="true"></span>
                     {{/if}}
+                    {{#unless @root.hideEquipToggle}}
                     <a class="item-toggle sla-combat-action" title="{{#if item.system.equipped}}{{localize 'SLA.ActorSheet.HolsterItem'}}{{else}}{{localize 'SLA.ActorSheet.EquipItem'}}{{/if}}" aria-label="{{#if item.system.equipped}}{{localize 'SLA.ActorSheet.HolsterItem'}}{{else}}{{localize 'SLA.ActorSheet.EquipItem'}}{{/if}}">
                         {{#if item.system.equipped}}
                         <i class="fas fa-check-circle sla-combat-equipped" aria-hidden="true"></i>
@@ -60,6 +61,9 @@
                         <i class="far fa-circle sla-combat-unequipped" aria-hidden="true"></i>
                         {{/if}}
                     </a>
+                    {{else}}
+                    <span class="sla-combat-action-spacer" aria-hidden="true"></span>
+                    {{/unless}}
                 </div>
             </div>
             {{/each}}
@@ -100,6 +104,7 @@
                     <span class="sla-combat-action-spacer" aria-hidden="true"></span>
                     <span class="sla-combat-action-spacer" aria-hidden="true"></span>
                     <span class="sla-combat-action-spacer" aria-hidden="true"></span>
+                    {{#unless @root.hideEquipToggle}}
                     <a class="item-toggle sla-combat-action" title="{{#if item.system.equipped}}{{localize 'SLA.ActorSheet.RemoveArmor'}}{{else}}{{localize 'SLA.ActorSheet.WearArmor'}}{{/if}}" aria-label="{{#if item.system.equipped}}{{localize 'SLA.ActorSheet.RemoveArmor'}}{{else}}{{localize 'SLA.ActorSheet.WearArmor'}}{{/if}}">
                         {{#if item.system.equipped}}
                         <i class="fas fa-check-circle sla-combat-equipped" aria-hidden="true"></i>
@@ -107,6 +112,9 @@
                         <i class="far fa-circle sla-combat-unequipped" aria-hidden="true"></i>
                         {{/if}}
                     </a>
+                    {{else}}
+                    <span class="sla-combat-action-spacer" aria-hidden="true"></span>
+                    {{/unless}}
                 </div>
             </div>
             {{/each}}

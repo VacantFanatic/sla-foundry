@@ -298,3 +298,14 @@ actor.createEmbeddedDocuments('Item', [...])`: a probe creating the pair 40 time
   issue wrongly collapsed whole cards because the request was read too broadly — when a report
   says "collapsed", find the specific element that is visibly open before designing anything.
 - **A `continue` in a commit loop silently drops side effects the cost loop still charges.** `XpDialog._commitChanges` skipped `isNew` skills/disciplines (`continue`) while `_calculateCosts` still billed 2 XP each, so players paid with no ledger entry and no item. When cost and commit are separate loops, handle every branch the cost loop counts, and pin the pairing (cost, ledger row, document change) in a test.
+- **`TypeDataModel.migrateData` also runs on partial update data, so a "derive X from Y when X is missing" migration
+  corrupts updates.** Adding `carryState` (#485) with a `migrateData` that set it from `equipped` made
+  `item.update({ 'system.equipped': false })` on an Owned item turn into `carryState: 'carried'`, because the update
+  looked like a legacy document. The e2e spec `regression-carry-state.spec.js` caught it; the unit tests (which called the
+  pure migration directly) did not. Give the field no stored default and derive the legacy value in `prepareBaseData`,
+  then write the real value on the next create/update. Also: an `initial` on the new field would have silently reset
+  every previously equipped item to Carried.
+- **Do not widen one flag when the rule needs three states.** `equipped` could not say "owned but not carried" (zero
+  encumbrance), so rather than overloading it the state became `carryState` with `equipped` kept as a synced, derived
+  mirror written only in `SlaItem#_preUpdate`/`_preCreate` (design principles 3 and 5). Every other reader of `equipped`
+  (effects, armor, hotbar, gates) kept working without edits.
