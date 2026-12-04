@@ -20,14 +20,13 @@ npm ci --no-audit --no-fund
 
 chmod +x scripts/*.sh
 
-# --- System packages scripts/cloud-foundry.sh needs (curl, ripgrep, docker) ---
+# --- System packages scripts/cloud-foundry.sh needs (curl, docker) ---
 SUDO=""
 if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
     SUDO="sudo"
 fi
 
 missing_pkgs=()
-command -v rg >/dev/null 2>&1 || missing_pkgs+=(ripgrep)
 command -v curl >/dev/null 2>&1 || missing_pkgs+=(curl)
 command -v docker >/dev/null 2>&1 || missing_pkgs+=(docker.io)
 
