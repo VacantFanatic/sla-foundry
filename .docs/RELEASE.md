@@ -2,14 +2,16 @@
 
 ## Overview
 
-Changes land on `main` as they are finished. A release is then cut from `main` through one **release PR**:
+Changes land on `main` as they are finished. Release candidates are built from `main`, so several merged changes
+are tested together before a release exists. A release is then cut through one **release PR**:
 
 1. **Feature and fix PRs** merge to `main` on their own (CI green, review). They carry no version bump and no
    release candidate; their changelog entries sit under `## [Unreleased]`.
-2. **Release PR** (`release/X.Y.Z` → `main`) bumps the version, promotes the changelog and updates the README
-   badge. **Release candidates** (`-rc1`, `-rc2`, …) are built from this branch, so one candidate tests every
-   change merged since the last release.
-3. **Merging the release PR** (after approval) triggers the **Release** workflow, which builds the zip and creates
+2. **Release candidates** (`-rc1`, `-rc2`, …) are built from `main`. One candidate tests every change merged since
+   the last release. The version is calculated from the `[Unreleased]` entries.
+3. **Release PR** (`release/X.Y.Z` → `main`), opened once a candidate checks out and `main` has not moved since.
+   It bumps the version, promotes the changelog and updates the README badge: no code changes.
+4. **Merging the release PR** (after approval) triggers the **Release** workflow, which builds the zip and creates
    the draft stable release. Publishing the draft notifies Foundry.
 
 CI (`main.yml`) runs on every push to `main` and every PR: version sync check, Prettier, unit tests, and dist validation. No manual steps are needed for CI.
@@ -18,7 +20,7 @@ CI (`main.yml`) runs on every push to `main` and every PR: version sync check, P
 
 ## Version numbering
 
-`system.json` and `package.json` on `main` carry the **latest released semver**; the release PR bumps them to the target (e.g. `2.9.0`). The rc suffix is injected at build time by the pre-release workflow — it never appears in committed files.
+`system.json` and `package.json` on `main` carry the **latest released semver**; the release PR bumps them to the target (e.g. `2.9.0`). The target is **calculated**, never typed: `scripts/next-prerelease.mjs` runs the same calculation as the release PR on the `[Unreleased]` entries, so an rc built from `main` is already named for the version it will ship as. The rc suffix is injected at build time by the pre-release workflow; it never appears in committed files. If more changes merge and the calculated version changes (say a breaking entry arrives), the next candidate is `rc1` of the new version; old tags stay untouched.
 
 Version numbers must follow [Semantic Versioning](https://semver.org/) — `MAJOR.MINOR.PATCH`, where MAJOR bumps on breaking changes, MINOR on backward-compatible features, and PATCH on backward-compatible bug fixes. Pre-release identifiers (`-rc1`, `-rc2`, …) follow the same spec's precedence rules for pre-release versions.
 
@@ -42,12 +44,39 @@ Testers can always confirm which candidate they have installed by checking **Set
 Feature and fix PRs merge to `main` as usual (see [CONTRIBUTING.md](../CONTRIBUTING.md)). Do not bump the
 version, add a `## [X.Y.Z]` changelog heading, tag, or ask for a release candidate in these PRs.
 
-### 2. Open the release PR
+### 2. Build and test release candidates from `main`
 
-Open it once the changes you want to ship (say #439 and #440) are all merged. The version is **calculated**, not
-chosen: from the current version and the `## [Unreleased]` entries, MAJOR if an entry is marked breaking
-(bold **Breaking** or a `### Breaking`/`### Removed` heading), MINOR if there is an `### Added` or `### Changed`
-section, otherwise PATCH (only `### Fixed`/`### Security`). Either:
+Once the changes you want to ship (say #439 and #440) are merged:
+
+- **Actions → sla-industries Pre-Release → Run workflow**, choosing branch `main` and leaving the tag blank. It
+  calculates the version from the `[Unreleased]` entries and uses the next free `pre-X.Y.Z-rcN`. It refuses to run
+  on `main` when `[Unreleased]` is empty (nothing to release), or
+- push the tag yourself on the `main` commit to test: `git tag pre-X.Y.Z-rc1 <sha> && git push origin pre-X.Y.Z-rc1`
+  (`X.Y.Z` must equal the calculated version, or the workflow fails its "release target" check).
+
+The **Pre-release** workflow patches `system.json` and `package.json` to `X.Y.Z-rc1`, patches the manifest URLs
+for the dev channel, builds `sla-industries.zip`, creates a versioned GitHub pre-release (`pre-X.Y.Z-rc1`, whose
+body records the commit built), and updates the `latest-pre` release. Testers install via:
+
+```
+https://github.com/VacantFanatic/sla-foundry/releases/download/latest-pre/system.json
+```
+
+**Never undo or rebuild a candidate — always bump to the next one.** Once an rc is published (it may already be
+installed on a tester's Foundry), do not delete its release or tag, force-move the tag, or re-run the build to
+overwrite it. Fix forward and build the next candidate (`-rc2`, `-rc3`, …); the workflow picks the next free
+`pre-X.Y.Z-rcN` when the tag is left blank. A reused version number is not seen as an update by Foundry.
+
+Fix any bug with a normal PR into `main` and build the next candidate (`-rc2`, …).
+
+**Freeze rule:** the release must ship the `main` commit the last candidate tested. If anything merges to `main`
+after the last candidate, build a new one before opening the release PR. The release PR body says whether `main`
+has moved since the latest `pre-X.Y.Z-rcN`. Source `system.json` stays at the last released version on `main`
+throughout; the workflow stamps the rc version at build time.
+
+### 3. Open the release PR
+
+When a candidate checks out and `main` has not moved since, open the release PR. Either:
 
 - **Actions → sla-industries Prepare Release PR → Run workflow**, leaving the version blank (type one only to
   override the calculation). It opens `release/X.Y.Z` with the release commit and a checklist. Without a
@@ -74,31 +103,10 @@ Then, on the release branch:
    — don't assume the PR that made the change updated the docs; check. See
    [.docs/LESSONS_LEARNED.md](LESSONS_LEARNED.md) for what happens when a doc drifts from the code it describes.
 
-### 3. Build and test release candidates
-
-Release candidates come from the release branch, before the PR merges:
-
-- **Actions → sla-industries Pre-Release → Run workflow**, choosing branch `release/X.Y.Z` and leaving the tag
-  blank. It uses the next free `pre-X.Y.Z-rcN` for the version in `system.json`, or
-- push the tag yourself: `git tag pre-X.Y.Z-rc1 && git push origin pre-X.Y.Z-rc1` (tag the branch tip).
-
-The **Pre-release** workflow patches `system.json` and `package.json` to `X.Y.Z-rc1`, patches the manifest URLs
-for the dev channel, builds `sla-industries.zip`, creates a versioned GitHub pre-release (`pre-X.Y.Z-rc1`), and
-updates the `latest-pre` release. Testers install via:
-
-```
-https://github.com/VacantFanatic/sla-foundry/releases/download/latest-pre/system.json
-```
-
-**Never undo or rebuild a candidate — always bump to the next one.** Once an rc is published (it may already be
-installed on a tester's Foundry), do not delete its release or tag, force-move the tag, or re-run the build to
-overwrite it. Fix forward and build the next candidate (`-rc2`, `-rc3`, …); the workflow picks the next free
-`pre-X.Y.Z-rcN` when the tag is left blank. A reused version number is not seen as an update by Foundry.
-
-Fix any bug with a normal PR into `main`, merge `main` into the release branch (`git merge origin/main`), and
-build the next candidate (`-rc2`, …). A fix that lands on `main` after the release PR was prepared but whose
-changelog entry is under `[Unreleased]` needs the entry moved under `## [X.Y.Z]` by hand on the release branch.
-Source `system.json` stays at X.Y.Z throughout; the workflow stamps the rc suffix at build time.
+Changes to the release branch beyond these edits are not tested by the rc. A fix that must ship goes to `main`
+first, then a new candidate; the release PR is then re-prepared from the new `main`. A fix that lands on `main`
+whose changelog entry is under `[Unreleased]` after the release PR was prepared needs the entry moved under
+`## [X.Y.Z]` by hand, and a new candidate.
 
 ### 4. Approve and merge the release PR
 
@@ -122,11 +130,11 @@ tag at build time (source keeps the previous value between releases; that's expe
 ### Release checklist
 
 - [ ] Every change for the release is merged to `main`; CI green there
+- [ ] At least one rc built from `main` and tested against a real Foundry instance, with nothing merged to `main` since
 - [ ] Release PR opened (`release/X.Y.Z`): version bumped in `package.json`, `package-lock.json` and `system.json`
 - [ ] `CHANGELOG.md` entry complete under `## [X.Y.Z]`, `[Unreleased]` empty
 - [ ] Doc sync review done
 - [ ] README version badge shows X.Y.Z
-- [ ] At least one rc built from the release branch and tested against a real Foundry instance
 - [ ] Release PR approved and merged
 - [ ] Draft release reviewed and published on GitHub
 
@@ -141,13 +149,13 @@ tag at build time (source keeps the previous value between releases; that's expe
 
 ## Workflow reference
 
-| Workflow                      | Trigger                                                   | What it does                                                                       |
-| ----------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `main.yml`                    | Push to `main`, PRs                                       | Prettier check, unit tests, dist validation, e2e                                   |
-| `release-prepare.yml`         | Manual (version input)                                    | Opens `release/X.Y.Z` → `main` with the bump, changelog promotion and README badge |
-| `pre-release.yml`             | Manual on a release branch, or a `pre-X.Y.Z[-rcN]` tag    | Builds zip, creates versioned pre-release, updates `latest-pre`                    |
-| `release.yml`                 | Push to `main` (release PR merge), `X.Y.Z` tag, or manual | Builds zip, creates draft stable release for the version and `latest`              |
-| `foundry_manifest_update.yml` | `release: published`                                      | Notifies Foundry package browser                                                   |
+| Workflow                      | Trigger                                                            | What it does                                                                       |
+| ----------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `main.yml`                    | Push to `main`, PRs                                                | Prettier check, unit tests, dist validation, e2e                                   |
+| `release-prepare.yml`         | Manual (version input)                                             | Opens `release/X.Y.Z` → `main` with the bump, changelog promotion and README badge |
+| `pre-release.yml`             | Manual on `main` (or a release branch), or a `pre-X.Y.Z[-rcN]` tag | Builds zip, creates versioned pre-release, updates `latest-pre`                    |
+| `release.yml`                 | Push to `main` (release PR merge), `X.Y.Z` tag, or manual          | Builds zip, creates draft stable release for the version and `latest`              |
+| `foundry_manifest_update.yml` | `release: published`                                               | Notifies Foundry package browser                                                   |
 
 ## Further reading
 
@@ -159,4 +167,4 @@ tag at build time (source keeps the previous value between releases; that's expe
 - [Troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 - [Semantic Versioning](https://semver.org/)
 
-The `scripts/resolve-prerelease-tag.mjs` module handles tag parsing for `pre-release.yml` and is covered by unit tests in `tests/unit/resolve-prerelease-tag.test.mjs`.
+`scripts/resolve-prerelease-tag.mjs` (tag parsing, next rc number, release target) and `scripts/next-prerelease.mjs` (its CLI) serve `pre-release.yml` and are covered by `tests/unit/resolve-prerelease-tag.test.mjs`.
