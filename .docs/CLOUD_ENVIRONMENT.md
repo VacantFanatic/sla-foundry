@@ -41,7 +41,7 @@ environment's configuration can do), not something fixable from inside a session
 
 2. **`.claude/hooks/session-start.sh`** (registered via `.claude/settings.json`'s `SessionStart`
    hook) runs automatically on every session boot when `CLAUDE_CODE_REMOTE=true`: `npm ci`
-   (not `npm install`, which rewrites `package-lock.json`), makes `scripts/*.sh` executable, installs any of `ripgrep`/`curl`/`docker.io` that are
+   (not `npm install`, which rewrites `package-lock.json`), makes `scripts/*.sh` executable, installs any of `curl`/`docker.io` that are
    missing, then best-effort runs `scripts/ensure-docker.sh` → `scripts/cloud-foundry.sh prepare`
    → `scripts/cloud-foundry.sh start`. Every Foundry step is wrapped so a missing credential or a
    transient Docker/network hiccup never blocks the session from starting — so a session may
