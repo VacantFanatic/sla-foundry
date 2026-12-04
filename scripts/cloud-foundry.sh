@@ -83,8 +83,8 @@ has_cache_zip() {
 foundry_join_ready() {
   local html
   html="$(curl -sf --max-time 2 "http://127.0.0.1:${PORT}/join" 2>/dev/null)" || return 1
-  echo "$html" | rg -q 'class="auth join' || return 1
-  echo "$html" | rg -qi 'critical failure' && return 1
+  echo "$html" | grep -q 'class="auth join' || return 1
+  echo "$html" | grep -qi 'critical failure' && return 1
   return 0
 }
 
