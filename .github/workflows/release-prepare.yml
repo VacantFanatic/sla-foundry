@@ -3,8 +3,8 @@ name: sla-industries Prepare Release PR
 # Opens the release PR for everything merged to main since the last release. The version is calculated from the
 # changelog's Unreleased entries (Added/Changed = minor, only Fixed = patch, a breaking entry = major) unless you
 # type one. It bumps the version, promotes the Unreleased entries, updates the README badge,
-# and opens `release/X.Y.Z` -> main. RCs are built from that branch (Pre-Release workflow), and merging the PR
-# triggers the Release workflow. See .docs/RELEASE.md.
+# and opens `release/X.Y.Z` -> main. Run it after a release candidate built from main (Pre-Release workflow) has been
+# tested; merging the PR triggers the Release workflow. See .docs/RELEASE.md.
 
 permissions:
     contents: write
@@ -53,6 +53,8 @@ jobs:
                   GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || secrets.GITHUB_TOKEN }}
               run: |
                   VERSION="$RELEASE_VERSION"
+                  MAIN_SHA=$(git rev-parse HEAD)
+                  git fetch --tags --quiet
                   BRANCH="release/$VERSION"
 
                   # Re-runnable: if the branch is already there (an earlier run pushed it but could not open the PR),
@@ -74,16 +76,27 @@ jobs:
                     exit 0
                   fi
 
+                  # Freeze check: the release should ship the main commit the latest rc tested.
+                  RC_TAG=$(git tag -l "pre-$VERSION-rc*" | sort -V | tail -1)
+                  if [ -z "$RC_TAG" ]; then
+                    RC_NOTE="**No release candidate exists for $VERSION.** Build one from main (Actions → sla-industries Pre-Release) and test it before merging."
+                  elif [ "$(git rev-parse "$RC_TAG^{commit}")" = "$MAIN_SHA" ]; then
+                    RC_NOTE="Latest candidate: \`$RC_TAG\`, built from the current tip of main."
+                  else
+                    RC_NOTE="**main has moved since \`$RC_TAG\`** (built from \`$(git rev-parse --short "$RC_TAG^{commit}")\`, main is at \`${MAIN_SHA:0:7}\`). Build and test a new candidate before merging."
+                  fi
+
                   cat > "$RUNNER_TEMP/release-pr-body.md" <<'BODY'
                   Release PR for **@VERSION@** (version calculated from the changelog): version bump, changelog promotion and README badge.
 
                   - [ ] Doc sync review: `.docs/DEVELOPER.md` / `.docs/API.md` describe every model, document-class and `game.sla` change in the changelog entry
-                  - [ ] Release candidate built from this branch (Actions → sla-industries Pre-Release → Run workflow on `@BRANCH@`) and verified in Foundry
+                  - [ ] Release candidate built from `main` (Actions → sla-industries Pre-Release → Run workflow on `main`) and verified in Foundry, with nothing merged to `main` since
                   - [ ] Approved
 
                   **Merging this PR starts the Release workflow, which builds a draft release.** Review and publish the draft on GitHub to notify Foundry.
                   BODY
-                  sed -i "s#@VERSION@#$VERSION#g; s#@BRANCH@#$BRANCH#g" "$RUNNER_TEMP/release-pr-body.md"
+                  sed -i "s#@VERSION@#$VERSION#g" "$RUNNER_TEMP/release-pr-body.md"
+                  printf '\n%s\n' "$RC_NOTE" >> "$RUNNER_TEMP/release-pr-body.md"
 
                   if ! gh pr create --base main --head "$BRANCH" --title "Release $VERSION" --body-file "$RUNNER_TEMP/release-pr-body.md"; then
                     URL="https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"

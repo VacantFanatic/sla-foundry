@@ -38,10 +38,11 @@ public `game.sla` surface changed) in the same change. Stale docs fail silently 
 ## Releases
 
 Feature/fix PRs merge to `main` with no version bump, no `## [X.Y.Z]` heading, no rc tag; changelog
-entries stay under `## [Unreleased]`. A release is a separate PR (`release/X.Y.Z` → `main`, opened by
-the **Prepare Release PR** workflow or `npm run release:prepare`) that computes the version, bumps
-`package.json`, `package-lock.json` and `system.json`, promotes the changelog and updates the README
-badge. RCs (`pre-X.Y.Z-rcN`) are built from that branch; merging the approved PR triggers the
+entries stay under `## [Unreleased]`. RCs (`pre-X.Y.Z-rcN`) are built from `main` after merges, so several
+changes are tested together; the version is calculated from the Unreleased entries. When a candidate checks
+out and `main` has not moved since, a separate release PR (`release/X.Y.Z` → `main`, opened by the
+**Prepare Release PR** workflow or `npm run release:prepare`) bumps `package.json`, `package-lock.json` and
+`system.json`, promotes the changelog and updates the README badge; merging the approved PR triggers the
 Release workflow (draft release). Full steps: [RELEASE.md](RELEASE.md). If workflow dispatch or tag
 pushes are blocked in a cloud session, say so and hand over the exact command. Never delete,
 overwrite or re-run a published rc; fix forward with the next one. Don't build or send a local zip.
