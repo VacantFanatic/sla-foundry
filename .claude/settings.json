@@ -1,4 +1,17 @@
 {
+    "permissions": {
+        "deny": [
+            "Read(./node_modules/**)",
+            "Read(./dist/**)",
+            "Read(./.package-stage/**)",
+            "Read(./package-lock.json)",
+            "Read(./coverage/**)",
+            "Read(./playwright-report/**)",
+            "Read(./test-results/**)",
+            "Read(./css/*.css)",
+            "Read(./*.zip)"
+        ]
+    },
     "hooks": {
         "SessionStart": [
             {
