@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Roll visibility labels are translated into French.** `lang/fr.json` had no `SLA.RollVisibility.*` keys, so French users saw the English text for the whole group. The four choices keep their distinct meanings: _MJ et moi_ (the roller sees the result) and _MJ seul_ (the roller does not).
+
 ## [2.23.0] - 2026-12-04
 
 ### Changed
