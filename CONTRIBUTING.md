@@ -65,7 +65,7 @@ npm run build:css
 3. Open a PR against `main` with a clear title and description explaining **what** changed and **why**.
 4. Link any related issues (`Closes #123`).
 
-CI will run Prettier, unit tests, and dist validation automatically. A maintainer will review and merge once checks are green.
+CI will run Prettier, unit tests, and dist validation automatically. A maintainer will review and merge once checks are green. Merge through the merge queue ("Merge when ready"): the queue re-tests each PR on top of `main` and the entries ahead of it, so don't resync a PR branch with `main` by hand just because another PR merged.
 
 Open a [draft pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/changing-the-stage-of-a-pull-request) while work is in progress and mark it ready for review when CI is green. The PR description is prefilled from [`.github/pull_request_template.md`](.github/pull_request_template.md).
 

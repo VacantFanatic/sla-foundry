@@ -183,6 +183,13 @@ foundry`). Before trusting a failing or passing e2e in a cloud session, grep the
   dirtying every session's tree. All three are now fixed in code: the config auto-falls back to the sandbox browser only
   when the pinned one is missing, `tests/e2e/global-setup.js` re-syncs Foundry's copy before each cloud run, and the hook
   uses `npm ci`. When a doc says "temporarily edit X, then revert", fix X so nobody has to.
+- **A required check must also run on `merge_group`, or the merge queue waits forever.** With the ruleset's "require
+  branches to be up to date" policy, every merge made every other PR stale and forced a resync plus a full re-run
+  (build and 6 e2e shards on one Foundry license). The fix is the merge queue, which re-tests each PR on a temporary
+  `gh-readonly-queue/main/...` branch. A workflow with no `merge_group:` trigger never reports its required checks
+  there, so the queue entry hangs until it times out. Add the trigger and fix every `github.event.pull_request`
+  expression (they are empty on `merge_group`) before the owner enables the queue rule in the ruleset; rulesets can't
+  be changed from a PR.
 - **Don't make CI install a package for a one-line need.** The e2e job installed `ripgrep` with `apt-get` only because
   `scripts/cloud-foundry.sh`'s `foundry_join_ready` called `rg` for two string matches. When the runner's apt mirror
   failed ("Unable to locate package ripgrep"), shard 6/6 went red before any test ran, on a PR that only bumped version
