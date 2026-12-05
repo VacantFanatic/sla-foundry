@@ -309,3 +309,8 @@ actor.createEmbeddedDocuments('Item', [...])`: a probe creating the pair 40 time
   encumbrance), so rather than overloading it the state became `carryState` with `equipped` kept as a synced, derived
   mirror written only in `SlaItem#_preUpdate`/`_preCreate` (design principles 3 and 5). Every other reader of `equipped`
   (effects, armor, hotbar, gates) kept working without edits.
+- **A "single writer" for money must also catch the writers you do not own.** The money ledger (#497) owns
+  `finance.credits/unis`, but Item Piles, macros and GM edits write them with a plain `actor.update`. A
+  `preUpdateActor` guard appends a ledger line (drop = purchase, rise = adjustment, never an earning, so it cannot
+  trigger debt repayment) to the same update, and the ledger's own writes pass the `slaLedger` update option to skip it.
+  Any code that writes credits and a ledger together (the XP dialog) must pass that option too, or the line is doubled.
