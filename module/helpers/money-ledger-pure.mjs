@@ -364,3 +364,9 @@ export function payoutCandidates(characters) {
         .sort((a, b) => String(a.name).localeCompare(String(b.name)))
         .map((c) => ({ id: c.id, name: c.name, selected: Boolean(c.hasPlayerOwner || c.isAssigned) }));
 }
+
+/** What a BPN pays: its numeric reward, or the number printed in the card's reward text while that is still unset. */
+export function effectiveReward(system) {
+    const set = Number(system?.reward);
+    return Number.isFinite(set) && set > 0 ? set : parseRewardText(system?.creditsReward);
+}

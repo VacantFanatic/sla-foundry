@@ -186,8 +186,74 @@ form.application.sla-industries.item .bulletin-footer__flags .sla-field--toggle 
     margin: 0;
 }
 
-form.application.sla-industries.item .bulletin-footer__rewards {
+/* What is printed on the card: the reward text and the SCL change, side by side. */
+form.application.sla-industries.item .bulletin-footer__card {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
+}
+
+/* The payout: its own bordered group, so the card's printed fields and the ledger fields read as two things. */
+form.application.sla-industries.item .bulletin-payout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 12px 12px;
+    border: 1px solid rgba(90, 155, 212, 0.35);
+    border-radius: var(--sla-radius);
+    background: rgba(90, 155, 212, 0.05);
+
+    legend {
+        padding: 0 6px;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--sla-tone-5a9bd4);
+    }
+}
+
+form.application.sla-industries.item .bulletin-payout__hint {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.75rem;
+    font-style: italic;
+    opacity: 0.85;
+}
+
+form.application.sla-industries.item .bulletin-payout__actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+form.application.sla-industries.item .bulletin-payout__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+form.application.sla-industries.item .bulletin-payout__btn {
+    flex: 1 1 12rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 14px;
+    border: 1px solid var(--sla-tone-5a9bd4);
+    border-radius: var(--sla-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background: color-mix(in srgb, var(--sla-tone-5a9bd4) 28%, transparent);
+    }
 }

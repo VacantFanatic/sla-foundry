@@ -10,6 +10,7 @@ import {
     commitLines,
     creditEquivalent,
     debtRepaymentRate,
+    effectiveReward,
     entryForExternalChange,
     filterEntries,
     isDebtCleared,
@@ -272,5 +273,12 @@ describe('money-ledger-pure', () => {
             ]
         );
         assert.deepEqual(payoutCandidates(undefined), []);
+    });
+
+    it('a BPN pays its set reward, else the number printed on the card', () => {
+        assert.equal(effectiveReward({ reward: 40, creditsReward: '75c' }), 40);
+        assert.equal(effectiveReward({ reward: 0, creditsReward: '75c' }), 75);
+        assert.equal(effectiveReward({ reward: 0, creditsReward: '[D-NOTICE]' }), 0);
+        assert.equal(effectiveReward(undefined), 0);
     });
 });

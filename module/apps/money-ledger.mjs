@@ -9,6 +9,7 @@ import {
     commitLines,
     deleteEntry,
     editEntry,
+    effectiveReward,
     entryForExternalChange,
     isDebtCleared,
     parseDebtRank,
@@ -256,7 +257,7 @@ export async function completeBpn(bpn, payees) {
     const currency = bpn.system.payoutCurrency === 'unis' ? 'unis' : 'credits';
     for (const { actor } of payees) {
         await addEarning(actor, {
-            amount: bpn.system.reward,
+            amount: effectiveReward(bpn.system),
             currency,
             description: bpn.name,
             category: 'bpn',

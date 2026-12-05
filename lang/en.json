@@ -1027,7 +1027,7 @@
     "SLA.Ledger.Type.adjustment": "Adjustment",
     "SLA.Ledger.Type.reversal": "Reversal",
     "SLA.Ledger.Type.convert": "Conversion",
-    "SLA.Ledger.Bpn.Reward": "Reward",
+    "SLA.Ledger.Bpn.Reward": "Amount to pay",
     "SLA.Ledger.Bpn.PayoutCurrency": "Payment method",
     "SLA.Ledger.Bpn.Completed": "Completed",
     "SLA.Ledger.Bpn.CompleteAndPay": "Complete and pay out",
@@ -1058,5 +1058,8 @@
     "SLA.Ledger.ConvertFrom": "Convert",
     "SLA.Ledger.Bpn.NoCharacters": "There are no characters in this world to pay.",
     "SLA.Ledger.Bpn.AlreadyPaidTitle": "Already paid out",
-    "SLA.Ledger.Bpn.AlreadyPaid": "This BPN is already Completed and has been paid out. Pay it out again?"
+    "SLA.Ledger.Bpn.AlreadyPaid": "This BPN is already Completed and has been paid out. Pay it out again?",
+    "SLA.Ledger.Bpn.PrintedReward": "Reward on the card",
+    "SLA.Ledger.Bpn.Payout": "Payout",
+    "SLA.Ledger.Bpn.RewardFallback": "Not set: pays the {amount} printed on the card."
 }

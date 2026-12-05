@@ -14,6 +14,7 @@ New entries go under `## [Unreleased]`.
 
 ### Changed
 
+- **The Blueprint News footer is tidier.** The card's printed reward and SCL change sit side by side, and the payout has its own group: amount to pay, payment method, Completed and a full-width _Complete and pay out_ button. A BPN with no numeric amount pays the number printed on the card instead of 0.
 - **The money ledger opens in its own window from the finance box (#497).** The Ledger tab is gone: a **Ledger** button in the sheet's finance box opens a window per character, laid out like the XP dialog. The GM can add, edit, delete and undo lines (balances follow the change). Players get purchase tracking: log a purchase, see where the money went by category, and browse purchase history. Converting unis and credits is a pop-up from either view. The GM scene-control button asks which character to open.
 
 ### Added
