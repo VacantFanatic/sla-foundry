@@ -22,7 +22,7 @@ test.describe('GM: money ledger', () => {
             const actor = await Actor.create({
                 name: 'Ledger E2E',
                 type: 'character',
-                system: { finance: { credits: 0, unis: 0, debt: 500 } }
+                system: { finance: { credits: 0, unis: 0 } }
             });
             await actor.createEmbeddedDocuments('Item', [{ name: 'Debt', type: 'trait', system: { rank: '3' } }]);
             const credBpn = await Item.create({
@@ -85,24 +85,21 @@ test.describe('GM: money ledger', () => {
                 out.deletedGone = !actor.system.moneyLedger.some((e) => e.id === buy.id);
                 await foundry.applications.instances.get(`sla-ledger-${actor.id}`)?.close();
                 await actor.sheet.close();
-                // Debt trait stays; once nothing is owed the ledger window says to remove it
-                const small = await Actor.create({
-                    name: 'Ledger E2E small debt',
-                    type: 'character',
-                    system: { finance: { debt: 20 } }
-                });
+                // Debt rank 2 = 20%: a 75-credit earning deposits 60 and the Debt field shows 20 (not an amount owed)
+                const small = await Actor.create({ name: 'Ledger E2E rank 2', type: 'character' });
                 try {
                     await small.createEmbeddedDocuments('Item', [
-                        { name: 'Debt', type: 'trait', system: { rank: '3' } }
+                        { name: 'Debt', type: 'trait', system: { rank: '2' } }
                     ]);
-                    await game.sla.ledger.addEarning(small, { amount: 100 });
-                    out.smallDebt = small.system.finance.debt;
-                    out.traitKept = small.items.some((i) => i.name === 'Debt');
+                    await game.sla.ledger.addEarning(small, { amount: 75 });
+                    out.rank2Credits = small.system.finance.credits;
+                    out.rank2Percent = small.system.finance.debt;
+                    out.rank2Lines = small.system.moneyLedger.map((e) => [e.type, e.amount]);
                     game.sla.openLedger(small);
                     await new Promise((r) => setTimeout(r, 1500));
-                    out.debtMessage = Boolean(
-                        document.querySelector(`#sla-ledger-${small.id} .sla-ledger-debt-cleared`)
-                    );
+                    out.dialogShowsPercent = (
+                        document.querySelector(`#sla-ledger-${small.id}`)?.textContent ?? ''
+                    ).includes('20%');
                     await foundry.applications.instances.get(`sla-ledger-${small.id}`)?.close();
                 } finally {
                     await small.delete();
@@ -114,9 +111,9 @@ test.describe('GM: money ledger', () => {
             }
             return out;
         });
-        expect(result.afterCredits).toMatchObject({ credits: 70, debt: 470 });
+        expect(result.afterCredits).toMatchObject({ credits: 70, debt: 30 }); // Debt rank 3 = 30% deducted
         expect(result.completed).toBe(true);
-        expect(result.afterUnis).toMatchObject({ credits: 70, unis: 100, debt: 470 });
+        expect(result.afterUnis).toMatchObject({ credits: 70, unis: 100, debt: 30 });
         // 130 unis: 100 held, 30 short -> 3 credits converted to 30 unis
         expect(result.afterShortfall).toMatchObject({ credits: 67, unis: 0 });
         expect(result.afterUndo.unis).toBe(130);
@@ -132,9 +129,13 @@ test.describe('GM: money ledger', () => {
         expect(result.edited).toBe('edited note');
         expect(result.deletedGone).toBe(true);
         expect(result.afterDeleteUnis).toBe(10); // deleting the 10-unis purchase refunds it
-        expect(result.smallDebt).toBe(0);
-        expect(result.traitKept).toBe(true);
-        expect(result.debtMessage).toBe(true);
+        expect(result.rank2Credits).toBe(60);
+        expect(result.rank2Percent).toBe(20);
+        expect(result.rank2Lines).toEqual([
+            ['earning', 75],
+            ['debt-payment', -15]
+        ]);
+        expect(result.dialogShowsPercent).toBe(true);
     });
 
     test('a player sees purchase tracking, not the GM controls', async ({ page }) => {
