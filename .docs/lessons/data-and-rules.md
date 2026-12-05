@@ -108,3 +108,4 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
   `preUpdateActor` guard appends a ledger line (drop = purchase, rise = adjustment, never an earning, so it cannot
   trigger debt repayment) to the same update, and the ledger's own writes pass the `slaLedger` update option to skip it.
   Any code that writes credits and a ledger together (the XP dialog) must pass that option too, or the line is doubled.
+- **A language key must never be the dotted prefix of another key.** Foundry expands `lang/*.json` keys into a nested object, so `SLA.Ledger.Currency` next to `SLA.Ledger.Currency.credits` collides and translations stop loading: every sheet showed raw keys (`SLA.ItemSheet.Discipline.Stamp`) and unrelated e2e specs failed in CI. `tests/unit/lang-key-prefix.test.mjs` now guards it; name the parent `...CurrencyLabel`.
