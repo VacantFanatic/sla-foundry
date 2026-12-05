@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Docs-only pull requests are no longer stuck on the required e2e checks.** The e2e job is skipped for documentation changes, so the six required `e2e (shard N/6)` checks never reported and auto-merge waited forever. A stand-in job now reports those names as passed when only docs change.
+
 ## [2.24.1] - 2026-12-04
 
 ### Fixed
