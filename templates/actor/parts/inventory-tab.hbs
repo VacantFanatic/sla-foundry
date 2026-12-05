@@ -1,23 +1,25 @@
 <div class="sla-panel full-height">
     <div class="sla-header-bar flexrow">
-        <span>{{localize "SLA.ActorSheet.Inventory"}}</span>
+        <span class="sla-inventory-title">
+            {{localize "SLA.ActorSheet.Inventory"}}
+            <span class="sla-inventory-info" tabindex="0" role="note" title="{{localize 'SLA.ActorSheet.InventoryHint'}}" aria-label="{{localize 'SLA.ActorSheet.InventoryHint'}}"><i class="fas fa-circle-info" aria-hidden="true"></i></span>
+        </span>
         <a class="item-create" data-type="item" title="{{localize 'SLA.ActorSheet.CreateItem'}}" aria-label="{{localize 'SLA.ActorSheet.CreateItem'}}"><i class="fas fa-plus" aria-hidden="true"></i></a>
     </div>
-    <p class="sla-section-hint">{{localize "SLA.ActorSheet.InventoryHint"}}</p>
     {{#if hideEquipToggle}}
-    <p class="sla-section-hint sla-hands-summary {{#if handsOver}}sla-hands-summary--over{{/if}}" data-hands-used="{{handsUsed}}">
-        {{localize "SLA.ActorSheet.HandsInUse" used=handsUsed limit=system.hands}}
+    <div class="sla-inventory-toolbar sla-hands-summary {{#if handsOver}}sla-hands-summary--over{{/if}}" data-hands-used="{{handsUsed}}">
+        <span>{{localize "SLA.ActorSheet.HandsInUse" used=handsUsed limit=system.hands}}</span>
         {{#if editable}}
         <label class="sla-hands-edit">
             <span>{{localize "SLA.ActorSheet.Hands"}}</span>
             <input type="number" name="system.hands" value="{{system.hands}}" min="0" max="8" step="1" aria-label="{{localize 'SLA.ActorSheet.Hands'}}" />
         </label>
         {{/if}}
-    </p>
+    </div>
     {{/if}}
 
     <div class="scroll-list">
-        <table class="sla-table">
+        <table class="sla-table sla-inventory-table">
             {{#each inventory as |section key|}}
             {{#if section.items.length}}
                 <thead>
@@ -32,13 +34,11 @@
                     {{#each section.items as |item|}}
                     <tr class="item sla-carry-row sla-carry-row--{{item.system.carryState}}" data-item-id="{{item._id}}" data-carry-state="{{item.system.carryState}}">
                         <td class="item-image sla-col-image">
-                            <img src="{{item.img}}" width="24" height="24" alt="" />
+                            <img src="{{item.img}}" width="28" height="28" alt="" />
                         </td>
                         <td class="item-name">
                             <a class="rollable" data-roll-type="item">{{item.name}}</a>
-                            {{#if (eq item.system.carryState "equipped")}}
-                            <span class="sla-inventory-equipped-badge">{{localize "SLA.ActorSheet.InventoryEquipped"}}</span>
-                            {{else if (eq item.system.carryState "owned")}}
+                            {{#if (eq item.system.carryState "owned")}}
                             <span class="sla-inventory-owned-badge">{{localize "SLA.ActorSheet.CarryState.Owned"}}</span>
                             {{/if}}
                         </td>
