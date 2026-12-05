@@ -196,6 +196,15 @@ body.sla-theme-new .sla-sheet .sla-field--finance-debt input {
     color: var(--sla-field-ink-danger) !important;
 }
 
+/* The header's credits, unis and debt are read-only (the money ledger is their only writer), and the field rules
+   below skip [readonly]. Without this they sit on the dark panel in the green and red inks above (2.6:1). */
+body.sla-theme-new .sla-sheet .sla-finance-details input[readonly] {
+    background: var(--sla-field-bg);
+    color: var(--sla-field-ink);
+    border: 1px solid var(--sla-border-strong);
+    font-family: var(--sla-font-mono);
+}
+
 /* ==========================================
    Double-ruled boxes, as on the book's quote panels
    ========================================== */
