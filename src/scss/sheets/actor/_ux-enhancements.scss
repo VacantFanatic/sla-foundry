@@ -226,23 +226,34 @@
     opacity: 0.85;
 }
 
-.sla-sheet .sla-inventory-equipped-badge {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 1px 5px;
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    border-radius: 3px;
-    background: rgba(57, 255, 20, 0.15);
-    color: var(--sla-success);
-    border: 1px solid rgba(57, 255, 20, 0.35);
+/* Inventory panel polish: one quiet toolbar, one row rhythm, state carried by icon + row accent. */
+.sla-sheet .sla-inventory-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.sla-sheet .sla-hands-summary {
+.sla-sheet .sla-inventory-info {
+    font-size: 0.8em;
+    color: var(--sla-text-muted);
+    cursor: help;
+
+    &:hover,
+    &:focus-visible {
+        color: var(--sla-text-light);
+    }
+}
+
+.sla-sheet .sla-inventory-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    margin: 0;
+    padding: 4px 10px;
+    font-size: 0.8125rem;
+    color: var(--sla-text-muted);
+    border-bottom: 1px solid var(--sla-gray-600);
 }
 
 .sla-sheet .sla-hands-summary--over {
@@ -252,18 +263,103 @@
 .sla-sheet .sla-hands-edit {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
 
     input {
-        width: 3rem;
+        width: 2.75rem;
+        height: 22px;
+        text-align: center;
+    }
+}
+
+.sla-sheet .sla-inventory-table {
+    .sla-col-image {
+        width: 40px;
+        padding: 4px 4px 4px 10px;
+    }
+
+    .sla-col-qty,
+    .sla-col-wt {
+        width: 44px;
+    }
+
+    .sla-col-actions {
+        width: 120px;
+        padding: 5px 10px 5px 0;
+    }
+
+    thead th {
+        padding: 5px 8px;
+        font-weight: 600;
+    }
+
+    thead th:first-child {
+        padding-left: 10px;
+        text-align: left;
+    }
+
+    tbody tr {
+        border-bottom: 1px solid var(--sla-gray-700);
+        box-shadow: inset 3px 0 0 transparent;
+    }
+
+    tbody tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    tbody tr.sla-carry-row--equipped {
+        box-shadow: inset 3px 0 0 var(--sla-success);
+    }
+
+    td {
+        vertical-align: middle;
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    td.item-name {
+        display: table-cell;
+        text-align: left;
+        padding-left: 8px;
+    }
+
+    .sla-col-qty,
+    .sla-col-wt {
+        font-variant-numeric: tabular-nums;
+        color: var(--sla-text-soft);
+    }
+
+    .item-controls.sla-col-actions {
+        display: table-cell;
+        white-space: nowrap;
+        text-align: right;
+
+        a {
+            display: inline-block;
+            width: 22px;
+            margin-left: 4px;
+            text-align: center;
+        }
+    }
+
+    .item-image img {
+        width: 28px !important;
+        height: 28px !important;
+        margin: 0;
+        padding: 2px;
+        border-radius: 3px;
+        background: var(--sla-gray-600);
+        border: 1px solid var(--sla-gray-500);
+        object-fit: contain;
     }
 }
 
 .sla-sheet .sla-inventory-owned-badge {
     display: inline-block;
-    margin-left: 6px;
-    padding: 1px 5px;
+    margin-left: 8px;
+    padding: 0 5px;
     font-size: 0.65rem;
+    font-style: normal;
     text-transform: uppercase;
     border-radius: 3px;
     color: var(--sla-text-dim);

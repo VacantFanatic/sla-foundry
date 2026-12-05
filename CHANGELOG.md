@@ -17,6 +17,10 @@ New entries go under `## [Unreleased]`.
 - **GM ledger window.** Scene-control button (next to the game clock) to add earnings, adjust, pay debt, convert and undo on any character.
 - **Item Piles support.** The system registers its own Item Piles integration (credits primary, unis at 10:1, per-item price currency); NPCs gain credits/unis to act as merchants. Item Piles is added as a recommended module. Balance changes made outside the ledger are recorded as ledger lines.
 
+### Changed
+
+- **Inventory tab is cleaner.** The long carry-state hint is now an info icon next to the heading (hover for the explanation), hands in use and the Hands field share one compact row, and the duplicate _Equipped_ badge is gone: equipped rows get a green edge and the check icon. Rows have consistent image tiles, left-aligned names, aligned Qty/Wt columns and evenly spaced actions.
+
 ### Fixed
 
 - **Docs-only pull requests are no longer stuck on the required e2e checks.** The e2e job is skipped for documentation changes, so the six required `e2e (shard N/6)` checks never reported and auto-merge waited forever. A stand-in job now reports those names as passed when only docs change.
