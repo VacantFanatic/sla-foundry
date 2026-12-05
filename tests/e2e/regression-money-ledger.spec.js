@@ -64,6 +64,26 @@ test.describe('GM: money ledger', () => {
                 out.sheetTab = Boolean(actor.sheet.element.querySelector('[data-tab="ledger"]'));
                 out.sheetForm = Boolean(actor.sheet.element.querySelector('.sla-ledger-tab'));
                 await actor.sheet.close();
+                // Debt trait stays; once nothing is owed the Ledger tab says to remove it
+                const small = await Actor.create({
+                    name: 'Ledger E2E small debt',
+                    type: 'character',
+                    system: { finance: { debt: 20 } }
+                });
+                try {
+                    await small.createEmbeddedDocuments('Item', [
+                        { name: 'Debt', type: 'trait', system: { rank: '3' } }
+                    ]);
+                    await game.sla.ledger.addEarning(small, { amount: 100 });
+                    out.smallDebt = small.system.finance.debt;
+                    out.traitKept = small.items.some((i) => i.name === 'Debt');
+                    await small.sheet.render({ force: true });
+                    await new Promise((r) => setTimeout(r, 1500));
+                    out.debtMessage = Boolean(small.sheet.element.querySelector('.sla-ledger-debt-cleared'));
+                    await small.sheet.close();
+                } finally {
+                    await small.delete();
+                }
                 // GM window
                 game.sla.openGmLedger();
                 await new Promise((r) => setTimeout(r, 1500));
@@ -89,5 +109,8 @@ test.describe('GM: money ledger', () => {
         expect(result.sheetTab).toBe(true);
         expect(result.sheetForm).toBe(true);
         expect(result.gmWindow).toBe(true);
+        expect(result.smallDebt).toBe(0);
+        expect(result.traitKept).toBe(true);
+        expect(result.debtMessage).toBe(true);
     });
 });

@@ -204,22 +204,19 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         const chars = game.actors.filter((a) => a.type === 'character' && a.hasPlayerOwner);
         const rows = chars
             .map(
-                (
-                    a
-                ) => `<div class="form-group"><label><input type="checkbox" name="pay-${a.id}" /> ${foundry.utils.escapeHTML(a.name)}</label>
-                <input type="number" min="0" step="any" name="amt-${a.id}" value="${Number(bpn.system.reward) || 0}" aria-label="${foundry.utils.escapeHTML(a.name)}" /></div>`
+                (a) =>
+                    `<div class="form-group"><label><input type="checkbox" name="pay-${a.id}" /> ${foundry.utils.escapeHTML(a.name)}</label></div>`
             )
             .join('');
+        const reward = `${Number(bpn.system.reward) || 0} ${game.i18n.localize(`SLA.Ledger.Currency.${bpn.system.payoutCurrency === 'unis' ? 'unis' : 'credits'}`)}`;
         const result = await foundry.applications.api.DialogV2.prompt({
             window: { title: game.i18n.localize('SLA.Ledger.Bpn.SelectPayees') },
-            content: `<form>${rows}</form>`,
+            content: `<p>${reward}</p><form>${rows}</form>`,
             ok: {
                 label: game.i18n.localize('SLA.Ledger.Bpn.CompleteAndPay'),
                 callback: (event, button) => {
                     const fd = new foundry.applications.ux.FormDataExtended(button.form).object;
-                    return chars
-                        .filter((a) => fd[`pay-${a.id}`])
-                        .map((a) => ({ actor: a, amount: Number(fd[`amt-${a.id}`]) || 0 }));
+                    return chars.filter((a) => fd[`pay-${a.id}`]).map((a) => ({ actor: a }));
                 }
             },
             rejectClose: false

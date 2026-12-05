@@ -262,3 +262,8 @@ export function commitLines(state, lines) {
 export function canReverse(e) {
     return Boolean(e) && e.type !== 'reversal' && !e.reversedBy;
 }
+
+/** The Debt trait is still on the character but nothing is owed: show a "remove the trait" message (never auto-removed). */
+export function isDebtCleared({ debtRank = 0, debt = 0 }) {
+    return parseDebtRank(debtRank) > 0 && num(debt) <= 0;
+}

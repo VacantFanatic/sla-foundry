@@ -1037,5 +1037,7 @@
     "SLA.Ledger.PriceCurrency": "Price currency",
     "SLA.Ledger.Buy": "Buy",
     "SLA.Ledger.Bought": "Bought {item}",
-    "SLA.Ledger.XpCredits": "XP spend"
+    "SLA.Ledger.XpCredits": "XP spend",
+    "SLA.Ledger.DebtCleared": "Debt is fully repaid. Remove the Debt trait from this character.",
+    "SLA.Ledger.DebtClearedChat": "{name} has repaid all debt. Remove the Debt trait."
 }

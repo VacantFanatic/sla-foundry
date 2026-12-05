@@ -8,6 +8,7 @@ import {
     debtRepaymentRate,
     entryForExternalChange,
     filterEntries,
+    isDebtCleared,
     parseDebtRank,
     parseRewardText,
     planConvert,
@@ -171,5 +172,11 @@ describe('money-ledger-pure', () => {
         assert.equal(second.ledger[0].reversedBy, rev.id);
         assert.equal(canReverse(second.ledger[0]), false);
         assert.equal(canReverse(second.ledger[1]), true);
+    });
+
+    it('flags a Debt trait with nothing owed, and nothing else', () => {
+        assert.equal(isDebtCleared({ debtRank: '3', debt: 0 }), true);
+        assert.equal(isDebtCleared({ debtRank: '3', debt: 10 }), false);
+        assert.equal(isDebtCleared({ debtRank: 0, debt: 0 }), false);
     });
 });

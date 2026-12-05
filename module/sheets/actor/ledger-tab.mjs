@@ -2,7 +2,7 @@
  * Character sheet Ledger tab: context for the template and the form handlers (log purchase, convert, filter).
  * The tab is only rendered for the actor's owners (which includes the GM).
  */
-import { isAutoPayOn, logPurchase, convertCurrency } from '../../apps/money-ledger.mjs';
+import { hasDebtCleared, isAutoPayOn, logPurchase, convertCurrency } from '../../apps/money-ledger.mjs';
 import { ledgerRows } from '../../apps/gm-ledger.mjs';
 import { MONEY_CATEGORIES, MONEY_LEDGER_TYPES } from '../../helpers/money-ledger-pure.mjs';
 
@@ -16,6 +16,7 @@ export function prepareLedgerContext(sheet) {
     return {
         finance: actor.system.finance,
         autoPay: isAutoPayOn(),
+        debtCleared: hasDebtCleared(actor),
         filterType,
         rows: ledgerRows(actor, { type: filterType }),
         categories: MONEY_CATEGORIES.map((id) => ({ id, label: t(`SLA.Ledger.Category.${id}`) })),

@@ -12,6 +12,7 @@
                 {{localize 'SLA.ActorSheet.Debt'}}: <strong>{{finance.debt}}</strong>
             </p>
             {{/if}}
+            {{#if debtCleared}}<p class="sla-dialog-hint sla-ledger-debt-cleared" role="status">{{localize 'SLA.Ledger.DebtCleared'}}</p>{{/if}}
             <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="toggleAutoPay" aria-pressed="{{autoPay}}">
                 {{#if autoPay}}{{localize 'SLA.Ledger.AutoPayOn'}}{{else}}{{localize 'SLA.Ledger.AutoPayOff'}}{{/if}}
             </button>

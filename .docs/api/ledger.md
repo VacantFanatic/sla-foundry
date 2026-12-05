@@ -19,6 +19,8 @@ Amounts are in the line's own currency (`credits` or `unis`); 10 unis = 1 credit
 | `completeBpn(item, [{actor, amount}])`                          | GM          | Pays the BPN reward in its payout currency, then marks it completed                                                                                 |
 | `setAutoPay(boolean)`                                           | GM          | Sets the `moneyDebtAutoPay` world setting                                                                                                           |
 
+When the Debt trait is on a character and `finance.debt` reaches 0, a message asks the table to remove the trait (never automatic).
+
 Balance changes made outside the ledger (Item Piles, macros) are caught by a `preUpdateActor` guard and recorded: a drop is a `purchase`, a rise an `adjustment` (never an earning).
 
 ## `game.sla.openGmLedger()`

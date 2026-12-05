@@ -8,6 +8,7 @@ import {
     canReverse,
     commitLines,
     entryForExternalChange,
+    isDebtCleared,
     parseDebtRank,
     planConvert,
     planDebtPayment,
@@ -29,6 +30,11 @@ const ctx = () => ({ now: Date.now(), id: () => foundry.utils.randomID() });
 export const isAutoPayOn = () => game.settings.get('sla-industries', 'moneyDebtAutoPay') !== false;
 const percentPerRank = () =>
     Number(game.settings.get('sla-industries', 'moneyDebtPercentPerRank') ?? DEFAULT_DEBT_PERCENT_PER_RANK);
+
+/** True when the Debt trait is on the character but nothing is owed (the trait is removed by hand). */
+export function hasDebtCleared(actor) {
+    return isDebtCleared({ debtRank: getDebtRank(actor), debt: actor.system.finance?.debt ?? 0 });
+}
 
 /** Rank of the actor's Debt trait (0 when absent). */
 export function getDebtRank(actor) {
@@ -60,7 +66,10 @@ function ledgerUpdateData(actor, lines) {
 /** Append lines and write balances + ledger in one update. */
 async function commit(actor, lines) {
     if (!lines.length) return null;
+    const wasCleared = hasDebtCleared(actor);
     await actor.update(ledgerUpdateData(actor, lines), { [LEDGER_OPTION]: true });
+    // Tell the table the moment the last of the debt is repaid; the trait itself is removed by hand.
+    if (!wasCleared && hasDebtCleared(actor)) await announceDebtCleared(actor);
     return lines;
 }
 
@@ -80,6 +89,15 @@ export function buildCreditSpendUpdate(actor, { amount, category = 'skills', des
         ctx: ctx()
     });
     return plan.ok && plan.entries.length ? ledgerUpdateData(actor, plan.entries) : {};
+}
+
+async function announceDebtCleared(actor) {
+    const gmIds = game.users.filter((u) => u.isGM).map((u) => u.id);
+    const owners = game.users.filter((u) => actor.testUserPermission(u, 'OWNER')).map((u) => u.id);
+    await ChatMessage.create({
+        whisper: [...new Set([...gmIds, ...owners])],
+        content: `<p>${game.i18n.format('SLA.Ledger.DebtClearedChat', { name: foundry.utils.escapeHTML(actor.name) })}</p>`
+    });
 }
 
 const requireGM = () => {
@@ -197,14 +215,14 @@ export async function reverseEntry(actor, entryId) {
 /**
  * Mark a BPN completed and pay each selected character (GM only).
  * @param {Item} bpn
- * @param {{actor: Actor, amount?: number}[]} payees Per-character amount overrides default to `bpn.system.reward`.
+ * @param {{actor: Actor}[]} payees Everyone selected is paid the same `bpn.system.reward`.
  */
 export async function completeBpn(bpn, payees) {
     if (!requireGM()) return null;
     const currency = bpn.system.payoutCurrency === 'unis' ? 'unis' : 'credits';
-    for (const { actor, amount } of payees) {
+    for (const { actor } of payees) {
         await addEarning(actor, {
-            amount: amount ?? bpn.system.reward,
+            amount: bpn.system.reward,
             currency,
             description: bpn.name,
             category: 'bpn',

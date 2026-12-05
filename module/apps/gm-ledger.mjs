@@ -6,6 +6,7 @@ import {
     addEarning,
     adjust,
     convertCurrency,
+    hasDebtCleared,
     isAutoPayOn,
     payDebt,
     reverseEntry,
@@ -85,6 +86,7 @@ export class SlaGmLedger extends HandlebarsApplicationMixin(ApplicationV2) {
             hasActor: Boolean(actor),
             finance: actor?.system.finance ?? {},
             autoPay: isAutoPayOn(),
+            debtCleared: actor ? hasDebtCleared(actor) : false,
             rows: ledgerRows(actor),
             types: MONEY_LEDGER_TYPES
         });

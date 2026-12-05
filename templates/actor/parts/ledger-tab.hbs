@@ -5,6 +5,7 @@
         {{localize 'SLA.ActorSheet.Unis'}}: <strong>{{ledger.finance.unis}}</strong> ·
         {{localize 'SLA.ActorSheet.Debt'}}: <strong>{{ledger.finance.debt}}</strong>
     </p>
+    {{#if ledger.debtCleared}}<p class="sla-dialog-hint sla-ledger-debt-cleared" role="status">{{localize 'SLA.Ledger.DebtCleared'}}</p>{{/if}}
     <p class="sla-dialog-hint">{{#if ledger.autoPay}}{{localize 'SLA.Ledger.AutoPayStatusOn'}}{{else}}{{localize 'SLA.Ledger.AutoPayStatusOff'}}{{/if}}</p>
 
     <fieldset class="sla-panel">
