@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
     applyEntries,
+    canReverse,
+    commitLines,
     creditEquivalent,
     debtRepaymentRate,
     entryForExternalChange,
@@ -155,5 +157,19 @@ describe('money-ledger-pure', () => {
             [3, 2]
         );
         assert.equal(filterEntries(rows, { currency: 'credits' }).length, 2);
+    });
+
+    it('commitLines appends lines, updates balances and marks reversed entries', () => {
+        const lines = planEarning({ amount: 100, debtRank: 1, debt: 50, ctx });
+        const first = commitLines({ credits: 0, unis: 0, debt: 50, ledger: [] }, lines);
+        assert.equal(first.credits, 90);
+        assert.equal(first.debt, 40);
+        const target = first.ledger[0];
+        const rev = planReversal(target, ctx);
+        const second = commitLines(first, [rev]);
+        assert.equal(second.credits, 0);
+        assert.equal(second.ledger[0].reversedBy, rev.id);
+        assert.equal(canReverse(second.ledger[0]), false);
+        assert.equal(canReverse(second.ledger[1]), true);
     });
 });

@@ -1,0 +1,28 @@
+<table class="sla-ledger-history">
+    <thead>
+        <tr>
+            <th scope="col">{{localize 'SLA.Ledger.Date'}}</th>
+            <th scope="col">{{localize 'SLA.Ledger.Type'}}</th>
+            <th scope="col">{{localize 'SLA.Ledger.Description'}}</th>
+            <th scope="col">{{localize 'SLA.Ledger.Amount'}}</th>
+            <th scope="col">{{localize 'SLA.Ledger.Balance'}}</th>
+            {{#if canUndo}}<th scope="col"><span class="sla-visually-hidden">{{localize 'SLA.Ledger.Undo'}}</span></th>{{/if}}
+        </tr>
+    </thead>
+    <tbody>
+        {{#each rows}}
+        <tr class="{{#if reversedBy}}sla-ledger-reversed{{/if}}">
+            <td>{{date}}</td>
+            <td>{{typeLabel}}</td>
+            <td>{{description}}</td>
+            <td>{{#if positive}}+{{/if}}{{amount}} {{currency}}</td>
+            <td>{{balanceAfter}}</td>
+            {{#if ../canUndo}}
+            <td>{{#if canReverse}}<button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="reverse" data-entry-id="{{id}}" title="{{localize 'SLA.Ledger.Undo'}}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>{{/if}}</td>
+            {{/if}}
+        </tr>
+        {{else}}
+        <tr><td colspan="6">{{localize 'SLA.Ledger.Empty'}}</td></tr>
+        {{/each}}
+    </tbody>
+</table>

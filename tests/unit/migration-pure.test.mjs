@@ -467,8 +467,8 @@ describe('getSpeciesMigrationData', () => {
     });
 });
 
-describe('getBlueprintNewsRewardMigrationUpdate', () => {
-    it('seeds numeric reward from free-text creditsReward', () => {
+test('getBlueprintNewsRewardMigrationUpdate', async (t) => {
+    await t.test('seeds numeric reward from free-text creditsReward', () => {
         assert.deepEqual(getBlueprintNewsRewardMigrationUpdate({ system: { creditsReward: '75c' } }), {
             'system.reward': 75
         });
@@ -477,7 +477,7 @@ describe('getBlueprintNewsRewardMigrationUpdate', () => {
         });
     });
 
-    it('leaves non-numeric text and already-set rewards alone', () => {
+    await t.test('leaves non-numeric text and already-set rewards alone', () => {
         assert.equal(getBlueprintNewsRewardMigrationUpdate({ system: { creditsReward: '[D-NOTICE]' } }), null);
         assert.equal(getBlueprintNewsRewardMigrationUpdate({ system: { creditsReward: '75c', reward: 40 } }), null);
     });

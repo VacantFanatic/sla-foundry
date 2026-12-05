@@ -236,3 +236,29 @@ export function filterEntries(entries, { type = '', currency = '' } = {}) {
         .filter((e) => (!type || e.type === type) && (!currency || e.currency === currency))
         .sort((a, b) => num(b.timestamp) - num(a.timestamp));
 }
+
+/**
+ * Append `lines` to a ledger and compute the new balances in one step. Reversal lines mark the entry they undo
+ * (`sourceUuid` holds the original entry id) with `reversedBy`.
+ * @param {{credits?: number, unis?: number, debt?: number, ledger?: object[]}} state
+ * @param {object[]} lines
+ * @returns {{credits: number, unis: number, debt: number, ledger: object[]}}
+ */
+export function commitLines(state, lines) {
+    const applied = applyEntries(state, lines);
+    const marks = new Map(
+        applied.entries.filter((e) => e.type === 'reversal' && e.sourceUuid).map((e) => [e.sourceUuid, e.id])
+    );
+    const existing = (state.ledger ?? []).map((e) => (marks.has(e.id) ? { ...e, reversedBy: marks.get(e.id) } : e));
+    return {
+        credits: applied.credits,
+        unis: applied.unis,
+        debt: applied.debt,
+        ledger: [...existing, ...applied.entries]
+    };
+}
+
+/** Whether a ledger line may be reversed: not a reversal itself and not already reversed. */
+export function canReverse(e) {
+    return Boolean(e) && e.type !== 'reversal' && !e.reversedBy;
+}

@@ -36,6 +36,18 @@ import { applyUiTheme } from './helpers/ui-theme.mjs';
 import { SETTINGS_NAMESPACE, WORLD_SETTINGS, buildSettingRegistration } from './settings-definitions.mjs';
 import { advanceTime, openGameClock, setDate } from './apps/game-clock.mjs';
 import {
+    addEarning,
+    adjust,
+    completeBpn,
+    convertCurrency,
+    logPurchase,
+    payDebt,
+    registerMoneyLedger,
+    reverseEntry,
+    setAutoPay
+} from './apps/money-ledger.mjs';
+import { openGmLedger } from './apps/gm-ledger.mjs';
+import {
     expireOverdueEffects,
     recheckEffectOwner,
     switchOffDrugWhenExpired
@@ -345,6 +357,7 @@ Hooks.once('init', async function () {
     });
 
     registerCombatHud();
+    registerMoneyLedger();
 
     game.sla = foundry.utils.mergeObject(game.sla ?? {}, {
         rollOwnedItem,
@@ -355,6 +368,8 @@ Hooks.once('init', async function () {
         advanceTime,
         setDate,
         openGameClock,
+        openGmLedger,
+        ledger: { addEarning, payDebt, adjust, logPurchase, convertCurrency, reverseEntry, completeBpn, setAutoPay },
         openCombatHud,
         toggleCombatHud,
         SlaActor,
@@ -365,6 +380,15 @@ Hooks.once('init', async function () {
     Hooks.on('getSceneControlButtons', (controls) => {
         const tools = controls.tokens?.tools;
         if (!tools) return;
+        tools.slaGmLedger = {
+            name: 'slaGmLedger',
+            order: Object.keys(tools).length + 1,
+            title: 'SLA.Ledger.Title',
+            icon: 'fa-solid fa-coins',
+            button: true,
+            visible: game.user.isGM,
+            onChange: () => openGmLedger()
+        };
         tools.slaGameClock = {
             name: 'slaGameClock',
             order: Object.keys(tools).length + 1,
