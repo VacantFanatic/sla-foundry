@@ -50,6 +50,10 @@ CI, cloud Foundry/build/install, releases, process and tooling workarounds.
   the `.tour-overlay` (dismiss via `aside.tour-center-step [data-action="exit"]`) and the Game Worlds tab
   (`h2[data-action="tab"][data-tab="worlds"]`) disabled by a missing system install. Inspect the tab's class list and server logs.
 - **Prefer POSIX tools in CI scripts.** Installing `ripgrep` for two matches broke a shard when the apt mirror failed; use `grep`.
+- **A skipped required matrix job never reports its real check names, so the PR blocks forever.** Skipped by a
+  job-level `if`, `e2e` reports one check named with the raw `${{ matrix.shard }}`, not the six required
+  `e2e (shard N/6)` names, so a docs-only PR stays `blocked`. `e2e-docs-only` in `main.yml` has the same name and
+  matrix and runs only when `docs_only == 'true'`. Keep its `if` the exact complement of `e2e`'s.
 
 ## Releases and repo process
 

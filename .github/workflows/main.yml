@@ -106,6 +106,25 @@ jobs:
             - name: Validate dist artifacts
               run: npm run validate:dist
 
+    # Docs-only stand-in for the required `e2e (shard N/6)` checks. The real e2e job is skipped for
+    # a docs-only change, and a job skipped by its job-level `if` reports a single check named with
+    # the raw `${{ matrix.shard }}` placeholder, so the six required shard names never report and
+    # the PR stays blocked forever. This job takes the same names and passes instantly instead.
+    # Its `if` is the exact complement of the real job's docs_only condition, so one of the two
+    # runs for every event and a code change can never be satisfied by this stub.
+    e2e-docs-only:
+        name: e2e (shard ${{ matrix.shard }}/${{ matrix.shard_total }})
+        needs: changes
+        if: always() && needs.changes.result == 'success' && needs.changes.outputs.docs_only == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        strategy:
+            matrix:
+                shard: [1, 2, 3, 4, 5, 6]
+                shard_total: [6]
+        steps:
+            - run: echo "Docs-only change — no e2e tests to run for shard ${{ matrix.shard }}/${{ matrix.shard_total }}."
+
     # Required E2E gate: runs only against same-repo branches/PRs so the Foundry secrets are
     # never exposed to a fork. Foundry VTT requires a maintainer-owned license — set
     # FOUNDRY_RELEASE_URL (or FOUNDRY_USERNAME + FOUNDRY_ACCOUNT_PASSWORD),
