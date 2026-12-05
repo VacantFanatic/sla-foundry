@@ -111,6 +111,12 @@ scripts/cloud-foundry.sh prepare` (without the variable it installs into
   run duration and a skipped job whose name still showed the raw `${{ matrix.shard }}` placeholder. When a job
   depends on a chain with a conditional job, give it `always()` plus an explicit `needs.<job>.result == 'success'`.
   Fixed in `.github/workflows/main.yml`; docs-only changes are filtered by the `changes` job on both events.
+- **A required matrix check that is skipped never reports its real names, so the PR blocks forever.** The
+  `e2e` job is skipped for docs-only changes by a job-level `if`, and GitHub then reports one skipped check
+  named with the raw `${{ matrix.shard }}` placeholder, not `e2e (shard 1/6)` to `e2e (shard 6/6)`. The ruleset
+  requires those six names, so a docs-only PR was `mergeable_state: blocked` with auto-merge waiting. The
+  `e2e-docs-only` job in `main.yml` has the same `name` and matrix and runs only when `docs_only == 'true'`,
+  so each required name is reported (as a pass) either way. Keep its `if` the exact complement of `e2e`'s.
 - **Playwright in this cloud image can ask for a different Chromium build than the one installed.** `npx playwright
 test` failed with "Executable doesn't exist ... chromium_headless_shell-1217" while 1243 was present. Don't run
   `playwright install`; point a throwaway config's `launchOptions.executablePath` at `/opt/pw-browsers/chromium`.
