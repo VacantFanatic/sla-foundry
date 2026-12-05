@@ -6,6 +6,7 @@ import { describeDrugDuration } from '../documents/derived/effect-duration.mjs';
 import { enrichItemDescription } from '../helpers/item-sheet.mjs';
 import { bindSheetActionKeyboard, makeSheetActionsKeyboardOperable } from '../helpers/action-keyboard.mjs';
 import { notify } from '../helpers/notify.mjs';
+import { payoutCandidates } from '../helpers/money-ledger-pure.mjs';
 import { bindTabKeyboardNav } from '../helpers/tab-keyboard-nav.mjs';
 import { effectChangeRows, summarizeActiveEffectChange } from '../documents/derived/active-effects.mjs';
 import {
@@ -201,11 +202,33 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     static async completeBpn() {
         const bpn = this.item;
         if (!game.user.isGM) return;
-        const chars = game.actors.filter((a) => a.type === 'character' && a.hasPlayerOwner);
-        const rows = chars
+        const assigned = new Set(game.users.filter((u) => !u.isGM && u.character).map((u) => u.character.id));
+        const chars = game.actors.filter((a) => a.type === 'character');
+        if (!chars.length) {
+            notify.warn('SLA.Ledger.Bpn.NoCharacters');
+            return;
+        }
+        // A BPN that was already paid out asks before paying again.
+        if (bpn.system.completed) {
+            const again = await foundry.applications.api.DialogV2.confirm({
+                window: { title: game.i18n.localize('SLA.Ledger.Bpn.AlreadyPaidTitle'), icon: 'fa-solid fa-coins' },
+                content: `<p>${game.i18n.localize('SLA.Ledger.Bpn.AlreadyPaid')}</p>`,
+                rejectClose: false
+            });
+            if (!again) return;
+        }
+        const candidates = payoutCandidates(
+            chars.map((a) => ({
+                id: a.id,
+                name: a.name,
+                hasPlayerOwner: a.hasPlayerOwner,
+                isAssigned: assigned.has(a.id)
+            }))
+        );
+        const rows = candidates
             .map(
-                (a) =>
-                    `<div class="form-group"><label><input type="checkbox" name="pay-${a.id}" /> ${foundry.utils.escapeHTML(a.name)}</label></div>`
+                (c) =>
+                    `<div class="form-group"><label><input type="checkbox" name="pay-${c.id}" ${c.selected ? 'checked' : ''} /> ${foundry.utils.escapeHTML(c.name)}</label></div>`
             )
             .join('');
         const reward = `${Number(bpn.system.reward) || 0} ${game.i18n.localize(`SLA.Ledger.Currency.${bpn.system.payoutCurrency === 'unis' ? 'unis' : 'credits'}`)}`;

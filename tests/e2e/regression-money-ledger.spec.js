@@ -189,4 +189,58 @@ test.describe('GM: money ledger', () => {
         expect(out.spending).toHaveLength(2);
         expect(out.rowTypes).toEqual(['Purchase', 'Purchase']);
     });
+
+    test('the BPN payout dialog lists characters without a player owner and asks before paying twice (#502)', async ({
+        page
+    }) => {
+        const actorId = await page.evaluate(async () => {
+            const actor = await Actor.create({ name: 'Ledger E2E payee', type: 'character' });
+            const bpn = await Item.create({
+                name: 'E2E payout BPN',
+                type: 'blueprintNews',
+                system: { reward: 50, payoutCurrency: 'unis' }
+            });
+            window.__e2e = { actorId: actor.id, bpnId: bpn.id };
+            await bpn.sheet.render({ force: true });
+            await new Promise((r) => setTimeout(r, 1500));
+            return actor.id;
+        });
+        try {
+            const clickPay = async () => {
+                await page.evaluate(() => {
+                    game.items
+                        .get(window.__e2e.bpnId)
+                        .sheet.element.querySelector('[data-action="completeBpn"]')
+                        .click();
+                });
+            };
+            await clickPay();
+            const dialog = page
+                .locator('dialog.application, .application.dialog')
+                .filter({ hasText: 'Pay which characters' });
+            await expect(dialog).toBeVisible();
+            const box = dialog.locator(`input[name="pay-${actorId}"]`);
+            await expect(box).toBeVisible();
+            await box.check();
+            await dialog.getByRole('button', { name: 'Complete and pay out' }).click();
+            await expect(dialog).toHaveCount(0);
+            await expect.poll(() => page.evaluate((id) => game.actors.get(id).system.finance.unis, actorId)).toBe(50);
+
+            // Already Completed: confirm first; cancelling pays nothing
+            await clickPay();
+            const again = page
+                .locator('dialog.application, .application.dialog')
+                .filter({ hasText: 'Already paid out' });
+            await expect(again).toBeVisible();
+            await again.getByRole('button', { name: 'No' }).click();
+            await expect(again).toHaveCount(0);
+            expect(await page.evaluate((id) => game.actors.get(id).system.finance.unis, actorId)).toBe(50);
+        } finally {
+            await page.evaluate(async () => {
+                await game.items.get(window.__e2e.bpnId)?.sheet.close();
+                await game.items.get(window.__e2e.bpnId)?.delete();
+                await game.actors.get(window.__e2e.actorId)?.delete();
+            });
+        }
+    });
 });

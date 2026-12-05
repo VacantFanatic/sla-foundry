@@ -352,3 +352,15 @@ export function spendingByCategory(entries) {
     }
     return MONEY_CATEGORIES.filter((c) => totals.has(c)).map((category) => ({ category, total: totals.get(category) }));
 }
+
+/**
+ * Characters offered in the BPN payout dialog: every character, sorted by name, with the ones that belong to a
+ * player (owner permission or assigned as a user's character) pre-selected. Listing only owned characters left the
+ * GM with nobody to pay in worlds where players are assigned a character but hold no explicit owner permission.
+ * @param {{id: string, name: string, hasPlayerOwner?: boolean, isAssigned?: boolean}[]} characters
+ */
+export function payoutCandidates(characters) {
+    return [...(characters ?? [])]
+        .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+        .map((c) => ({ id: c.id, name: c.name, selected: Boolean(c.hasPlayerOwner || c.isAssigned) }));
+}

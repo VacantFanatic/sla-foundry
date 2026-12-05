@@ -15,6 +15,7 @@ import {
     isDebtCleared,
     parseDebtRank,
     parseRewardText,
+    payoutCandidates,
     planConvert,
     planDebtPayment,
     planEarning,
@@ -254,5 +255,22 @@ describe('money-ledger-pure', () => {
             { category: 'gear', total: 25 },
             { category: 'other', total: 3 }
         ]);
+    });
+
+    it('payout candidates list every character and pre-select the players', () => {
+        const rows = payoutCandidates([
+            { id: 'c', name: 'Zed' },
+            { id: 'a', name: 'Ann', isAssigned: true },
+            { id: 'b', name: 'Bob', hasPlayerOwner: true }
+        ]);
+        assert.deepEqual(
+            rows.map((r) => [r.name, r.selected]),
+            [
+                ['Ann', true],
+                ['Bob', true],
+                ['Zed', false]
+            ]
+        );
+        assert.deepEqual(payoutCandidates(undefined), []);
     });
 });

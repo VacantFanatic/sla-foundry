@@ -1055,5 +1055,8 @@
     "SLA.Ledger.PurchaseHistory": "Purchases",
     "SLA.Ledger.ConvertTitle": "Convert currency",
     "SLA.Ledger.ConvertHint": "10 unis = 1 credit.",
-    "SLA.Ledger.ConvertFrom": "Convert"
+    "SLA.Ledger.ConvertFrom": "Convert",
+    "SLA.Ledger.Bpn.NoCharacters": "There are no characters in this world to pay.",
+    "SLA.Ledger.Bpn.AlreadyPaidTitle": "Already paid out",
+    "SLA.Ledger.Bpn.AlreadyPaid": "This BPN is already Completed and has been paid out. Pay it out again?"
 }
