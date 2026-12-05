@@ -3,6 +3,7 @@
  */
 import { isEbonite } from '../helpers/ebb-species.mjs';
 import { prepareItems } from '../helpers/items.mjs';
+import { traitTypeLabels } from './item/item-trait-sheet.mjs';
 import { actorHandLimit, handsInUse } from '../documents/derived/carry-state.mjs';
 import { applyMeleeModifiers, applyRangedModifiers } from '../helpers/modifiers.mjs';
 import { addActorItemToHotbar } from '../helpers/sla-hotbar.mjs';
@@ -491,6 +492,8 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         Object.assign(context, itemData);
         // Characters change what is equipped on the Inventory tab only; NPCs keep the loadout toggle.
         context.hideEquipToggle = this.actor.type === 'character';
+        context.traitBalance = this.actor.system.traitBalance;
+        context.traitTypeLabels = traitTypeLabels();
         if (context.hideEquipToggle) {
             context.handsUsed = handsInUse(items);
             context.handsOver = context.handsUsed > actorHandLimit(this.actor.system.hands);

@@ -4,6 +4,14 @@
             <span class="open-compendium" data-compendium="sla-industries.traits"
                 title="{{localize 'SLA.ActorSheet.OpenCompendium'}}">{{localize "SLA.ActorSheet.Traits"}}</span>
         </div>
+        {{#if traitBalance}}
+        <div class="sla-trait-balance{{#unless traitBalance.balanced}} sla-trait-balance--off{{/unless}}" data-trait-balance="{{traitBalance.balance}}" role="status">
+            <span class="sla-trait-balance__label">{{localize "SLA.ActorSheet.TraitBalance"}}</span>
+            <span class="sla-trait-balance__value">{{traitBalance.balance}}</span>
+            <span class="sla-trait-balance__detail">{{localize "SLA.ActorSheet.TraitBalanceDetail" gained=traitBalance.gained spent=traitBalance.spent}}</span>
+            {{#unless traitBalance.balanced}}<span class="sla-trait-balance__warn">{{localize "SLA.ActorSheet.TraitBalanceWarn"}}</span>{{/unless}}
+        </div>
+        {{/if}}
         <div class="scroll-list">
             <table class="sla-table">
                 <thead>
@@ -11,6 +19,7 @@
                         <th>{{localize "SLA.ActorSheet.ColName"}}</th>
                         <th class="sla-col-rank">{{localize "SLA.ActorSheet.ColRank"}}</th>
                         <th class="sla-col-type">{{localize "SLA.ItemSheet.Trait.Type"}}</th>
+                        <th class="sla-col-cost">{{localize "SLA.ItemSheet.Trait.Points"}}</th>
                         <th class="sla-col-cost">{{localize "SLA.ItemSheet.Trait.XpCost"}}</th>
                         <th class="sla-col-actions"></th>
                     </tr>
@@ -20,7 +29,8 @@
                     <tr class="item" data-item-id="{{trait._id}}">
                         <td class="item-name"><span class="rollable" data-roll-type="item">{{trait.name}}</span></td>
                         <td class="sla-col-rank">{{trait.system.rank}}</td>
-                        <td class="sla-col-type">{{trait.system.type}}</td>
+                        <td class="sla-col-type">{{lookup @root.traitTypeLabels trait.system.type}}</td>
+                        <td class="sla-col-cost">{{trait.system.points}}</td>
                         <td class="sla-col-cost">{{trait.system.xpCost}}</td>
                         <td class="item-controls sla-col-actions">
                             <a class="item-edit" title="{{localize 'SLA.ActorSheet.EditItem'}}" aria-label="{{localize 'SLA.ActorSheet.EditItem'}}"><i class="fas fa-edit" aria-hidden="true"></i></a>
@@ -29,7 +39,7 @@
                     </tr>
                     {{else}}
                     <tr class="sla-table-empty">
-                        <td colspan="5">{{localize "SLA.ActorSheet.TraitsEmpty"}}</td>
+                        <td colspan="6">{{localize "SLA.ActorSheet.TraitsEmpty"}}</td>
                     </tr>
                     {{/each}}
                 </tbody>
