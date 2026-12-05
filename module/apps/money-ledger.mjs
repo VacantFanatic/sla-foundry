@@ -46,20 +46,40 @@ function stateOf(actor) {
     };
 }
 
+/** Update data that applies `lines` to the actor's balances and ledger. */
+function ledgerUpdateData(actor, lines) {
+    const next = commitLines(stateOf(actor), lines);
+    return {
+        'system.finance.credits': next.credits,
+        'system.finance.unis': next.unis,
+        'system.finance.debt': next.debt,
+        'system.moneyLedger': next.ledger
+    };
+}
+
 /** Append lines and write balances + ledger in one update. */
 async function commit(actor, lines) {
     if (!lines.length) return null;
-    const next = commitLines(stateOf(actor), lines);
-    await actor.update(
-        {
-            'system.finance.credits': next.credits,
-            'system.finance.unis': next.unis,
-            'system.finance.debt': next.debt,
-            'system.moneyLedger': next.ledger
-        },
-        { [LEDGER_OPTION]: true }
-    );
+    await actor.update(ledgerUpdateData(actor, lines), { [LEDGER_OPTION]: true });
     return lines;
+}
+
+/**
+ * Fields to merge into a caller's own `actor.update` so a credit spend (e.g. XP purchases) is ledgered in the same
+ * write. The caller must pass `{ slaLedger: true }` as the update option. Returns `{}` when there is nothing to spend.
+ */
+export function buildCreditSpendUpdate(actor, { amount, category = 'skills', description = '' }) {
+    const st = stateOf(actor);
+    const plan = planPurchase({
+        cost: amount,
+        currency: 'credits',
+        credits: st.credits,
+        unis: 0,
+        category,
+        description,
+        ctx: ctx()
+    });
+    return plan.ok && plan.entries.length ? ledgerUpdateData(actor, plan.entries) : {};
 }
 
 const requireGM = () => {

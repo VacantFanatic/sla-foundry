@@ -46,6 +46,7 @@ import {
     reverseEntry,
     setAutoPay
 } from './apps/money-ledger.mjs';
+import { registerItemPilesIntegration } from './integrations/item-piles.mjs';
 import { openGmLedger } from './apps/gm-ledger.mjs';
 import {
     expireOverdueEffects,
@@ -358,6 +359,7 @@ Hooks.once('init', async function () {
 
     registerCombatHud();
     registerMoneyLedger();
+    registerItemPilesIntegration();
 
     game.sla = foundry.utils.mergeObject(game.sla ?? {}, {
         rollOwnedItem,

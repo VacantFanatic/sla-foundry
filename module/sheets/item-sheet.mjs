@@ -176,11 +176,60 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
                 removeSkillLink: SlaItemSheet.removeSkillLink,
                 removeDisciplineLink: SlaItemSheet.removeDisciplineLink,
                 deleteSkillGrant: SlaItemSheet.deleteSkillGrant,
-                showItemArtwork: SlaItemSheet.showItemArtwork
+                showItemArtwork: SlaItemSheet.showItemArtwork,
+                buyItem: SlaItemSheet.buyItem,
+                completeBpn: SlaItemSheet.completeBpn
             }
         },
         { inplace: false }
     );
+
+    /** Buy this owned item: logs a purchase for its price in the item's currency. */
+    static async buyItem() {
+        const item = this.item;
+        const actor = item.parent;
+        if (actor?.type !== 'character') return;
+        await game.sla.ledger.logPurchase(actor, {
+            amount: item.system.price,
+            currency: item.system.priceCurrency,
+            category: 'gear',
+            description: item.name
+        });
+    }
+
+    /** GM: pick which player characters are paid this BPN's reward, then complete it. */
+    static async completeBpn() {
+        const bpn = this.item;
+        if (!game.user.isGM) return;
+        const chars = game.actors.filter((a) => a.type === 'character' && a.hasPlayerOwner);
+        const rows = chars
+            .map(
+                (
+                    a
+                ) => `<div class="form-group"><label><input type="checkbox" name="pay-${a.id}" /> ${foundry.utils.escapeHTML(a.name)}</label>
+                <input type="number" min="0" step="any" name="amt-${a.id}" value="${Number(bpn.system.reward) || 0}" aria-label="${foundry.utils.escapeHTML(a.name)}" /></div>`
+            )
+            .join('');
+        const result = await foundry.applications.api.DialogV2.prompt({
+            window: { title: game.i18n.localize('SLA.Ledger.Bpn.SelectPayees') },
+            content: `<form>${rows}</form>`,
+            ok: {
+                label: game.i18n.localize('SLA.Ledger.Bpn.CompleteAndPay'),
+                callback: (event, button) => {
+                    const fd = new foundry.applications.ux.FormDataExtended(button.form).object;
+                    return chars
+                        .filter((a) => fd[`pay-${a.id}`])
+                        .map((a) => ({ actor: a, amount: Number(fd[`amt-${a.id}`]) || 0 }));
+                }
+            },
+            rejectClose: false
+        });
+        if (!result?.length) {
+            if (result) notify.warn('SLA.Ledger.Bpn.NoneSelected');
+            return;
+        }
+        await game.sla.ledger.completeBpn(bpn, result);
+    }
 
     /** @override */
     _getHeaderControls() {
@@ -246,6 +295,8 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         context.flags = item.flags;
         context.config = CONFIG.SLA;
         context.owner = item.isOwner;
+        context.isGM = game.user.isGM;
+        context.canBuy = item.parent?.type === 'character' && item.parent.isOwner;
         context.editable = this.isEditable;
 
         context.useTwoTabs = this.constructor.useTwoTabs;

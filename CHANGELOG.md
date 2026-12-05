@@ -8,6 +8,15 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Added
+
+- **Money ledger (#497).** Characters have a transaction log (`system.moneyLedger`) of earnings, purchases, debt payments, adjustments, conversions and reversals; credits, unis and debt change only through it. 10 unis = 1 credit.
+- **BPN payouts.** Blueprint News has a numeric reward, a payment method (credits or unis) and a Completed state. The GM's _Complete and pay out_ button picks which player characters are paid (amount adjustable per character). Existing rewards such as "75c" fill the new reward field on migration.
+- **Automatic debt repayment.** Credit earnings repay Debt by 10% per rank of the Debt trait (separate ledger line, never more than is owed). Unis are cash and skip it. World settings _Automatic debt repayment_ and _Debt repayment per rank (%)_; the GM ledger window has an on/off toggle.
+- **Purchases.** Priced items have a price currency (credits or unis) and a _Buy_ button on owned items; a shortfall is converted from the other currency (rounded up to a whole credit). Players log their own purchases from the character's new **Ledger** tab (only the owner and GM see it); the GM can undo any line (a reversal line is added, nothing is deleted). XP credit costs are recorded automatically.
+- **GM ledger window.** Scene-control button (next to the game clock) to add earnings, adjust, pay debt, convert and undo on any character.
+- **Item Piles support.** The system registers its own Item Piles integration (credits primary, unis at 10:1, per-item price currency); NPCs gain credits/unis to act as merchants. Item Piles is added as a recommended module. Balance changes made outside the ledger are recorded as ledger lines.
+
 ## [2.24.1] - 2026-12-04
 
 ### Fixed

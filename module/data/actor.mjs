@@ -144,6 +144,11 @@ export class SlaNPCData extends foundry.abstract.TypeDataModel {
     static defineSchema() {
         const fields = foundry.data.fields;
         return {
+            // Vendor / loot piles (Item Piles) keep their money here; NPCs have no ledger.
+            finance: new fields.SchemaField({
+                credits: new fields.NumberField({ initial: 0, min: 0 }),
+                unis: new fields.NumberField({ initial: 0, min: 0 })
+            }),
             biography: new fields.HTMLField(),
             notes: new fields.HTMLField(),
             bio: new fields.SchemaField({
