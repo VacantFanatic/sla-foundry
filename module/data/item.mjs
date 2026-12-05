@@ -25,6 +25,7 @@ export class SlaItemData extends foundry.abstract.TypeDataModel {
         return {
             weight: new fields.NumberField({ initial: 0, min: 0 }),
             price: new fields.NumberField({ initial: 0, min: 0 }),
+            priceCurrency: new fields.StringField({ initial: 'credits', choices: ['credits', 'unis'] }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
             carryState: carryStateField(),
             equipped: new fields.BooleanField({ initial: false }),
@@ -51,6 +52,7 @@ export class SlaExplosiveData extends foundry.abstract.TypeDataModel {
             skill: new fields.StringField({ initial: 'Throw' }),
             weight: new fields.NumberField({ initial: 1, min: 0 }),
             price: new fields.NumberField({ initial: 15, min: 0 }),
+            priceCurrency: new fields.StringField({ initial: 'credits', choices: ['credits', 'unis'] }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
             carryState: carryStateField(),
             equipped: new fields.BooleanField({ initial: false }),
@@ -65,6 +67,7 @@ export class SlaMagazineData extends foundry.abstract.TypeDataModel {
         return {
             weight: new fields.NumberField({ initial: 0.5, min: 0 }),
             price: new fields.NumberField({ initial: 10, min: 0 }),
+            priceCurrency: new fields.StringField({ initial: 'credits', choices: ['credits', 'unis'] }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
             ammoType: new fields.StringField({ initial: 'standard' }),
             // Optional override for odd-size clips; 0 = use the linked weapon's clip size (maxAmmo)
@@ -146,6 +149,7 @@ export class SlaWeaponData extends foundry.abstract.TypeDataModel {
             skill: new fields.StringField(),
             weight: new fields.NumberField({ initial: 1, min: 0 }),
             price: new fields.NumberField({ initial: 100, min: 0 }),
+            priceCurrency: new fields.StringField({ initial: 'credits', choices: ['credits', 'unis'] }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
             carryState: carryStateField(),
             equipped: new fields.BooleanField({ initial: false }),
@@ -177,6 +181,7 @@ export class SlaArmorData extends foundry.abstract.TypeDataModel {
             }),
             weight: new fields.NumberField({ initial: 2, min: 0 }),
             price: new fields.NumberField({ initial: 200, min: 0 }),
+            priceCurrency: new fields.StringField({ initial: 'credits', choices: ['credits', 'unis'] }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
             carryState: carryStateField(),
             equipped: new fields.BooleanField({ initial: false }),
@@ -247,6 +252,7 @@ export class SlaDrugData extends foundry.abstract.TypeDataModel {
         const fields = foundry.data.fields;
         return {
             price: new fields.NumberField({ initial: 50, min: 0 }),
+            priceCurrency: new fields.StringField({ initial: 'credits', choices: ['credits', 'unis'] }),
             weight: new fields.NumberField({ initial: 0.1, min: 0 }),
             quantity: new fields.NumberField({ initial: 1, min: 0, integer: true }),
             carryState: carryStateField(),
@@ -383,6 +389,9 @@ export class SlaBlueprintNewsData extends foundry.abstract.TypeDataModel {
             stationAnalysis: new fields.BooleanField({ initial: false }),
             thirdEyeNews: new fields.BooleanField({ initial: false }),
             creditsReward: new fields.StringField({ initial: '' }),
+            reward: new fields.NumberField({ initial: 0, min: 0 }),
+            payoutCurrency: new fields.StringField({ initial: 'credits', choices: ['credits', 'unis'] }),
+            completed: new fields.BooleanField({ initial: false }),
             sclIncrease: new fields.StringField({ initial: '' }),
             rating: new fields.NumberField({ initial: 0, integer: true }),
             description: new fields.HTMLField()

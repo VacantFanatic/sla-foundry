@@ -18,6 +18,15 @@
             "thumbnail": "systems/sla-industries/assets/sla-back.png"
         }
     ],
+    "relationships": {
+        "recommends": [
+            {
+                "id": "item-piles",
+                "type": "module",
+                "reason": "Merchants, loot piles and vaults. SLA Industries ships its own Item Piles integration (credits and unis currencies, per-item price currency)."
+            }
+        ]
+    },
     "socket": true,
     "esmodules": ["module/sla-industries.mjs"],
     "styles": ["css/sla-industries.css"],

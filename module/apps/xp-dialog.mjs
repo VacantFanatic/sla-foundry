@@ -3,6 +3,7 @@
  * - GM Mode: Add/remove XP directly
  * - Player Mode: Purchase stat/skill/discipline upgrades
  */
+import { LEDGER_OPTION, buildCreditSpendUpdate } from './money-ledger.mjs';
 import {
     bindEscapeToClose,
     captureReturnFocus,
@@ -669,13 +670,21 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         }
         updates['system.xp.value'] = newXP;
         if (totalCredits > 0) {
-            updates['system.finance.credits'] = Math.max(0, currentCredits - totalCredits);
+            // Credit costs go through the money ledger so the spend is recorded (category: skills).
+            Object.assign(
+                updates,
+                buildCreditSpendUpdate(this.actor, {
+                    amount: totalCredits,
+                    category: 'skills',
+                    description: game.i18n.localize('SLA.Ledger.XpCredits')
+                })
+            );
         }
 
         const currentLedger = this.actor.system.xpLedger || [];
         updates['system.xpLedger'] = [...currentLedger, ...ledgerEntries];
 
-        await this.actor.update(updates);
+        await this.actor.update(updates, { [LEDGER_OPTION]: true });
 
         for (const { item, update } of itemUpdates) {
             await item.update(update);

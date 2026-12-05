@@ -124,3 +124,7 @@ Source: `module/migration.mjs`
 2. Write a named async function `migrateTo<Version>()` with clear console logging.
 3. Add a call to it inside `migrateWorld()`, before the per-document loop if it is structural, or inside the loop if it targets individual documents.
 4. Update the JSDoc comment block at the top of `migration.mjs`.
+
+## Money ledger
+
+`SlaCharacterData.moneyLedger` is an array of `{id, timestamp, type, currency, amount, category, description, sourceUuid, balanceAfter, reversedBy}`. `amount` is signed in the line's `currency` (`credits`|`unis`); types are earning, purchase, debt-payment, adjustment, reversal, convert. `finance.credits/unis/debt` are only written through `module/apps/money-ledger.mjs` (pure rules in `module/helpers/money-ledger-pure.mjs`); a `preUpdateActor` guard ledgers any other write. Priced item types carry `priceCurrency`; `blueprintNews` has `reward`, `payoutCurrency`, `completed` (free-text `creditsReward` is kept). NPCs have `finance.credits/unis` for Item Piles merchants. World settings: `moneyDebtAutoPay`, `moneyDebtPercentPerRank`. Item Piles config: `module/integrations/item-piles-pure.mjs`.

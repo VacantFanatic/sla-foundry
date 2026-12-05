@@ -285,3 +285,19 @@ export function getSpeciesMigrationData(item) {
 
     return hasChanges ? updateData : null;
 }
+
+/**
+ * DATA_MODEL_VERSION 6: blueprintNews gets a numeric `reward`; seed it from the free-text `creditsReward`
+ * ("75c" -> 75). Priced items need no migration: `priceCurrency` defaults to credits from the schema.
+ * @param {{ system?: { creditsReward?: unknown, reward?: unknown } }} item
+ * @returns {object|null} Update payload without `_id`
+ */
+export function getBlueprintNewsRewardMigrationUpdate(item) {
+    const sys = item?.system ?? {};
+    if (typeof sys.reward === 'number' && sys.reward > 0) return null;
+    const m = String(sys.creditsReward ?? '')
+        .trim()
+        .match(/^(\d+(?:\.\d+)?)/);
+    if (!m) return null;
+    return { 'system.reward': Number(m[1]) };
+}

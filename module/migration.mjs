@@ -5,7 +5,8 @@ import {
     getVehicleActorMigrationData,
     getArmorMigrationData,
     getWeaponMigrationData,
-    getSpeciesMigrationData
+    getSpeciesMigrationData,
+    getBlueprintNewsRewardMigrationUpdate
 } from './migration/pure.mjs';
 import { notify } from './helpers/notify.mjs';
 
@@ -23,8 +24,9 @@ import { notify } from './helpers/notify.mjs';
  *  3 — ebbFormula: system.removeWounds boolean → integer 0–6 (true → 6)
  *  4 — ebbFormula: system.ebbEffect ‘none’ → ‘effect’
  *  5 — ebbFormula: system.ebbHpWoundMode → system.ebbHealWoundMode (interim dev field cleanup)
+ *  6 — blueprintNews: numeric system.reward seeded from free-text creditsReward (money ledger)
  */
-export const DATA_MODEL_VERSION = 5;
+export const DATA_MODEL_VERSION = 6;
 
 /**
  * Client-side world snapshot for disaster recovery before migration runs.
@@ -120,6 +122,10 @@ export async function migrateWorld() {
         if (item.type === 'weapon') await migrateWeaponItem(item, meleeSkills);
         if (item.type === 'armor') await migrateArmorItem(item);
         if (item.type === 'species') await migrateSpeciesItem(item);
+        if (item.type === 'blueprintNews') {
+            const u = getBlueprintNewsRewardMigrationUpdate(item);
+            if (u) await item.update(u);
+        }
         if (item.type === 'ebbFormula') {
             const u = getEbbFormulaMigrationUpdate(item);
             if (u) {
@@ -286,6 +292,10 @@ export async function migrateWorld() {
             if (item.type === 'armor') updateData = getArmorMigrationData(item);
             if (item.type === 'species') updateData = getSpeciesMigrationData(item);
             if (item.type === 'ebbFormula') updateData = getEbbFormulaMigrationEmbedded(item);
+            if (item.type === 'blueprintNews') {
+                const u = getBlueprintNewsRewardMigrationUpdate(item);
+                if (u) updateData = { _id: item.id, ...u };
+            }
             if (updateData) updates.push(updateData);
         }
 

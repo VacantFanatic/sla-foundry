@@ -11,6 +11,7 @@
  */
 
 import { DEFAULT_SECONDS_PER_ROUND } from './helpers/game-clock-pure.mjs';
+import { DEFAULT_DEBT_PERCENT_PER_RANK } from './helpers/money-ledger-pure.mjs';
 import { DEFAULT_UI_THEME, UI_THEMES } from './helpers/ui-theme.mjs';
 
 export const SETTINGS_NAMESPACE = 'sla-industries';
@@ -21,6 +22,7 @@ export const SETTING_GROUPS = Object.freeze([
     'ranged',
     'explosives',
     'content',
+    'money',
     'rollVisibility',
     'combatHud',
     'appearance'
@@ -29,7 +31,7 @@ export const SETTING_GROUPS = Object.freeze([
 /**
  * @typedef {object} WorldSettingDefinition
  * @property {string} key
- * @property {'combat'|'ranged'|'explosives'|'content'|'rollVisibility'|'combatHud'|'appearance'|'internal'} group `internal` settings are not shown in the UI.
+ * @property {'combat'|'ranged'|'explosives'|'content'|'money'|'rollVisibility'|'combatHud'|'appearance'|'internal'} group `internal` settings are not shown in the UI.
  * @property {'world'|'client'} [scope] Defaults to `world`; `client` settings are per user.
  * @property {string} [nameKey] Language key for the name (default `SLA.Settings.<key>.name`).
  * @property {string} [hintKey] Language key for the hint (default `SLA.Settings.<key>.hint`).
@@ -78,6 +80,17 @@ export const WORLD_SETTINGS = Object.freeze([
     // ---- Content and data ------------------------------------------------------------------------------------
     { key: 'packagesCompendiumId', group: 'content', config: true, type: 'string', default: '' },
     { key: 'enableMigrationWorldBackup', group: 'content', config: true, type: 'boolean', default: true },
+
+    // ---- Money -----------------------------------------------------------------------------------------------
+    { key: 'moneyDebtAutoPay', group: 'money', config: true, type: 'boolean', default: true },
+    {
+        key: 'moneyDebtPercentPerRank',
+        group: 'money',
+        config: true,
+        type: 'number',
+        default: DEFAULT_DEBT_PERCENT_PER_RANK,
+        min: 0
+    },
 
     // ---- Roll visibility (per user) --------------------------------------------------------------------------
     {

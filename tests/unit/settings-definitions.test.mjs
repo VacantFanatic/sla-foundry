@@ -41,6 +41,8 @@ test('the keys worlds already store values under are unchanged', () => {
         'blastRegionVisibility',
         'packagesCompendiumId',
         'enableMigrationWorldBackup',
+        'moneyDebtAutoPay',
+        'moneyDebtPercentPerRank',
         'systemMigrationVersion',
         'schemaVersion',
         'ammoReloadNoticeShown',
