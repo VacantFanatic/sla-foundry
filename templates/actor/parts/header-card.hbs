@@ -44,10 +44,16 @@
                     <input type="checkbox" id="lad-check-{{actor.id}}" name="system.bio.ladAccount" {{checked system.bio.ladAccount}} />
                 </div>
 
+                {{#if (eq actor.type "character")}}
                 <div class="scl-wrapper sla-field sla-field--inline">
                     <label title="{{localize 'SLA.ActorSheet.SCLHint'}}">{{localize "SLA.ActorSheet.SCL"}}</label>
-                    <input type="text" aria-label="{{localize 'SLA.ActorSheet.SCL'}}" name="system.bio.scl" value="{{system.bio.scl}}" data-dtype="String" />
+                    {{#if canEditScl}}
+                    <button type="button" class="scl-value scl-value--editable" data-scl-edit title="{{localize 'SLA.ActorSheet.SCLOverrideTitle'}}">{{system.bio.scl}}</button>
+                    {{else}}
+                    <span class="scl-value" data-scl-value>{{system.bio.scl}}</span>
+                    {{/if}}
                 </div>
+                {{/if}}
             </div>
         </div>
 

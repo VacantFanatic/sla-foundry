@@ -393,6 +393,8 @@ export class SlaBlueprintNewsData extends foundry.abstract.TypeDataModel {
             payoutCurrency: new fields.StringField({ initial: 'credits', choices: ['credits', 'unis'] }),
             completed: new fields.BooleanField({ initial: false }),
             sclIncrease: new fields.StringField({ initial: '' }),
+            // SCL awarded on payout, in tenths (2 = SCL 0.2). Seeded from `sclIncrease` by migration.
+            sclAward: new fields.NumberField({ initial: 0, min: 0, integer: true }),
             rating: new fields.NumberField({ initial: 0, integer: true }),
             description: new fields.HTMLField()
         };

@@ -1,4 +1,5 @@
 import { XPDialog } from '../../apps/xp-dialog.mjs';
+import { promptSclOverride } from '../../apps/scl.mjs';
 import { openLedger } from '../../apps/ledger-dialog.mjs';
 import { SlaSimpleContentDialog } from '../../apps/sla-simple-dialog.mjs';
 import { onItemCreate } from './actor-drops.mjs';
@@ -54,6 +55,12 @@ export async function confirmSheetAction(
 export async function handleSheetClick(sheet, event) {
     const t = event.target;
     if (!(t instanceof Element)) return;
+
+    if (t.closest('[data-scl-edit]')) {
+        event.preventDefault();
+        await promptSclOverride(sheet.actor);
+        return;
+    }
 
     const woundSlot = t.closest('.sla-wound-diagram__slot[data-wound]');
     if (woundSlot) {

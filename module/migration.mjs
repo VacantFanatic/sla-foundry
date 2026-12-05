@@ -6,7 +6,9 @@ import {
     getArmorMigrationData,
     getWeaponMigrationData,
     getSpeciesMigrationData,
-    getBlueprintNewsRewardMigrationUpdate
+    getBlueprintNewsRewardMigrationUpdate,
+    getBlueprintNewsSclMigrationUpdate,
+    getCharacterSclMigrationUpdate
 } from './migration/pure.mjs';
 import { notify } from './helpers/notify.mjs';
 
@@ -25,8 +27,9 @@ import { notify } from './helpers/notify.mjs';
  *  4 — ebbFormula: system.ebbEffect ‘none’ → ‘effect’
  *  5 — ebbFormula: system.ebbHpWoundMode → system.ebbHealWoundMode (interim dev field cleanup)
  *  6 — blueprintNews: numeric system.reward seeded from free-text creditsReward (money ledger)
+ *  7 — blueprintNews: numeric system.sclAward seeded from sclIncrease; characters with empty SCL get "10"
  */
-export const DATA_MODEL_VERSION = 6;
+export const DATA_MODEL_VERSION = 7;
 
 /**
  * Client-side world snapshot for disaster recovery before migration runs.
@@ -123,8 +126,11 @@ export async function migrateWorld() {
         if (item.type === 'armor') await migrateArmorItem(item);
         if (item.type === 'species') await migrateSpeciesItem(item);
         if (item.type === 'blueprintNews') {
-            const u = getBlueprintNewsRewardMigrationUpdate(item);
-            if (u) await item.update(u);
+            const u = {
+                ...getBlueprintNewsRewardMigrationUpdate(item),
+                ...getBlueprintNewsSclMigrationUpdate(item)
+            };
+            if (!foundry.utils.isEmpty(u)) await item.update(u);
         }
         if (item.type === 'ebbFormula') {
             const u = getEbbFormulaMigrationUpdate(item);
@@ -214,6 +220,8 @@ export async function migrateWorld() {
                 }
             }
 
+            Object.assign(actorUpdate, getCharacterSclMigrationUpdate(actor));
+
             if (actor.type === 'vehicle') {
                 const vehicleUpdate = getVehicleActorMigrationData(actor);
                 actorUpdate = foundry.utils.mergeObject(actorUpdate, vehicleUpdate);
@@ -293,8 +301,11 @@ export async function migrateWorld() {
             if (item.type === 'species') updateData = getSpeciesMigrationData(item);
             if (item.type === 'ebbFormula') updateData = getEbbFormulaMigrationEmbedded(item);
             if (item.type === 'blueprintNews') {
-                const u = getBlueprintNewsRewardMigrationUpdate(item);
-                if (u) updateData = { _id: item.id, ...u };
+                const u = {
+                    ...getBlueprintNewsRewardMigrationUpdate(item),
+                    ...getBlueprintNewsSclMigrationUpdate(item)
+                };
+                if (!foundry.utils.isEmpty(u)) updateData = { _id: item.id, ...u };
             }
             if (updateData) updates.push(updateData);
         }

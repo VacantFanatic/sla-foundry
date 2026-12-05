@@ -185,6 +185,14 @@ Turn off for tables that manage debt by hand: earnings are deposited in full and
 
 ---
 
+### Manage SCL manually
+
+**Key:** `sclManual` | **Default:** off
+
+Off: a character's SCL is shown read-only on the sheet, completing a BPN advances each payee's SCL by the BPN's SCL award, and only the GM can override it (click the value). On: BPN payouts never touch SCL and anyone who can edit the character may type any valid SCL (`10`, `10.4`, `9A.2`, `1`) on the sheet. Invalid values are rejected either way.
+
+---
+
 ### Debt repayment per rank (%)
 
 **Key:** `moneyDebtPercentPerRank` | **Default:** 10

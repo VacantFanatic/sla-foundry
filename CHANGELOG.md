@@ -8,6 +8,14 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Changed
+
+- **SCL** — new characters start at SCL 10; the value is read-only on the sheet (GM click-to-edit,
+  enforced on update). Completing a BPN advances each payee's SCL by the new **SCL award (tenths)**
+  field with carry through the ladder. NPCs no longer have SCL. New world setting **Manage SCL
+  manually** lets players edit SCL and stops BPN payouts changing it. Migration seeds empty SCL
+  and BPN awards (#503).
+
 ### Fixed
 
 - **BPN payout could not pay anyone, and could pay twice (#502).** The _Complete and pay out_ dialog only listed characters with a player owner, so worlds that assign characters to players without owner permission saw an empty list. It now lists every character, with player characters pre-selected, and asks before paying a BPN that is already Completed.

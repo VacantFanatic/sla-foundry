@@ -58,6 +58,7 @@ import {
 import { SLAChat } from './helpers/chat.mjs';
 import { SLA } from './config.mjs';
 
+import { registerSclGuard } from './apps/scl.mjs';
 import { migrateWorld, DATA_MODEL_VERSION, notifyAmmoTypeReloadNeeded } from './migration.mjs';
 import {
     rollOwnedItem,
@@ -361,6 +362,7 @@ Hooks.once('init', async function () {
 
     registerCombatHud();
     registerMoneyLedger();
+    registerSclGuard();
     registerItemPilesIntegration();
 
     game.sla = foundry.utils.mergeObject(game.sla ?? {}, {

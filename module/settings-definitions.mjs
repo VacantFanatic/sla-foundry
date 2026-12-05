@@ -82,6 +82,9 @@ export const WORLD_SETTINGS = Object.freeze([
     { key: 'enableMigrationWorldBackup', group: 'content', config: true, type: 'boolean', default: true },
 
     // ---- Money -----------------------------------------------------------------------------------------------
+    // ---- Clearance -------------------------------------------------------------------------------------------
+    { key: 'sclManual', group: 'money', config: true, type: 'boolean', default: false },
+
     { key: 'moneyDebtAutoPay', group: 'money', config: true, type: 'boolean', default: true },
     {
         key: 'moneyDebtPercentPerRank',

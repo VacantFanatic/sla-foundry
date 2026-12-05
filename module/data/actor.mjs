@@ -22,7 +22,7 @@ export class SlaCharacterData extends foundry.abstract.TypeDataModel {
                 species: new fields.StringField(),
                 package: new fields.StringField(),
                 squad: new fields.StringField(),
-                scl: new fields.StringField(),
+                scl: new fields.StringField({ initial: '10' }),
                 ladAccount: new fields.BooleanField()
             }),
             finance: new fields.SchemaField({
@@ -152,8 +152,7 @@ export class SlaNPCData extends foundry.abstract.TypeDataModel {
             biography: new fields.HTMLField(),
             notes: new fields.HTMLField(),
             bio: new fields.SchemaField({
-                species: new fields.StringField(),
-                scl: new fields.StringField()
+                species: new fields.StringField()
             }),
             stats: new fields.SchemaField({
                 str: slaCoreStat(fields),
