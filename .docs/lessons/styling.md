@@ -52,3 +52,4 @@ CSS/SCSS: specificity, tokens, themes, contrast, dead-rule cleanup.
   flip equal-specificity winners elsewhere. Declarations before nested rules.
 - **`@use` hoists CSS.** A mid-file `@import` becomes `@include meta.load-css(...)` to keep order; delete duplicate
   variables rather than aliasing; verify by diffing compiled CSS with comments stripped (#478).
+- **Making an input `readonly` drops it out of the New theme's field styling.** The pale field background and dark ink rules in `_theme-new.scss` are scoped `:not([readonly])`, so the header's credits, unis and debt (read-only since the money ledger #497) fell back to the dark panel with the green/red inks at 2.6:1 and the inherited pale ink at 1.07:1. Give a read-only field its own rule (`.sla-finance-details input[readonly]`) and run `regression-contrast.spec.js` when changing an input's `readonly`.

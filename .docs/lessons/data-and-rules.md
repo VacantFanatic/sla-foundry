@@ -103,3 +103,9 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
 - **Write the two-client repro before building a fix for "X is broken".** Issue 420: `regression-roll-visibility.spec.js`
   (GM + roller + observer) showed core's chat-bar visibility already hides SLA rolls, which turned a suspected core bug
   into a scoped feature plus one real leak (the Luck dialog's `game.dice3d.showForRoll` passes no whisper/blind).
+- **A "single writer" for money must also catch the writers you do not own.** The money ledger (#497) owns
+  `finance.credits/unis`, but Item Piles, macros and GM edits write them with a plain `actor.update`. A
+  `preUpdateActor` guard appends a ledger line (drop = purchase, rise = adjustment, never an earning, so it cannot
+  trigger debt repayment) to the same update, and the ledger's own writes pass the `slaLedger` update option to skip it.
+  Any code that writes credits and a ledger together (the XP dialog) must pass that option too, or the line is doubled.
+- **A language key must never be the dotted prefix of another key.** Foundry expands `lang/*.json` keys into a nested object, so `SLA.Ledger.Currency` next to `SLA.Ledger.Currency.credits` collides and translations stop loading: every sheet showed raw keys (`SLA.ItemSheet.Discipline.Stamp`) and unrelated e2e specs failed in CI. `tests/unit/lang-key-prefix.test.mjs` now guards it; name the parent `...CurrencyLabel`.

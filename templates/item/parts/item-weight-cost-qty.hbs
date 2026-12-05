@@ -8,6 +8,14 @@
     <label for="sla-{{item.id}}-system-price">{{localize "SLA.ItemSheet.Field.Cost"}}</label>
     <input id="sla-{{item.id}}-system-price" type="number" name="system.price" value="{{system.price}}" />
 </div>
+<div class="sla-field sla-field--compact">
+    <label for="sla-{{item.id}}-system-price-currency">{{localize "SLA.Ledger.PriceCurrency"}}</label>
+    <select id="sla-{{item.id}}-system-price-currency" name="system.priceCurrency">
+        <option value="credits" {{#if (eq system.priceCurrency "credits")}}selected{{/if}}>{{localize "SLA.Ledger.Currency.credits"}}</option>
+        <option value="unis" {{#if (eq system.priceCurrency "unis")}}selected{{/if}}>{{localize "SLA.Ledger.Currency.unis"}}</option>
+    </select>
+    {{#if canBuy}}<button type="button" data-action="buyItem">{{localize "SLA.Ledger.Buy"}}</button>{{/if}}
+</div>
 {{#unless hideQty}}
 <div class="sla-field sla-field--compact">
     <label for="sla-{{item.id}}-system-quantity">{{#if qtyLabel}}{{localize qtyLabel}}{{else}}{{localize "SLA.ItemSheet.Field.Qty"}}{{/if}}</label>

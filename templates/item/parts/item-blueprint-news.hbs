@@ -76,6 +76,22 @@
                 <input id="bpn-credits-reward-{{item.id}}" type="text" name="system.creditsReward" value="{{system.creditsReward}}" />
             </div>
             <div class="sla-field sla-field--compact">
+                <label for="bpn-reward-{{item.id}}">{{localize "SLA.Ledger.Bpn.Reward"}}</label>
+                <input id="bpn-reward-{{item.id}}" type="number" min="0" step="any" name="system.reward" value="{{system.reward}}" />
+            </div>
+            <div class="sla-field sla-field--compact">
+                <label for="bpn-payout-currency-{{item.id}}">{{localize "SLA.Ledger.Bpn.PayoutCurrency"}}</label>
+                <select id="bpn-payout-currency-{{item.id}}" name="system.payoutCurrency">
+                    <option value="credits" {{#if (eq system.payoutCurrency "credits")}}selected{{/if}}>{{localize "SLA.Ledger.Currency.credits"}}</option>
+                    <option value="unis" {{#if (eq system.payoutCurrency "unis")}}selected{{/if}}>{{localize "SLA.Ledger.Currency.unis"}}</option>
+                </select>
+            </div>
+            <div class="sla-field sla-field--toggle">
+                <label for="bpn-completed-{{item.id}}">{{localize "SLA.Ledger.Bpn.Completed"}}</label>
+                <input id="bpn-completed-{{item.id}}" type="checkbox" name="system.completed" {{checked system.completed}} />
+            </div>
+            {{#if isGM}}<button type="button" data-action="completeBpn">{{localize "SLA.Ledger.Bpn.CompleteAndPay"}}</button>{{/if}}
+            <div class="sla-field sla-field--compact">
                 <label for="bpn-scl-increase-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.SclIncrease"}}</label>
                 <input id="bpn-scl-increase-{{item.id}}" type="text" name="system.sclIncrease" value="{{system.sclIncrease}}" />
             </div>

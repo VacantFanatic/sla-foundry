@@ -107,6 +107,10 @@ The system runs without add-ons. These community modules are commonly paired wit
 - **[Tokenizer](https://foundryvtt.com/packages/vtta-tokenizer/)** — In-game portrait and token
   editor (layers, masks, framing). Useful for operatives and NPCs; open it from the actor's image
   where Foundry and the module expose that control.
+- **[Item Piles](https://foundryvtt.com/packages/item-piles)** — Merchants, loot piles and vaults.
+  The system registers its own Item Piles integration (credits as the primary currency, unis at
+  10 unis = 1 credit, prices read from each item's price currency), so no separate bridge module
+  is needed. Purchases made through Item Piles are recorded in the character's money ledger.
 - **[Autocomplete Inline Properties](https://foundryvtt.com/packages/autocomplete-inline-properties/)**
   — Autocomplete and browsing for **Active Effect** attribute keys and other inline property
   fields. Helpful when configuring stat bonus effects; see

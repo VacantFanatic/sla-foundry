@@ -90,6 +90,21 @@ export class SlaCharacterData extends foundry.abstract.TypeDataModel {
                 }),
                 { initial: [] }
             ),
+            moneyLedger: new fields.ArrayField(
+                new fields.SchemaField({
+                    id: new fields.StringField(),
+                    timestamp: new fields.NumberField({ initial: 0 }),
+                    type: new fields.StringField(), // earning, purchase, debt-payment, adjustment, reversal, convert
+                    currency: new fields.StringField({ initial: 'credits' }), // credits | unis
+                    amount: new fields.NumberField({ initial: 0 }), // signed, in `currency`
+                    category: new fields.StringField(),
+                    description: new fields.StringField(),
+                    sourceUuid: new fields.StringField(),
+                    balanceAfter: new fields.NumberField({ initial: 0 }),
+                    reversedBy: new fields.StringField()
+                }),
+                { initial: [] }
+            ),
             encumbrance: new fields.SchemaField({
                 value: new fields.NumberField({ initial: 0, min: 0 }),
                 max: new fields.NumberField({ initial: 10, min: 0 })
@@ -129,6 +144,11 @@ export class SlaNPCData extends foundry.abstract.TypeDataModel {
     static defineSchema() {
         const fields = foundry.data.fields;
         return {
+            // Vendor / loot piles (Item Piles) keep their money here; NPCs have no ledger.
+            finance: new fields.SchemaField({
+                credits: new fields.NumberField({ initial: 0, min: 0 }),
+                unis: new fields.NumberField({ initial: 0, min: 0 })
+            }),
             biography: new fields.HTMLField(),
             notes: new fields.HTMLField(),
             bio: new fields.SchemaField({

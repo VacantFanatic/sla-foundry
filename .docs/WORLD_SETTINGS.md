@@ -173,6 +173,26 @@ sla-migration-backup_<world-id>_<timestamp>.json
 
 ---
 
+## Money
+
+### Automatic debt repayment
+
+**Key:** `moneyDebtAutoPay` | **Default:** on
+
+When on, every **credit** earning written to a character's money ledger (BPN payouts, GM-added earnings) repays Debt automatically: the ledger records the earning and a separate debt-payment line, and `finance.debt` drops by the repayment (never below 0, and never more than is owed). Earnings in **unis** (cash) are always deposited in full. Purchases, adjustments and reversals never trigger repayment.
+
+Turn off for tables that manage debt by hand: earnings are deposited in full and debt only falls through a manual "pay debt" ledger entry. The GM ledger view has a toggle for this setting; character sheets show it read-only. It applies to every character.
+
+---
+
+### Debt repayment per rank (%)
+
+**Key:** `moneyDebtPercentPerRank` | **Default:** 10
+
+The share of each credit earning repaid per rank of the Debt trait. With the default, rank 1 repays 10%, rank 2 20% and rank 3 30%.
+
+---
+
 ## Combat HUD (per-user client settings)
 
 These settings are scoped to **client** (each user sets their own, in **Game Settings → System Settings**) and are not world settings.

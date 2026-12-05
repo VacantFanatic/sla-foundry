@@ -11,7 +11,8 @@ import {
     getVehicleActorMigrationData,
     getArmorMigrationData,
     getWeaponMigrationData,
-    getSpeciesMigrationData
+    getSpeciesMigrationData,
+    getBlueprintNewsRewardMigrationUpdate
 } from '../../module/migration/pure.mjs';
 
 // ─── getEbbFormulaRemoveWoundsMigrationUpdate ────────────────────────────────
@@ -463,5 +464,21 @@ describe('getSpeciesMigrationData', () => {
         assert.ok(result !== null);
         assert.equal(result['system.hp'], 19);
         assert.equal(result['system.luck.initial'], undefined); // already correct
+    });
+});
+
+test('getBlueprintNewsRewardMigrationUpdate', async (t) => {
+    await t.test('seeds numeric reward from free-text creditsReward', () => {
+        assert.deepEqual(getBlueprintNewsRewardMigrationUpdate({ system: { creditsReward: '75c' } }), {
+            'system.reward': 75
+        });
+        assert.deepEqual(getBlueprintNewsRewardMigrationUpdate({ system: { creditsReward: '1000c upwards' } }), {
+            'system.reward': 1000
+        });
+    });
+
+    await t.test('leaves non-numeric text and already-set rewards alone', () => {
+        assert.equal(getBlueprintNewsRewardMigrationUpdate({ system: { creditsReward: '[D-NOTICE]' } }), null);
+        assert.equal(getBlueprintNewsRewardMigrationUpdate({ system: { creditsReward: '75c', reward: 40 } }), null);
     });
 });
