@@ -267,3 +267,106 @@ export function canReverse(e) {
 export function isDebtCleared({ debtRank = 0, debt = 0 }) {
     return parseDebtRank(debtRank) > 0 && num(debt) <= 0;
 }
+
+const isDebtLine = (e) => e.type === 'debt-payment' || (e.type === 'reversal' && e.category === 'debt');
+
+/**
+ * Re-derive balances after the ledger was edited by hand. Balances may have started above zero before the ledger
+ * existed, so this applies the *difference* between the old and new ledger to the current balances (the opening
+ * balance stays implicit), then rebuilds every `balanceAfter` from it.
+ * @returns {{credits: number, unis: number, debt: number, ledger: object[]}}
+ */
+export function recomputeLedger({ credits = 0, unis = 0, debt = 0 }, oldLedger, newLedger) {
+    const sums = (list) => {
+        const s = { credits: 0, unis: 0, debt: 0 };
+        for (const e of list) {
+            s[normalizeCurrency(e.currency)] += num(e.amount);
+            if (isDebtLine(e)) s.debt += num(e.amount);
+        }
+        return s;
+    };
+    const before = sums(oldLedger);
+    const after = sums(newLedger);
+    const next = {
+        credits: Math.max(0, round2(num(credits) + after.credits - before.credits)),
+        unis: Math.max(0, round2(num(unis) + after.unis - before.unis)),
+        debt: Math.max(0, round2(num(debt) + after.debt - before.debt))
+    };
+    const running = {
+        credits: round2(num(credits) - before.credits),
+        unis: round2(num(unis) - before.unis)
+    };
+    const ledger = newLedger.map((e) => {
+        const cur = normalizeCurrency(e.currency);
+        running[cur] = round2(running[cur] + num(e.amount));
+        return { ...e, balanceAfter: Math.max(0, running[cur]) };
+    });
+    return { ...next, ledger };
+}
+
+/**
+ * Delete a line. Its reversal goes with it (a reversal without its original would double-count), and deleting a
+ * reversal frees the original to be undone again.
+ */
+export function deleteEntry(state, id) {
+    const old = state.ledger ?? [];
+    const target = old.find((e) => e.id === id);
+    if (!target) return null;
+    const drop = new Set([id]);
+    if (target.reversedBy) drop.add(target.reversedBy);
+    const next = old
+        .filter((e) => !drop.has(e.id))
+        .map((e) => (target.type === 'reversal' && e.id === target.sourceUuid ? { ...e, reversedBy: '' } : e));
+    return recomputeLedger(state, old, next);
+}
+
+/** Fields a GM may edit by hand. Amounts of undone or reversal lines are locked (the pair must stay equal). */
+export function editEntry(state, id, patch) {
+    const old = state.ledger ?? [];
+    const target = old.find((e) => e.id === id);
+    if (!target) return null;
+    const amountLocked = target.type === 'reversal' || Boolean(target.reversedBy);
+    const next = old.map((e) => {
+        if (e.id !== id) return e;
+        const edited = { ...e };
+        if (patch.description !== undefined) edited.description = String(patch.description);
+        if (patch.category !== undefined) edited.category = String(patch.category);
+        if (!amountLocked) {
+            if (patch.currency !== undefined) edited.currency = normalizeCurrency(patch.currency);
+            if (patch.amount !== undefined && Number.isFinite(Number(patch.amount))) {
+                edited.amount = round2(Number(patch.amount));
+            }
+        }
+        return edited;
+    });
+    return recomputeLedger(state, old, next);
+}
+
+/** Spending per category, in credit equivalents (unis count a tenth), for the player's "where did it go" view. */
+export function spendingByCategory(entries) {
+    const totals = new Map();
+    for (const e of entries ?? []) {
+        if (e.type !== 'purchase' || e.reversedBy) continue;
+        const cat = MONEY_CATEGORIES.includes(e.category) ? e.category : 'other';
+        totals.set(cat, round2((totals.get(cat) ?? 0) + creditEquivalent(Math.abs(num(e.amount)), e.currency)));
+    }
+    return MONEY_CATEGORIES.filter((c) => totals.has(c)).map((category) => ({ category, total: totals.get(category) }));
+}
+
+/**
+ * Characters offered in the BPN payout dialog: every character, sorted by name, with the ones that belong to a
+ * player (owner permission or assigned as a user's character) pre-selected. Listing only owned characters left the
+ * GM with nobody to pay in worlds where players are assigned a character but hold no explicit owner permission.
+ * @param {{id: string, name: string, hasPlayerOwner?: boolean, isAssigned?: boolean}[]} characters
+ */
+export function payoutCandidates(characters) {
+    return [...(characters ?? [])]
+        .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+        .map((c) => ({ id: c.id, name: c.name, selected: Boolean(c.hasPlayerOwner || c.isAssigned) }));
+}
+
+/** What a BPN pays: its numeric reward, or the number printed in the card's reward text while that is still unset. */
+export function effectiveReward(system) {
+    const set = Number(system?.reward);
+    return Number.isFinite(set) && set > 0 ? set : parseRewardText(system?.creditsReward);
+}

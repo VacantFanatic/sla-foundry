@@ -70,14 +70,22 @@
             </div>
         </div>
 
-        <div class="bulletin-footer__rewards">
+        <div class="bulletin-footer__card">
             <div class="sla-field sla-field--compact">
-                <label for="bpn-credits-reward-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.CreditsReward"}}</label>
+                <label for="bpn-credits-reward-{{item.id}}">{{localize "SLA.Ledger.Bpn.PrintedReward"}}</label>
                 <input id="bpn-credits-reward-{{item.id}}" type="text" name="system.creditsReward" value="{{system.creditsReward}}" />
             </div>
             <div class="sla-field sla-field--compact">
+                <label for="bpn-scl-increase-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.SclIncrease"}}</label>
+                <input id="bpn-scl-increase-{{item.id}}" type="text" name="system.sclIncrease" value="{{system.sclIncrease}}" />
+            </div>
+        </div>
+
+        <fieldset class="bulletin-payout">
+            <legend>{{localize "SLA.Ledger.Bpn.Payout"}}</legend>
+            <div class="sla-field sla-field--compact">
                 <label for="bpn-reward-{{item.id}}">{{localize "SLA.Ledger.Bpn.Reward"}}</label>
-                <input id="bpn-reward-{{item.id}}" type="number" min="0" step="any" name="system.reward" value="{{system.reward}}" />
+                <input id="bpn-reward-{{item.id}}" type="number" min="0" step="any" name="system.reward" value="{{system.reward}}" aria-describedby="bpn-reward-hint-{{item.id}}" />
             </div>
             <div class="sla-field sla-field--compact">
                 <label for="bpn-payout-currency-{{item.id}}">{{localize "SLA.Ledger.Bpn.PayoutCurrency"}}</label>
@@ -86,15 +94,20 @@
                     <option value="unis" {{#if (eq system.payoutCurrency "unis")}}selected{{/if}}>{{localize "SLA.Ledger.Currency.unis"}}</option>
                 </select>
             </div>
-            <div class="sla-field sla-field--toggle">
-                <label for="bpn-completed-{{item.id}}">{{localize "SLA.Ledger.Bpn.Completed"}}</label>
-                <input id="bpn-completed-{{item.id}}" type="checkbox" name="system.completed" {{checked system.completed}} />
+            {{#if rewardFallback}}
+            <p class="bulletin-payout__hint" id="bpn-reward-hint-{{item.id}}">{{localize "SLA.Ledger.Bpn.RewardFallback" amount=rewardFallback}}</p>
+            {{/if}}
+            <div class="bulletin-payout__actions">
+                <label class="bulletin-payout__status" for="bpn-completed-{{item.id}}">
+                    <input id="bpn-completed-{{item.id}}" type="checkbox" name="system.completed" {{checked system.completed}} />
+                    {{localize "SLA.Ledger.Bpn.Completed"}}
+                </label>
+                {{#if isGM}}
+                <button type="button" class="bulletin-payout__btn" data-action="completeBpn">
+                    <i class="fas fa-coins" aria-hidden="true"></i> {{localize "SLA.Ledger.Bpn.CompleteAndPay"}}
+                </button>
+                {{/if}}
             </div>
-            {{#if isGM}}<button type="button" data-action="completeBpn">{{localize "SLA.Ledger.Bpn.CompleteAndPay"}}</button>{{/if}}
-            <div class="sla-field sla-field--compact">
-                <label for="bpn-scl-increase-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.SclIncrease"}}</label>
-                <input id="bpn-scl-increase-{{item.id}}" type="text" name="system.sclIncrease" value="{{system.sclIncrease}}" />
-            </div>
-        </div>
+        </fieldset>
     </div>
 </div>

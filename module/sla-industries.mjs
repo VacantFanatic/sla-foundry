@@ -43,11 +43,13 @@ import {
     logPurchase,
     payDebt,
     registerMoneyLedger,
+    removeEntry,
     reverseEntry,
-    setAutoPay
+    setAutoPay,
+    updateEntry
 } from './apps/money-ledger.mjs';
 import { registerItemPilesIntegration } from './integrations/item-piles.mjs';
-import { openGmLedger } from './apps/gm-ledger.mjs';
+import { openLedger, pickLedgerCharacter } from './apps/ledger-dialog.mjs';
 import {
     expireOverdueEffects,
     recheckEffectOwner,
@@ -370,8 +372,19 @@ Hooks.once('init', async function () {
         advanceTime,
         setDate,
         openGameClock,
-        openGmLedger,
-        ledger: { addEarning, payDebt, adjust, logPurchase, convertCurrency, reverseEntry, completeBpn, setAutoPay },
+        openLedger,
+        ledger: {
+            addEarning,
+            payDebt,
+            adjust,
+            logPurchase,
+            convertCurrency,
+            reverseEntry,
+            updateEntry,
+            removeEntry,
+            completeBpn,
+            setAutoPay
+        },
         openCombatHud,
         toggleCombatHud,
         SlaActor,
@@ -389,7 +402,7 @@ Hooks.once('init', async function () {
             icon: 'fa-solid fa-coins',
             button: true,
             visible: game.user.isGM,
-            onChange: () => openGmLedger()
+            onChange: () => pickLedgerCharacter()
         };
         tools.slaGameClock = {
             name: 'slaGameClock',

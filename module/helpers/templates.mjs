@@ -19,8 +19,6 @@ export const preloadHandlebarsTemplates = async function () {
         'systems/sla-industries/templates/actor/parts/stat-row.hbs',
         'systems/sla-industries/templates/actor/parts/traits-tab.hbs',
         'systems/sla-industries/templates/actor/parts/notes-tab.hbs',
-        'systems/sla-industries/templates/actor/parts/ledger-tab.hbs',
-        'systems/sla-industries/templates/actor/parts/ledger-history.hbs',
         'systems/sla-industries/templates/item/parts/item-catalogue.hbs',
         'systems/sla-industries/templates/item/parts/item-weight-cost-qty.hbs',
         'systems/sla-industries/templates/item/parts/item-weapon.hbs',

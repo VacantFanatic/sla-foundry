@@ -6,6 +6,7 @@ import { describeDrugDuration } from '../documents/derived/effect-duration.mjs';
 import { enrichItemDescription } from '../helpers/item-sheet.mjs';
 import { bindSheetActionKeyboard, makeSheetActionsKeyboardOperable } from '../helpers/action-keyboard.mjs';
 import { notify } from '../helpers/notify.mjs';
+import { effectiveReward, payoutCandidates } from '../helpers/money-ledger-pure.mjs';
 import { bindTabKeyboardNav } from '../helpers/tab-keyboard-nav.mjs';
 import { effectChangeRows, summarizeActiveEffectChange } from '../documents/derived/active-effects.mjs';
 import {
@@ -201,14 +202,36 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     static async completeBpn() {
         const bpn = this.item;
         if (!game.user.isGM) return;
-        const chars = game.actors.filter((a) => a.type === 'character' && a.hasPlayerOwner);
-        const rows = chars
+        const assigned = new Set(game.users.filter((u) => !u.isGM && u.character).map((u) => u.character.id));
+        const chars = game.actors.filter((a) => a.type === 'character');
+        if (!chars.length) {
+            notify.warn('SLA.Ledger.Bpn.NoCharacters');
+            return;
+        }
+        // A BPN that was already paid out asks before paying again.
+        if (bpn.system.completed) {
+            const again = await foundry.applications.api.DialogV2.confirm({
+                window: { title: game.i18n.localize('SLA.Ledger.Bpn.AlreadyPaidTitle'), icon: 'fa-solid fa-coins' },
+                content: `<p>${game.i18n.localize('SLA.Ledger.Bpn.AlreadyPaid')}</p>`,
+                rejectClose: false
+            });
+            if (!again) return;
+        }
+        const candidates = payoutCandidates(
+            chars.map((a) => ({
+                id: a.id,
+                name: a.name,
+                hasPlayerOwner: a.hasPlayerOwner,
+                isAssigned: assigned.has(a.id)
+            }))
+        );
+        const rows = candidates
             .map(
-                (a) =>
-                    `<div class="form-group"><label><input type="checkbox" name="pay-${a.id}" /> ${foundry.utils.escapeHTML(a.name)}</label></div>`
+                (c) =>
+                    `<div class="form-group"><label><input type="checkbox" name="pay-${c.id}" ${c.selected ? 'checked' : ''} /> ${foundry.utils.escapeHTML(c.name)}</label></div>`
             )
             .join('');
-        const reward = `${Number(bpn.system.reward) || 0} ${game.i18n.localize(`SLA.Ledger.Currency.${bpn.system.payoutCurrency === 'unis' ? 'unis' : 'credits'}`)}`;
+        const reward = `${effectiveReward(bpn.system)} ${game.i18n.localize(`SLA.Ledger.Currency.${bpn.system.payoutCurrency === 'unis' ? 'unis' : 'credits'}`)}`;
         const result = await foundry.applications.api.DialogV2.prompt({
             window: { title: game.i18n.localize('SLA.Ledger.Bpn.SelectPayees') },
             content: `<p>${reward}</p><form>${rows}</form>`,
@@ -293,6 +316,9 @@ export class SlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         context.config = CONFIG.SLA;
         context.owner = item.isOwner;
         context.isGM = game.user.isGM;
+        // A BPN with no numeric reward yet pays the number printed in its reward text.
+        const printedReward = effectiveReward({ creditsReward: item.system.creditsReward });
+        context.rewardFallback = item.type === 'blueprintNews' && !(item.system.reward > 0) ? printedReward : 0;
         context.canBuy = item.parent?.type === 'character' && item.parent.isOwner;
         context.editable = this.isEditable;
 

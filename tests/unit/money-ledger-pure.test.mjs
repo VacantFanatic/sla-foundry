@@ -3,14 +3,20 @@ import { describe, it } from 'node:test';
 import {
     applyEntries,
     canReverse,
+    deleteEntry,
+    editEntry,
+    recomputeLedger,
+    spendingByCategory,
     commitLines,
     creditEquivalent,
     debtRepaymentRate,
+    effectiveReward,
     entryForExternalChange,
     filterEntries,
     isDebtCleared,
     parseDebtRank,
     parseRewardText,
+    payoutCandidates,
     planConvert,
     planDebtPayment,
     planEarning,
@@ -178,5 +184,101 @@ describe('money-ledger-pure', () => {
         assert.equal(isDebtCleared({ debtRank: '3', debt: 0 }), true);
         assert.equal(isDebtCleared({ debtRank: '3', debt: 10 }), false);
         assert.equal(isDebtCleared({ debtRank: 0, debt: 0 }), false);
+    });
+
+    const seed = () => {
+        const lines = [
+            ...planEarning({ amount: 100, debtRank: 1, debt: 50, ctx }),
+            ...planPurchase({ cost: 20, currency: 'credits', credits: 90, unis: 0, category: 'gear', ctx }).entries
+        ];
+        // Opening balance of 5 credits that predates the ledger.
+        return commitLines({ credits: 5, unis: 0, debt: 50, ledger: [] }, lines);
+    };
+
+    it('editing an amount shifts the balance by the difference and keeps the opening balance', () => {
+        const st = seed();
+        assert.equal(st.credits, 75);
+        const purchase = st.ledger.find((e) => e.type === 'purchase');
+        const res = editEntry(st, purchase.id, { amount: -30, description: 'rifle' });
+        assert.equal(res.credits, 65);
+        assert.equal(res.ledger.find((e) => e.id === purchase.id).description, 'rifle');
+        assert.equal(res.ledger.at(-1).balanceAfter, 65);
+    });
+
+    it('deleting a line gives the money back, and takes its reversal with it', () => {
+        const st = seed();
+        const purchase = st.ledger.find((e) => e.type === 'purchase');
+        const afterUndo = commitLines(st, [planReversal(purchase, ctx)]);
+        assert.equal(afterUndo.credits, 95);
+        const res = deleteEntry(afterUndo, purchase.id);
+        assert.equal(
+            res.ledger.some((e) => e.type === 'reversal'),
+            false
+        );
+        assert.equal(res.credits, 95); // purchase and its reversal cancel out
+        const earning = st.ledger.find((e) => e.type === 'earning');
+        const noEarning = deleteEntry(st, earning.id);
+        assert.equal(noEarning.credits, 0); // 75 - 100, floored at zero
+    });
+
+    it('deleting a debt payment raises the debt again; deleting a reversal frees the original', () => {
+        const st = seed();
+        const pay = st.ledger.find((e) => e.type === 'debt-payment');
+        const res = deleteEntry(st, pay.id);
+        assert.equal(res.debt, st.debt + 10);
+        const earning = st.ledger.find((e) => e.type === 'earning');
+        const reversed = commitLines(st, [planReversal(earning, ctx)]);
+        const rev = reversed.ledger.find((e) => e.type === 'reversal');
+        const freed = deleteEntry(reversed, rev.id);
+        assert.equal(freed.ledger.find((e) => e.id === earning.id).reversedBy, '');
+    });
+
+    it('locks the amount of undone and reversal lines but still lets the note change', () => {
+        const st = seed();
+        const earning = st.ledger.find((e) => e.type === 'earning');
+        const reversed = commitLines(st, [planReversal(earning, ctx)]);
+        const res = editEntry(reversed, earning.id, { amount: 999, description: 'x' });
+        assert.equal(res.ledger.find((e) => e.id === earning.id).amount, 100);
+        assert.equal(res.ledger.find((e) => e.id === earning.id).description, 'x');
+        assert.equal(editEntry(st, 'nope', {}), null);
+        assert.equal(recomputeLedger({ credits: 5 }, [], []).credits, 5);
+    });
+
+    it('totals spending per category in credit equivalents, ignoring undone purchases', () => {
+        const rows = [
+            { type: 'purchase', currency: 'credits', amount: -20, category: 'gear' },
+            { type: 'purchase', currency: 'unis', amount: -50, category: 'gear' },
+            { type: 'purchase', currency: 'credits', amount: -9, category: 'skills', reversedBy: 'r' },
+            { type: 'purchase', currency: 'credits', amount: -3, category: 'weird' },
+            { type: 'earning', currency: 'credits', amount: 100 }
+        ];
+        assert.deepEqual(spendingByCategory(rows), [
+            { category: 'gear', total: 25 },
+            { category: 'other', total: 3 }
+        ]);
+    });
+
+    it('payout candidates list every character and pre-select the players', () => {
+        const rows = payoutCandidates([
+            { id: 'c', name: 'Zed' },
+            { id: 'a', name: 'Ann', isAssigned: true },
+            { id: 'b', name: 'Bob', hasPlayerOwner: true }
+        ]);
+        assert.deepEqual(
+            rows.map((r) => [r.name, r.selected]),
+            [
+                ['Ann', true],
+                ['Bob', true],
+                ['Zed', false]
+            ]
+        );
+        assert.deepEqual(payoutCandidates(undefined), []);
+    });
+
+    it('a BPN pays its set reward, else the number printed on the card', () => {
+        assert.equal(effectiveReward({ reward: 40, creditsReward: '75c' }), 40);
+        assert.equal(effectiveReward({ reward: 0, creditsReward: '75c' }), 75);
+        assert.equal(effectiveReward({ reward: 0, creditsReward: '[D-NOTICE]' }), 0);
+        assert.equal(effectiveReward(undefined), 0);
     });
 });
