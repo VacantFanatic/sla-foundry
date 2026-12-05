@@ -71,6 +71,11 @@
                     <input type="number" aria-label="{{localize 'SLA.ActorSheet.Debt'}}" name="system.finance.debt" value="{{system.finance.debt}}" readonly />
                 </div>
             </div>
+            {{#if owner}}
+            <button type="button" class="ledger-button sla-dialog-btn sla-dialog-btn--outline" title="{{localize 'SLA.Ledger.OpenLedger'}}" aria-label="{{localize 'SLA.Ledger.OpenLedger'}}">
+                <i class="fas fa-coins" aria-hidden="true"></i> {{localize "SLA.Ledger.Title"}}
+            </button>
+            {{/if}}
         </details>
 
     </div>

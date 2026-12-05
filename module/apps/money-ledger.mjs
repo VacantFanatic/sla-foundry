@@ -7,6 +7,8 @@ import {
     DEFAULT_DEBT_PERCENT_PER_RANK,
     canReverse,
     commitLines,
+    deleteEntry,
+    editEntry,
     entryForExternalChange,
     isDebtCleared,
     parseDebtRank,
@@ -210,6 +212,38 @@ export async function reverseEntry(actor, entryId) {
         return null;
     }
     return commit(actor, [planReversal(original, ctx())]);
+}
+
+/** GM: edit a line's note, category, and (unless undone) amount or currency. Balances follow the change. */
+export async function updateEntry(actor, entryId, patch) {
+    if (!requireGM()) return null;
+    const next = editEntry(stateOf(actor), entryId, patch);
+    if (!next) return null;
+    await writeState(actor, next);
+    return next.ledger.find((e) => e.id === entryId);
+}
+
+/** GM: delete a line outright (its reversal goes with it). Prefer `reverseEntry` to keep the audit trail. */
+export async function removeEntry(actor, entryId) {
+    if (!requireGM()) return null;
+    const next = deleteEntry(stateOf(actor), entryId);
+    if (!next) return null;
+    await writeState(actor, next);
+    return true;
+}
+
+async function writeState(actor, next) {
+    const wasCleared = hasDebtCleared(actor);
+    await actor.update(
+        {
+            'system.finance.credits': next.credits,
+            'system.finance.unis': next.unis,
+            'system.finance.debt': next.debt,
+            'system.moneyLedger': next.ledger
+        },
+        { [LEDGER_OPTION]: true }
+    );
+    if (!wasCleared && hasDebtCleared(actor)) await announceDebtCleared(actor);
 }
 
 /**

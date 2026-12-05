@@ -40,12 +40,6 @@
                 {{> "systems/sla-industries/templates/actor/parts/notes-tab.hbs"}}
             </div>
 
-            {{#if ledger}}
-            <div class="tab {{tabs.ledger.cssClass}}" data-group="primary" data-tab="ledger" role="tabpanel" id="sla-tabpanel-ledger-{{actor.id}}" aria-labelledby="sla-tab-ledger-{{actor.id}}">
-                {{> "systems/sla-industries/templates/actor/parts/ledger-tab.hbs"}}
-            </div>
-            {{/if}}
-
             {{#if isEbonite}}
             <div class="tab {{tabs.ebb.cssClass}}" data-group="primary" data-tab="ebb" role="tabpanel" id="sla-tabpanel-ebb-{{actor.id}}" aria-labelledby="sla-tab-ebb-{{actor.id}}">
                 {{> "systems/sla-industries/templates/actor/parts/ebb-tab.hbs"}}
@@ -79,12 +73,6 @@
                 <i class="fas {{tabs.notes.icon}}" aria-hidden="true"></i>
                 <span class="sla-tab-rail-tooltip">{{tabs.notes.label}}</span>
             </a>
-            {{#if ledger}}
-            <a class="item sla-tab-rail-btn {{tabs.ledger.cssClass}}" href="#" id="sla-tab-ledger-{{actor.id}}" role="tab" data-group="primary" data-tab="ledger" title="{{tabs.ledger.label}}" aria-label="{{tabs.ledger.label}}" aria-controls="sla-tabpanel-ledger-{{actor.id}}">
-                <i class="fas {{tabs.ledger.icon}}" aria-hidden="true"></i>
-                <span class="sla-tab-rail-tooltip">{{tabs.ledger.label}}</span>
-            </a>
-            {{/if}}
             {{#if isEbonite}}
             <a class="item sla-tab-rail-btn {{tabs.ebb.cssClass}}" href="#" id="sla-tab-ebb-{{actor.id}}" role="tab" data-group="primary" data-tab="ebb" title="{{tabs.ebb.label}}" aria-label="{{tabs.ebb.label}}" aria-controls="sla-tabpanel-ebb-{{actor.id}}">
                 <i class="fas {{tabs.ebb.icon}}" aria-hidden="true"></i>

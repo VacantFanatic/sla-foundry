@@ -58,13 +58,34 @@ test.describe('GM: money ledger', () => {
                 // Out-of-ledger change is recorded
                 await actor.update({ 'system.finance.credits': actor.system.finance.credits - 5 });
                 out.external = actor.system.moneyLedger.at(-1).type;
-                // Sheet
+                // Sheet: the finance box has a Ledger button; the old tab is gone
                 await actor.sheet.render({ force: true });
                 await new Promise((r) => setTimeout(r, 1500));
-                out.sheetTab = Boolean(actor.sheet.element.querySelector('[data-tab="ledger"]'));
-                out.sheetForm = Boolean(actor.sheet.element.querySelector('.sla-ledger-tab'));
+                out.sheetButton = Boolean(actor.sheet.element.querySelector('.ledger-button'));
+                out.noTab = !actor.sheet.element.querySelector('[data-tab="ledger"]');
+                actor.sheet.element.querySelector('.ledger-button').click();
+                await new Promise((r) => setTimeout(r, 1500));
+                const win = document.querySelector(`#sla-ledger-${actor.id}`);
+                out.gmWindow = Boolean(win);
+                out.gmAddForm = Boolean(win?.querySelector('[data-action="addEntry"]'));
+                out.gmRows = win?.querySelectorAll('table.xp-ledger tbody tr').length ?? 0;
+                // GM CRUD: edit the note, then delete a line and watch balances recalculate
+                await game.sla.ledger.logPurchase(actor, {
+                    amount: 10,
+                    currency: 'unis',
+                    category: 'gear',
+                    description: 'crud'
+                });
+                const buy = actor.system.moneyLedger.at(-1);
+                await game.sla.ledger.updateEntry(actor, buy.id, { description: 'edited note' });
+                out.edited = actor.system.moneyLedger.find((e) => e.id === buy.id).description;
+                const before = actor.system.finance.unis;
+                await game.sla.ledger.removeEntry(actor, buy.id);
+                out.afterDeleteUnis = actor.system.finance.unis - before;
+                out.deletedGone = !actor.system.moneyLedger.some((e) => e.id === buy.id);
+                await foundry.applications.instances.get(`sla-ledger-${actor.id}`)?.close();
                 await actor.sheet.close();
-                // Debt trait stays; once nothing is owed the Ledger tab says to remove it
+                // Debt trait stays; once nothing is owed the ledger window says to remove it
                 const small = await Actor.create({
                     name: 'Ledger E2E small debt',
                     type: 'character',
@@ -77,18 +98,15 @@ test.describe('GM: money ledger', () => {
                     await game.sla.ledger.addEarning(small, { amount: 100 });
                     out.smallDebt = small.system.finance.debt;
                     out.traitKept = small.items.some((i) => i.name === 'Debt');
-                    await small.sheet.render({ force: true });
+                    game.sla.openLedger(small);
                     await new Promise((r) => setTimeout(r, 1500));
-                    out.debtMessage = Boolean(small.sheet.element.querySelector('.sla-ledger-debt-cleared'));
-                    await small.sheet.close();
+                    out.debtMessage = Boolean(
+                        document.querySelector(`#sla-ledger-${small.id} .sla-ledger-debt-cleared`)
+                    );
+                    await foundry.applications.instances.get(`sla-ledger-${small.id}`)?.close();
                 } finally {
                     await small.delete();
                 }
-                // GM window
-                game.sla.openGmLedger();
-                await new Promise((r) => setTimeout(r, 1500));
-                out.gmWindow = Boolean(document.querySelector('#sla-gm-ledger'));
-                await foundry.applications.instances.get('sla-gm-ledger')?.close();
             } finally {
                 await actor.delete();
                 await credBpn.delete();
@@ -106,11 +124,69 @@ test.describe('GM: money ledger', () => {
         expect(result.types).toContain('debt-payment');
         expect(result.types).toContain('convert');
         expect(result.external).toBe('purchase');
-        expect(result.sheetTab).toBe(true);
-        expect(result.sheetForm).toBe(true);
+        expect(result.sheetButton).toBe(true);
+        expect(result.noTab).toBe(true);
         expect(result.gmWindow).toBe(true);
+        expect(result.gmAddForm).toBe(true);
+        expect(result.gmRows).toBeGreaterThan(3);
+        expect(result.edited).toBe('edited note');
+        expect(result.deletedGone).toBe(true);
+        expect(result.afterDeleteUnis).toBe(10); // deleting the 10-unis purchase refunds it
         expect(result.smallDebt).toBe(0);
         expect(result.traitKept).toBe(true);
         expect(result.debtMessage).toBe(true);
+    });
+
+    test('a player sees purchase tracking, not the GM controls', async ({ page }) => {
+        const out = await page.evaluate(async () => {
+            const actor = await Actor.create({
+                name: 'Ledger E2E player view',
+                type: 'character',
+                system: { finance: { credits: 100, unis: 50 } }
+            });
+            const out = {};
+            const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(game.user), 'isGM');
+            try {
+                await game.sla.ledger.logPurchase(actor, {
+                    amount: 20,
+                    currency: 'credits',
+                    category: 'gear',
+                    description: 'kit'
+                });
+                await game.sla.ledger.logPurchase(actor, {
+                    amount: 30,
+                    currency: 'unis',
+                    category: 'lifestyle',
+                    description: 'noodles'
+                });
+                // Present the GM as a player (the dialog only reads game.user.isGM when rendering)
+                Object.defineProperty(game.user, 'isGM', { get: () => false, configurable: true });
+                game.sla.openLedger(actor);
+                await new Promise((r) => setTimeout(r, 1500));
+                const win = document.querySelector(`#sla-ledger-${actor.id}`);
+                out.hasPurchaseForm = Boolean(win?.querySelector('[data-action="logPurchase"]'));
+                out.noGmForm = !win?.querySelector('[data-action="addEntry"]');
+                out.noRowControls = !win?.querySelector('[data-action="deleteRow"], [data-action="editRow"]');
+                out.hasConvert = Boolean(win?.querySelector('[data-action="convert"]'));
+                out.spending = [...(win?.querySelectorAll('.sla-ledger-spending li') ?? [])].map((li) =>
+                    li.textContent.trim()
+                );
+                out.rowTypes = [...(win?.querySelectorAll('table.xp-ledger tbody .xp-type') ?? [])].map((e) =>
+                    e.textContent.trim()
+                );
+            } finally {
+                delete game.user.isGM;
+                if (desc) Object.defineProperty(Object.getPrototypeOf(game.user), 'isGM', desc);
+                await foundry.applications.instances.get(`sla-ledger-${actor.id}`)?.close();
+                await actor.delete();
+            }
+            return out;
+        });
+        expect(out.hasPurchaseForm).toBe(true);
+        expect(out.noGmForm).toBe(true);
+        expect(out.noRowControls).toBe(true);
+        expect(out.hasConvert).toBe(true);
+        expect(out.spending).toHaveLength(2);
+        expect(out.rowTypes).toEqual(['Purchase', 'Purchase']);
     });
 });

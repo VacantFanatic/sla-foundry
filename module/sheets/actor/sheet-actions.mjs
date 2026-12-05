@@ -1,4 +1,5 @@
 import { XPDialog } from '../../apps/xp-dialog.mjs';
+import { openLedger } from '../../apps/ledger-dialog.mjs';
 import { SlaSimpleContentDialog } from '../../apps/sla-simple-dialog.mjs';
 import { onItemCreate } from './actor-drops.mjs';
 import { onReloadWeapon } from './reload.mjs';
@@ -135,6 +136,13 @@ export async function handleSheetClick(sheet, event) {
         const li = itemStash.closest('.item');
         const item = li?.dataset.itemId ? sheet.actor.items.get(li.dataset.itemId) : null;
         if (item) await item.setCarryState('owned');
+        return;
+    }
+
+    const ledgerBtn = t.closest('.ledger-button');
+    if (ledgerBtn && sheet.actor.isOwner) {
+        event.preventDefault();
+        openLedger(sheet.actor);
         return;
     }
 

@@ -11,7 +11,6 @@ import { bindTabKeyboardNav } from '../helpers/tab-keyboard-nav.mjs';
 import { onDropItem, onDropVehicleWeapon, onItemCreate } from './actor/actor-drops.mjs';
 import { triggerItemRoll } from './actor/item-actions.mjs';
 import { handleSheetChange, handleSheetClick } from './actor/sheet-actions.mjs';
-import { bindLedgerTab, prepareLedgerContext } from './actor/ledger-tab.mjs';
 import { handleSheetRoll } from './actor/sheet-rolls.mjs';
 import {
     applyHeadshotSideEffect,
@@ -62,7 +61,6 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
                 { id: 'effects', label: 'SLA.SheetTab.effects', icon: 'fa-bolt' },
                 { id: 'traits', label: 'SLA.SheetTab.traits', icon: 'fa-user-tag' },
                 { id: 'notes', label: 'SLA.SheetTab.notes', icon: 'fa-book-open' },
-                { id: 'ledger', label: 'SLA.SheetTab.ledger', icon: 'fa-coins' },
                 { id: 'ebb', label: 'SLA.SheetTab.ebb', icon: 'fa-magic' }
             ],
             initial: 'main'
@@ -409,7 +407,6 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
                 context.effectsList = this._prepareEffectsList();
             }
         }
-        context.ledger = prepareLedgerContext(this);
         context.owner = this.actor.isOwner;
         context.editable = this.isEditable;
         // CRITICAL FIX: Use 'this.actor.system' to access runtime derived data (like .total)
@@ -577,8 +574,6 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (['character', 'npc'].includes(this.actor.type) && this.actor.isOwner) {
             this.#injectBlindRollToggle(signal);
         }
-
-        bindLedgerTab(this, root, signal);
 
         // Clicks: rolls / compendium / conditions must work even when the sheet is not editable (v13 often uses !isEditable for "play" sheets).
         root.addEventListener('click', this.#onSheetClick, { signal });

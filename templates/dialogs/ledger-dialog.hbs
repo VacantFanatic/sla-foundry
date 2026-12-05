@@ -1,0 +1,184 @@
+<div class="xp-dialog sla-dialog standard-form" role="dialog" aria-label="{{#if isGM}}{{localize 'SLA.Ledger.AriaLabelGM'}}{{else}}{{localize 'SLA.Ledger.AriaLabelPlayer'}}{{/if}}">
+    <div class="xp-dialog-body">
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.Ledger.Balance"}}</legend>
+        <div class="xp-section-body">
+            <p class="sla-dialog-note xp-current">
+                {{localize "SLA.ActorSheet.Credits"}}: <strong>{{finance.credits}}</strong> ·
+                {{localize "SLA.ActorSheet.Unis"}}: <strong>{{finance.unis}}</strong> ·
+                {{localize "SLA.ActorSheet.Debt"}}: <strong>{{finance.debt}}</strong>
+            </p>
+            {{#if debtCleared}}<p class="sla-dialog-hint sla-ledger-debt-cleared" role="status">{{localize 'SLA.Ledger.DebtCleared'}}</p>{{/if}}
+            <p class="sla-dialog-hint">{{#if autoPay}}{{localize 'SLA.Ledger.AutoPayStatusOn'}}{{else}}{{localize 'SLA.Ledger.AutoPayStatusOff'}}{{/if}}</p>
+            <div class="sla-dialog-field-stack">
+                <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="convert">
+                    <i class="fas fa-right-left" aria-hidden="true"></i> {{localize "SLA.Ledger.Convert"}}
+                </button>
+                {{#if isGM}}
+                <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="toggleAutoPay" aria-pressed="{{autoPay}}">
+                    {{#if autoPay}}{{localize 'SLA.Ledger.AutoPayOn'}}{{else}}{{localize 'SLA.Ledger.AutoPayOff'}}{{/if}}
+                </button>
+                {{/if}}
+            </div>
+        </div>
+    </fieldset>
+
+    {{#if isGM}}
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.Ledger.NewEntry"}}</legend>
+        <div class="xp-section-body">
+            <div class="sla-dialog-field-stack">
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.Ledger.TypeLabel"}}</span>
+                    <select name="newType" class="sla-dialog-input--full">{{#each createTypes}}<option value="{{id}}">{{label}}</option>{{/each}}</select>
+                </label>
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.Ledger.Amount"}}</span>
+                    <input type="number" name="newAmount" step="any" value="0" class="sla-dialog-input--full">
+                </label>
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.Ledger.CurrencyLabel"}}</span>
+                    <select name="newCurrency" class="sla-dialog-input--full">
+                        <option value="credits">{{localize "SLA.Ledger.Currency.credits"}}</option>
+                        <option value="unis">{{localize "SLA.Ledger.Currency.unis"}}</option>
+                    </select>
+                </label>
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.Ledger.CategoryLabel"}}</span>
+                    <select name="newCategory" class="sla-dialog-input--full">{{#each categories}}<option value="{{id}}">{{label}}</option>{{/each}}</select>
+                </label>
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.Ledger.Description"}}</span>
+                    <input type="text" name="newDescription" class="sla-dialog-input--full">
+                </label>
+                <button type="button" class="sla-dialog-btn sla-dialog-btn--primary" data-action="addEntry">
+                    <i class="fas fa-plus" aria-hidden="true"></i> {{localize "SLA.Ledger.AddEntry"}}
+                </button>
+            </div>
+        </div>
+    </fieldset>
+    {{else}}
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.Ledger.LogPurchase"}}</legend>
+        <div class="xp-section-body">
+            <div class="sla-dialog-field-stack">
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.Ledger.Amount"}}</span>
+                    <input type="number" name="purchaseAmount" min="0" step="any" value="0" class="sla-dialog-input--full">
+                </label>
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.Ledger.CurrencyLabel"}}</span>
+                    <select name="purchaseCurrency" class="sla-dialog-input--full">
+                        <option value="credits">{{localize "SLA.Ledger.Currency.credits"}}</option>
+                        <option value="unis">{{localize "SLA.Ledger.Currency.unis"}}</option>
+                    </select>
+                </label>
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.Ledger.CategoryLabel"}}</span>
+                    <select name="purchaseCategory" class="sla-dialog-input--full">{{#each categories}}<option value="{{id}}">{{label}}</option>{{/each}}</select>
+                </label>
+                <label class="sla-dialog-field">
+                    <span class="sla-dialog-field__label">{{localize "SLA.Ledger.Description"}}</span>
+                    <input type="text" name="purchaseNote" class="sla-dialog-input--full">
+                </label>
+                <button type="button" class="sla-dialog-btn sla-dialog-btn--primary" data-action="logPurchase">
+                    <i class="fas fa-cart-shopping" aria-hidden="true"></i> {{localize "SLA.Ledger.LogPurchase"}}
+                </button>
+            </div>
+        </div>
+    </fieldset>
+
+    {{#if hasSpending}}
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{localize "SLA.Ledger.SpentOn"}}</legend>
+        <div class="xp-section-body">
+            <ul class="sla-ledger-spending">
+                {{#each spending}}<li>{{label}}: <strong>{{total}}</strong> {{localize "SLA.Ledger.Currency.credits"}}</li>{{/each}}
+            </ul>
+        </div>
+    </fieldset>
+    {{/if}}
+    {{/if}}
+
+    <fieldset class="sla-panel sla-dialog-panel">
+        <legend class="sla-header-bar-small">{{#if isGM}}{{localize "SLA.Ledger.History"}}{{else}}{{localize "SLA.Ledger.PurchaseHistory"}}{{/if}}</legend>
+        <div class="xp-section-body">
+            <label class="sla-dialog-field">
+                <span class="sla-dialog-field__label">{{localize "SLA.Ledger.TypeLabel"}}</span>
+                <select name="ledgerFilter" class="sla-dialog-input--full">
+                    <option value="">{{localize "SLA.Ledger.FilterAll"}}</option>
+                    {{#each filterTypes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+                </select>
+            </label>
+            <div class="xp-ledger-scroll">
+                <table class="xp-ledger">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{localize "SLA.Ledger.Date"}}</th>
+                            <th scope="col">{{localize "SLA.Ledger.TypeLabel"}}</th>
+                            <th scope="col">{{localize "SLA.Ledger.Description"}}</th>
+                            <th scope="col" class="is-num">{{localize "SLA.Ledger.Amount"}}</th>
+                            <th scope="col" class="is-num">{{localize "SLA.Ledger.Balance"}}</th>
+                            {{#if isGM}}<th scope="col"><span class="sla-visually-hidden">{{localize "SLA.Ledger.Actions"}}</span></th>{{/if}}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each rows}}
+                        {{#if (and editing ../isGM)}}
+                        <tr class="sla-ledger-editing">
+                            <td class="xp-date">{{dateFormatted}}</td>
+                            <td><span class="xp-type xp-type--{{type}}">{{typeLabel}}</span></td>
+                            <td>
+                                <input type="text" name="editDescription" value="{{description}}" aria-label="{{localize 'SLA.Ledger.Description'}}">
+                                <select name="editCategory" aria-label="{{localize 'SLA.Ledger.CategoryLabel'}}">
+                                    <option value="">—</option>
+                                    {{#each ../categories}}<option value="{{id}}" {{#if (eq id ../category)}}selected{{/if}}>{{label}}</option>{{/each}}
+                                </select>
+                            </td>
+                            <td class="is-num">
+                                {{#unless amountLocked}}
+                                <input type="number" name="editAmount" step="any" value="{{amount}}" aria-label="{{localize 'SLA.Ledger.Amount'}}">
+                                <select name="editCurrency" aria-label="{{localize 'SLA.Ledger.CurrencyLabel'}}">
+                                    <option value="credits" {{#unless isUnis}}selected{{/unless}}>{{localize "SLA.Ledger.Currency.credits"}}</option>
+                                    <option value="unis" {{#if isUnis}}selected{{/if}}>{{localize "SLA.Ledger.Currency.unis"}}</option>
+                                </select>
+                                {{else}}{{amount}} {{currency}}{{/unless}}
+                            </td>
+                            <td class="is-num">{{balanceAfter}}</td>
+                            <td>
+                                <button type="button" class="sla-dialog-btn sla-dialog-btn--primary" data-action="saveRow" data-entry-id="{{id}}" title="{{localize 'SLA.Ledger.Save'}}" aria-label="{{localize 'SLA.Ledger.Save'}}"><i class="fas fa-check" aria-hidden="true"></i></button>
+                                <button type="button" class="sla-dialog-btn sla-dialog-btn--neutral" data-action="cancelRow" title="{{localize 'SLA.Dialog.Cancel'}}" aria-label="{{localize 'SLA.Dialog.Cancel'}}"><i class="fas fa-times" aria-hidden="true"></i></button>
+                            </td>
+                        </tr>
+                        {{else}}
+                        <tr class="{{#if reversedBy}}sla-ledger-reversed{{/if}}">
+                            <td class="xp-date">{{dateFormatted}}</td>
+                            <td><span class="xp-type xp-type--{{type}}">{{typeLabel}}</span></td>
+                            <td>{{description}}{{#if categoryLabel}} <em>({{categoryLabel}})</em>{{/if}}</td>
+                            <td class="is-num xp-delta {{#if positive}}is-gain{{else if negative}}is-loss{{else}}is-zero{{/if}}">{{#if positive}}+{{/if}}{{amount}} {{currency}}</td>
+                            <td class="is-num">{{balanceAfter}}</td>
+                            {{#if ../isGM}}
+                            <td>
+                                <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="editRow" data-entry-id="{{id}}" title="{{localize 'SLA.Ledger.Edit'}}" aria-label="{{localize 'SLA.Ledger.Edit'}}"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                                {{#if canReverse}}<button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="undoRow" data-entry-id="{{id}}" title="{{localize 'SLA.Ledger.Undo'}}" aria-label="{{localize 'SLA.Ledger.Undo'}}"><i class="fas fa-rotate-left" aria-hidden="true"></i></button>{{/if}}
+                                <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="deleteRow" data-entry-id="{{id}}" title="{{localize 'SLA.Ledger.Delete'}}" aria-label="{{localize 'SLA.Ledger.Delete'}}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                            </td>
+                            {{/if}}
+                        </tr>
+                        {{/if}}
+                        {{else}}
+                        <tr><td colspan="6">{{localize "SLA.Ledger.Empty"}}</td></tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </fieldset>
+    </div>
+
+    <div class="xp-dialog-actions sla-simple-dialog-footer">
+        <button type="button" class="sla-dialog-btn sla-dialog-btn--neutral" data-action="close">
+            <i class="fas fa-times" aria-hidden="true"></i> {{localize "SLA.Ledger.Close"}}
+        </button>
+    </div>
+</div>

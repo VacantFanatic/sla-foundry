@@ -29,7 +29,7 @@ if (game.sla?.reloadWeapon) {
 | [`setDate(fields)`](api/game-clock.md#gaslasetdatefields)                                                                    | Function  | 2.15.0     | GM only: set the world clock to an exact date and time                      |
 | [`openGameClock()`](api/game-clock.md#gaslaopengameclock)                                                                    | Function  | 2.15.0     | GM only: open the game-clock window                                         |
 | [`ledger.*`](api/ledger.md#gaslaledger)                                                                                      | Namespace | 2.25.0     | Money ledger: earnings, purchases, debt, reversals                          |
-| [`openGmLedger()`](api/ledger.md#gaslaopengmledger)                                                                          | Function  | 2.25.0     | GM only: open the money-ledger window                                       |
+| [`openLedger(actor)`](api/ledger.md#gaslaopenledgeractor)                                                                    | Function  | 2.25.0     | Open a character's money-ledger window (GM or owner)                        |
 | [`openCombatHud(actorOrUuid?)` / `toggleCombatHud()`](api/ui-classes.md#gaslaopencombathudactororuuid--gaslatogglecombathud) | Function  | Unreleased | Open or toggle the GM Combat HUD (needs the **Use the Combat HUD** setting) |
 | [`SlaActor` / `SlaItem`](api/ui-classes.md#gaslaslaactor--gaslaslaitem)                                                      | Class     | 2.0.0      | Registered `Actor`/`Item` document classes                                  |
 
