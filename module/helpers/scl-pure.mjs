@@ -59,6 +59,15 @@ export function formatScl({ rungIndex, tenths }) {
     return tenths ? `${SCL_RUNGS[rungIndex]}.${tenths}` : SCL_RUNGS[rungIndex];
 }
 
+/**
+ * True when a value is stored but is not a valid SCL (e.g. `18K.5`). Empty values are not "invalid": they mean unset.
+ * @param {unknown} value
+ */
+export function isStoredSclInvalid(value) {
+    const text = String(value ?? '').trim();
+    return text !== '' && !isValidScl(text);
+}
+
 /** Canonical form of a valid SCL (`"9a.0"` → `"9A"`); null when invalid. */
 export function normalizeScl(value) {
     const parsed = parseScl(value);

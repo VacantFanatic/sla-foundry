@@ -14,7 +14,8 @@ import {
     getSpeciesMigrationData,
     getBlueprintNewsRewardMigrationUpdate,
     getBlueprintNewsSclMigrationUpdate,
-    getCharacterSclMigrationUpdate
+    getCharacterSclMigrationUpdate,
+    getInvalidCharacterScl
 } from '../../module/migration/pure.mjs';
 
 // ─── getEbbFormulaRemoveWoundsMigrationUpdate ────────────────────────────────
@@ -499,5 +500,21 @@ describe('SCL migrations (DATA_MODEL_VERSION 8)', () => {
         });
         assert.equal(getCharacterSclMigrationUpdate({ type: 'character', system: { bio: { scl: '9A' } } }), null);
         assert.equal(getCharacterSclMigrationUpdate({ type: 'npc', system: { bio: { scl: '' } } }), null);
+    });
+    test('valid but non-canonical SCL is normalised', () => {
+        assert.deepEqual(getCharacterSclMigrationUpdate({ type: 'character', system: { bio: { scl: ' 9a.0 ' } } }), {
+            'system.bio.scl': '9A'
+        });
+        assert.deepEqual(getCharacterSclMigrationUpdate({ type: 'character', system: { bio: { scl: '10.0' } } }), {
+            'system.bio.scl': '10'
+        });
+    });
+    test('invalid SCL is left untouched by the update but reported', () => {
+        const bad = { type: 'character', system: { bio: { scl: '18K.5' } } };
+        assert.equal(getCharacterSclMigrationUpdate(bad), null);
+        assert.equal(getInvalidCharacterScl(bad), '18K.5');
+        assert.equal(getInvalidCharacterScl({ type: 'character', system: { bio: { scl: '9A' } } }), null);
+        assert.equal(getInvalidCharacterScl({ type: 'character', system: { bio: { scl: '' } } }), null);
+        assert.equal(getInvalidCharacterScl({ type: 'npc', system: { bio: { scl: 'x' } } }), null);
     });
 });

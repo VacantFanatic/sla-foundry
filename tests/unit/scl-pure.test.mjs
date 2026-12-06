@@ -8,7 +8,8 @@ import {
     formatScl,
     normalizeScl,
     advanceScl,
-    parseSclAward
+    parseSclAward,
+    isStoredSclInvalid
 } from '../../module/helpers/scl-pure.mjs';
 
 describe('SCL ladder', () => {
@@ -79,5 +80,15 @@ describe('parseSclAward', () => {
         assert.equal(parseSclAward(''), 0);
         assert.equal(parseSclAward('[D-NOTICE]'), 0);
         assert.equal(parseSclAward(undefined), 0);
+    });
+});
+
+describe('isStoredSclInvalid', () => {
+    test('flags a non-empty value that is not a valid SCL', () => {
+        for (const v of ['18K.5', 'garbage', '10B', '12', '10.10']) assert.equal(isStoredSclInvalid(v), true, v);
+    });
+    test('empty, blank and valid values are not flagged', () => {
+        for (const v of ['', '  ', null, undefined, '10', '9a.0', '2F.9'])
+            assert.equal(isStoredSclInvalid(v), false, String(v));
     });
 });

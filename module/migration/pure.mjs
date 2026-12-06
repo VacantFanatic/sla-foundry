@@ -3,6 +3,7 @@
  * No Foundry runtime dependencies — safe to import in unit tests.
  */
 import { normalizeTraitType } from '../documents/derived/trait-points.mjs';
+import { isStoredSclInvalid, normalizeScl } from '../helpers/scl-pure.mjs';
 
 /**
  * 2.4.8: `system.removeWounds` on ebbFormula was boolean; now integer 0–6 (true → 6).
@@ -319,13 +320,29 @@ export function getBlueprintNewsSclMigrationUpdate(item) {
 }
 
 /**
- * DATA_MODEL_VERSION 8: characters with an empty SCL start at 10.
+ * DATA_MODEL_VERSION 8: characters with an empty SCL start at 10; a valid but non-canonical SCL (`9a.0`) is
+ * rewritten in canonical form (`9A`). An invalid SCL is left alone (see `getInvalidCharacterScl`).
  * @param {{ type?: string, system?: { bio?: { scl?: unknown } } }} actor
  * @returns {object|null} Update payload without `_id`
  */
 export function getCharacterSclMigrationUpdate(actor) {
     if (actor?.type !== 'character') return null;
-    return String(actor.system?.bio?.scl ?? '').trim() === '' ? { 'system.bio.scl': '10' } : null;
+    const raw = String(actor.system?.bio?.scl ?? '').trim();
+    if (raw === '') return { 'system.bio.scl': '10' };
+    const canonical = normalizeScl(raw);
+    return canonical && canonical !== actor.system.bio.scl ? { 'system.bio.scl': canonical } : null;
+}
+
+/**
+ * The stored SCL of a character when it is set but not a valid SCL, else null. The migration never rewrites it
+ * (the true value is unknown); it logs it so the GM can correct it.
+ * @param {{ type?: string, system?: { bio?: { scl?: unknown } } }} actor
+ * @returns {string|null}
+ */
+export function getInvalidCharacterScl(actor) {
+    if (actor?.type !== 'character') return null;
+    const scl = actor.system?.bio?.scl;
+    return isStoredSclInvalid(scl) ? String(scl).trim() : null;
 }
 
 /**
