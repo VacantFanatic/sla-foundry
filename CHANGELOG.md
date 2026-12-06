@@ -8,9 +8,17 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.25.0] - 2026-12-06
+
 ### Added
 
 - Traits: Advantage/Disadvantage type select, a Gain / Cost per Rank value, and a trait point balance (Disadvantages minus Advantages, target 0) on the Traits tab with a warning when not 0. Existing traits are migrated (#501). The trait sheet and Traits tab no longer show an XP Cost, and the Annotation Record fields stay aligned when the Gain / Cost per Rank label wraps.
+- **Money ledger (#497).** Characters have a transaction log (`system.moneyLedger`) of earnings, purchases, debt payments, adjustments, conversions and reversals; credits and unis change only through it. 10 unis = 1 credit.
+- **BPN payouts.** Blueprint News has a numeric reward, a payment method (credits or unis) and a Completed state. The GM's _Complete and pay out_ button picks which player characters are paid; everyone gets the same reward. Existing rewards such as "75c" fill the new reward field on migration.
+- **Automatic debt deduction.** The Debt field is the percentage of income deducted (0 to 30%), not an amount owed: it follows the Debt trait (10% per rank) and is read-only. Credit earnings have that percentage deducted as a separate ledger line (rank 2 on a 75-credit earning deposits 60); unis are cash and skip it. World settings _Automatic debt repayment_ and _Debt repayment per rank (%)_; the ledger window has an on/off toggle.
+- **Purchases.** Priced items have a price currency (credits or unis) and a _Buy_ button on owned items; a shortfall is converted from the other currency (rounded up to a whole credit). Players log their own purchases from the **Ledger** window (opened from the finance box); the GM can undo any line (a reversal line is added, nothing is deleted). XP credit costs are recorded automatically.
+- **GM ledger window.** Scene-control button (next to the game clock) to add earnings, adjust, pay debt, convert and undo on any character.
+- **Item Piles support.** The system registers its own Item Piles integration (credits primary, unis at 10:1, per-item price currency); NPCs gain credits/unis to act as merchants. Item Piles is added as a recommended module. Balance changes made outside the ledger are recorded as ledger lines.
 
 ### Changed
 
@@ -19,31 +27,13 @@ New entries go under `## [Unreleased]`.
   field with carry through the ladder. NPCs no longer have SCL. New world setting **Manage SCL
   manually** lets players edit SCL and stops BPN payouts changing it. Migration seeds empty SCL
   and BPN awards (#503).
-
-### Fixed
-
-- **BPN payout could not pay anyone, and could pay twice (#502).** The _Complete and pay out_ dialog only listed characters with a player owner, so worlds that assign characters to players without owner permission saw an empty list. It now lists every character, with player characters pre-selected, and asks before paying a BPN that is already Completed.
-
-### Changed
-
 - **The Blueprint News footer is tidier.** The card's printed reward and SCL change sit side by side, and the payout has its own group: amount to pay, payment method, Completed and a full-width _Complete and pay out_ button. A BPN with no numeric amount pays the number printed on the card instead of 0.
 - **The money ledger opens in its own window from the finance box (#497).** The Ledger tab is gone: a **Ledger** button in the sheet's finance box opens a window per character, laid out like the XP dialog. The GM can add, edit, delete and undo lines (balances follow the change). Players get purchase tracking: log a purchase, see where the money went by category, and browse purchase history. Converting unis and credits is a pop-up from either view. The GM scene-control button asks which character to open.
-
-### Added
-
-- **Money ledger (#497).** Characters have a transaction log (`system.moneyLedger`) of earnings, purchases, debt payments, adjustments, conversions and reversals; credits and unis change only through it. 10 unis = 1 credit.
-- **BPN payouts.** Blueprint News has a numeric reward, a payment method (credits or unis) and a Completed state. The GM's _Complete and pay out_ button picks which player characters are paid; everyone gets the same reward. Existing rewards such as "75c" fill the new reward field on migration.
-- **Automatic debt deduction.** The Debt field is the percentage of income deducted (0 to 30%), not an amount owed: it follows the Debt trait (10% per rank) and is read-only. Credit earnings have that percentage deducted as a separate ledger line (rank 2 on a 75-credit earning deposits 60); unis are cash and skip it. World settings _Automatic debt repayment_ and _Debt repayment per rank (%)_; the ledger window has an on/off toggle.
-- **Purchases.** Priced items have a price currency (credits or unis) and a _Buy_ button on owned items; a shortfall is converted from the other currency (rounded up to a whole credit). Players log their own purchases from the character's new **Ledger** tab (only the owner and GM see it); the GM can undo any line (a reversal line is added, nothing is deleted). XP credit costs are recorded automatically.
-- **GM ledger window.** Scene-control button (next to the game clock) to add earnings, adjust, pay debt, convert and undo on any character.
-- **Item Piles support.** The system registers its own Item Piles integration (credits primary, unis at 10:1, per-item price currency); NPCs gain credits/unis to act as merchants. Item Piles is added as a recommended module. Balance changes made outside the ledger are recorded as ledger lines.
-
-### Changed
-
 - **Inventory tab is cleaner.** The long carry-state hint is now an info icon next to the heading (hover for the explanation), hands in use and the Hands field share one compact row, and the duplicate _Equipped_ badge is gone: equipped rows get a green edge and the check icon. Rows have consistent image tiles, left-aligned names, aligned Qty/Wt columns and evenly spaced actions.
 
 ### Fixed
 
+- **BPN payout could not pay anyone, and could pay twice (#502).** The _Complete and pay out_ dialog only listed characters with a player owner, so worlds that assign characters to players without owner permission saw an empty list. It now lists every character, with player characters pre-selected, and asks before paying a BPN that is already Completed.
 - **Docs-only pull requests are no longer stuck on the required e2e checks.** The e2e job is skipped for documentation changes, so the six required `e2e (shard N/6)` checks never reported and auto-merge waited forever. A stand-in job now reports those names as passed when only docs change.
 
 ## [2.24.1] - 2026-12-04
