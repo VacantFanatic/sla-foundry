@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.25.0] - 2026-12-06
+
 ### Added
 
 - Traits: Advantage/Disadvantage type select, a Gain / Cost per Rank value, and a trait point balance (Disadvantages minus Advantages, target 0) on the Traits tab with a warning when not 0. Existing traits are migrated (#501). The trait sheet and Traits tab no longer show an XP Cost, and the Annotation Record fields stay aligned when the Gain / Cost per Rank label wraps.
