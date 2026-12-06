@@ -31,5 +31,6 @@ Foundry VTT game system (SLA Industries). Open only the doc the task needs.
 - Change markup/selectors/layout → update affected tests in the same change.
 - Change data/document classes → update the matching `.docs/dev/` file (and API.md if `game.sla` changed) in the same change.
 - Reply to every review comment on a PR you drive, even briefly.
+- Open every PR with auto-merge enabled (`gh api repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge -X PUT -f merge_method=squash`) unless the user says otherwise.
 - New non-obvious lesson → add to the matching `.docs/lessons/` area file before ending the turn.
 - Cost reminder: when a task is routine (renames, formatting, boilerplate) suggest `/model` to a smaller model; when switching to an unrelated task or the session is long, suggest `/clear` (or `/compact` with a focus hint).
