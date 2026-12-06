@@ -82,6 +82,29 @@ test.describe('SCL — regression', () => {
         expect(out.manual).toBe('10A.2');
     });
 
+    test('an invalid stored SCL is flagged on the sheet and never overwritten by a BPN payout', async ({ page }) => {
+        const actorId = await createTestActor(page);
+        const out = await page.evaluate(async (id) => {
+            const actor = game.actors.get(id);
+            // updateSource skips the update guard, standing in for legacy or imported bad data.
+            actor.updateSource({ 'system.bio.scl': '18K.5' });
+            const bpn = await Item.create({
+                name: 'E2E SCL BPN invalid',
+                type: 'blueprintNews',
+                system: { reward: 10, sclAward: 12 }
+            });
+            try {
+                await game.sla.ledger.completeBpn(bpn, [{ actor }]);
+            } finally {
+                await bpn.delete();
+            }
+            return actor.system.bio.scl;
+        }, actorId);
+        expect(out).toBe('18K.5');
+        const sheet = await openActorSheet(page, actorId);
+        await expect(sheet.locator('.scl-wrapper [data-scl-invalid]')).toHaveCount(1);
+    });
+
     test('NPC sheet has no SCL', async ({ page }) => {
         const actorId = await createTestActor(page, {}, 'npc');
         const sheet = await openActorSheet(page, actorId);

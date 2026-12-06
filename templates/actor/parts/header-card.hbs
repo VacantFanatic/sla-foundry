@@ -52,6 +52,9 @@
                     {{else}}
                     <span class="scl-value" data-scl-value>{{system.bio.scl}}</span>
                     {{/if}}
+                    {{#if sclInvalid}}
+                    <span class="scl-invalid" data-scl-invalid role="img" title="{{localize 'SLA.ActorSheet.SCLStoredInvalid'}}" aria-label="{{localize 'SLA.ActorSheet.SCLStoredInvalid'}}"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i></span>
+                    {{/if}}
                 </div>
                 {{/if}}
             </div>

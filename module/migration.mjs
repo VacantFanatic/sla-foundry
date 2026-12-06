@@ -9,6 +9,7 @@ import {
     getBlueprintNewsRewardMigrationUpdate,
     getBlueprintNewsSclMigrationUpdate,
     getCharacterSclMigrationUpdate,
+    getInvalidCharacterScl,
     getTraitMigrationUpdate
 } from './migration/pure.mjs';
 import { notify } from './helpers/notify.mjs';
@@ -108,6 +109,9 @@ export async function migrateWorld() {
     notify.info('SLA.Notify.Migration.Applying', { version: DATA_MODEL_VERSION }, { permanent: true });
 
     await downloadMigrationWorldBackup();
+
+    /** Characters whose stored SCL is not a valid SCL. Left untouched; reported once at the end. */
+    const invalidScl = [];
 
     // Run version-specific migrations (before per-document loops below)
     await migrateTo200();
@@ -227,6 +231,11 @@ export async function migrateWorld() {
             }
 
             Object.assign(actorUpdate, getCharacterSclMigrationUpdate(actor));
+            const badScl = getInvalidCharacterScl(actor);
+            if (badScl !== null) {
+                console.warn(`SLA | ${actor.name} has an invalid SCL "${badScl}"; left unchanged.`);
+                invalidScl.push(actor.name);
+            }
 
             if (actor.type === 'vehicle') {
                 const vehicleUpdate = getVehicleActorMigrationData(actor);
@@ -339,6 +348,9 @@ export async function migrateWorld() {
     await game.settings.set('sla-industries', 'schemaVersion', DATA_MODEL_VERSION);
 
     notify.info('SLA.Notify.Migration.Complete', undefined, { permanent: false });
+    if (invalidScl.length) {
+        notify.warn('SLA.Notify.Scl.MigrationInvalid', { names: invalidScl.join(', ') }, { permanent: true });
+    }
 }
 
 /**

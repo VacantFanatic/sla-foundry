@@ -12,6 +12,7 @@ import { bindTabKeyboardNav } from '../helpers/tab-keyboard-nav.mjs';
 import { onDropItem, onDropVehicleWeapon, onItemCreate } from './actor/actor-drops.mjs';
 import { triggerItemRoll } from './actor/item-actions.mjs';
 import { canEditScl } from '../apps/scl.mjs';
+import { isStoredSclInvalid } from '../helpers/scl-pure.mjs';
 import { handleSheetChange, handleSheetClick } from './actor/sheet-actions.mjs';
 import { handleSheetRoll } from './actor/sheet-rolls.mjs';
 import {
@@ -391,6 +392,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const primaryTabs = this.constructor.TABS?.primary?.tabs ?? [];
 
         context.canEditScl = canEditScl(this.actor);
+        context.sclInvalid = this.actor.type === 'character' && isStoredSclInvalid(this.actor.system.bio?.scl);
 
         if (this.actor.type === 'character') {
             context.statSheetMode = this.actor.getFlag('sla-industries', 'statSheetMode') ?? 'play';
