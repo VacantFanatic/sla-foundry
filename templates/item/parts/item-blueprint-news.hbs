@@ -79,6 +79,10 @@
                 <label for="bpn-scl-increase-{{item.id}}">{{localize "SLA.ItemSheet.BlueprintNews.SclIncrease"}}</label>
                 <input id="bpn-scl-increase-{{item.id}}" type="text" name="system.sclIncrease" value="{{system.sclIncrease}}" />
             </div>
+            <div class="sla-field sla-field--compact">
+                <label for="bpn-scl-award-{{item.id}}" title="{{localize 'SLA.ItemSheet.BlueprintNews.SclAwardHint'}}">{{localize "SLA.ItemSheet.BlueprintNews.SclAward"}}</label>
+                <input id="bpn-scl-award-{{item.id}}" type="number" min="0" step="1" name="system.sclAward" value="{{system.sclAward}}" />
+            </div>
         </div>
 
         <fieldset class="bulletin-payout">

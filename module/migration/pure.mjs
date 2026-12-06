@@ -304,6 +304,31 @@ export function getBlueprintNewsRewardMigrationUpdate(item) {
 }
 
 /**
+ * DATA_MODEL_VERSION 8: blueprintNews gets a numeric `sclAward` (tenths) seeded from free-text `sclIncrease`.
+ * @param {{ system?: { sclIncrease?: unknown, sclAward?: unknown } }} item
+ * @returns {object|null} Update payload without `_id`
+ */
+export function getBlueprintNewsSclMigrationUpdate(item) {
+    const sys = item?.system ?? {};
+    if (typeof sys.sclAward === 'number' && sys.sclAward > 0) return null;
+    const m = String(sys.sclIncrease ?? '')
+        .trim()
+        .match(/^(\d+(?:\.\d+)?)/);
+    if (!m) return null;
+    return { 'system.sclAward': Math.round(Number(m[1]) * 10) };
+}
+
+/**
+ * DATA_MODEL_VERSION 8: characters with an empty SCL start at 10.
+ * @param {{ type?: string, system?: { bio?: { scl?: unknown } } }} actor
+ * @returns {object|null} Update payload without `_id`
+ */
+export function getCharacterSclMigrationUpdate(actor) {
+    if (actor?.type !== 'character') return null;
+    return String(actor.system?.bio?.scl ?? '').trim() === '' ? { 'system.bio.scl': '10' } : null;
+}
+
+/**
  * DATA_MODEL_VERSION 7: traits get a per-rank `points` value (seeded from |xpCost|) and `type` becomes
  * `advantage` | `disadvantage` (free text normalised, default advantage). `xpCost` is kept.
  * @param {{ system?: { type?: unknown, points?: unknown, xpCost?: unknown } }} item

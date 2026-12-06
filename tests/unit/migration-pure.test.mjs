@@ -12,7 +12,9 @@ import {
     getArmorMigrationData,
     getWeaponMigrationData,
     getSpeciesMigrationData,
-    getBlueprintNewsRewardMigrationUpdate
+    getBlueprintNewsRewardMigrationUpdate,
+    getBlueprintNewsSclMigrationUpdate,
+    getCharacterSclMigrationUpdate
 } from '../../module/migration/pure.mjs';
 
 // ─── getEbbFormulaRemoveWoundsMigrationUpdate ────────────────────────────────
@@ -480,5 +482,22 @@ test('getBlueprintNewsRewardMigrationUpdate', async (t) => {
     await t.test('leaves non-numeric text and already-set rewards alone', () => {
         assert.equal(getBlueprintNewsRewardMigrationUpdate({ system: { creditsReward: '[D-NOTICE]' } }), null);
         assert.equal(getBlueprintNewsRewardMigrationUpdate({ system: { creditsReward: '75c', reward: 40 } }), null);
+    });
+});
+
+describe('SCL migrations (DATA_MODEL_VERSION 8)', () => {
+    test('seeds sclAward from free-text sclIncrease', () => {
+        assert.deepEqual(getBlueprintNewsSclMigrationUpdate({ system: { sclIncrease: '0.5 upwards' } }), {
+            'system.sclAward': 5
+        });
+        assert.equal(getBlueprintNewsSclMigrationUpdate({ system: { sclIncrease: '[D-NOTICE]' } }), null);
+        assert.equal(getBlueprintNewsSclMigrationUpdate({ system: { sclIncrease: '0.2', sclAward: 3 } }), null);
+    });
+    test('empty character SCL becomes 10; NPCs and set values untouched', () => {
+        assert.deepEqual(getCharacterSclMigrationUpdate({ type: 'character', system: { bio: { scl: '' } } }), {
+            'system.bio.scl': '10'
+        });
+        assert.equal(getCharacterSclMigrationUpdate({ type: 'character', system: { bio: { scl: '9A' } } }), null);
+        assert.equal(getCharacterSclMigrationUpdate({ type: 'npc', system: { bio: { scl: '' } } }), null);
     });
 });

@@ -3,6 +3,8 @@
  * `system.finance.credits/unis` for characters (`finance.debt` is the derived Debt percentage, never written here): every change appends `system.moneyLedger` lines in the same
  * update. Exposed on `game.sla` (see `.docs/api/ledger.md`).
  */
+import { DEFAULT_SCL, advanceScl, normalizeScl } from '../helpers/scl-pure.mjs';
+import { SCL_OPTION, isSclManual } from './scl.mjs';
 import {
     DEFAULT_DEBT_PERCENT_PER_RANK,
     canReverse,
@@ -230,14 +232,18 @@ async function writeState(actor, next) {
 export async function completeBpn(bpn, payees) {
     if (!requireGM()) return null;
     const currency = bpn.system.payoutCurrency === 'unis' ? 'unis' : 'credits';
+    const award = isSclManual() ? 0 : Number(bpn.system.sclAward) || 0;
     for (const { actor } of payees) {
+        const before = actor.system.bio?.scl;
+        const after = award > 0 ? advanceScl(before, award) : null;
         await addEarning(actor, {
             amount: effectiveReward(bpn.system),
             currency,
-            description: bpn.name,
+            description: after ? `${bpn.name} (SCL ${normalizeScl(before) ?? DEFAULT_SCL} → ${after})` : bpn.name,
             category: 'bpn',
             sourceUuid: bpn.uuid
         });
+        if (after) await actor.update({ 'system.bio.scl': after }, { [SCL_OPTION]: true });
     }
     await bpn.update({ 'system.completed': true });
     return true;

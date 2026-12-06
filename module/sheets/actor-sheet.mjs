@@ -11,6 +11,7 @@ import { bindSheetActionKeyboard, makeSheetActionsKeyboardOperable } from '../he
 import { bindTabKeyboardNav } from '../helpers/tab-keyboard-nav.mjs';
 import { onDropItem, onDropVehicleWeapon, onItemCreate } from './actor/actor-drops.mjs';
 import { triggerItemRoll } from './actor/item-actions.mjs';
+import { canEditScl } from '../apps/scl.mjs';
 import { handleSheetChange, handleSheetClick } from './actor/sheet-actions.mjs';
 import { handleSheetRoll } from './actor/sheet-rolls.mjs';
 import {
@@ -388,6 +389,8 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const context = await super._prepareContext(options);
         context.actor = this.actor;
         const primaryTabs = this.constructor.TABS?.primary?.tabs ?? [];
+
+        context.canEditScl = canEditScl(this.actor);
 
         if (this.actor.type === 'character') {
             context.statSheetMode = this.actor.getFlag('sla-industries', 'statSheetMode') ?? 'play';

@@ -86,9 +86,19 @@
     font-weight: 700;
 }
 
-.scl-wrapper input[type='text'] {
-    width: 50px !important;
+.scl-wrapper .scl-value {
+    min-width: 3em;
     text-align: center;
+    color: inherit;
+    font: inherit;
+}
+
+/* GM (or anyone, with "Manage SCL manually") can click the value to edit it. */
+.scl-wrapper .scl-value--editable {
+    cursor: pointer;
+    background: transparent;
+    border: 1px dashed currentColor;
+    border-radius: 3px;
 }
 
 /* Operative name: no field chrome until editing (plain title look) */

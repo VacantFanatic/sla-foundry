@@ -22,9 +22,12 @@ per mission and keep it in a world compendium, or hand a copy to the party.
     - **Rating** — the BPN's numeric rating/reference number.
 3. Use the **Description** tab for the mission briefing text itself.
 
-This is reference-only: nothing on this item automatically writes Credits or SCL to any actor.
-Apply rewards manually (e.g. editing an operative's SCL field, or a future ledger feature) once
-the mission resolves.
+**SCL award (tenths)** is the numeric SCL increase applied on payout (2 = SCL 0.2); the free-text
+SCL Increase above is the printed value and seeds it on migration. When the GM completes the BPN,
+each paid character's SCL advances by that award (carrying through the ladder, e.g.
+`10.9 + 0.2 → 10A.1`, clamping at `2F.9`), and the change is noted in the BPN's ledger entry.
+With the world setting **Manage SCL manually** on, payouts leave SCL alone.
+SCL is read-only on the sheet; the GM clicks the value to override it. SCL 1 is GM-only.
 
 ---
 
