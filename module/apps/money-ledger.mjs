@@ -3,7 +3,7 @@
  * `system.finance.credits/unis` for characters (`finance.debt` is the derived Debt percentage, never written here): every change appends `system.moneyLedger` lines in the same
  * update. Exposed on `game.sla` (see `.docs/api/ledger.md`).
  */
-import { DEFAULT_SCL, advanceScl, normalizeScl } from '../helpers/scl-pure.mjs';
+import { DEFAULT_SCL, advanceScl, isStoredSclInvalid, normalizeScl } from '../helpers/scl-pure.mjs';
 import { SCL_OPTION, isSclManual } from './scl.mjs';
 import {
     DEFAULT_DEBT_PERCENT_PER_RANK,
@@ -235,11 +235,17 @@ export async function completeBpn(bpn, payees) {
     const award = isSclManual() ? 0 : Number(bpn.system.sclAward) || 0;
     for (const { actor } of payees) {
         const before = actor.system.bio?.scl;
-        const after = award > 0 ? advanceScl(before, award) : null;
+        // A stored SCL that is not valid is never overwritten: its true value is unknown, so the GM fixes it.
+        const sclInvalid = award > 0 && isStoredSclInvalid(before);
+        if (sclInvalid) notify.warn('SLA.Notify.Scl.PayoutSkipped', { name: actor.name, scl: String(before).trim() });
+        const after = award > 0 && !sclInvalid ? advanceScl(before, award) : null;
+        let note = bpn.name;
+        if (after) note = `${bpn.name} (SCL ${normalizeScl(before) ?? DEFAULT_SCL} → ${after})`;
+        else if (sclInvalid) note = `${bpn.name} (SCL unchanged: invalid value "${String(before).trim()}")`;
         await addEarning(actor, {
             amount: effectiveReward(bpn.system),
             currency,
-            description: after ? `${bpn.name} (SCL ${normalizeScl(before) ?? DEFAULT_SCL} → ${after})` : bpn.name,
+            description: note,
             category: 'bpn',
             sourceUuid: bpn.uuid
         });

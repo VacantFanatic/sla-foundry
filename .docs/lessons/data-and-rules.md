@@ -109,3 +109,9 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
   trigger debt repayment) to the same update, and the ledger's own writes pass the `slaLedger` update option to skip it.
   Any code that writes credits and a ledger together (the XP dialog) must pass that option too, or the line is doubled.
 - **A language key must never be the dotted prefix of another key.** Foundry expands `lang/*.json` keys into a nested object, so `SLA.Ledger.Currency` next to `SLA.Ledger.Currency.credits` collides and translations stop loading: every sheet showed raw keys (`SLA.ItemSheet.Discipline.Stamp`) and unrelated e2e specs failed in CI. `tests/unit/lang-key-prefix.test.mjs` now guards it; name the parent `...CurrencyLabel`.
+
+- **A fallback for "invalid" input turns bad stored data into silent data loss.** `advanceScl` treated any unparseable
+  current SCL as 10, so a stored `18K.5` was replaced by `10.2` on the next BPN payout with no warning, and the ledger
+  line even claimed it started from 10. An update guard only protects new writes, not values already stored (or imported).
+  Empty can safely mean "default"; a non-empty value that fails validation must be left alone, reported to the GM, and
+  recorded where the action is logged.

@@ -93,6 +93,12 @@
     font: inherit;
 }
 
+/* A stored SCL that is not a valid value: warning icon beside it. */
+.scl-wrapper .scl-invalid {
+    color: var(--sla-warning);
+    margin-left: 0.4em;
+}
+
 /* GM (or anyone, with "Manage SCL manually") can click the value to edit it. */
 .scl-wrapper .scl-value--editable {
     cursor: pointer;
