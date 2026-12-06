@@ -1,4 +1,5 @@
 import { CARRY_STATES, resolveCarryState } from '../documents/derived/carry-state.mjs';
+import { TRAIT_TYPES, normalizeTraitType } from '../documents/derived/trait-points.mjs';
 
 /**
  * Owned / Carried / Equipped; `equipped` below is kept in step with it (see carry-state.mjs). It has no stored
@@ -95,10 +96,18 @@ export class SlaTraitData extends foundry.abstract.TypeDataModel {
         const fields = foundry.data.fields;
         return {
             rank: new fields.StringField({ initial: '0' }),
-            type: new fields.StringField(),
-            xpCost: new fields.NumberField({ initial: 0, min: 0 }),
+            type: new fields.StringField({ initial: 'advantage', choices: TRAIT_TYPES }),
+            // Gain (Disadvantage) or Cost (Advantage) per rank; total = points x rank
+            points: new fields.NumberField({ initial: 0, min: 0 }),
+            xpCost: new fields.NumberField({ initial: 0 }),
             description: new fields.HTMLField()
         };
+    }
+
+    /** Free-text legacy types become advantage/disadvantage in memory (persisted by the v7 migration). */
+    static migrateData(source) {
+        if ('type' in source) source.type = normalizeTraitType(source.type);
+        return super.migrateData(source);
     }
 }
 

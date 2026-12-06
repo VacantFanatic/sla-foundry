@@ -16,7 +16,13 @@
             </div>
             <div class="sla-field sla-field--compact">
                 <label for="sla-{{item.id}}-system-type">{{localize "SLA.ItemSheet.Trait.Type"}}</label>
-                <input id="sla-{{item.id}}-system-type" type="text" name="system.type" value="{{system.type}}" />
+                <select id="sla-{{item.id}}-system-type" name="system.type">
+                    {{selectOptions typeChoices selected=system.type}}
+                </select>
+            </div>
+            <div class="sla-field sla-field--compact">
+                <label for="sla-{{item.id}}-system-points">{{localize "SLA.ItemSheet.Trait.Points"}}</label>
+                <input id="sla-{{item.id}}-system-points" type="number" name="system.points" value="{{system.points}}" min="0" />
             </div>
             <div class="sla-field sla-field--compact">
                 <label for="sla-{{item.id}}-system-xpCost">{{localize "SLA.ItemSheet.Trait.XpCost"}}</label>

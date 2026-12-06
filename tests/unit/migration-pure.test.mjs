@@ -485,7 +485,7 @@ test('getBlueprintNewsRewardMigrationUpdate', async (t) => {
     });
 });
 
-describe('SCL migrations (DATA_MODEL_VERSION 7)', () => {
+describe('SCL migrations (DATA_MODEL_VERSION 8)', () => {
     test('seeds sclAward from free-text sclIncrease', () => {
         assert.deepEqual(getBlueprintNewsSclMigrationUpdate({ system: { sclIncrease: '0.5 upwards' } }), {
             'system.sclAward': 5

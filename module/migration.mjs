@@ -8,7 +8,8 @@ import {
     getSpeciesMigrationData,
     getBlueprintNewsRewardMigrationUpdate,
     getBlueprintNewsSclMigrationUpdate,
-    getCharacterSclMigrationUpdate
+    getCharacterSclMigrationUpdate,
+    getTraitMigrationUpdate
 } from './migration/pure.mjs';
 import { notify } from './helpers/notify.mjs';
 
@@ -27,9 +28,10 @@ import { notify } from './helpers/notify.mjs';
  *  4 — ebbFormula: system.ebbEffect ‘none’ → ‘effect’
  *  5 — ebbFormula: system.ebbHpWoundMode → system.ebbHealWoundMode (interim dev field cleanup)
  *  6 — blueprintNews: numeric system.reward seeded from free-text creditsReward (money ledger)
- *  7 — blueprintNews: numeric system.sclAward seeded from sclIncrease; characters with empty SCL get "10"
+ *  7 — trait: per-rank system.points seeded from xpCost; system.type normalised to advantage/disadvantage
+ *  8 — blueprintNews: numeric system.sclAward seeded from sclIncrease; characters with empty SCL get "10"
  */
-export const DATA_MODEL_VERSION = 7;
+export const DATA_MODEL_VERSION = 8;
 
 /**
  * Client-side world snapshot for disaster recovery before migration runs.
@@ -131,6 +133,10 @@ export async function migrateWorld() {
                 ...getBlueprintNewsSclMigrationUpdate(item)
             };
             if (!foundry.utils.isEmpty(u)) await item.update(u);
+        }
+        if (item.type === 'trait') {
+            const u = getTraitMigrationUpdate(item);
+            if (u) await item.update(u);
         }
         if (item.type === 'ebbFormula') {
             const u = getEbbFormulaMigrationUpdate(item);
@@ -306,6 +312,10 @@ export async function migrateWorld() {
                     ...getBlueprintNewsSclMigrationUpdate(item)
                 };
                 if (!foundry.utils.isEmpty(u)) updateData = { _id: item.id, ...u };
+            }
+            if (item.type === 'trait') {
+                const u = getTraitMigrationUpdate(item);
+                if (u) updateData = { _id: item.id, ...u };
             }
             if (updateData) updates.push(updateData);
         }

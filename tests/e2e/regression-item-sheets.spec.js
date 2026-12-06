@@ -249,6 +249,8 @@ test.describe('SLA item sheet UI — regression', () => {
         const sheet = await openItemSheet(page, itemId);
 
         await expect(sheet.locator('.personnel-annotation__stamp')).toBeVisible();
+        await expect(sheet.locator('select[name="system.type"] option')).toHaveText(['Advantage', 'Disadvantage']);
+        await expect(sheet.locator('input[name="system.points"]')).toBeVisible();
         await expect(sheet.locator('nav.sheet-tabs a[data-tab="attributes"]')).toBeVisible();
         await expect(sheet.locator('nav.sheet-tabs a[data-tab="description"]')).toBeVisible();
         await clickItemSheetTab(sheet, 'effects');

@@ -1,0 +1,28 @@
+/**
+ * Trait point balance strip on the Traits tab (#501). Highlighted when the balance is not 0.
+ */
+
+.sla-trait-balance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--sla-border);
+    border-radius: var(--sla-radius);
+    color: var(--sla-text-muted, var(--sla-gray-300));
+
+    &__value {
+        font-weight: bold;
+        color: var(--sla-accent-text);
+    }
+
+    &--off {
+        border-color: var(--sla-accent);
+
+        .sla-trait-balance__value,
+        .sla-trait-balance__warn {
+            color: var(--sla-accent-text);
+        }
+    }
+}

@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Added
+
+- Traits: Advantage/Disadvantage type select, a Gain / Cost per Rank value, and a trait point balance (Disadvantages minus Advantages, target 0) on the Traits tab with a warning when not 0. Existing traits are migrated (#501).
+
 ### Changed
 
 - **SCL** — new characters start at SCL 10; the value is read-only on the sheet (GM click-to-edit,

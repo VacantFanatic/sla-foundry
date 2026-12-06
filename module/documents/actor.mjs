@@ -5,6 +5,7 @@ import {
     computeEffectiveArmorPv,
     computeEncumbranceState
 } from './derived/encumbrance.mjs';
+import { computeTraitBalance } from './derived/trait-points.mjs';
 import {
     effectChangeRows,
     computeActiveEffectKeyValue,
@@ -259,6 +260,9 @@ export class SlaActor extends Actor {
                 if (currentPV > highestPV) highestPV = currentPV;
             }
         }
+
+        // Trait point balance (Disadvantage gains minus Advantage costs; target 0)
+        system.traitBalance = computeTraitBalance(this.items.filter((i) => i.type === 'trait'));
 
         // Create encumbrance object if missing (for safety, though we check below)
         // Or better: Only write to it if it exists.
