@@ -2,6 +2,7 @@
  * Pure data-transformation helpers for world migration.
  * No Foundry runtime dependencies — safe to import in unit tests.
  */
+import { normalizeTraitType } from '../documents/derived/trait-points.mjs';
 
 /**
  * 2.4.8: `system.removeWounds` on ebbFormula was boolean; now integer 0–6 (true → 6).
@@ -300,4 +301,22 @@ export function getBlueprintNewsRewardMigrationUpdate(item) {
         .match(/^(\d+(?:\.\d+)?)/);
     if (!m) return null;
     return { 'system.reward': Number(m[1]) };
+}
+
+/**
+ * DATA_MODEL_VERSION 7: traits get a per-rank `points` value (seeded from |xpCost|) and `type` becomes
+ * `advantage` | `disadvantage` (free text normalised, default advantage). `xpCost` is kept.
+ * @param {{ system?: { type?: unknown, points?: unknown, xpCost?: unknown } }} item
+ * @returns {object|null} Update payload without `_id`
+ */
+export function getTraitMigrationUpdate(item) {
+    const sys = item?.system ?? {};
+    const updates = {};
+    const type = normalizeTraitType(sys.type);
+    if (sys.type !== type) updates['system.type'] = type;
+    if (!Number(sys.points)) {
+        const seeded = Math.abs(Number(sys.xpCost)) || 0;
+        if (seeded) updates['system.points'] = seeded;
+    }
+    return Object.keys(updates).length ? updates : null;
 }

@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Added
+
+- Traits: Advantage/Disadvantage type select, a Gain / Cost per Rank value, and a trait point balance (Disadvantages minus Advantages, target 0) on the Traits tab with a warning when not 0. Existing traits are migrated (#501).
+
 ### Fixed
 
 - **BPN payout could not pay anyone, and could pay twice (#502).** The _Complete and pay out_ dialog only listed characters with a player owner, so worlds that assign characters to players without owner permission saw an empty list. It now lists every character, with player characters pre-selected, and asks before paying a BPN that is already Completed.

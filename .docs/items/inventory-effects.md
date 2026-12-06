@@ -6,19 +6,19 @@ Section 6: inventory organization, stackables, which item types apply Active Eff
 
 The Actor Sheet automatically sorts items into the following categories based on their **Item Type**. You do not need to do anything manually; just create the item with the correct type.
 
-| Type         | Tab                       | Notes                                           |
-| ------------ | ------------------------- | ----------------------------------------------- |
-| `weapon`     | Combat / Inventory        | Attack rolls, ammo tracking                     |
-| `armor`      | Combat / Inventory        | PV and Resistance                               |
-| `explosive`  | Combat / Inventory        | Throw automation, quantity tracking             |
-| `magazine`   | Inventory                 | Shown as **Clip**; links to a weapon; reloading |
-| `drug`       | Inventory                 | Consume action; Active Effects                  |
-| `item`       | Inventory                 | Generic gear                                    |
-| `toxicant`   | Bio & Traits → Infections | Infection test action                           |
-| `skill`      | Skills tab                | Sorted by stat                                  |
-| `trait`      | Bio & Traits              | Reference                                       |
-| `discipline` | Ebb tab (Ebonites only)   | Nested with formulas                            |
-| `ebbFormula` | Ebb tab (Ebonites only)   | Rolls, flux, wounds                             |
+| Type         | Tab                       | Notes                                            |
+| ------------ | ------------------------- | ------------------------------------------------ |
+| `weapon`     | Combat / Inventory        | Attack rolls, ammo tracking                      |
+| `armor`      | Combat / Inventory        | PV and Resistance                                |
+| `explosive`  | Combat / Inventory        | Throw automation, quantity tracking              |
+| `magazine`   | Inventory                 | Shown as **Clip**; links to a weapon; reloading  |
+| `drug`       | Inventory                 | Consume action; Active Effects                   |
+| `item`       | Inventory                 | Generic gear                                     |
+| `toxicant`   | Bio & Traits → Infections | Infection test action                            |
+| `skill`      | Skills tab                | Sorted by stat                                   |
+| `trait`      | Bio & Traits              | Reference; Advantage/Disadvantage points balance |
+| `discipline` | Ebb tab (Ebonites only)   | Nested with formulas                             |
+| `ebbFormula` | Ebb tab (Ebonites only)   | Rolls, flux, wounds                              |
 
 `species`, `package`, and `blueprintNews` are non-physical reference items (no weight/price/
 quantity) and are not sorted into any inventory tab — manage them from the Items directory or a
