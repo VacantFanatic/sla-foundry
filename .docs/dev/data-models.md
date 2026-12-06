@@ -91,7 +91,7 @@ Skill/stat/Ebb rolls fold `rollModifier.total` straight into their modifier math
 
 ## Trait points (#501)
 
-`trait.system.points` is the Gain (Disadvantage) or Cost (Advantage) per rank; a trait's total is `points x rank`. `SlaActor.prepareDerivedData` sets `system.traitBalance = { gained, spent, balance, balanced }` via `computeTraitBalance` (`module/documents/derived/trait-points.mjs`): balance = Disadvantage totals - Advantage totals, target 0. The Traits tab shows it and highlights when not 0 (display and warning only, no enforcement). `xpCost` stays the post-creation XP cost. `SlaTraitData.migrateData` normalises legacy free-text `type`; DATA_MODEL_VERSION 7 persists that and seeds `points` from `|xpCost|`.
+`trait.system.points` is the Gain (Disadvantage) or Cost (Advantage) per rank; a trait's total is `points x rank`. `SlaActor.prepareDerivedData` sets `system.traitBalance = { gained, spent, balance, balanced }` via `computeTraitBalance` (`module/documents/derived/trait-points.mjs`): balance = Disadvantage totals - Advantage totals, target 0. The Traits tab shows it and highlights when not 0 (display and warning only, no enforcement). `xpCost` remains in the schema (legacy; the migration reads it) but is no longer shown on the trait item or the Traits tab. `SlaTraitData.migrateData` normalises legacy free-text `type`; DATA_MODEL_VERSION 7 persists that and seeds `points` from `|xpCost|`.
 
 ---
 
