@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.25.1] - 2026-12-06
+
 ### Fixed
 
 - **An invalid SCL is no longer silently replaced.** A character whose stored SCL is not a valid value (for example `18K.5`) used to be reset to 10 plus the award when a BPN was paid, with no warning. The payout now leaves the SCL alone, warns the GM, and notes the invalid value on the ledger line. The sheet shows a warning icon beside an invalid SCL. The migration rewrites valid but non-canonical values (`9a.0` becomes `9A`), leaves invalid ones untouched, and lists them in a warning.
