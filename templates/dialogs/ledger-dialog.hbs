@@ -6,9 +6,8 @@
             <p class="sla-dialog-note xp-current">
                 {{localize "SLA.ActorSheet.Credits"}}: <strong>{{finance.credits}}</strong> ·
                 {{localize "SLA.ActorSheet.Unis"}}: <strong>{{finance.unis}}</strong> ·
-                {{localize "SLA.ActorSheet.Debt"}}: <strong>{{finance.debt}}</strong>
+                {{localize "SLA.ActorSheet.DebtPercent"}}: <strong>{{finance.debt}}%</strong>
             </p>
-            {{#if debtCleared}}<p class="sla-dialog-hint sla-ledger-debt-cleared" role="status">{{localize 'SLA.Ledger.DebtCleared'}}</p>{{/if}}
             <p class="sla-dialog-hint">{{#if autoPay}}{{localize 'SLA.Ledger.AutoPayStatusOn'}}{{else}}{{localize 'SLA.Ledger.AutoPayStatusOff'}}{{/if}}</p>
             <div class="sla-dialog-field-stack">
                 <button type="button" class="sla-dialog-btn sla-dialog-btn--outline" data-action="convert">

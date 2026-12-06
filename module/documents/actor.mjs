@@ -1,3 +1,4 @@
+import { DEFAULT_DEBT_PERCENT_PER_RANK, debtPercent, debtRankOf } from '../helpers/money-ledger-pure.mjs';
 import { NATURAL_WEAPONS } from '../data/natural-weapons.mjs';
 import {
     computeArmorPiecePv,
@@ -69,6 +70,15 @@ export class SlaActor extends Actor {
         return computeActiveEffectKeyValue(this.effects, 'system.hp.bonus', baseBonus);
     }
 
+    /** World setting: percent of income deducted per rank of the Debt trait (default 10). */
+    _debtPercentPerRank() {
+        try {
+            return Number(game.settings.get('sla-industries', 'moneyDebtPercentPerRank'));
+        } catch {
+            return DEFAULT_DEBT_PERCENT_PER_RANK;
+        }
+    }
+
     /** @override */
     prepareDerivedData() {
         super.prepareDerivedData();
@@ -113,6 +123,12 @@ export class SlaActor extends Actor {
                 const srcHp = foundry.utils.getProperty(this._source, 'system.hp') || {};
                 const hpSrcBonus = Number(srcHp.bonus) || 0;
                 system.hp.bonus = this._computeHpBonusTotal(hpSrcBonus);
+            }
+
+            // 1D. Debt field: the percentage of credit income deducted (rank of the Debt trait x percent per rank,
+            // 0-30% by default). Derived, never an owed amount; the money ledger applies it to earnings.
+            if (actorData.type === 'character' && system.finance) {
+                system.finance.debt = debtPercent(debtRankOf(this.items), this._debtPercentPerRank());
             }
 
             // 2. Drug mechanics use Active Effects (item embedded effects); do not stack here.

@@ -745,9 +745,9 @@
     "SLA.Settings.sclManual.name": "Manage SCL manually",
     "SLA.Settings.sclManual.hint": "Off (default): SCL is read-only on character sheets, BPN payouts advance it, and only the GM can override it. On: BPN payouts leave SCL alone and anyone who can edit a character may type any valid SCL on the sheet.",
     "SLA.Settings.moneyDebtAutoPay.name": "Automatic debt repayment",
-    "SLA.Settings.moneyDebtAutoPay.hint": "Credit earnings repay Debt automatically: each rank of the Debt trait sends a percentage of the earning to repayment. Turn off to deposit earnings in full and pay debt only with manual ledger entries. Earnings in unis are never charged.",
+    "SLA.Settings.moneyDebtAutoPay.hint": "Credit earnings have the Debt percentage deducted automatically: each rank of the Debt trait takes a share of the earning. Turn off to deposit earnings in full and record any payment by hand. Earnings in unis are never charged.",
     "SLA.Settings.moneyDebtPercentPerRank.name": "Debt repayment per rank (%)",
-    "SLA.Settings.moneyDebtPercentPerRank.hint": "Percentage of each credit earning repaid per rank of the Debt trait. Rank 1 at 10% repays 10%, rank 3 repays 30%.",
+    "SLA.Settings.moneyDebtPercentPerRank.hint": "Share of each credit earning deducted per rank of the Debt trait, shown in the Debt field. Rank 1 at 10% deducts 10%, rank 3 deducts 30%.",
     "SLA.Settings.blastRegionVisibility.choice.observer": "Owners and the GM",
     "SLA.Settings.blastRegionVisibility.choice.always": "Everyone who can see the scene",
     "SLA.Settings.uiTheme.name": "Sheet and chat theme",
@@ -1051,8 +1051,6 @@
     "SLA.Ledger.Buy": "Buy",
     "SLA.Ledger.Bought": "Bought {item}",
     "SLA.Ledger.XpCredits": "XP spend",
-    "SLA.Ledger.DebtCleared": "Debt is fully repaid. Remove the Debt trait from this character.",
-    "SLA.Ledger.DebtClearedChat": "{name} has repaid all debt. Remove the Debt trait.",
     "SLA.Ledger.AriaLabelGM": "Manage money ledger",
     "SLA.Ledger.AriaLabelPlayer": "Purchase tracking",
     "SLA.Ledger.OpenLedger": "Open the money ledger",
@@ -1075,5 +1073,7 @@
     "SLA.Ledger.Bpn.AlreadyPaid": "This BPN is already Completed and has been paid out. Pay it out again?",
     "SLA.Ledger.Bpn.PrintedReward": "Reward on the card",
     "SLA.Ledger.Bpn.Payout": "Payout",
-    "SLA.Ledger.Bpn.RewardFallback": "Not set: pays the {amount} printed on the card."
+    "SLA.Ledger.Bpn.RewardFallback": "Not set: pays the {amount} printed on the card.",
+    "SLA.ActorSheet.DebtPercent": "Debt %",
+    "SLA.ActorSheet.DebtPercentHint": "Percentage of credit income deducted for the Debt trait (rank x 10%). Set by the trait's rank."
 }

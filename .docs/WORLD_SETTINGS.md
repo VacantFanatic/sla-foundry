@@ -179,9 +179,11 @@ sla-migration-backup_<world-id>_<timestamp>.json
 
 **Key:** `moneyDebtAutoPay` | **Default:** on
 
-When on, every **credit** earning written to a character's money ledger (BPN payouts, GM-added earnings) repays Debt automatically: the ledger records the earning and a separate debt-payment line, and `finance.debt` drops by the repayment (never below 0, and never more than is owed). Earnings in **unis** (cash) are always deposited in full. Purchases, adjustments and reversals never trigger repayment.
+When on, every **credit** earning written to a character's money ledger (BPN payouts, GM-added earnings) has the Debt percentage deducted automatically: the ledger records the earning and a separate debt-payment line for the deducted share, and only the rest is deposited. A character with the Debt trait at rank 2 (20%) who earns 75 credits receives 60. Earnings in **unis** (cash) are always deposited in full. Purchases, adjustments and reversals never trigger a deduction.
 
-Turn off for tables that manage debt by hand: earnings are deposited in full and debt only falls through a manual "pay debt" ledger entry. The GM ledger view has a toggle for this setting; character sheets show it read-only. It applies to every character.
+The **Debt field** on the character sheet is not an amount owed: it is the percentage of income deducted (0 to 30%) and is worked out from the rank of the Debt trait, so it is read-only. There is no balance that runs out; the trait is removed by hand when the character is free of it.
+
+Turn off for tables that manage debt by hand: earnings are deposited in full and any payment is recorded as a manual "pay debt" ledger entry. The ledger window has a toggle for this setting; character sheets show it read-only. It applies to every character.
 
 ---
 
@@ -197,7 +199,7 @@ Off: a character's SCL is shown read-only on the sheet, completing a BPN advance
 
 **Key:** `moneyDebtPercentPerRank` | **Default:** 10
 
-The share of each credit earning repaid per rank of the Debt trait. With the default, rank 1 repays 10%, rank 2 20% and rank 3 30%.
+The share of each credit earning deducted per rank of the Debt trait, and the value shown in the Debt field. With the default, rank 1 deducts 10%, rank 2 20% and rank 3 30%.
 
 ---
 
