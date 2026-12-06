@@ -9,11 +9,12 @@ import {
     spendingByCategory,
     commitLines,
     creditEquivalent,
+    debtPercent,
+    debtRankOf,
     debtRepaymentRate,
     effectiveReward,
     entryForExternalChange,
     filterEntries,
-    isDebtCleared,
     parseDebtRank,
     parseRewardText,
     payoutCandidates,
@@ -48,7 +49,7 @@ describe('money-ledger-pure', () => {
     });
 
     it('credit earnings write an earning line and a debt-payment line', () => {
-        const lines = planEarning({ amount: 100, debtRank: 3, debt: 500, ctx });
+        const lines = planEarning({ amount: 100, debtRank: 3, ctx });
         assert.deepEqual(
             lines.map((l) => [l.type, l.currency, l.amount]),
             [
@@ -56,21 +57,46 @@ describe('money-ledger-pure', () => {
                 ['debt-payment', 'credits', -30]
             ]
         );
-        const res = applyEntries({ credits: 0, unis: 0, debt: 500 }, lines);
+        const res = applyEntries({ credits: 0, unis: 0 }, lines);
         assert.equal(res.credits, 70);
-        assert.equal(res.debt, 470);
         assert.equal(res.entries[1].balanceAfter, 70);
     });
 
-    it('never repays more than is owed, and nothing when debt is 0', () => {
-        assert.equal(planEarning({ amount: 100, debtRank: 3, debt: 12, ctx })[1].amount, -12);
-        assert.equal(planEarning({ amount: 100, debtRank: 3, debt: 0, ctx }).length, 1);
+    it('deducts the percentage from every credit earning, with no balance to run out of', () => {
+        // Debt rank 2 = 20%: 75 credits pay 15 and deposit 60 (the screenshot case from #497)
+        const lines = planEarning({ amount: 75, debtRank: '2', ctx });
+        assert.deepEqual(
+            lines.map((l) => [l.type, l.amount]),
+            [
+                ['earning', 75],
+                ['debt-payment', -15]
+            ]
+        );
+        assert.equal(applyEntries({ credits: 0, unis: 0 }, lines).credits, 60);
+    });
+
+    it("finds the Debt trait rank among an actor's items", () => {
+        const items = [
+            { type: 'trait', name: 'Brave', system: { rank: '1' } },
+            { type: 'trait', name: ' debt ', system: { rank: '2' } },
+            { type: 'skill', name: 'Debt', system: { rank: '4' } }
+        ];
+        assert.equal(debtRankOf(items), 2);
+        assert.equal(debtRankOf([]), 0);
+        assert.equal(debtRankOf(undefined), 0);
+    });
+
+    it('turns a Debt rank into the 0-30% shown in the Debt field', () => {
+        assert.equal(debtPercent(0), 0);
+        assert.equal(debtPercent('2'), 20);
+        assert.equal(debtPercent(3), 30);
+        assert.equal(debtPercent(3, 5), 15);
     });
 
     it('unis earnings, auto-pay off and no Debt trait skip repayment', () => {
-        assert.equal(planEarning({ amount: 100, currency: 'unis', debtRank: 3, debt: 500, ctx }).length, 1);
-        assert.equal(planEarning({ amount: 100, debtRank: 3, debt: 500, autoPay: false, ctx }).length, 1);
-        assert.equal(planEarning({ amount: 100, debtRank: 0, debt: 500, ctx }).length, 1);
+        assert.equal(planEarning({ amount: 100, currency: 'unis', debtRank: 3, ctx }).length, 1);
+        assert.equal(planEarning({ amount: 100, debtRank: 3, autoPay: false, ctx }).length, 1);
+        assert.equal(planEarning({ amount: 100, debtRank: 0, ctx }).length, 1);
     });
 
     it('converts at 10 unis = 1 credit in both directions', () => {
@@ -112,7 +138,7 @@ describe('money-ledger-pure', () => {
                 ['purchase', 'unis', -45]
             ]
         );
-        const res = applyEntries({ credits: 10, unis: 0, debt: 0 }, r.entries);
+        const res = applyEntries({ credits: 10, unis: 0 }, r.entries);
         assert.equal(res.credits, 5);
         assert.equal(res.unis, 5);
     });
@@ -129,22 +155,21 @@ describe('money-ledger-pure', () => {
         assert.equal(planPurchase({ cost: 100, currency: 'credits', credits: 5, unis: 20, ctx }).ok, false);
     });
 
-    it('reversal negates the entry and restores debt for debt payments', () => {
-        const [earn, pay] = planEarning({ amount: 100, debtRank: 1, debt: 50, ctx });
+    it('reversal negates the entry, so undoing a deduction gives the credits back', () => {
+        const [earn, pay] = planEarning({ amount: 100, debtRank: 1, ctx });
         pay.id = 'p1';
         const rev = planReversal(pay, ctx);
         assert.equal(rev.type, 'reversal');
         assert.equal(rev.amount, 10);
-        const res = applyEntries({ credits: 90, unis: 0, debt: 40 }, [rev]);
-        assert.equal(res.debt, 50);
+        const res = applyEntries({ credits: 90, unis: 0 }, [rev]);
         assert.equal(res.credits, 100);
         assert.equal(planReversal({ ...earn, reversedBy: 'x' }, ctx), null);
         assert.equal(planReversal(rev, ctx), null);
     });
 
-    it('manual debt payment is capped by credits and debt', () => {
-        assert.equal(planDebtPayment({ amount: 100, credits: 30, debt: 50, ctx })[0].amount, -30);
-        assert.equal(planDebtPayment({ amount: 10, credits: 30, debt: 0, ctx }).length, 0);
+    it('a manual debt payment is capped by the credits held', () => {
+        assert.equal(planDebtPayment({ amount: 100, credits: 30, ctx })[0].amount, -30);
+        assert.equal(planDebtPayment({ amount: 10, credits: 0, ctx }).length, 0);
     });
 
     it('external changes become purchases (drops) or adjustments (rises), never earnings', () => {
@@ -167,10 +192,9 @@ describe('money-ledger-pure', () => {
     });
 
     it('commitLines appends lines, updates balances and marks reversed entries', () => {
-        const lines = planEarning({ amount: 100, debtRank: 1, debt: 50, ctx });
-        const first = commitLines({ credits: 0, unis: 0, debt: 50, ledger: [] }, lines);
+        const lines = planEarning({ amount: 100, debtRank: 1, ctx });
+        const first = commitLines({ credits: 0, unis: 0, ledger: [] }, lines);
         assert.equal(first.credits, 90);
-        assert.equal(first.debt, 40);
         const target = first.ledger[0];
         const rev = planReversal(target, ctx);
         const second = commitLines(first, [rev]);
@@ -180,19 +204,13 @@ describe('money-ledger-pure', () => {
         assert.equal(canReverse(second.ledger[1]), true);
     });
 
-    it('flags a Debt trait with nothing owed, and nothing else', () => {
-        assert.equal(isDebtCleared({ debtRank: '3', debt: 0 }), true);
-        assert.equal(isDebtCleared({ debtRank: '3', debt: 10 }), false);
-        assert.equal(isDebtCleared({ debtRank: 0, debt: 0 }), false);
-    });
-
     const seed = () => {
         const lines = [
-            ...planEarning({ amount: 100, debtRank: 1, debt: 50, ctx }),
+            ...planEarning({ amount: 100, debtRank: 1, ctx }),
             ...planPurchase({ cost: 20, currency: 'credits', credits: 90, unis: 0, category: 'gear', ctx }).entries
         ];
         // Opening balance of 5 credits that predates the ledger.
-        return commitLines({ credits: 5, unis: 0, debt: 50, ledger: [] }, lines);
+        return commitLines({ credits: 5, unis: 0, ledger: [] }, lines);
     };
 
     it('editing an amount shifts the balance by the difference and keeps the opening balance', () => {
@@ -221,11 +239,10 @@ describe('money-ledger-pure', () => {
         assert.equal(noEarning.credits, 0); // 75 - 100, floored at zero
     });
 
-    it('deleting a debt payment raises the debt again; deleting a reversal frees the original', () => {
+    it('deleting a deduction line gives the credits back; deleting a reversal frees the original', () => {
         const st = seed();
         const pay = st.ledger.find((e) => e.type === 'debt-payment');
-        const res = deleteEntry(st, pay.id);
-        assert.equal(res.debt, st.debt + 10);
+        assert.equal(deleteEntry(st, pay.id).credits, st.credits + 10);
         const earning = st.ledger.find((e) => e.type === 'earning');
         const reversed = commitLines(st, [planReversal(earning, ctx)]);
         const rev = reversed.ledger.find((e) => e.type === 'reversal');

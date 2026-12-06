@@ -2,7 +2,8 @@
  * Money ledger logic (pure: no Foundry runtime needed).
  *
  * Amounts are signed in the entry's own currency: positive adds to that balance, negative subtracts.
- * `debt-payment` lines also reduce `finance.debt` by their absolute amount.
+ * `finance.debt` is NOT a balance: it is the percentage of credit income deducted for the Debt trait (0-30%), derived
+ * from the trait's rank, so the ledger never writes it.
  */
 
 export const UNIS_PER_CREDIT = 10;
@@ -45,6 +46,17 @@ export function debtRepaymentRate(rank, percentPerRank = DEFAULT_DEBT_PERCENT_PE
     return (parseDebtRank(rank) * pct) / 100;
 }
 
+/** Rank of the Debt trait among an actor's items (0 when it has none). */
+export function debtRankOf(items) {
+    const trait = [...(items ?? [])].find((i) => i.type === 'trait' && String(i.name).trim().toLowerCase() === 'debt');
+    return parseDebtRank(trait?.system?.rank);
+}
+
+/** The percentage of credit income deducted for a Debt rank (the value shown in `finance.debt`): 0-30 by default. */
+export function debtPercent(rank, percentPerRank = DEFAULT_DEBT_PERCENT_PER_RANK) {
+    return round2(debtRepaymentRate(rank, percentPerRank) * 100);
+}
+
 /** Leading plain number of a free-text reward ("75c" -> 75, "1000c upwards" -> 1000); 0 when not numeric. */
 export function parseRewardText(text) {
     const m = String(text ?? '')
@@ -69,8 +81,8 @@ function entry(ctx, fields) {
 }
 
 /**
- * Lines for an earning. Credits earnings are subject to Debt repayment when auto-pay is on and the character has
- * the Debt trait; unis earnings are cash and are deposited in full.
+ * Lines for an earning. Credits earnings have the Debt percentage (rank x percent per rank of the Debt trait)
+ * deducted when auto-pay is on; unis earnings are cash and are deposited in full.
  * @returns {object[]}
  */
 export function planEarning({
@@ -80,7 +92,6 @@ export function planEarning({
     sourceUuid = '',
     category = '',
     debtRank = 0,
-    debt = 0,
     autoPay = true,
     percentPerRank = DEFAULT_DEBT_PERCENT_PER_RANK,
     ctx
@@ -90,9 +101,7 @@ export function planEarning({
     if (gross <= 0) return [];
     const lines = [entry(ctx, { type: 'earning', currency: cur, amount: gross, category, description, sourceUuid })];
     if (cur === 'credits' && autoPay) {
-        const owed = Math.max(0, num(debt));
-        const due = round2(gross * debtRepaymentRate(debtRank, percentPerRank));
-        const repay = Math.min(due, owed);
+        const repay = round2(gross * debtRepaymentRate(debtRank, percentPerRank));
         if (repay > 0) {
             lines.push(
                 entry(ctx, {
@@ -109,9 +118,9 @@ export function planEarning({
     return lines;
 }
 
-/** A manual "pay debt" line (reduces credits and debt, capped at both). */
-export function planDebtPayment({ amount, credits = 0, debt = 0, description = '', ctx }) {
-    const pay = round2(Math.min(Math.max(0, num(amount)), Math.max(0, num(debt)), Math.max(0, num(credits))));
+/** A manual debt payment line (a payment out of credits, capped at the credits held). */
+export function planDebtPayment({ amount, credits = 0, description = '', ctx }) {
+    const pay = round2(Math.min(Math.max(0, num(amount)), Math.max(0, num(credits))));
     if (pay <= 0) return [];
     return [entry(ctx, { type: 'debt-payment', currency: 'credits', amount: -pay, category: 'debt', description })];
 }
@@ -195,23 +204,17 @@ export function planReversal(original, ctx) {
 }
 
 /**
- * Apply entries to balances in order, filling `balanceAfter`. `debt-payment` entries (and their reversals)
- * move `debt` too. Balances never go below 0 (matching the schema minimum).
- * @returns {{credits: number, unis: number, debt: number, entries: object[]}}
+ * Apply entries to balances in order, filling `balanceAfter`. Balances never go below 0 (matching the schema minimum).
+ * @returns {{credits: number, unis: number, entries: object[]}}
  */
-export function applyEntries({ credits = 0, unis = 0, debt = 0 }, entries) {
+export function applyEntries({ credits = 0, unis = 0 }, entries) {
     const bal = { credits: num(credits), unis: num(unis) };
-    let owed = num(debt);
     const out = entries.map((e) => {
         const cur = normalizeCurrency(e.currency);
         bal[cur] = Math.max(0, round2(bal[cur] + num(e.amount)));
-        // A debt-payment (amount < 0) lowers debt; reversing it (amount > 0, category kept as 'debt') raises it back.
-        if (e.type === 'debt-payment' || (e.type === 'reversal' && e.category === 'debt')) {
-            owed = Math.max(0, round2(owed + num(e.amount)));
-        }
         return { ...e, balanceAfter: bal[cur] };
     });
-    return { credits: bal.credits, unis: bal.unis, debt: owed, entries: out };
+    return { credits: bal.credits, unis: bal.unis, entries: out };
 }
 
 /**
@@ -240,9 +243,9 @@ export function filterEntries(entries, { type = '', currency = '' } = {}) {
 /**
  * Append `lines` to a ledger and compute the new balances in one step. Reversal lines mark the entry they undo
  * (`sourceUuid` holds the original entry id) with `reversedBy`.
- * @param {{credits?: number, unis?: number, debt?: number, ledger?: object[]}} state
+ * @param {{credits?: number, unis?: number, ledger?: object[]}} state
  * @param {object[]} lines
- * @returns {{credits: number, unis: number, debt: number, ledger: object[]}}
+ * @returns {{credits: number, unis: number, ledger: object[]}}
  */
 export function commitLines(state, lines) {
     const applied = applyEntries(state, lines);
@@ -253,7 +256,6 @@ export function commitLines(state, lines) {
     return {
         credits: applied.credits,
         unis: applied.unis,
-        debt: applied.debt,
         ledger: [...existing, ...applied.entries]
     };
 }
@@ -263,25 +265,17 @@ export function canReverse(e) {
     return Boolean(e) && e.type !== 'reversal' && !e.reversedBy;
 }
 
-/** The Debt trait is still on the character but nothing is owed: show a "remove the trait" message (never auto-removed). */
-export function isDebtCleared({ debtRank = 0, debt = 0 }) {
-    return parseDebtRank(debtRank) > 0 && num(debt) <= 0;
-}
-
-const isDebtLine = (e) => e.type === 'debt-payment' || (e.type === 'reversal' && e.category === 'debt');
-
 /**
  * Re-derive balances after the ledger was edited by hand. Balances may have started above zero before the ledger
  * existed, so this applies the *difference* between the old and new ledger to the current balances (the opening
  * balance stays implicit), then rebuilds every `balanceAfter` from it.
- * @returns {{credits: number, unis: number, debt: number, ledger: object[]}}
+ * @returns {{credits: number, unis: number, ledger: object[]}}
  */
-export function recomputeLedger({ credits = 0, unis = 0, debt = 0 }, oldLedger, newLedger) {
+export function recomputeLedger({ credits = 0, unis = 0 }, oldLedger, newLedger) {
     const sums = (list) => {
-        const s = { credits: 0, unis: 0, debt: 0 };
+        const s = { credits: 0, unis: 0 };
         for (const e of list) {
             s[normalizeCurrency(e.currency)] += num(e.amount);
-            if (isDebtLine(e)) s.debt += num(e.amount);
         }
         return s;
     };
@@ -289,8 +283,7 @@ export function recomputeLedger({ credits = 0, unis = 0, debt = 0 }, oldLedger, 
     const after = sums(newLedger);
     const next = {
         credits: Math.max(0, round2(num(credits) + after.credits - before.credits)),
-        unis: Math.max(0, round2(num(unis) + after.unis - before.unis)),
-        debt: Math.max(0, round2(num(debt) + after.debt - before.debt))
+        unis: Math.max(0, round2(num(unis) + after.unis - before.unis))
     };
     const running = {
         credits: round2(num(credits) - before.credits),

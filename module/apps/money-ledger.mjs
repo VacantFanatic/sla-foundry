@@ -1,6 +1,6 @@
 /**
  * Money ledger API (Foundry glue over `helpers/money-ledger-pure.mjs`). The ledger is the only writer of
- * `system.finance.credits/unis/debt` for characters: every change appends `system.moneyLedger` lines in the same
+ * `system.finance.credits/unis` for characters (`finance.debt` is the derived Debt percentage, never written here): every change appends `system.moneyLedger` lines in the same
  * update. Exposed on `game.sla` (see `.docs/api/ledger.md`).
  */
 import {
@@ -11,8 +11,7 @@ import {
     editEntry,
     effectiveReward,
     entryForExternalChange,
-    isDebtCleared,
-    parseDebtRank,
+    debtRankOf,
     planConvert,
     planDebtPayment,
     planEarning,
@@ -34,15 +33,9 @@ export const isAutoPayOn = () => game.settings.get('sla-industries', 'moneyDebtA
 const percentPerRank = () =>
     Number(game.settings.get('sla-industries', 'moneyDebtPercentPerRank') ?? DEFAULT_DEBT_PERCENT_PER_RANK);
 
-/** True when the Debt trait is on the character but nothing is owed (the trait is removed by hand). */
-export function hasDebtCleared(actor) {
-    return isDebtCleared({ debtRank: getDebtRank(actor), debt: actor.system.finance?.debt ?? 0 });
-}
-
 /** Rank of the actor's Debt trait (0 when absent). */
 export function getDebtRank(actor) {
-    const trait = actor.items.find((i) => i.type === 'trait' && i.name.trim().toLowerCase() === 'debt');
-    return parseDebtRank(trait?.system?.rank);
+    return debtRankOf(actor.items);
 }
 
 function stateOf(actor) {
@@ -50,7 +43,6 @@ function stateOf(actor) {
     return {
         credits: f.credits ?? 0,
         unis: f.unis ?? 0,
-        debt: f.debt ?? 0,
         ledger: foundry.utils.deepClone(actor.system.moneyLedger ?? [])
     };
 }
@@ -61,7 +53,6 @@ function ledgerUpdateData(actor, lines) {
     return {
         'system.finance.credits': next.credits,
         'system.finance.unis': next.unis,
-        'system.finance.debt': next.debt,
         'system.moneyLedger': next.ledger
     };
 }
@@ -69,10 +60,7 @@ function ledgerUpdateData(actor, lines) {
 /** Append lines and write balances + ledger in one update. */
 async function commit(actor, lines) {
     if (!lines.length) return null;
-    const wasCleared = hasDebtCleared(actor);
     await actor.update(ledgerUpdateData(actor, lines), { [LEDGER_OPTION]: true });
-    // Tell the table the moment the last of the debt is repaid; the trait itself is removed by hand.
-    if (!wasCleared && hasDebtCleared(actor)) await announceDebtCleared(actor);
     return lines;
 }
 
@@ -94,22 +82,13 @@ export function buildCreditSpendUpdate(actor, { amount, category = 'skills', des
     return plan.ok && plan.entries.length ? ledgerUpdateData(actor, plan.entries) : {};
 }
 
-async function announceDebtCleared(actor) {
-    const gmIds = game.users.filter((u) => u.isGM).map((u) => u.id);
-    const owners = game.users.filter((u) => actor.testUserPermission(u, 'OWNER')).map((u) => u.id);
-    await ChatMessage.create({
-        whisper: [...new Set([...gmIds, ...owners])],
-        content: `<p>${game.i18n.format('SLA.Ledger.DebtClearedChat', { name: foundry.utils.escapeHTML(actor.name) })}</p>`
-    });
-}
-
 const requireGM = () => {
     if (game.user.isGM) return true;
     notify.warn('SLA.Ledger.GmOnly');
     return false;
 };
 
-/** Record an earning (GM only). Credits earnings repay Debt when auto-pay is on. */
+/** Record an earning (GM only). Credit earnings have the Debt percentage deducted when auto-pay is on. */
 export async function addEarning(
     actor,
     { amount, currency = 'credits', description = '', category = '', sourceUuid = '' }
@@ -123,7 +102,6 @@ export async function addEarning(
         category,
         sourceUuid,
         debtRank: getDebtRank(actor),
-        debt: st.debt,
         autoPay: isAutoPayOn(),
         percentPerRank: percentPerRank(),
         ctx: ctx()
@@ -131,11 +109,11 @@ export async function addEarning(
     return commit(actor, lines);
 }
 
-/** A manual debt payment from credits (GM, or the owner via relay is not allowed). */
+/** A manual debt payment out of credits (GM only). */
 export async function payDebt(actor, { amount, description = '' }) {
     if (!requireGM()) return null;
     const st = stateOf(actor);
-    return commit(actor, planDebtPayment({ amount, credits: st.credits, debt: st.debt, description, ctx: ctx() }));
+    return commit(actor, planDebtPayment({ amount, credits: st.credits, description, ctx: ctx() }));
 }
 
 /** GM-only signed adjustment of one balance. */
@@ -234,17 +212,14 @@ export async function removeEntry(actor, entryId) {
 }
 
 async function writeState(actor, next) {
-    const wasCleared = hasDebtCleared(actor);
     await actor.update(
         {
             'system.finance.credits': next.credits,
             'system.finance.unis': next.unis,
-            'system.finance.debt': next.debt,
             'system.moneyLedger': next.ledger
         },
         { [LEDGER_OPTION]: true }
     );
-    if (!wasCleared && hasDebtCleared(actor)) await announceDebtCleared(actor);
 }
 
 /**
