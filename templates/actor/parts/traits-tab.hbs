@@ -20,7 +20,6 @@
                         <th class="sla-col-rank">{{localize "SLA.ActorSheet.ColRank"}}</th>
                         <th class="sla-col-type">{{localize "SLA.ItemSheet.Trait.Type"}}</th>
                         <th class="sla-col-cost">{{localize "SLA.ItemSheet.Trait.Points"}}</th>
-                        <th class="sla-col-cost">{{localize "SLA.ItemSheet.Trait.XpCost"}}</th>
                         <th class="sla-col-actions"></th>
                     </tr>
                 </thead>
@@ -31,7 +30,6 @@
                         <td class="sla-col-rank">{{trait.system.rank}}</td>
                         <td class="sla-col-type">{{lookup @root.traitTypeLabels trait.system.type}}</td>
                         <td class="sla-col-cost">{{trait.system.points}}</td>
-                        <td class="sla-col-cost">{{trait.system.xpCost}}</td>
                         <td class="item-controls sla-col-actions">
                             <a class="item-edit" title="{{localize 'SLA.ActorSheet.EditItem'}}" aria-label="{{localize 'SLA.ActorSheet.EditItem'}}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                             <a class="item-delete" title="{{localize 'SLA.ActorSheet.DeleteItem'}}" aria-label="{{localize 'SLA.ActorSheet.DeleteItem'}}"><i class="fas fa-trash" aria-hidden="true"></i></a>
@@ -39,7 +37,7 @@
                     </tr>
                     {{else}}
                     <tr class="sla-table-empty">
-                        <td colspan="6">{{localize "SLA.ActorSheet.TraitsEmpty"}}</td>
+                        <td colspan="5">{{localize "SLA.ActorSheet.TraitsEmpty"}}</td>
                     </tr>
                     {{/each}}
                 </tbody>

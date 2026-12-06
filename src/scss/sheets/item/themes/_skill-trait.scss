@@ -99,6 +99,7 @@ form.application.sla-industries.item .field-manual__stamp {
 form.application.sla-industries.item .field-manual__grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    align-items: end; /* wrapped labels (e.g. Gain / Cost per Rank) keep inputs on one line */
     gap: 8px;
 }
 
