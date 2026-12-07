@@ -36,9 +36,9 @@
     "license": "MIT",
     "private": true,
     "devDependencies": {
-        "@playwright/test": "^1.49.0",
+        "@playwright/test": "^1.65.2",
         "c8": "^12.0.0",
-        "prettier": "^3.5.3",
+        "prettier": "^3.10.2",
         "sass": "^1.108.2"
     }
 }
