@@ -11,6 +11,13 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **A tactical wound roll on an NPC you do not own no longer fails.** The wound update was written from the player's client, which Foundry refuses for actors the player does not own, so the damage roll was blocked. The wound flags are now relayed to the active GM, who applies them. If no GM is online, the roll is not made and a notice says so.
+### Added
+
+- **Project context doc for contributors.** `.docs/CONTEXT.md` summarises the architecture, data models and migration versioning, sheet setup, roll and socket patterns, test and format commands, conventions and known gotchas. `CLAUDE.md` links to it.
+
+### Fixed
+
+- **A missing HP value no longer hides dead or critical status.** An actor with no stored HP value was read as `NaN`, so the Dead and Critical checks silently evaluated to false. A missing value now counts as 0 HP. The play-mode stat colour for a missing stat total also no longer reads as debuffed.
 
 ## [2.25.1] - 2026-12-06
 

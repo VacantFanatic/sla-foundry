@@ -6,9 +6,34 @@ import assert from 'node:assert/strict';
 import {
     countWounds,
     deriveLogicConditions,
+    resolveHpValue,
     resolveStunnedFromHeadWound,
     shouldSuppressBleeding
 } from '../../module/documents/derived/wounds.mjs';
+
+describe('resolveHpValue', () => {
+    // Regression test for #518: Number(undefined) is NaN, and `NaN ?? 0` stays NaN.
+    test('undefined hp value resolves to 0, not NaN', () => {
+        assert.equal(resolveHpValue(undefined), 0);
+    });
+
+    test('null and non-numeric hp values resolve to 0', () => {
+        assert.equal(resolveHpValue(null), 0);
+        assert.equal(resolveHpValue('abc'), 0);
+    });
+
+    test('numeric hp values are preserved, including a real 0', () => {
+        assert.equal(resolveHpValue(12), 12);
+        assert.equal(resolveHpValue('7'), 7);
+        assert.equal(resolveHpValue(0), 0);
+    });
+
+    test('undefined hp value derives dead (0 HP), not silently alive', () => {
+        const c = deriveLogicConditions({}, { hpValue: resolveHpValue(undefined), woundCount: 0, projectedHpMax: 20 });
+        assert.equal(c.dead, true);
+        assert.equal(c.critical, false);
+    });
+});
 
 describe('countWounds', () => {
     test('counts true wound flags only', () => {

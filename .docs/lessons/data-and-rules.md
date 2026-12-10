@@ -39,6 +39,12 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
   applied. Stats (`computeActiveEffectStatBonus`) and HP (`system.hp.bonus`) already re-resolved AE fresh. Resolve
   `computeActiveEffectKeyValue(...)` and pass it in. When you find one field with this bug, check every other field
   the same override computes.
+- **`??` does not catch NaN, so `Number(x) ?? 0` is wrong.** `Number(undefined)` is `NaN`, and `NaN ?? 0` stays
+  `NaN`. `actor.mjs` read `hpVal = Number(system.hp?.value) ?? 0`, so a missing HP made `dead`/`critical` silently
+  false (#518). Coerce with `Number(x) || 0`, or put the fallback inside (`Number(x ?? 0)`), and use `resolveHpValue()`
+  in `derived/wounds.mjs`. The same bug sat in `actor-sheet.mjs` stat colouring (fixed in the same PR).
+  Why review missed it: the review read the line as "default to 0" and did not check what `Number()` returns for
+  `undefined`; the derived-data tests passed a number, never `undefined`.
 
 ## Rules implementation
 
