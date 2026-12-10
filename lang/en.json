@@ -824,6 +824,7 @@
     "SLA.Notify.Scl.MigrationInvalid": "These characters have an invalid SCL and were left unchanged: {names}. Correct them by hand.",
     "SLA.Notify.Migration.Complete": "World data update complete.",
     "SLA.Notify.Migration.Applying": "Updating world data for the new system version (schema v{version}). Please wait…",
+    "SLA.Notify.Migration.Failed": "The world data update failed. It will be tried again on the next load.",
     "SLA.Notify.Migration.BackupFailed": "The migration backup download failed. The migration will continue without it.",
     "SLA.Notify.Migration.BackupDownloaded": "Migration backup downloaded ({file}).",
     "SLA.Notify.Migration.BackupPreparing": "Preparing the migration backup download…",

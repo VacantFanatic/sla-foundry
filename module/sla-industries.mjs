@@ -69,6 +69,7 @@ import {
     toggleItemEquipped
 } from './helpers/sla-hotbar.mjs';
 import { notify } from './helpers/notify.mjs';
+import { shouldRunMigration } from './helpers/migration-gate.mjs';
 import {
     MOVED_FLAG,
     SYSTEM_ID as MOVED_SYSTEM_ID,
@@ -454,9 +455,15 @@ Hooks.once('ready', async function () {
     // 1. Check current schema version
     const currentSchemaVersion = game.settings.get('sla-industries', 'schemaVersion');
 
-    // 2. If world data model is behind current code, run migration
-    if (DATA_MODEL_VERSION > currentSchemaVersion) {
-        await migrateWorld();
+    // 2. If world data model is behind current code, the GM runs the migration. A failure is logged and
+    // reported, and must not skip the listener setup below.
+    if (shouldRunMigration({ isGM: game.user.isGM, currentSchemaVersion, targetVersion: DATA_MODEL_VERSION })) {
+        try {
+            await migrateWorld();
+        } catch (err) {
+            console.error('SLA | World data migration failed:', err);
+            notify.error('SLA.Notify.Migration.Failed', undefined, { permanent: true });
+        }
     }
 
     // 2b. One-time GM notice for the 2.8.6 ammoType-on-Reload caveat (not a schema migration)
