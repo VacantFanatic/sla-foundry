@@ -76,3 +76,7 @@ CI, cloud Foundry/build/install, releases, process and tooling workarounds.
   function a doc names when touching related code. Dialog traps from the same pass: `showCancel: false` leaves a destructive
   confirm with no Cancel, item names need `escapeHTML`, and moving `style.display = 'none'` to a CSS-hidden default means
   switching every JS toggle to `hidden`.
+- **Unused imports pass without a lint gate.** `module/migration.mjs` imported `NATURAL_WEAPONS` and never used it, and
+  `format:check` (Prettier) and `test:unit` both passed. Check a changed file's imports by hand (or grep the symbol) before
+  opening a PR, since no ESLint no-unused-vars rule runs in CI. Why review missed it: review read the diff, not the import
+  list of the touched file.

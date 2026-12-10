@@ -1,4 +1,3 @@
-import { NATURAL_WEAPONS } from './data/natural-weapons.mjs';
 import { migrateNaturalWeapons } from './migration/natural-weapons.mjs';
 import {
     getEbbFormulaMigrationUpdate,
