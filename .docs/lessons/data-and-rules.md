@@ -85,6 +85,14 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
   documents; use `created.find((d) => d.name === name)` or type. When a spec fails in a different place each run, suspect
   the setup before the product.
 
+- **A world-wide write in `ready` must check `isGM`, and must not block the listeners behind it.** #515: the `ready`
+  hook ran `migrateWorld()` for every connected user. Players cannot update unowned actors or world settings, so their
+  first load after an upgrade threw. The awaited throw skipped `SLAChat.init()` (dead chat buttons for that session),
+  and a failed run left `schemaVersion` unset so it re-ran on every load. Gate the decision in a pure helper
+  (`module/helpers/migration-gate.mjs`, unit-tested), and wrap the migration in try/catch so the rest of `ready` still runs.
+  Why review missed it: review read the migration's own logic and never asked which user runs the hook, nor what an
+  awaited failure skips later in the same hook.
+
 ## Chat, settings, i18n
 
 - **Stored chat messages keep their old markup.** Restyling a template only changes new cards. Keep old class names

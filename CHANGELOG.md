@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Players no longer hit a world migration error on load.** The world data migration now runs only for the GM. A failed migration is logged and reported, and no longer stops chat from starting for that session (#515).
+
 ## [2.25.1] - 2026-12-06
 
 ### Fixed
