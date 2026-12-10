@@ -11,6 +11,7 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **An equipped armor with resistance no longer throws when an actor has no `system.armor`.** The armor default now runs before the armor loop that reads it. An unused import in the migration module was also removed.
+
 ### Added
 
 - **Project context doc for contributors.** `.docs/CONTEXT.md` summarises the architecture, data models and migration versioning, sheet setup, roll and socket patterns, test and format commands, conventions and known gotchas. `CLAUDE.md` links to it.
