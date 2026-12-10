@@ -430,7 +430,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             context.statPlayClasses = Object.fromEntries(
                 core.map((k) => {
                     const base = context.statInputs[k];
-                    const total = Number(context.system.stats?.[k]?.total) ?? base;
+                    const total = Number(context.system.stats?.[k]?.total ?? base);
                     return [k, statPlayColorClass(total, base)];
                 })
             );
