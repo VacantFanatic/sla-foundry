@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **An equipped armor with resistance no longer throws when an actor has no `system.armor`.** The armor default now runs before the armor loop that reads it. An unused import in the migration module was also removed.
+
 ## [2.25.1] - 2026-12-06
 
 ### Fixed
