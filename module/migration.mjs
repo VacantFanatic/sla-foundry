@@ -1,14 +1,13 @@
 import { NATURAL_WEAPONS } from './data/natural-weapons.mjs';
 import { migrateNaturalWeapons } from './migration/natural-weapons.mjs';
 import {
+    getActorMigrationUpdate,
     getEbbFormulaMigrationUpdate,
-    getVehicleActorMigrationData,
     getArmorMigrationData,
     getWeaponMigrationData,
     getSpeciesMigrationData,
     getBlueprintNewsRewardMigrationUpdate,
     getBlueprintNewsSclMigrationUpdate,
-    getCharacterSclMigrationUpdate,
     getInvalidCharacterScl,
     getTraitMigrationUpdate
 } from './migration/pure.mjs';
@@ -31,8 +30,9 @@ import { notify } from './helpers/notify.mjs';
  *  6 — blueprintNews: numeric system.reward seeded from free-text creditsReward (money ledger)
  *  7 — trait: per-rank system.points seeded from xpCost; system.type normalised to advantage/disadvantage
  *  8 — blueprintNews: numeric system.sclAward seeded from sclIncrease; characters with empty SCL get "10"
+ *  9 — vehicle actors: backfill notes, skill and dimensions (previously unreachable, see #517)
  */
-export const DATA_MODEL_VERSION = 8;
+export const DATA_MODEL_VERSION = 9;
 
 /**
  * Client-side world snapshot for disaster recovery before migration runs.
@@ -153,155 +153,16 @@ export async function migrateWorld() {
 
     // 2. Migrate Actor Items & Data
     for (const actor of game.actors) {
-        let actorUpdate = {};
-
-        // A. Migrate Actor Data (Armor Resist)
-        if (actor.type === 'character' || actor.type === 'npc') {
-            // Check if resist is a number (old schema)
-            const oldResist = foundry.utils.getProperty(actor, 'system.armor.resist');
-            if (typeof oldResist === 'number') {
-                console.log(`Migrating Actor Data for ${actor.name}: armor.resist to Schema`);
-                actorUpdate['system.armor.resist'] = { value: 0, max: 0 };
-            }
-
-            // Initialize xpLedger for character actors (new in 0.23.0)
-            if (actor.type === 'character') {
-                const xpLedger = foundry.utils.getProperty(actor, 'system.xpLedger');
-                if (xpLedger === undefined || xpLedger === null) {
-                    actorUpdate['system.xpLedger'] = [];
-                }
-            }
-
-            // Migrate NPC Wound and Condition Fields (if missing)
-            if (actor.type === 'npc') {
-                const wounds = foundry.utils.getProperty(actor, 'system.wounds') || {};
-
-                // Initialize individual wound fields if missing
-                if (wounds.head === undefined) {
-                    actorUpdate['system.wounds.head'] = false;
-                }
-                if (wounds.torso === undefined) {
-                    actorUpdate['system.wounds.torso'] = false;
-                }
-                if (wounds.lArm === undefined) {
-                    actorUpdate['system.wounds.lArm'] = false;
-                }
-                if (wounds.rArm === undefined) {
-                    actorUpdate['system.wounds.rArm'] = false;
-                }
-                if (wounds.lLeg === undefined) {
-                    actorUpdate['system.wounds.lLeg'] = false;
-                }
-                if (wounds.rLeg === undefined) {
-                    actorUpdate['system.wounds.rLeg'] = false;
-                }
-
-                // Initialize conditions field if missing
-                const conditions = foundry.utils.getProperty(actor, 'system.conditions');
-                if (!conditions || typeof conditions !== 'object') {
-                    // Entire conditions object is missing - set it all at once
-                    actorUpdate['system.conditions'] = {
-                        bleeding: false,
-                        burning: false,
-                        prone: false,
-                        stunned: false,
-                        immobile: false,
-                        critical: false,
-                        dead: false
-                    };
-                } else {
-                    // Conditions object exists, but individual fields might be missing
-                    // Initialize individual condition fields if missing
-                    if (conditions.bleeding === undefined) actorUpdate['system.conditions.bleeding'] = false;
-                    if (conditions.burning === undefined) actorUpdate['system.conditions.burning'] = false;
-                    if (conditions.prone === undefined) actorUpdate['system.conditions.prone'] = false;
-                    if (conditions.stunned === undefined) actorUpdate['system.conditions.stunned'] = false;
-                    if (conditions.immobile === undefined) actorUpdate['system.conditions.immobile'] = false;
-                    if (conditions.critical === undefined) actorUpdate['system.conditions.critical'] = false;
-                    if (conditions.dead === undefined) actorUpdate['system.conditions.dead'] = false;
-                }
-
-                if (
-                    Object.keys(actorUpdate).some(
-                        (key) => key.startsWith('system.wounds.') || key.startsWith('system.conditions')
-                    )
-                ) {
-                    console.log(`Migrating NPC ${actor.name}: Adding wound and condition fields`);
-                }
-            }
-
-            Object.assign(actorUpdate, getCharacterSclMigrationUpdate(actor));
-            const badScl = getInvalidCharacterScl(actor);
-            if (badScl !== null) {
-                console.warn(`SLA | ${actor.name} has an invalid SCL "${badScl}"; left unchanged.`);
-                invalidScl.push(actor.name);
-            }
-
-            if (actor.type === 'vehicle') {
-                const vehicleUpdate = getVehicleActorMigrationData(actor);
-                actorUpdate = foundry.utils.mergeObject(actorUpdate, vehicleUpdate);
-            }
-
-            // Migrate Luck & Flux Max
-            const luck = foundry.utils.getProperty(actor, 'system.stats.luck');
-            const flux = foundry.utils.getProperty(actor, 'system.stats.flux');
-            const hasLuckMax = luck && luck.max !== undefined && luck.max !== null;
-            const hasFluxMax = flux && flux.max !== undefined && flux.max !== null;
-
-            if (!hasLuckMax || !hasFluxMax) {
-                // Determine species
-                const speciesItem = actor.items.find((i) => i.type === 'species');
-                const speciesName = speciesItem ? speciesItem.name.toLowerCase() : '';
-
-                let luckInit = 0;
-                let luckMax = 0;
-                let fluxInit = 0;
-                let fluxMax = 0;
-
-                if (speciesName.includes('ebon')) {
-                    // Ebonite: Flux 2/6
-                    fluxInit = 2;
-                    fluxMax = 6;
-                } else if (speciesName.includes('human')) {
-                    luckInit = 1;
-                    luckMax = 6;
-                } else if (speciesName.includes('frother')) {
-                    luckInit = 1;
-                    luckMax = 3;
-                } else if (speciesName.includes('wraithen')) {
-                    luckInit = 1;
-                    luckMax = 4;
-                } else if (
-                    speciesName.includes('shaktar') ||
-                    speciesName.includes('carrien') ||
-                    speciesName.includes('neophron')
-                ) {
-                    // Shaktar, Adv. Carrien, Neophron: Luck 0/3
-                    luckInit = 0;
-                    luckMax = 3;
-                } else if (speciesName.includes('stormer')) {
-                    // Stormer 313 & 711: Luck 0/2
-                    luckInit = 0;
-                    luckMax = 2;
-                } else {
-                    // Default fallback (e.g. unknown species or no species)
-                    // If no species, leave as 0 (hidden)
-                }
-
-                // Apply Updates if missing
-                if (!hasLuckMax) {
-                    actorUpdate['system.stats.luck.value'] = luckInit;
-                    actorUpdate['system.stats.luck.max'] = luckMax;
-                }
-
-                if (!hasFluxMax) {
-                    actorUpdate['system.stats.flux.value'] = fluxInit;
-                    actorUpdate['system.stats.flux.max'] = fluxMax;
-                }
-            }
+        // A. Actor-level data (vehicles, characters and NPCs). Vehicles must not be gated behind the
+        // character/NPC check (#517); getActorMigrationUpdate branches on type itself.
+        const actorUpdate = getActorMigrationUpdate(actor);
+        const badScl = getInvalidCharacterScl(actor);
+        if (badScl !== null) {
+            console.warn(`SLA | ${actor.name} has an invalid SCL "${badScl}"; left unchanged.`);
+            invalidScl.push(actor.name);
         }
 
-        // B. Migrate Embedded Items
+        // B. Migrate Embedded Items (all actor types, including vehicles)
         const updates = [];
         const actorItems = actor.items.contents;
         for (const item of actorItems) {
@@ -331,6 +192,7 @@ export async function migrateWorld() {
 
         // C. Apply Updates
         if (!foundry.utils.isEmpty(actorUpdate)) {
+            console.log(`Migrating Actor Data for ${actor.name}: ${Object.keys(actorUpdate).join(', ')}`);
             await actor.update(actorUpdate);
         }
 

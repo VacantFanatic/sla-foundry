@@ -28,6 +28,14 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
   into the weapon's `system.maxAmmo`, losing the GM's configured clip size (#408). Keep the configured value and track
   the transient one separately (`loadedCapacity`).
 
+- **A branch nested inside a type guard is dead code, and a migration loop is not unit tested.** #517: the vehicle
+  backfill (`getVehicleActorMigrationData`) sat inside `if (actor.type === 'character' || 'npc')` in
+  `migrateWorld`, so it never ran and existing vehicles never got `notes`, `skill` or `dimensions`. Put each actor
+  type's update in a pure function that branches on `type` itself (`getActorMigrationUpdate`), and unit test it per
+  type. Do not leave a type check inside another type's guard.
+  Why review missed it: the review read the vehicle branch's own logic and never checked whether the enclosing guard
+  could ever be true for a vehicle, and the loop has no test.
+
 ## Derived data and Active Effects on it
 
 - **Don't re-derive over a value the user can toggle independently.** `_calculateWounds()` forced
