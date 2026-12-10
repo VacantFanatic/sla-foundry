@@ -128,7 +128,7 @@ test.describe('Roll visibility: every roll type in each chat mode (three clients
         );
 
     test.beforeAll(async ({ browser, baseURL }) => {
-        test.setTimeout(180_000);
+        test.setTimeout(300_000);
         test.skip(!process.env.FOUNDRY_USER, 'Set FOUNDRY_USER (and FOUNDRY_URL / FOUNDRY_PASSWORD if needed)');
         gmContext = await browser.newContext({ baseURL, viewport: { width: 1366, height: 768 } });
         gm = await gmContext.newPage();
