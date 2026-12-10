@@ -362,3 +362,92 @@ export function getTraitMigrationUpdate(item) {
     }
     return Object.keys(updates).length ? updates : null;
 }
+
+/**
+ * Actor-level (document `system`) migration update for one actor, without `_id`. Empty object when nothing to do.
+ * Vehicles get only the vehicle backfill (#517); characters and NPCs get the character/NPC steps.
+ * @param {{ type?: string, system?: Record<string, any>, items?: { find: (fn: (i: any) => boolean) => any } }} actor
+ * @returns {Record<string, unknown>}
+ */
+export function getActorMigrationUpdate(actor) {
+    if (actor?.type === 'vehicle') return { ...getVehicleActorMigrationData(actor) };
+    if (actor?.type !== 'character' && actor?.type !== 'npc') return {};
+
+    const update = {};
+    const system = actor.system ?? {};
+
+    // Armor resist was a plain number (old schema)
+    if (typeof readPath(actor, 'system.armor.resist') === 'number') {
+        update['system.armor.resist'] = { value: 0, max: 0 };
+    }
+
+    // xpLedger initialised for characters (new in 0.23.0)
+    if (actor.type === 'character') {
+        const xpLedger = readPath(actor, 'system.xpLedger');
+        if (xpLedger === undefined || xpLedger === null) update['system.xpLedger'] = [];
+    }
+
+    if (actor.type === 'npc') {
+        const wounds = system.wounds || {};
+        for (const part of ['head', 'torso', 'lArm', 'rArm', 'lLeg', 'rLeg']) {
+            if (wounds[part] === undefined) update[`system.wounds.${part}`] = false;
+        }
+
+        const conditions = system.conditions;
+        const conditionKeys = ['bleeding', 'burning', 'prone', 'stunned', 'immobile', 'critical', 'dead'];
+        if (!conditions || typeof conditions !== 'object') {
+            update['system.conditions'] = Object.fromEntries(conditionKeys.map((k) => [k, false]));
+        } else {
+            for (const k of conditionKeys) {
+                if (conditions[k] === undefined) update[`system.conditions.${k}`] = false;
+            }
+        }
+    }
+
+    Object.assign(update, getCharacterSclMigrationUpdate(actor));
+
+    // Luck & Flux max, seeded from species when missing
+    const luck = system.stats?.luck;
+    const flux = system.stats?.flux;
+    const hasLuckMax = luck && luck.max !== undefined && luck.max !== null;
+    const hasFluxMax = flux && flux.max !== undefined && flux.max !== null;
+
+    if (!hasLuckMax || !hasFluxMax) {
+        const speciesItem = actor.items?.find((i) => i.type === 'species');
+        const speciesName = speciesItem ? speciesItem.name.toLowerCase() : '';
+        const { luckInit, luckMax, fluxInit, fluxMax } = getSpeciesLuckFluxDefaults(speciesName);
+
+        if (!hasLuckMax) {
+            update['system.stats.luck.value'] = luckInit;
+            update['system.stats.luck.max'] = luckMax;
+        }
+        if (!hasFluxMax) {
+            update['system.stats.flux.value'] = fluxInit;
+            update['system.stats.flux.max'] = fluxMax;
+        }
+    }
+
+    return update;
+}
+
+/** @param {unknown} obj @param {string} path dotted path */
+function readPath(obj, path) {
+    return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+
+/**
+ * Starting Luck/Flux for a species name (lower-case). Unknown or missing species leave everything at 0.
+ * @param {string} speciesName
+ */
+function getSpeciesLuckFluxDefaults(speciesName) {
+    const none = { luckInit: 0, luckMax: 0, fluxInit: 0, fluxMax: 0 };
+    if (speciesName.includes('ebon')) return { ...none, fluxInit: 2, fluxMax: 6 };
+    if (speciesName.includes('human')) return { ...none, luckInit: 1, luckMax: 6 };
+    if (speciesName.includes('frother')) return { ...none, luckInit: 1, luckMax: 3 };
+    if (speciesName.includes('wraithen')) return { ...none, luckInit: 1, luckMax: 4 };
+    if (speciesName.includes('shaktar') || speciesName.includes('carrien') || speciesName.includes('neophron')) {
+        return { ...none, luckMax: 3 };
+    }
+    if (speciesName.includes('stormer')) return { ...none, luckMax: 2 };
+    return none;
+}
