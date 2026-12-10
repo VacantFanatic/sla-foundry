@@ -11,6 +11,13 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **An equipped armor with resistance no longer throws when an actor has no `system.armor`.** The armor default now runs before the armor loop that reads it. An unused import in the migration module was also removed.
+### Added
+
+- **Project context doc for contributors.** `.docs/CONTEXT.md` summarises the architecture, data models and migration versioning, sheet setup, roll and socket patterns, test and format commands, conventions and known gotchas. `CLAUDE.md` links to it.
+
+### Fixed
+
+- **A missing HP value no longer hides dead or critical status.** An actor with no stored HP value was read as `NaN`, so the Dead and Critical checks silently evaluated to false. A missing value now counts as 0 HP. The play-mode stat colour for a missing stat total also no longer reads as debuffed.
 
 ## [2.25.1] - 2026-12-06
 

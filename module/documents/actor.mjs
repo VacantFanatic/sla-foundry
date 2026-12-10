@@ -14,7 +14,7 @@ import {
 } from './derived/active-effects.mjs';
 import { applyStatPenalties } from './derived/penalties.mjs';
 import { clampHpValue } from '../sheets/actor/sheet-ux-pure.mjs';
-import { countWounds, deriveLogicConditions } from './derived/wounds.mjs';
+import { countWounds, deriveLogicConditions, resolveHpValue } from './derived/wounds.mjs';
 import { resolveDerivedHpMax } from './derived/hp.mjs';
 import { computeArmorModifierEffects } from './derived/armor-modifiers.mjs';
 import { eventsForItemCreate, eventsForItemUpdate } from './derived/effect-triggers.mjs';
@@ -230,7 +230,7 @@ export class SlaActor extends Actor {
                 storedMax: system.hp?.max
             })
         );
-        const hpVal = Number(system.hp?.value) ?? 0;
+        const hpVal = resolveHpValue(system.hp?.value);
 
         const logic = deriveLogicConditions(w, { hpValue: hpVal, woundCount, projectedHpMax });
         system.conditions.dead = logic.dead;
