@@ -775,6 +775,7 @@
     "SLA.Notify.Item.Applied": "{item} applied.",
     "SLA.Notify.Chat.NoTarget": "Target a token first.",
     "SLA.Notify.Chat.NoTokenSelected": "Select a token first.",
+    "SLA.Notify.Chat.WoundNoGm": "Wound not applied: no GM is online to apply it.",
     "SLA.Notify.Chat.NoDamageFormula": "There is no damage formula to roll.",
     "SLA.Notify.Common.NotOwner": "You do not own this actor.",
     "SLA.Notify.Common.ActorNotFound": "That actor could not be found.",

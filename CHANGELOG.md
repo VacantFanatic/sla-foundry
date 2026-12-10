@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A tactical wound roll on an NPC you do not own no longer fails.** The wound update was written from the player's client, which Foundry refuses for actors the player does not own, so the damage roll was blocked. The wound flags are now relayed to the active GM, who applies them. If no GM is online, the roll is not made and a notice says so.
+
 ## [2.25.1] - 2026-12-06
 
 ### Fixed
