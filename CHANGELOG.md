@@ -11,6 +11,7 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **Vehicle actors are migrated (#517).** The migration that backfills `notes`, `skill` and `dimensions` on vehicle actors sat inside the character/NPC guard, so it never ran. Existing vehicles now get those fields on the next migration. The per-actor update moved to a pure helper (`getActorMigrationUpdate`) with unit tests.
+
 ### Added
 
 - **Project context doc for contributors.** `.docs/CONTEXT.md` summarises the architecture, data models and migration versioning, sheet setup, roll and socket patterns, test and format commands, conventions and known gotchas. `CLAUDE.md` links to it.
