@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Vehicle actors are migrated (#517).** The migration that backfills `notes`, `skill` and `dimensions` on vehicle actors sat inside the character/NPC guard, so it never ran. Existing vehicles now get those fields on the next migration. The per-actor update moved to a pure helper (`getActorMigrationUpdate`) with unit tests.
+
 ## [2.25.1] - 2026-12-06
 
 ### Fixed
