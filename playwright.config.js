@@ -47,6 +47,10 @@ module.exports = defineConfig({
     fullyParallel: true,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 2 : 0,
+    // A stalled beforeAll (or a Foundry that stops answering) makes every later spec fail at its own join, one
+    // 30s wait per attempt, until the 45-minute job cap cancels the shard (CI shard 5/6, Dec 10). Stop the run once
+    // it has this many failed attempts; a healthy shard with a few flaky tests stays well below it.
+    maxFailures: process.env.CI ? 15 : 0,
     workers: 1,
     reporter: [['list'], ['html', { open: 'never' }]],
     use: {

@@ -3,6 +3,21 @@
  */
 
 /**
+ * A short description of what the page shows, for failure logs. Never throws.
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<string>}
+ */
+async function joinPageSnapshot(page) {
+    return page
+        .evaluate(() => {
+            const text = (document.body?.innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 600);
+            const forms = [...document.forms].map((f) => `${f.id || '(no id)'} -> ${f.action}`);
+            return `title=${document.title}\nforms=${JSON.stringify(forms)}\nbody=${text}`;
+        })
+        .catch((e) => `(snapshot failed: ${e.message})`);
+}
+
+/**
  * Picks `name` on the Join Game form. Foundry v14 builds before 370 render an autocomplete text
  * input (`input[name="username"]`); build 370 renders `<select id="join-username" name="userId">`
  * whose option text is the user name. Waits for whichever form this build serves, then fills it.
@@ -12,7 +27,14 @@
 async function selectJoinUser(page, name) {
     const select = page.locator('select[name="userId"]');
     const input = page.locator('input[name="username"]');
-    await select.or(input).first().waitFor({ timeout: 30_000 });
+    try {
+        await select.or(input).first().waitFor({ timeout: 30_000 });
+    } catch (err) {
+        // A Foundry server that stopped answering shows up here as a 30s wait for the user picker. Log what the
+        // page actually rendered, so a failing CI shard says whether the join page was blank, an error or a form.
+        console.error(`[e2e] no join user picker for "${name}" at ${page.url()}\n${await joinPageSnapshot(page)}`);
+        throw err;
+    }
     if (await select.count()) await select.selectOption({ label: name });
     else await input.fill(name);
 }

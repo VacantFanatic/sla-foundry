@@ -43,3 +43,17 @@ test('regression-ebb-heal.spec.js and regression-dialogs.spec.js set explicit, g
     assert.match(heal, /describe\.configure\(\{\s*timeout:\s*90_000\s*\}\)/);
     assert.match(dialogs, /describe\.configure\(\{\s*timeout:\s*120_000\s*\}\)/);
 });
+
+test('specs that join a second client in beforeAll give that hook a 300s budget', () => {
+    // Two extra logins on a loaded CI runner ran to ~180s; regression-read-only-wounds timed out at that budget.
+    for (const spec of specs) {
+        // Drop line comments first so a comment between the hook and its timeout does not hide the call.
+        const src = readFileSync(join(root, 'tests/e2e', spec), 'utf8').replace(/\/\/[^\n]*/g, '');
+        if (!/beforeAll\([\s\S]*?joinAs\(browser/.test(src)) continue;
+        assert.match(
+            src,
+            /beforeAll\(async[^=]*=>\s*\{\s*test\.setTimeout\(300_000\);/,
+            `${spec} joins a second client in beforeAll and must set test.setTimeout(300_000)`
+        );
+    }
+});

@@ -209,6 +209,15 @@ jobs:
               if: steps.creds.outputs.present == 'true'
               run: npm run test:e2e:regression -- --shard=${{ matrix.shard }}/${{ matrix.shard_total }}
 
+            # Runs only when the shard failed or was cancelled by the job timeout: the Foundry server log and join
+            # page status show whether the server stopped answering, which the test output alone does not.
+            - name: Dump Foundry state after a failed or cancelled shard
+              if: (failure() || cancelled()) && steps.creds.outputs.present == 'true'
+              run: |
+                  curl -s -m 10 -o /dev/null -w 'join page HTTP %{http_code}\n' http://127.0.0.1:30000/join || echo 'join page unreachable'
+                  docker ps -a --filter name=foundry --format '{{.Names}} {{.Status}}'
+                  docker logs --tail 300 foundry 2>&1 || true
+
             - name: Run E2E operator suite (GM-only)
               if: steps.creds.outputs.present == 'true' && matrix.shard == 1
               run: npm run test:e2e:operators
