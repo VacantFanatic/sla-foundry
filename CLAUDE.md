@@ -13,6 +13,7 @@ Foundry VTT game system (SLA Industries). Open only the doc the task needs.
 ## Docs (read on demand, not up front)
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — workflow, branching, TDD, PRs
+- [.docs/CONTEXT.md](.docs/CONTEXT.md) — project orientation: architecture, data models, sheets, rolls, testing, gotchas (read first)
 - [.docs/DEVELOPER.md](.docs/DEVELOPER.md) — index of `.docs/dev/` area files (architecture, data models, API/hooks, rolls/combat, sheets/UI, testing, recipes); open only the matching one
 - [.docs/DESIGN_PRINCIPLES.md](.docs/DESIGN_PRINCIPLES.md) — tiebreaker for real tradeoffs
 - [.docs/LESSONS_LEARNED.md](.docs/LESSONS_LEARNED.md) — index of past footguns; open only the matching `.docs/lessons/<area>.md`
