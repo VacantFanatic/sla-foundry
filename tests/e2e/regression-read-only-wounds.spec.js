@@ -19,7 +19,8 @@ test.describe('wound diagram and conditions — observer vs owner', () => {
     let owner;
 
     test.beforeAll(async ({ browser, baseURL }) => {
-        test.setTimeout(180_000);
+        // Two logins plus a GM setup on a loaded runner ran close to 180s on CI shard 5/6; allow a real margin.
+        test.setTimeout(300_000);
         test.skip(!process.env.FOUNDRY_USER, 'Set FOUNDRY_USER (and FOUNDRY_URL / FOUNDRY_PASSWORD if needed)');
         gmContext = await browser.newContext({ baseURL, viewport: { width: 1366, height: 768 } });
         gm = await gmContext.newPage();
@@ -42,8 +43,9 @@ test.describe('wound diagram and conditions — observer vs owner', () => {
             },
             { observer: OBSERVER, owner: OWNER }
         );
-        observer = await joinAs(browser, OBSERVER, baseURL);
-        owner = await joinAs(browser, OWNER, baseURL);
+        // Both clients join at once: each join costs a /join load plus a world boot, and serial joins alone used
+        // to exhaust this hook's budget on CI shard 5/6 (the hook timed out at 180s, then passed on retry).
+        [observer, owner] = await Promise.all([joinAs(browser, OBSERVER, baseURL), joinAs(browser, OWNER, baseURL)]);
     });
 
     test.afterAll(async () => {

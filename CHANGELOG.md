@@ -21,6 +21,7 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **A missing HP value no longer hides dead or critical status.** An actor with no stored HP value was read as `NaN`, so the Dead and Critical checks silently evaluated to false. A missing value now counts as 0 HP. The play-mode stat colour for a missing stat total also no longer reads as debuffed.
+- **Flaky e2e wounds spec on CI shard 5/6 fixed (test-only).** The observer and owner clients join at once, and specs that join a second client in `beforeAll` get a 300s hook budget, so a slow login sequence no longer times the hook out.
 
 ## [2.25.1] - 2026-12-06
 
