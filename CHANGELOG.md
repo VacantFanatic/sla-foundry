@@ -11,6 +11,7 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **Players no longer hit a world migration error on load.** The world data migration now runs only for the GM. A failed migration is logged and reported, and no longer stops chat from starting for that session (#515).
+- **An equipped armor with resistance no longer throws when an actor has no `system.armor`.** The armor default now runs before the armor loop that reads it. An unused import in the migration module was also removed.
 - **Vehicle actors are migrated (#517).** The migration that backfills `notes`, `skill` and `dimensions` on vehicle actors sat inside the character/NPC guard, so it never ran. Existing vehicles now get those fields on the next migration. The per-actor update moved to a pure helper (`getActorMigrationUpdate`) with unit tests.
 
 ### Added
