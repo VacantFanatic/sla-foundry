@@ -25,6 +25,7 @@ CI, cloud Foundry/build/install, releases, process and tooling workarounds.
 
 ## E2E runs in CI
 
+- One stalled `beforeAll` cost a whole shard 45 minutes: every later spec failed at its own join, about 32s per attempt, until `timeout-minutes` cancelled the job. `maxFailures` (15 in CI) now stops the run first, and a failed or cancelled shard dumps the `foundry` container logs and the join page status. Reproduce a join stall on a local Foundry, then check the dump before changing the spec.
 - A `beforeAll` that logs in several clients in series can outrun its own budget on a loaded runner, not just a single test. `regression-read-only-wounds` timed out at 180s on CI shard 5/6 (a Playwright "beforeAll hook timeout", reported as a flaky test because the retry ran it again). Its observer and owner joins now run in `Promise.all`, and every spec that joins a second client in `beforeAll` gets `test.setTimeout(300_000)`; `e2e-timeouts.test.mjs` enforces that. Read a hook timeout as the whole hook's budget, not the single slow call.
 - **Compare unloaded vs CI duration before theorising.** Heal/dialogs shard "flakes" were test budget: ~13s here vs ~37s on
   CI against a 30s default, and `<html> intercepts pointer events` was just the last retry line. Reproduce slowness with CPU
