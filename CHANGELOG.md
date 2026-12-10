@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A missing HP value no longer hides dead or critical status.** An actor with no stored HP value was read as `NaN`, so the Dead and Critical checks silently evaluated to false. A missing value now counts as 0 HP. The play-mode stat colour for a missing stat total also no longer reads as debuffed.
+
 ## [2.25.1] - 2026-12-06
 
 ### Fixed
