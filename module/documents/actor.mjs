@@ -250,6 +250,10 @@ export class SlaActor extends Actor {
         let totalWeight = 0;
         let highestPV = 0;
 
+        // Default before the armor loop: the loop writes system.armor.resist, so the
+        // object must exist first (a missing system.armor used to throw here).
+        if (!system.armor) system.armor = { pv: 0, resist: 0 };
+
         // FIX: Iterate values(), otherwise Collection yields [id, item] entries
         for (const item of this.items.values()) {
             const d = item.system;
@@ -303,8 +307,6 @@ export class SlaActor extends Actor {
         // ------------------------------------------
         // ARMOR PV LOGIC (Applied to ALL Actors)
         // ------------------------------------------
-        if (!system.armor) system.armor = { pv: 0, resist: 0 };
-
         // 'system.armor.pv' is the database field (Base/Natural PV)
         // We want 'system.armor.total' or effective PV to be used for rolls.
         // However, the sheet displays 'system.armor.pv'.

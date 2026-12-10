@@ -109,6 +109,40 @@ describe('applyResistanceToPv', () => {
     });
 });
 
+// SlaActor extends Foundry's global Actor, which does not exist under node --test. Stub it
+// before importing actor.mjs so the real _calculateEncumbrance method can be exercised.
+globalThis.Actor ??= class {};
+const { SlaActor } = await import('../../module/documents/actor.mjs');
+
+describe('SlaActor#_calculateEncumbrance armor resistance', () => {
+    /** Minimal stand-in for the actor's items Collection (values() and filter() only). */
+    const fakeActor = (type, items) => ({
+        type,
+        items: { values: () => items.values(), filter: (fn) => items.filter(fn) }
+    });
+
+    test('equipped armor with resistance does not throw when system.armor is missing', () => {
+        const armor = {
+            type: 'armor',
+            system: { equipped: true, pv: 5, weight: 1, quantity: 1, resistance: { value: 10, max: 10 } }
+        };
+        const system = {};
+
+        assert.doesNotThrow(() =>
+            SlaActor.prototype._calculateEncumbrance.call(fakeActor('character', [armor]), system)
+        );
+        assert.equal(system.armor.pv, 5);
+        assert.deepEqual(system.armor.resist, { value: 10, max: 10 });
+    });
+
+    test('missing system.armor with no armor items still gets the default', () => {
+        const system = {};
+        SlaActor.prototype._calculateEncumbrance.call(fakeActor('npc', []), system);
+        assert.equal(system.armor.pv, 0);
+        assert.equal(system.armor.value, 0);
+    });
+});
+
 describe('computeShieldPieceBonus', () => {
     test('selects pvMelee for a melee attack', () => {
         const bonus = computeShieldPieceBonus({ pvMelee: 2, pvRanged: 4, resistance: { value: 12, max: 12 } }, 'melee');
