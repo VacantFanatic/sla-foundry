@@ -98,6 +98,7 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
   system hooks off; a character also gets an auto-created natural weapon). Never destructure by position for 2+
   documents; use `created.find((d) => d.name === name)` or type. When a spec fails in a different place each run, suspect
   the setup before the product.
+- **A cross-owner update from a player client throws unless the GM applies it.** #516: the tactical wound roll called `targetActor.update()` on an NPC the player did not own, so the damage roll was blocked. Route any write to a document the rolling user may not own through a `game.socket` relay to the active GM (`module/helpers/chat/wound-relay.mjs`, same event as the money ledger and head wound), and have the GM side allowlist the fields. Why review missed it: the review read the wound outcome logic and its tests, which only cover the pure function, and did not check who calls `update()` on the target or what permission that call needs.
 
 ## Chat, settings, i18n
 

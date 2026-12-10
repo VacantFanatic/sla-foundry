@@ -15,6 +15,7 @@ import {
 } from './damage.mjs';
 import { getChatMessageId, readDataNumber, readDataString, setButtonDisabled, toggleTooltip } from './dom.mjs';
 import { buildDifficultyNotes, rebuildDifficultyDamageFormula, resolveTacticalWoundOutcome } from './pure.mjs';
+import { decideWoundWrite, relayWoundUpdates } from './wound-relay.mjs';
 import { notify } from '../notify.mjs';
 import { t, tone } from './text.mjs';
 
@@ -87,7 +88,20 @@ export async function onRollDamage(ev) {
                         woundSuccess = outcome.woundSuccess;
                         flavorText = outcome.flavorText;
                         if (Object.keys(outcome.woundUpdates).length) {
-                            await targetActor.update(outcome.woundUpdates);
+                            const writeMode = decideWoundWrite({
+                                canModify: targetActor.canUserModify(game.user, 'update'),
+                                hasActiveGM: Boolean(game.users.activeGM)
+                            });
+                            if (writeMode === 'direct') {
+                                await targetActor.update(outcome.woundUpdates);
+                            } else if (writeMode === 'relay') {
+                                relayWoundUpdates(targetActor.uuid, outcome.woundUpdates);
+                            } else {
+                                // Nothing can be written, so the roll is not made. Re-enable the button for a retry.
+                                notify.warn('SLA.Notify.Chat.WoundNoGm');
+                                setButtonDisabled(btn, false);
+                                return;
+                            }
                         }
                     }
                 }
