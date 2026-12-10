@@ -26,9 +26,6 @@ import { SlaSpeciesItemSheet } from './sheets/item/item-species-sheet.mjs';
 import { SlaPackageItemSheet } from './sheets/item/item-package-sheet.mjs';
 import { SlaBlueprintNewsItemSheet } from './sheets/item/item-blueprint-news-sheet.mjs';
 
-// Import ruler.
-import { SLATokenRuler } from './canvas/sla-ruler.mjs';
-
 // Import helpers.
 import { preloadHandlebarsTemplates } from './helpers/templates.mjs';
 import { normalizeRoundSeconds } from './helpers/game-clock-pure.mjs';
@@ -249,9 +246,6 @@ Hooks.once('init', async function () {
     // REGISTER DATA MODELS
     CONFIG.Actor.dataModels = ACTOR_DATA_MODELS;
     CONFIG.Item.dataModels = ITEM_DATA_MODELS;
-
-    // REGISTER CUSTOM TOKEN RULER
-    CONFIG.Token.rulerClass = SLATokenRuler;
 
     CONFIG.Combat.initiative = SLA.combatInitiative;
 

@@ -14,8 +14,6 @@ sla-industries/
 │   │   ├── luck-dialog.mjs     # Luck reroll dialog (ApplicationV2)
 │   │   ├── xp-dialog.mjs       # XP spend dialog (ApplicationV2)
 │   │   └── sla-simple-dialog.mjs  # Reusable modal dialog (replaces legacy Dialog)
-│   ├── canvas/
-│   │   └── sla-ruler.mjs       # Custom TokenRuler: color-coded movement ranges
 │   ├── data/
 │   │   ├── actor.mjs           # TypeDataModel subclasses for character, npc, vehicle
 │   │   ├── item.mjs            # TypeDataModel subclasses for all item types

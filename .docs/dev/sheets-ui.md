@@ -1,27 +1,6 @@
 # Developer guide: sheets-ui
 
-Token ruler colors, template rules, item sheet themes, colours, labels, movement lock. Index: [DEVELOPER.md](../DEVELOPER.md).
-
-## Token Ruler Colors
-
-Source: `module/canvas/sla-ruler.mjs`
-
-The `SLATokenRuler` colors the movement ruler in real-time as a token is dragged.
-
-### Characters and NPCs
-
-| Color             | Meaning                           |
-| ----------------- | --------------------------------- |
-| Green (`#39ff14`) | Within Closing speed              |
-| Yellow            | Between Closing and Rushing speed |
-| Red               | Exceeds Rushing speed             |
-
-### Vehicles
-
-| Color             | Meaning              |
-| ----------------- | -------------------- |
-| Green (`#39ff14`) | Within `move.value`  |
-| Red               | Exceeds `move.value` |
+Template rules, item sheet themes, colours, labels, movement lock. Index: [DEVELOPER.md](../DEVELOPER.md).
 
 ### Template rules
 
@@ -61,7 +40,7 @@ fails on a literal in a `title:` or `label:` position (stat abbreviations and st
 
 ### Combat movement lock
 
-If the **Limit movement to once per turn** world setting is active and the actor has already used their movement action this turn, the entire ruler is rendered **red** regardless of distance.
+If the **Limit movement to once per turn** world setting is active and the actor has already used their movement action this turn, the movement block still applies.
 
 The lock itself is per-client memory, so it is also mirrored onto the combatant as the flag
 `flags.sla-industries.movementUsed` (`helpers/combat-movement.mjs`). The user who moved writes it, the

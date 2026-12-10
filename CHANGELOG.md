@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Removed
+
+- **Custom token movement ruler.** The SLA ruler colours (Closing, Rushing and Move) are gone. Foundry's default ruler is used again.
+
 ### Fixed
 
 - **A missing HP value no longer hides dead or critical status.** An actor with no stored HP value was read as `NaN`, so the Dead and Critical checks silently evaluated to false. A missing value now counts as 0 HP. The play-mode stat colour for a missing stat total also no longer reads as debuffed.

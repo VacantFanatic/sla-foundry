@@ -45,7 +45,7 @@ Vehicles are a distinct actor type with their own sheet. They track HP, armor, m
 | HP (current / max)               | Vehicle structural integrity                                      |
 | PV                               | Protection Value against each hit                                 |
 | Resist (current / max)           | Powered armor-style resistance bar (token bar)                    |
-| Move                             | Speed in grid units; used for the token ruler                     |
+| Move                             | Speed in grid units                                               |
 | Drive Skill                      | The skill name used for driving checks (text reference only)      |
 | Dimensions                       | Length / Width / Height (text, for reference)                     |
 | Capacity                         | Crew and passenger count (text, for reference)                    |
@@ -55,10 +55,6 @@ Vehicles are a distinct actor type with their own sheet. They track HP, armor, m
 ### Adding Mounted Weapons
 
 Drag any **Weapon** item onto the vehicle sheet's **WEAPONS** drop zone. Weapon attack rolls from the vehicle sheet use the vehicle as the roll source. If **Mounted Weapons Ignore Skill Req** is checked, missing skill items do not block the roll.
-
-### Vehicle movement ruler
-
-On the canvas, the movement ruler for a vehicle turns **green** within the Move value and **red** beyond it. If the **Combat Movement Lock** setting is active and the vehicle's movement action is spent, the ruler is entirely red.
 
 ### Compendium
 
