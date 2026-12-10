@@ -17,6 +17,16 @@ export function countWounds(wounds = {}) {
 }
 
 /**
+ * Coerce a stored HP value to a finite number. `Number(undefined)` is NaN and `??` does not
+ * replace NaN, so the fallback must be `||` (#518).
+ * @param {unknown} raw
+ * @returns {number}
+ */
+export function resolveHpValue(raw) {
+    return Number(raw) || 0;
+}
+
+/**
  * Conditions derived from wound flags and HP (excludes active-effect sync).
  * @param {Record<string, boolean | undefined>} wounds
  * @param {{ hpValue: number, woundCount: number, projectedHpMax: number }} context
