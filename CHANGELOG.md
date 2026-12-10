@@ -11,6 +11,7 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **Players no longer hit a world migration error on load.** The world data migration now runs only for the GM. A failed migration is logged and reported, and no longer stops chat from starting for that session (#515).
+
 ### Added
 
 - **Project context doc for contributors.** `.docs/CONTEXT.md` summarises the architecture, data models and migration versioning, sheet setup, roll and socket patterns, test and format commands, conventions and known gotchas. `CLAUDE.md` links to it.
