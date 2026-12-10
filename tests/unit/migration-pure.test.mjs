@@ -15,7 +15,8 @@ import {
     getBlueprintNewsRewardMigrationUpdate,
     getBlueprintNewsSclMigrationUpdate,
     getCharacterSclMigrationUpdate,
-    getInvalidCharacterScl
+    getInvalidCharacterScl,
+    getActorMigrationUpdate
 } from '../../module/migration/pure.mjs';
 
 // ─── getEbbFormulaRemoveWoundsMigrationUpdate ────────────────────────────────
@@ -516,5 +517,53 @@ describe('SCL migrations (DATA_MODEL_VERSION 8)', () => {
         assert.equal(getInvalidCharacterScl({ type: 'character', system: { bio: { scl: '9A' } } }), null);
         assert.equal(getInvalidCharacterScl({ type: 'character', system: { bio: { scl: '' } } }), null);
         assert.equal(getInvalidCharacterScl({ type: 'npc', system: { bio: { scl: 'x' } } }), null);
+    });
+});
+
+// ─── getActorMigrationUpdate ─────────────────────────────────────────────────
+
+describe('getActorMigrationUpdate', () => {
+    test('vehicle actor missing notes, skill and dimensions gets them backfilled (#517)', () => {
+        const update = getActorMigrationUpdate({ type: 'vehicle', system: {} });
+        assert.equal(update['system.notes'], '');
+        assert.equal(update['system.skill'], '');
+        assert.deepEqual(update['system.dimensions'], { length: '', width: '', height: '' });
+    });
+
+    test('vehicle actor gets no character-only fields', () => {
+        const update = getActorMigrationUpdate({ type: 'vehicle', system: {} });
+        assert.equal(update['system.xpLedger'], undefined);
+        assert.equal(update['system.bio.scl'], undefined);
+        assert.equal(update['system.stats.luck.max'], undefined);
+        assert.equal(update['system.stats.flux.max'], undefined);
+    });
+
+    test('vehicle actor with notes, skill and dimensions already set gets no notes/skill/dimensions update', () => {
+        const actor = {
+            type: 'vehicle',
+            system: {
+                notes: 'n',
+                skill: 's',
+                dimensions: { length: '1', width: '2', height: '3' },
+                capacity: '4',
+                mountedWeaponsIgnoreSkillReq: false,
+                providesCombatCover: false,
+                hp: { value: 5, max: 5 },
+                armor: { pv: 1, resist: { value: 0, max: 0 } },
+                move: { value: 2 }
+            }
+        };
+        assert.deepEqual(getActorMigrationUpdate(actor), {});
+    });
+
+    test('character with numeric armor.resist and no xpLedger is migrated', () => {
+        const update = getActorMigrationUpdate({
+            type: 'character',
+            system: { armor: { resist: 3 }, bio: { scl: '9A' }, stats: {} },
+            items: { find: () => undefined }
+        });
+        assert.deepEqual(update['system.armor.resist'], { value: 0, max: 0 });
+        assert.deepEqual(update['system.xpLedger'], []);
+        assert.equal(update['system.vehicleNotes'], undefined);
     });
 });
