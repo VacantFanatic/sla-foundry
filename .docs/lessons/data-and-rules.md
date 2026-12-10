@@ -130,3 +130,7 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
   line even claimed it started from 10. An update guard only protects new writes, not values already stored (or imported).
   Empty can safely mean "default"; a non-empty value that fails validation must be left alone, reported to the GM, and
   recorded where the action is logged.
+- **A defensive default placed after a read does not protect the read.** `_calculateEncumbrance` wrote
+  `system.armor.resist` inside the armor loop, but `if (!system.armor) system.armor = {...}` ran after it, so an actor with no
+  `system.armor` and an equipped resistant armor threw (issue #519). Put every default above the first read or write it
+  guards. Why review missed it: reviewers checked that the default existed, not the line order of its first use.
