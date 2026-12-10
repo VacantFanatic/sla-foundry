@@ -11,6 +11,13 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **Vehicle actors are migrated (#517).** The migration that backfills `notes`, `skill` and `dimensions` on vehicle actors sat inside the character/NPC guard, so it never ran. Existing vehicles now get those fields on the next migration. The per-actor update moved to a pure helper (`getActorMigrationUpdate`) with unit tests.
+### Added
+
+- **Project context doc for contributors.** `.docs/CONTEXT.md` summarises the architecture, data models and migration versioning, sheet setup, roll and socket patterns, test and format commands, conventions and known gotchas. `CLAUDE.md` links to it.
+
+### Fixed
+
+- **A missing HP value no longer hides dead or critical status.** An actor with no stored HP value was read as `NaN`, so the Dead and Critical checks silently evaluated to false. A missing value now counts as 0 HP. The play-mode stat colour for a missing stat total also no longer reads as debuffed.
 
 ## [2.25.1] - 2026-12-06
 
