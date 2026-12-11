@@ -12,6 +12,9 @@
 
 .sla-chat-card {
     --sla-chat-accent: var(--sla-accent);
+    // Text in the outcome colour (heading, roll total) uses the lightened *-text token. The frame colour is for
+    // borders: it misses 4.5:1 on the slate card in the New theme. Each state sets both, in step.
+    --sla-chat-accent-text: var(--sla-accent-text);
 
     box-sizing: border-box;
     padding: var(--sla-space-2);
@@ -25,18 +28,22 @@
 
     &.is-success {
         --sla-chat-accent: var(--sla-success);
+        --sla-chat-accent-text: var(--sla-success);
     }
 
     &.is-fail {
         --sla-chat-accent: var(--sla-danger);
+        --sla-chat-accent-text: var(--sla-danger-text);
     }
 
     &.is-warn {
         --sla-chat-accent: var(--sla-warning);
+        --sla-chat-accent-text: var(--sla-warning);
     }
 
     &.is-heal {
         --sla-chat-accent: var(--sla-heal);
+        --sla-chat-accent-text: var(--sla-heal-text);
     }
 
     h3 {
@@ -44,7 +51,7 @@
         margin: 0 0 var(--sla-space-2) 0;
         padding-bottom: 2px;
         border-bottom: $border-width solid var(--sla-border);
-        color: var(--sla-chat-accent);
+        color: var(--sla-chat-accent-text);
         font-size: 1.1em;
     }
 
@@ -117,7 +124,7 @@
         border: $border-width solid transparent;
         border-radius: var(--sla-radius);
         background: transparent;
-        color: var(--sla-chat-accent);
+        color: var(--sla-chat-accent-text);
         font-family: inherit;
         font-size: 24px;
         font-weight: 600;
@@ -756,7 +763,7 @@ $_sla-chat-dark-row-selectors: (
     }
 
     .reload-depleted {
-        color: var(--sla-danger);
+        color: var(--sla-danger-text);
 
         dt {
             color: inherit;

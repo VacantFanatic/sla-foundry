@@ -39,6 +39,9 @@ CSS/SCSS: specificity, tokens, themes, contrast, dead-rule cleanup.
 - **Scan every surface in both themes with the same function,** not only the sheets the report named; teach the scanner
   about text on a sibling element.
 - **Check text at real width and font before wrapping.** Use compact text (`+8h`) with full wording in `aria-label`/`title`.
+- **Token math on a card's assumed surface misleads in both directions.** The Original chat card paints a hard `#000` (its base rule), not `--sla-bg-panel`, so the Original accent passes there (5.3:1) even though it fails on the panel. Read the composited surface from the rendered element.
+- **The large-text exemption can hide a failing text colour.** The 24px roll total passed at 3.17:1 (3:1 is the large-text bar), while the same colour as a 15px heading fails at 4.5:1. Check the font size against the 24px / 18.66px-bold threshold, and prefer the `-text` token for every text role anyway.
+- **A contrast spec only covers the card states it renders.** `regression-contrast.spec.js` rendered six chat cards and missed four failing states (heal, fail and default headings, depleted label). Enumerate each template's state (`is-*` modifier, `isHeal`, `magazineDepleted`) and render it. Verify a contrast spec can fail: stash the fix and watch it go red. A stash run without a Foundry sync proved nothing.
 - **A `toHaveClass` e2e proves nothing about visibility** (see testing.md); assert computed style.
 
 ## Safe refactoring

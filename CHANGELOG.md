@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Chat card headings and roll totals meet WCAG AA contrast in the New theme (#530).** The heading and the roll total took the outcome frame colour as text. On the New theme's slate card that colour was 3.2 to 4.5:1 (the accent heading 3.17:1, the heal heading 3.68:1, the fail heading and the depleted-clip label 4.49:1). Each outcome now sets a lightened `--sla-chat-accent-text` token for its text (`--sla-accent-text`, `--sla-success`, `--sla-danger-text`, `--sla-warning`, `--sla-heal-text`), and the frame colour is kept for borders. In the Original theme the headings and totals move to the same lighter tints: they already passed (5.3:1 at the lowest) and now measure 7.0:1 or higher. Measured on the rendered chat log in both themes: every text role now clears its threshold.
+
 ## [2.26.0] - 2026-12-10
 
 ### Fixed

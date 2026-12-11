@@ -66,7 +66,8 @@ See **Adding a new migration step** under Migration System above.
   control must be the sole exit), picks the primary-button icon from `DIALOG_ACTION_ICONS`, and, like `LuckDialog` and
   `XPDialog`, uses `helpers/dialog-keyboard.mjs` to focus the first field on first render and restore focus on close.
 - **Chat cards:** every card is `.sla-chat-card` plus a state modifier (`is-success`, `is-fail`, `is-warn`,
-  `is-heal`) that sets `--sla-chat-accent` (see `src/scss/components/_chat.scss`). Templates under
+  `is-heal`) that sets `--sla-chat-accent` (the frame) and `--sla-chat-accent-text` (the heading and roll total text, a
+  `-text` token per outcome; see `src/scss/components/_chat.scss`). Templates under
   `templates/chat/` carry **no `style=` attributes and no hex colours** (`tests/unit/chat-templates.test.mjs`
   fails otherwise). Roll code passes a state flag (`outcome: 'success' | 'fail' | 'warn'`; skill dice carry
   `isHit`), never a colour string. Buttons use `.sla-chat-btn` plus one variant (`--primary`, `--damage`,
