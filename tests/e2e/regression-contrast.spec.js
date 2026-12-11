@@ -216,6 +216,92 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
                     hpData: { old: 10, new: 4 },
                     undo: { victimUuid: 'Actor.xyz', undone: false }
                 });
+                // Heading and total text in each outcome colour (the frame colour fails 4.5:1 on the New slate card)
+                await post('chat-damage-result.hbs', {
+                    isHeal: true,
+                    victimName: 'Target',
+                    rawDamage: 5,
+                    finalDamage: 5,
+                    hpData: { old: 4, new: 9 },
+                    undo: { victimUuid: 'Actor.xyz', undone: false }
+                });
+                await post('chat-damage.hbs', {
+                    isHeal: false,
+                    damageTotal: 7,
+                    adValue: 2,
+                    pvMod: 1,
+                    ammoName: '9mm',
+                    attackType: 'ranged',
+                    removeWoundsCount: 0,
+                    ebbTarget: '',
+                    actorUuid: 'Actor.xyz',
+                    flavor: 'E2E flavor',
+                    hideApplyButtons: false,
+                    showShieldCraftOption: true
+                });
+                await post('chat-damage.hbs', {
+                    isHeal: true,
+                    damageTotal: 5,
+                    adValue: 0,
+                    removeWoundsCount: 0,
+                    ebbTarget: '',
+                    actorUuid: 'Actor.xyz',
+                    flavor: 'E2E heal flavor',
+                    hideApplyButtons: false
+                });
+                await post('chat-weapon-rolls.hbs', {
+                    actorUuid: 'Actor.xyz',
+                    itemName: 'Skill',
+                    outcome: 'fail',
+                    successTotal: 4,
+                    tooltip: '',
+                    skillDice: [{ total: 2, isHit: false, isReroll: false }],
+                    mos: { isSuccess: false, effect: 'Miss', hasChoice: false },
+                    adValue: 0,
+                    removeWoundsCount: 0,
+                    canUseLuck: false,
+                    luckSpent: true,
+                    isWeapon: false,
+                    isEbb: false,
+                    notes: 'E2E note'
+                });
+                await post('chat-weapon-rolls.hbs', {
+                    actorUuid: 'Actor.xyz',
+                    itemName: 'Pistol',
+                    outcome: 'success',
+                    ammoName: '9mm',
+                    successTotal: 14,
+                    tooltip: '',
+                    skillDice: [],
+                    mos: {
+                        isSuccess: true,
+                        effect: 'Hit',
+                        hasChoice: true,
+                        showWoundChoice: true,
+                        choiceType: 'arm',
+                        choiceDmg: 2
+                    },
+                    dmgFormula: '1d10+2',
+                    dmgDisplay: '1d10+2',
+                    adValue: 2,
+                    pvMod: 1,
+                    attackType: 'ranged',
+                    minDamage: 1,
+                    showDamageButton: true,
+                    removeWoundsCount: 0,
+                    canUseLuck: true,
+                    luckValue: 3,
+                    isWeapon: true,
+                    isEbb: false
+                });
+                await post('reload.hbs', {
+                    weaponName: 'Pistol',
+                    actorName: 'Kade',
+                    magazineName: 'Clip',
+                    ammoLoaded: 0,
+                    magazineDepleted: true,
+                    magazinesRemaining: 0
+                });
             });
             // A real Ebb heal cast renders chat-weapon-rolls.hbs, the busiest card (roll, outcome and action buttons)
             const actorId = await createTestActor(page, {
@@ -258,7 +344,7 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
                 ui.sidebar?.expand?.();
                 await ui.sidebar?.changeTab?.('chat', 'primary');
             });
-            await expect(page.locator('#chat .sla-chat-card')).toHaveCount(6, { timeout: 15_000 });
+            await expect(page.locator('#chat .sla-chat-card')).toHaveCount(12, { timeout: 15_000 });
             expect(await findLowContrast(page, '#chat .sla-chat-card')).toEqual([]);
         });
 
