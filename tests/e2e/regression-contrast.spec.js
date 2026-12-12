@@ -396,9 +396,8 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
             expect(await findLowContrast(page, '.sla-dialog-window.dialog'), 'Ebb cast dialog').toEqual([]);
         });
 
-        // The difficulty buttons (TN 4 to 16) on skill and stat cards rendered black on their dark chip in Foundry's light
-        // interface theme (#530), where Foundry's own button ink outranks the card's rule. Check them at rest, hovered
-        // and keyboard focused.
+        // The difficulty buttons (TN 4 to 16) on skill and stat cards were reported rendering black on their dark chip
+        // (#530). Check them in Foundry's light interface scheme as well, at rest, hovered and keyboard focused.
         test(`the difficulty buttons are readable in Foundry's light interface (${theme} theme)`, async ({ page }) => {
             const uiConfig = await page.evaluate(() => foundry.utils.deepClone(game.settings.get('core', 'uiConfig')));
             try {
