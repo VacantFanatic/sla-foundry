@@ -395,6 +395,53 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
             await expect(page.locator('input[name="situationalModifier"]')).toBeVisible();
             expect(await findLowContrast(page, '.sla-dialog-window.dialog'), 'Ebb cast dialog').toEqual([]);
         });
+
+        // The difficulty buttons (TN 4 to 16) on skill and stat cards were reported rendering black on their dark chip
+        // (#530). Check them in Foundry's light interface scheme as well, at rest, hovered and keyboard focused.
+        test(`the difficulty buttons are readable in Foundry's light interface (${theme} theme)`, async ({ page }) => {
+            const uiConfig = await page.evaluate(() => foundry.utils.deepClone(game.settings.get('core', 'uiConfig')));
+            try {
+                await page.evaluate(async (t) => {
+                    await game.settings.set('sla-industries', 'uiTheme', t);
+                    const config = foundry.utils.deepClone(game.settings.get('core', 'uiConfig'));
+                    config.colorScheme = { ...config.colorScheme, applications: 'light', interface: 'light' };
+                    await game.settings.set('core', 'uiConfig', config);
+                    await ChatMessage.create({
+                        content: await foundry.applications.handlebars.renderTemplate(
+                            'systems/sla-industries/templates/chat/chat-weapon-rolls.hbs',
+                            {
+                                actorUuid: 'Actor.xyz',
+                                itemName: 'Skill',
+                                outcome: 'success',
+                                successTotal: 11,
+                                tooltip: '',
+                                skillDice: [{ total: 10, isHit: true, isReroll: false }],
+                                mos: { isSuccess: true, effect: 'Success', hasChoice: false },
+                                canUseLuck: true,
+                                luckValue: 2,
+                                isWeapon: false,
+                                isEbb: false
+                            }
+                        ),
+                        speaker: { alias: 'E2E' }
+                    });
+                    ui.sidebar?.expand?.();
+                    await ui.sidebar?.changeTab?.('chat', 'primary');
+                }, theme);
+                // The light scheme must really be on, or this test proves nothing
+                expect(await page.evaluate(() => !!document.querySelector('.theme-light'))).toBe(true);
+                const chips = page.locator('#chat .sla-chat-card .sla-diff-btn');
+                await expect(chips).toHaveCount(5, { timeout: 15_000 });
+                expect(await findLowContrast(page, '#chat .sla-chat-card'), 'at rest').toEqual([]);
+                await chips.nth(1).hover();
+                expect(await findLowContrast(page, '#chat .sla-chat-card'), 'hovered').toEqual([]);
+                await chips.nth(1).focus();
+                await page.keyboard.press('Tab');
+                expect(await findLowContrast(page, '#chat .sla-chat-card'), 'keyboard focused').toEqual([]);
+            } finally {
+                await page.evaluate((config) => game.settings.set('core', 'uiConfig', config), uiConfig);
+            }
+        });
     }
 
     test('the Edit/Play switch labels are readable in both themes and both states', async ({ page }) => {

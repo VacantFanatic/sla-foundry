@@ -11,6 +11,7 @@ New entries go under `## [Unreleased]`.
 ### Fixed
 
 - **Chat card headings and roll totals meet WCAG AA contrast in the New theme (#530).** The heading and the roll total took the outcome frame colour as text. On the New theme's slate card that colour was 3.2 to 4.5:1 (the accent heading 3.17:1, the heal heading 3.68:1, the fail heading and the depleted-clip label 4.49:1). Each outcome now sets a lightened `--sla-chat-accent-text` token for its text (`--sla-accent-text`, `--sla-success`, `--sla-danger-text`, `--sla-warning`, `--sla-heal-text`), and the frame colour is kept for borders. In the Original theme the headings and totals move to the same lighter tints: they already passed (5.3:1 at the lowest) and now measure 7.0:1 or higher. Measured on the rendered chat log in both themes: every text role now clears its threshold.
+- **The difficulty buttons on Skill and Attribute chat cards are readable again (#530).** The TN 4 to 16 buttons were reported as black text on their dark chip. Core Foundry does not override them in either colour scheme (now checked in the light interface scheme too, at rest, hovered and focused), so their light text is now pinned at the chat log's specificity, which a module's chat button rule no longer outranks. Red warning text on chat cards (such as the note when Ebb effects fail to apply to the caster) now uses the lighter red: the frame red was 3.9:1 on the New theme's slate card and is now 5.3:1 (8.5:1 in Original).
 
 ## [2.26.0] - 2026-12-10
 

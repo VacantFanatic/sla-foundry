@@ -98,8 +98,9 @@
         color: var(--sla-warning);
     }
 
+    // Text, so the lightened red: the frame red (--sla-danger) is 3.9:1 on the New theme's slate card (#530)
     .sla-text-danger {
-        color: var(--sla-danger);
+        color: var(--sla-danger-text);
     }
 
     .sla-text-info {
@@ -539,6 +540,20 @@ $_sla-chat-dark-row-selectors: (
                 border-color: var(--sla-border) !important;
             }
         }
+    }
+}
+
+// Difficulty buttons (TN 4 to 16 on skill and stat cards) were reported rendering black on the dark chip (#530). Core
+// Foundry does not do it in either colour scheme, but a module's chat button rule (an id or several classes) outranks
+// `.sla-chat-card .sla-chat-btn--chip`. Pin the ink at the chat-row specificity, in every state.
+.chat-log .chat-message .sla-chat-card .sla-chat-btn--chip,
+.chat-popout .chat-log .chat-message .sla-chat-card .sla-chat-btn--chip,
+#chat .chat-log .chat-message .sla-chat-card .sla-chat-btn--chip {
+    color: var(--sla-text-muted);
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+        color: var(--sla-text-light);
     }
 }
 
