@@ -5,10 +5,11 @@ import packageJson from '../package.json' with { type: 'json' };
 const REPO = 'https://github.com/VacantFanatic/sla-foundry';
 const version = packageJson.version;
 
-// Update system.json version and download URL
+// Update system.json version. The download URL stays the latest-release placeholder: the Release and Pre-Release
+// workflows write the exact zip for the tag they build, so a versioned URL here would only go stale on main.
 const manifest = JSON.parse(fs.readFileSync('system.json', 'utf8'));
 manifest.version = version;
-manifest.download = `${REPO}/releases/download/${version}/sla-industries.zip`;
+manifest.download = `${REPO}/releases/latest/download/sla-industries.zip`;
 fs.writeFileSync('system.json', JSON.stringify(manifest, null, 4) + '\n');
 
 // Promote [Unreleased] to the new version in CHANGELOG.md
