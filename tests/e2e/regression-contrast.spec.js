@@ -514,7 +514,12 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
                         theme,
                         scheme
                     };
-                    const message = page.locator('#chat .chat-message').filter({ has: chips.first() }).first();
+                    // `has` matches inside each message, so it takes a relative locator: one that starts with `#chat`
+                    // never matches below a message, and the screenshot then waits out the test timeout.
+                    const message = page
+                        .locator('#chat .chat-message')
+                        .filter({ has: page.locator('.sla-diff-btn') })
+                        .last();
                     await message.evaluate((el, v) => {
                         const label = document.createElement('div');
                         label.className = 'sla-e2e-evidence';
