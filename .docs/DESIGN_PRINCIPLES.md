@@ -93,3 +93,30 @@ decision or bug has shown it's worth stating, with the evidence named.
     before the session ends**, even when the session's main task was something else — concrete,
     evidenced by a file/commit/issue, and generalized into an actionable rule. This file only
     stays useful if every session that hits one of these adds to it.
+
+## Scope & automation
+
+15. **This is still a tabletop game: not everything should be automated.** Before building
+    automation, check whether an existing item, integration or Ledger action already covers the
+    workflow, and use that instead. Dragging priced gear from a compendium does not charge credits
+    (issue #534): purchases go through Item Piles merchants (the system's integration records them
+    in the money ledger) or a manual entry in the Ledger by the GM or the player. The Telekinesis
+    shield formulas (issue #354) reuse the shield armour item, equipped when the formula succeeds,
+    instead of a new temporary-PV mechanic. Drug detox effects stay a manual GM step (issue #423).
+
+16. **Specialised automation belongs in a macro or a module, not in the system.** Threat import
+    from book text (issue #223) was declined in favour of macros, because a macro is faster to
+    update and fix than code built into the system.
+
+17. **Automation the system does ship can be turned off for manual play.** Wound penalties, dual
+    wielding, ammo use, explosive throws and debt repayment each have a world setting that turns
+    the automation off (see [WORLD_SETTINGS.md](WORLD_SETTINGS.md)). A new automated rule gets the
+    same switch.
+
+## Styling
+
+18. **Text uses a `-text` token and clears WCAG AA in both themes, measured on the rendered card.**
+    Outcome and frame colours are for borders; text takes the lightened `-text` token, even where
+    the frame colour happens to pass (issue #530: the New theme's chat headings were 3.2 to 4.5:1 in
+    the frame colour). Check contrast in the Original and New themes on a rendered template
+    (`regression-contrast.spec.js`), not from token values alone.
