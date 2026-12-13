@@ -25,6 +25,20 @@ describe('system.json', () => {
         assert.ok(String(system.compatibility.verified).length > 0);
     });
 
+    test('download is the latest-release placeholder, not a pinned version', () => {
+        // The Release and Pre-Release workflows overwrite `download` with the zip of the tag they build. A versioned
+        // URL in source goes stale on main (it once pointed at 2.9.4 while main was 2.26.1), so keep the placeholder.
+        const manifest = JSON.parse(readFileSync(systemPath, 'utf8'));
+        assert.equal(
+            manifest.download,
+            'https://github.com/VacantFanatic/sla-foundry/releases/latest/download/sla-industries.zip'
+        );
+        assert.equal(
+            manifest.manifest,
+            'https://github.com/VacantFanatic/sla-foundry/releases/latest/download/system.json'
+        );
+    });
+
     test('documentTypes lists expected Actor and Item types', () => {
         const dt = system.documentTypes;
         assert.ok(dt.Actor.character);
