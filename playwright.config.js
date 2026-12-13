@@ -81,6 +81,18 @@ module.exports = defineConfig({
                 viewport: { width: 1366, height: 768 },
                 ...(chromiumExecutable ? { launchOptions: { executablePath: chromiumExecutable } } : {})
             }
+        },
+        {
+            // CI was Chromium-only, and the one report of unreadable chat buttons (#530) came from Firefox on Linux.
+            // Run the chat card contrast tests in Firefox too. The rest of the suite stays Chromium-only to keep the
+            // shards short.
+            name: 'firefox',
+            testMatch: /regression-contrast\.spec\.js/,
+            grep: /chat card|difficulty buttons/,
+            use: {
+                ...devices['Desktop Firefox'],
+                viewport: { width: 1366, height: 768 }
+            }
         }
     ]
 });

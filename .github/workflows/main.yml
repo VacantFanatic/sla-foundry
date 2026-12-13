@@ -209,6 +209,17 @@ jobs:
               if: steps.creds.outputs.present == 'true'
               run: npm run test:e2e:regression -- --shard=${{ matrix.shard }}/${{ matrix.shard_total }}
 
+            # Pictures of the skill card's difficulty buttons with the Foundry, system and browser versions (#530),
+            # from regression-contrast.spec.js. Only the shards that ran those tests have any.
+            - name: Upload the #530 evidence screenshots
+              if: always() && steps.creds.outputs.present == 'true'
+              uses: actions/upload-artifact@v4
+              with:
+                  name: evidence-530-shard-${{ matrix.shard }}
+                  path: test-results/evidence-530/
+                  if-no-files-found: ignore
+                  retention-days: 14
+
             # Runs only when the shard failed or was cancelled by the job timeout: the Foundry server log and join
             # page status show whether the server stopped answering, which the test output alone does not.
             - name: Dump Foundry state after a failed or cancelled shard

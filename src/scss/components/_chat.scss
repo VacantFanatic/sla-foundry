@@ -15,6 +15,9 @@
     // Text in the outcome colour (heading, roll total) uses the lightened *-text token. The frame colour is for
     // borders: it misses 4.5:1 on the slate card in the New theme. Each state sets both, in step.
     --sla-chat-accent-text: var(--sla-accent-text);
+    // The card is black in both themes. Tell the browser so that native controls and system colour fallbacks (a
+    // Linux GTK theme, an unstyled button) are drawn for a dark surface, not a light one (#530).
+    color-scheme: dark;
 
     box-sizing: border-box;
     padding: var(--sla-space-2);
@@ -545,11 +548,16 @@ $_sla-chat-dark-row-selectors: (
 
 // Difficulty buttons (TN 4 to 16 on skill and stat cards) were reported rendering black on the dark chip (#530). Core
 // Foundry does not do it in either colour scheme, but a module's chat button rule (an id or several classes) outranks
-// `.sla-chat-card .sla-chat-btn--chip`. Pin the ink at the chat-row specificity, in every state.
+// `.sla-chat-card .sla-chat-btn--chip`. Pin the ink at the chat-row specificity, in every state. Two guards go with
+// it: `appearance: none` so no native button skin (Firefox on Linux draws GTK's) sits under our colours, and
+// `-webkit-text-fill-color: currentColor` so a rule that sets the fill colour cannot paint the text over `color`.
 .chat-log .chat-message .sla-chat-card .sla-chat-btn--chip,
 .chat-popout .chat-log .chat-message .sla-chat-card .sla-chat-btn--chip,
 #chat .chat-log .chat-message .sla-chat-card .sla-chat-btn--chip {
+    -webkit-appearance: none;
+    appearance: none;
     color: var(--sla-text-muted);
+    -webkit-text-fill-color: currentColor;
 
     &:hover:not(:disabled),
     &:focus-visible {
