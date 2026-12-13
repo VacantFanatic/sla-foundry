@@ -124,8 +124,11 @@ GitHub release for the version and `latest`. It does not create the git tag; pub
 
 Review the draft on GitHub and **publish** it. The **Foundry Website Update** workflow
 (`foundry_manifest_update.yml`) runs on `release: published` and notifies the Foundry package browser.
-`system.json`'s `download` URL does **not** need manual updating — the Release workflow patches it to the exact
-tag at build time (source keeps the previous value between releases; that's expected).
+`system.json`'s `download` URL does **not** need manual updating. In source it is a placeholder,
+`https://github.com/VacantFanatic/sla-foundry/releases/latest/download/sla-industries.zip`, which always resolves to
+the newest published zip. The Release and Pre-Release workflows overwrite it with the exact tag's zip at build time,
+and `tests/unit/system-manifest.test.mjs` fails if a versioned URL comes back into source. The `version` field is not
+a placeholder: it is the last released version, which the release PR bumps and the next-version calculation reads.
 
 ### Release checklist
 
