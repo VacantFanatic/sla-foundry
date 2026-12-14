@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.27.2] - 2026-12-14
+
 ### Fixed
 
 - **Luck reroll no longer adds damage to skill checks.** Rerolling skill dice on a plain skill check (including combat skills such as Pistol rolled outside an attack) showed "+1 damage" and a DAMAGE button. Only attack, explosive and Ebb damage cards now show damage after a reroll. ([#544](https://github.com/VacantFanatic/sla-foundry/issues/544))
