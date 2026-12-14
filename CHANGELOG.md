@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Only the GM sees the difficulty buttons on chat cards.** The Adjust Difficulty row (TN 4 to 16) on skill and stat cards showed for every player, though only the GM can use it. It is now removed from the card for anyone who is not the GM.
+
 ## [2.27.0] - 2026-12-14
 
 ### Changed
