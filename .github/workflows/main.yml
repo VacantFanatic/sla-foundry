@@ -207,7 +207,13 @@ jobs:
 
             - name: Run E2E regression suite (shard ${{ matrix.shard }}/${{ matrix.shard_total }})
               if: steps.creds.outputs.present == 'true'
-              run: npm run test:e2e:regression -- --shard=${{ matrix.shard }}/${{ matrix.shard_total }}
+              # Under Xvfb so the Firefox project can run headed: headless Firefox has no WebGL on this GPU-less
+              # runner, and Foundry's join page needs it (see playwright.config.js). Chromium stays headless.
+              env:
+                  PW_FIREFOX_HEADED: '1'
+              run: |
+                  command -v xvfb-run >/dev/null || { sudo apt-get update && sudo apt-get install -y xvfb; }
+                  xvfb-run -a --server-args='-screen 0 1920x1080x24' npm run test:e2e:regression -- --shard=${{ matrix.shard }}/${{ matrix.shard_total }}
 
             # Pictures of the skill card's difficulty buttons with the Foundry, system and browser versions (#530),
             # from regression-contrast.spec.js. Only the shards that ran those tests have any.

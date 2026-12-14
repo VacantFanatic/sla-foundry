@@ -92,8 +92,11 @@ module.exports = defineConfig({
             use: {
                 ...devices['Desktop Firefox'],
                 viewport: { width: 1366, height: 768 },
-                // The CI runner has no GPU. Headless Firefox then refuses WebGL, and Foundry's join page throws
-                // ("can't access property getExtension") before it draws the user picker. Allow software WebGL.
+                // The CI runner has no GPU. Headless Firefox then has no WebGL at all, and Foundry's join page throws
+                // ("can't access property getExtension") before it draws the user picker. CI sets PW_FIREFOX_HEADED
+                // and runs the suite under Xvfb, where headed Firefox gets software WebGL from Mesa; the prefs let
+                // Firefox use that software renderer. Local runs stay headless.
+                headless: !process.env.PW_FIREFOX_HEADED,
                 launchOptions: {
                     firefoxUserPrefs: {
                         'webgl.force-enabled': true,
