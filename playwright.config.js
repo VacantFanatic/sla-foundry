@@ -91,7 +91,15 @@ module.exports = defineConfig({
             grep: /chat card|difficulty buttons/,
             use: {
                 ...devices['Desktop Firefox'],
-                viewport: { width: 1366, height: 768 }
+                viewport: { width: 1366, height: 768 },
+                // The CI runner has no GPU. Headless Firefox then refuses WebGL, and Foundry's join page throws
+                // ("can't access property getExtension") before it draws the user picker. Allow software WebGL.
+                launchOptions: {
+                    firefoxUserPrefs: {
+                        'webgl.force-enabled': true,
+                        'webgl.disable-fail-if-major-performance-caveat': true
+                    }
+                }
             }
         }
     ]
