@@ -92,7 +92,7 @@ drag-and-drop character creation tools.
    `Data/systems/` directory, then rename the folder to `sla-industries`.
 3. Create or launch a world using the **SLA Industries 2nd Edition** system.
 
-Requires **Foundry VTT v14** (verified against `14.367`).
+Requires **Foundry VTT v14** (verified against `14.371`).
 
 **Manifest URL:**
 
