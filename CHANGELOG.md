@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.27.1] - 2026-12-14
+
 ### Changed
 
 - **Verified with Foundry 14.371.** `system.json`'s `compatibility.verified` moves from 14.367 to 14.371, the build the test suite runs on.
