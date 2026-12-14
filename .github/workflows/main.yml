@@ -220,6 +220,18 @@ jobs:
                   if-no-files-found: ignore
                   retention-days: 14
 
+            # Artifacts sit in blob storage that some reviewers' tools cannot reach, so the same screenshots are also
+            # printed to the job log as base64 between BEGIN-EVIDENCE and END-EVIDENCE markers.
+            - name: Print the #530 evidence screenshots to the log
+              if: always() && steps.creds.outputs.present == 'true'
+              run: |
+                  shopt -s nullglob
+                  for f in test-results/evidence-530/*.png; do
+                      echo "BEGIN-EVIDENCE $(basename "$f")"
+                      base64 -w 76 "$f"
+                      echo "END-EVIDENCE $(basename "$f")"
+                  done
+
             # Runs only when the shard failed or was cancelled by the job timeout: the Foundry server log and join
             # page status show whether the server stopped answering, which the test output alone does not.
             - name: Dump Foundry state after a failed or cancelled shard
