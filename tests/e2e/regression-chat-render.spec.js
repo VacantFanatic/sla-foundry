@@ -228,6 +228,63 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
 
         expect(result.found).toBe(false);
     });
+
+    // The Adjust Difficulty row is the GM's tool: the stored card carries it, and the render hook drops it for players.
+    for (const viewer of ['player', 'GM']) {
+        test(`onRenderChatMessage leaves the difficulty buttons only for the GM (${viewer} viewer)`, async ({
+            page
+        }) => {
+            const result = await page.evaluate(async (asGM) => {
+                const content = await foundry.applications.handlebars.renderTemplate(
+                    'systems/sla-industries/templates/chat/chat-weapon-rolls.hbs',
+                    {
+                        actorUuid: 'Actor.xyz',
+                        outcome: 'success',
+                        itemName: 'DETECT',
+                        successTotal: 11,
+                        skillDice: [{ total: 8, isHit: true }],
+                        isWeapon: false,
+                        isEbb: false,
+                        mos: { isSuccess: true }
+                    }
+                );
+                const html = document.createElement('div');
+                html.innerHTML = content;
+                const rendered = html.querySelectorAll('.sla-diff-btn').length;
+
+                const hadOwnDescriptor = Object.prototype.hasOwnProperty.call(game.user, 'isGM');
+                const originalDescriptor = hadOwnDescriptor ? Object.getOwnPropertyDescriptor(game.user, 'isGM') : null;
+                Object.defineProperty(game.user, 'isGM', { configurable: true, get: () => asGM });
+                try {
+                    const { SLAChat } = await import('/systems/sla-industries/module/helpers/chat.mjs');
+                    await SLAChat.onRenderChatMessage({ flags: { sla: {} } }, html, {});
+                } finally {
+                    if (hadOwnDescriptor) {
+                        Object.defineProperty(game.user, 'isGM', originalDescriptor);
+                    } else {
+                        delete game.user.isGM;
+                    }
+                }
+
+                return {
+                    rendered,
+                    rows: html.querySelectorAll('.sla-difficulty-select').length,
+                    buttons: html.querySelectorAll('.sla-diff-btn').length
+                };
+            }, viewer === 'GM');
+
+            // The template itself still renders all five TN buttons; only the viewer decides whether they stay.
+            expect(result.rendered).toBe(5);
+            if (viewer === 'GM') {
+                expect(result.rows).toBe(1);
+                expect(result.buttons).toBe(5);
+            } else {
+                expect(result.rows).toBe(0);
+                expect(result.buttons).toBe(0);
+            }
+        });
+    }
+
     test('success-die breakdown is collapsed in a real stored chat message, and the total toggles it (#444)', async ({
         page
     }) => {

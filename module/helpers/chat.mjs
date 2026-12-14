@@ -148,6 +148,12 @@ export class SLAChat {
 
         SLAChat.applyRollVisibilityMarkers(message, htmlElement);
 
+        // Only the GM sets the difficulty, so players never see the TN buttons. The card is stored as rendered for
+        // the roller, so this runs on every viewer's render rather than in the template.
+        if (!game.user.isGM) {
+            for (const el of htmlElement.querySelectorAll('.sla-difficulty-select')) el.remove();
+        }
+
         const ebbBlock = htmlElement.querySelector('.sla-ebb-effect-actions');
         if (ebbBlock) {
             if (!game.user.isGM) {
