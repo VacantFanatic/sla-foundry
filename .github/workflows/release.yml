@@ -117,6 +117,12 @@ jobs:
                     exit 1
                   fi
 
+            # Before the patch below: the unit tests check the committed system.json, whose download is the
+            # latest-release placeholder (tests/unit/system-manifest.test.mjs). Run after the patch, they fail on
+            # every release, as they did for 2.27.0. pre-release.yml runs them in the same order.
+            - name: Run unit tests
+              run: npm run test:unit
+
             - name: Patch manifest download URL for this release
               run: |
                   python3 -c "
@@ -126,9 +132,6 @@ jobs:
                   manifest['download'] = f'https://github.com/VacantFanatic/sla-foundry/releases/download/{version}/sla-industries.zip'
                   open('system.json', 'w').write(json.dumps(manifest, indent=4) + '\n')
                   " "${{ steps.get-version.outputs.version }}"
-
-            - name: Run unit tests
-              run: npm run test:unit
 
             - name: Extract changelog for this release
               id: changelog
