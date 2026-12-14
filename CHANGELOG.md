@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Changed
+
+- **CI tests against the newest Foundry v14 release on every run (CI only).** A new `foundry` job reads which build the `felddy/foundryvtt:14` image currently holds, pins all six e2e shards to that exact build, and names it in the run summary, with a warning when it is newer than `system.json`'s verified version. The Foundry download is cached per build and fetched once per new build before the shards start, so a version bump no longer sends six shards to foundryvtt.com at once (the HTTP 429 failures on #540).
+
 ## [2.27.0] - 2026-12-14
 
 ### Changed

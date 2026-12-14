@@ -125,6 +125,71 @@ jobs:
         steps:
             - run: echo "Docs-only change — no e2e tests to run for shard ${{ matrix.shard }}/${{ matrix.shard_total }}."
 
+    # Picks the Foundry build the e2e shards test against, once per run. felddy/foundryvtt:14 always points at the
+    # newest Foundry v14 release, so every run tests the newest build without a pin to bump by hand; this job reads
+    # which build that is (the image's FOUNDRY_VERSION) and hands the shards the exact tag, so all six test the
+    # same build even if a release lands mid-run. The build is in the job summary, with a warning when it is newer
+    # than system.json's compatibility.verified.
+    # The Foundry release zip is cached per build. On a build the cache has not seen, this job downloads it once and
+    # saves it, so the six shards don't each fetch it from foundryvtt.com at the same moment (that hit its rate
+    # limit, HTTP 429, on PR #540). Nothing here can block the shards: if it fails, they fall back to the floating
+    # :14 tag and download as before.
+    foundry:
+        needs: changes
+        if: >-
+            always() && needs.changes.result == 'success' && needs.changes.outputs.docs_only != 'true' &&
+            (github.event_name == 'push' || github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository)
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        outputs:
+            build: ${{ steps.resolve.outputs.build }}
+            image: ${{ steps.resolve.outputs.image }}
+        env:
+            FOUNDRY_DATA_DIR: ${{ github.workspace }}/.foundry-data
+            FOUNDRY_RELEASE_URL: ${{ secrets.FOUNDRY_RELEASE_URL }}
+            FOUNDRY_USERNAME: ${{ secrets.FOUNDRY_USERNAME }}
+            FOUNDRY_ACCOUNT_PASSWORD: ${{ secrets.FOUNDRY_ACCOUNT_PASSWORD }}
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Find the newest Foundry v14 build
+              id: resolve
+              run: |
+                  docker pull -q ghcr.io/felddy/foundryvtt:14
+                  build="$(docker image inspect ghcr.io/felddy/foundryvtt:14 --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^FOUNDRY_VERSION=//p')"
+                  if [[ ! "$build" =~ ^14\.[0-9]+$ ]]; then
+                    echo "::error::Could not read the Foundry build from felddy/foundryvtt:14 (got '${build}')."
+                    exit 1
+                  fi
+                  verified="$(node -p "require('./system.json').compatibility?.verified ?? ''")"
+                  echo "build=${build}" >> "$GITHUB_OUTPUT"
+                  echo "image=ghcr.io/felddy/foundryvtt:${build}" >> "$GITHUB_OUTPUT"
+                  echo "E2E tests run against Foundry **${build}** (system.json verified: ${verified})." >> "$GITHUB_STEP_SUMMARY"
+                  if [[ "$build" != "$verified" ]]; then
+                    echo "::warning::Testing against Foundry ${build}, but system.json says verified ${verified}. Bump compatibility.verified once the suite passes on ${build}."
+                  fi
+
+            - name: Look for this build's release zip in the cache
+              id: cache
+              uses: actions/cache/restore@v6
+              with:
+                  path: ${{ env.FOUNDRY_DATA_DIR }}/container_cache
+                  key: foundry-release-${{ steps.resolve.outputs.build }}
+                  lookup-only: true
+
+            - name: Download the release zip once for all shards
+              id: download
+              if: steps.cache.outputs.cache-hit != 'true'
+              continue-on-error: true
+              run: bash scripts/prime-foundry-cache.sh "${{ steps.resolve.outputs.image }}" "${{ steps.resolve.outputs.build }}"
+
+            - name: Save the release zip for the shards
+              if: steps.download.outcome == 'success'
+              uses: actions/cache/save@v6
+              with:
+                  path: ${{ env.FOUNDRY_DATA_DIR }}/container_cache
+                  key: foundry-release-${{ steps.resolve.outputs.build }}
+
     # Required E2E gate: runs only against same-repo branches/PRs so the Foundry secrets are
     # never exposed to a fork. Foundry VTT requires a maintainer-owned license — set
     # FOUNDRY_RELEASE_URL (or FOUNDRY_USERNAME + FOUNDRY_ACCOUNT_PASSWORD),
@@ -145,7 +210,7 @@ jobs:
     # FOUNDRY_LICENSE_KEY at the same time; that has run cleanly (see .docs/LESSONS_LEARNED.md).
     e2e:
         name: e2e (shard ${{ matrix.shard }}/${{ matrix.shard_total }})
-        needs: [changes, build]
+        needs: [changes, build, foundry]
         if: >-
             always() && needs.build.result == 'success' && needs.changes.outputs.docs_only != 'true' &&
             (github.event_name == 'push' || github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -167,6 +232,8 @@ jobs:
             FOUNDRY_USERNAME: ${{ secrets.FOUNDRY_USERNAME }}
             FOUNDRY_ACCOUNT_PASSWORD: ${{ secrets.FOUNDRY_ACCOUNT_PASSWORD }}
             FOUNDRY_LICENSE_KEY: ${{ secrets.FOUNDRY_LICENSE_KEY }}
+            # The exact build the `foundry` job picked; the floating v14 tag if that job did not run or failed.
+            FOUNDRY_IMAGE: ${{ needs.foundry.outputs.image || 'ghcr.io/felddy/foundryvtt:14' }}
         steps:
             - uses: actions/checkout@v7
 
@@ -193,13 +260,15 @@ jobs:
               run: npm run test:e2e:install
 
             # Caches the downloaded Foundry release zip so repeat runs don't depend on
-            # FOUNDRY_RELEASE_URL's timed URL, which expires within minutes.
+            # FOUNDRY_RELEASE_URL's timed URL, which expires within minutes. Keyed by Foundry build, so a new
+            # Foundry release gets a fresh zip and a system version bump keeps the old one (the `foundry` job
+            # normally saves it before the shards start).
             - name: Cache Foundry release download
               if: steps.creds.outputs.present == 'true'
               uses: actions/cache@v6
               with:
                   path: ${{ env.FOUNDRY_DATA_DIR }}/container_cache
-                  key: foundry-release-${{ hashFiles('system.json') }}
+                  key: foundry-release-${{ needs.foundry.outputs.build || hashFiles('system.json') }}
 
             - name: Start Foundry
               if: steps.creds.outputs.present == 'true'
