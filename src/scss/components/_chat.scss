@@ -462,7 +462,7 @@
             font-size: 12px;
             text-transform: uppercase;
             background: var(--sla-gray-800);
-            color: var(--sla-text-muted);
+            color: var(--sla-success-text);
         }
     }
 
@@ -556,7 +556,7 @@ $_sla-chat-dark-row-selectors: (
 #chat .chat-log .chat-message .sla-chat-card .sla-chat-btn--chip {
     -webkit-appearance: none;
     appearance: none;
-    color: var(--sla-text-muted);
+    color: var(--sla-success-text);
     -webkit-text-fill-color: currentColor;
 
     &:hover:not(:disabled),
