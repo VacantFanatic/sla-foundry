@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.27.0] - 2026-12-14
+
 ### Changed
 
 - **Green difficulty buttons on chat cards (#530).** The TN 4 to 16 buttons on skill and stat cards now use a green text colour (new `--sla-success-text` token, softer than the neon luck green) in place of the muted grey, in both themes. They still turn white on hover and focus.
