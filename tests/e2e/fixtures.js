@@ -18,13 +18,35 @@ async function joinPageSnapshot(page) {
 }
 
 /**
+ * Collects script errors on a page until `stop()` is called. In Firefox the join page once rendered its header and
+ * no form (#530 CI run), which points at the join app failing to start, so the join helpers log these on failure.
+ * @param {import('@playwright/test').Page} page
+ */
+function collectPageErrors(page) {
+    const errors = [];
+    const onError = (e) => errors.push(`pageerror: ${e.message}`);
+    const onConsole = (m) => {
+        if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+    };
+    page.on('pageerror', onError);
+    page.on('console', onConsole);
+    return {
+        errors,
+        stop: () => {
+            page.off('pageerror', onError);
+            page.off('console', onConsole);
+        }
+    };
+}
+
+/**
  * Picks `name` on the Join Game form. Foundry v14 builds before 370 render an autocomplete text
  * input (`input[name="username"]`); build 370 renders `<select id="join-username" name="userId">`
  * whose option text is the user name. Waits for whichever form this build serves, then fills it.
  * @param {import('@playwright/test').Page} page
  * @param {string} name
  */
-async function selectJoinUser(page, name) {
+async function selectJoinUser(page, name, errors = []) {
     const select = page.locator('select[name="userId"]');
     const input = page.locator('input[name="username"]');
     try {
@@ -32,7 +54,10 @@ async function selectJoinUser(page, name) {
     } catch (err) {
         // A Foundry server that stopped answering shows up here as a 30s wait for the user picker. Log what the
         // page actually rendered, so a failing CI shard says whether the join page was blank, an error or a form.
-        console.error(`[e2e] no join user picker for "${name}" at ${page.url()}\n${await joinPageSnapshot(page)}`);
+        console.error(
+            `[e2e] no join user picker for "${name}" at ${page.url()}\n${await joinPageSnapshot(page)}\n` +
+                `errors=${JSON.stringify(errors.slice(0, 10))}`
+        );
         throw err;
     }
     if (await select.count()) await select.selectOption({ label: name });
@@ -45,8 +70,13 @@ async function selectJoinUser(page, name) {
 async function joinGame(page) {
     const user = process.env.FOUNDRY_USER;
     if (!user) throw new Error('FOUNDRY_USER is required');
-    await page.goto('/join');
-    await selectJoinUser(page, user);
+    const watch = collectPageErrors(page);
+    try {
+        await page.goto('/join');
+        await selectJoinUser(page, user, watch.errors);
+    } finally {
+        watch.stop();
+    }
     const passwordField = page.locator('input[name="password"]');
     if (await passwordField.count()) await passwordField.fill(process.env.FOUNDRY_PASSWORD ?? '');
     await page.getByRole('button', { name: /join game session/i }).click();
@@ -272,7 +302,7 @@ async function joinAs(browser, name, baseURL) {
     });
     page.on('pageerror', (err) => errors.push(`PAGEERROR ${err.message}`));
     await page.goto('/join');
-    await selectJoinUser(page, name);
+    await selectJoinUser(page, name, errors);
     await page.getByRole('button', { name: /join game session/i }).click();
     await page.waitForURL(/\/game/, { timeout: 60_000 });
     await waitForSLASystem(page);

@@ -444,6 +444,105 @@ test.describe('Contrast of the Threat sheets and the Combat HUD', () => {
         });
     }
 
+    // Evidence for #530: a picture of the skill card's difficulty buttons in every theme and colour scheme, with the
+    // Foundry, system and browser versions written under the card. CI uploads test-results/evidence-530/ as an
+    // artifact. The guards from #530 are checked on the rendered buttons too.
+    for (const theme of ['original', 'new']) {
+        for (const scheme of ['dark', 'light']) {
+            test(`the difficulty buttons as rendered, with versions (${theme} theme, ${scheme} interface)`, async ({
+                page,
+                browser,
+                browserName
+            }, testInfo) => {
+                const uiConfig = await page.evaluate(() =>
+                    foundry.utils.deepClone(game.settings.get('core', 'uiConfig'))
+                );
+                try {
+                    await page.evaluate(
+                        async ({ t, s }) => {
+                            await game.settings.set('sla-industries', 'uiTheme', t);
+                            const config = foundry.utils.deepClone(game.settings.get('core', 'uiConfig'));
+                            config.colorScheme = { ...config.colorScheme, applications: s, interface: s };
+                            await game.settings.set('core', 'uiConfig', config);
+                            await ChatMessage.create({
+                                content: await foundry.applications.handlebars.renderTemplate(
+                                    'systems/sla-industries/templates/chat/chat-weapon-rolls.hbs',
+                                    {
+                                        actorUuid: 'Actor.xyz',
+                                        itemName: 'Skill',
+                                        outcome: 'success',
+                                        successTotal: 11,
+                                        tooltip: '',
+                                        skillDice: [{ total: 10, isHit: true, isReroll: false }],
+                                        mos: { isSuccess: true, effect: 'Success', hasChoice: false },
+                                        canUseLuck: true,
+                                        luckValue: 2,
+                                        isWeapon: false,
+                                        isEbb: false
+                                    }
+                                ),
+                                speaker: { alias: 'E2E' }
+                            });
+                            ui.sidebar?.expand?.();
+                            await ui.sidebar?.changeTab?.('chat', 'primary');
+                        },
+                        { t: theme, s: scheme }
+                    );
+                    expect(await page.evaluate((s) => !!document.querySelector(`.theme-${s}`), scheme)).toBe(true);
+                    const chips = page.locator('#chat .sla-chat-card .sla-diff-btn');
+                    await expect(chips).toHaveCount(5, { timeout: 15_000 });
+                    expect(await findLowContrast(page, '#chat .sla-chat-card')).toEqual([]);
+
+                    // The guards: a dark colour scheme on the card, no native skin on the buttons, text fill = colour
+                    const guards = await chips.first().evaluate((el) => {
+                        const style = getComputedStyle(el);
+                        return {
+                            cardScheme: getComputedStyle(el.closest('.sla-chat-card')).colorScheme,
+                            appearance: style.appearance,
+                            fill: style.webkitTextFillColor,
+                            color: style.color
+                        };
+                    });
+                    expect(guards.cardScheme).toBe('dark');
+                    expect(guards.appearance).toBe('none');
+                    expect(guards.fill).toBe(guards.color);
+
+                    const versions = {
+                        foundry: await page.evaluate(() => game.version),
+                        system: await page.evaluate(() => game.system.version),
+                        browser: `${browserName} ${browser.version()}`,
+                        theme,
+                        scheme
+                    };
+                    // `has` matches inside each message, so it takes a relative locator: one that starts with `#chat`
+                    // never matches below a message, and the screenshot then waits out the test timeout.
+                    const message = page
+                        .locator('#chat .chat-message')
+                        .filter({ has: page.locator('.sla-diff-btn') })
+                        .last();
+                    await message.evaluate((el, v) => {
+                        const label = document.createElement('div');
+                        label.className = 'sla-e2e-evidence';
+                        label.style.cssText =
+                            'margin-top:4px;padding:4px;font:12px monospace;color:#fff;background:#222;border:1px solid #888';
+                        label.textContent = `Foundry ${v.foundry} | SLA ${v.system} | ${v.browser} | ${v.theme} theme, ${v.scheme} interface`;
+                        el.append(label);
+                    }, versions);
+                    const name = `${testInfo.project.name}-${theme}-${scheme}`;
+                    const shot = await message.screenshot({ path: `test-results/evidence-530/${name}.png` });
+                    await testInfo.attach(name, { body: shot, contentType: 'image/png' });
+                    await testInfo.attach(`${name}.json`, {
+                        body: JSON.stringify(versions, null, 2),
+                        contentType: 'application/json'
+                    });
+                    await message.evaluate((el) => el.querySelector('.sla-e2e-evidence')?.remove());
+                } finally {
+                    await page.evaluate((config) => game.settings.set('core', 'uiConfig', config), uiConfig);
+                }
+            });
+        }
+    }
+
     test('the Edit/Play switch labels are readable in both themes and both states', async ({ page }) => {
         const actorId = await createTestActor(page);
         const sheet = await openActorSheet(page, actorId);

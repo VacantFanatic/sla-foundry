@@ -8,6 +8,14 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Changed
+
+- **Green difficulty buttons on chat cards (#530).** The TN 4 to 16 buttons on skill and stat cards now use a green text colour (new `--sla-success-text` token, softer than the neon luck green) in place of the muted grey, in both themes. They still turn white on hover and focus.
+
+### Fixed
+
+- **Guards for the difficulty buttons on chat cards (#530).** Chat cards tell the browser they are dark (`color-scheme: dark`), and the difficulty buttons drop the native button skin and keep their text fill tied to their colour, so a browser or OS theme cannot paint them black (#530). The chat card contrast tests now also run in Firefox, and CI keeps screenshots of the difficulty buttons with the Foundry, system and browser versions.
+
 ## [2.26.1] - 2026-12-12
 
 ### Fixed

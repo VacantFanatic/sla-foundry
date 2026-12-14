@@ -81,6 +81,29 @@ module.exports = defineConfig({
                 viewport: { width: 1366, height: 768 },
                 ...(chromiumExecutable ? { launchOptions: { executablePath: chromiumExecutable } } : {})
             }
+        },
+        {
+            // CI was Chromium-only, and the one report of unreadable chat buttons (#530) came from Firefox on Linux.
+            // Run the chat card contrast tests in Firefox too. The rest of the suite stays Chromium-only to keep the
+            // shards short.
+            name: 'firefox',
+            testMatch: /regression-contrast\.spec\.js/,
+            grep: /chat card|difficulty buttons/,
+            use: {
+                ...devices['Desktop Firefox'],
+                viewport: { width: 1366, height: 768 },
+                // The CI runner has no GPU. Headless Firefox then has no WebGL at all, and Foundry's join page throws
+                // ("can't access property getExtension") before it draws the user picker. CI sets PW_FIREFOX_HEADED
+                // and runs the suite under Xvfb, where headed Firefox gets software WebGL from Mesa; the prefs let
+                // Firefox use that software renderer. Local runs stay headless.
+                headless: !process.env.PW_FIREFOX_HEADED,
+                launchOptions: {
+                    firefoxUserPrefs: {
+                        'webgl.force-enabled': true,
+                        'webgl.disable-fail-if-major-performance-caveat': true
+                    }
+                }
+            }
         }
     ]
 });
