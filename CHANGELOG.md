@@ -8,6 +8,23 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.27.2] - 2026-12-14
+
+### Fixed
+
+- **Luck reroll no longer adds damage to skill checks.** Rerolling skill dice on a plain skill check (including combat skills such as Pistol rolled outside an attack) showed "+1 damage" and a DAMAGE button. Only attack, explosive and Ebb damage cards now show damage after a reroll. ([#544](https://github.com/VacantFanatic/sla-foundry/issues/544))
+
+## [2.27.1] - 2026-12-14
+
+### Changed
+
+- **Verified with Foundry 14.371.** `system.json`'s `compatibility.verified` moves from 14.367 to 14.371, the build the test suite runs on.
+- **CI tests against the newest Foundry v14 release on every run (CI only).** A new `foundry` job reads which build the `felddy/foundryvtt:14` image currently holds, pins all six e2e shards to that exact build, and names it in the run summary, with a warning when it is newer than `system.json`'s verified version. The Foundry download is cached per build and fetched once per new build before the shards start, so a version bump no longer sends six shards to foundryvtt.com at once (the HTTP 429 failures on #540).
+
+### Fixed
+
+- **Only the GM sees the difficulty buttons on chat cards.** The Adjust Difficulty row (TN 4 to 16) on skill and stat cards showed for every player, though only the GM can use it. It is now removed from the card for anyone who is not the GM.
+
 ## [2.27.0] - 2026-12-14
 
 ### Changed

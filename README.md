@@ -1,6 +1,6 @@
 # SLA Industries 2nd Edition — Foundry VTT System
 
-![Version](https://img.shields.io/badge/version-2.27.0-orange)
+![Version](https://img.shields.io/badge/version-2.27.2-orange)
 ![Foundry VTT](https://img.shields.io/badge/Foundry%20VTT-v14-informational)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
@@ -92,7 +92,7 @@ drag-and-drop character creation tools.
    `Data/systems/` directory, then rename the folder to `sla-industries`.
 3. Create or launch a world using the **SLA Industries 2nd Edition** system.
 
-Requires **Foundry VTT v14** (verified against `14.367`).
+Requires **Foundry VTT v14** (verified against `14.371`).
 
 **Manifest URL:**
 

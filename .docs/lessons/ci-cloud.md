@@ -47,7 +47,12 @@ CI, cloud Foundry/build/install, releases, process and tooling workarounds.
   against the `test:e2e:*` scripts, and add specs to a script in the same change.
 - **Foundry platform builds change under you.** Unpinned `felddy/foundryvtt:14` took build 370, whose Join form is
   `<select id="join-username" name="userId">` plus `input[name="password"]`, breaking every authenticated spec at `joinGame`
-  (#426). When all authenticated specs fail at login, dump `document.forms` before blaming the environment; consider pinning.
+  (#426). When all authenticated specs fail at login, dump `document.forms` before blaming the environment. CI now
+  follows the newest v14 build on purpose: the `foundry` job in `main.yml` reads the build behind `:14` once per run,
+  pins the shards to that exact tag and names it in the job summary, so a break shows which build caused it.
+- **Cache the Foundry zip per build, and fill the cache once.** Keyed on `system.json`, every version bump missed the
+  cache and six shards fetched the release from foundryvtt.com at once, which answered HTTP 429 (#540). The key is now
+  the Foundry build, and the `foundry` job downloads a new build once (`scripts/prime-foundry-cache.sh`) before the shards start.
 - **Setup-page automation that clicks blind has two indistinguishable failures** (`element is not visible` on `li.world`):
   the `.tour-overlay` (dismiss via `aside.tour-center-step [data-action="exit"]`) and the Game Worlds tab
   (`h2[data-action="tab"][data-tab="worlds"]`) disabled by a missing system install. Inspect the tab's class list and server logs.

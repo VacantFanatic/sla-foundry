@@ -13,6 +13,7 @@ import { normalizeEbbEffect } from '../helpers/items.mjs';
 import { ebbMos3ReuseText } from '../sheets/actor/roll-math.mjs';
 import { esc, strong, t } from '../helpers/chat/text.mjs';
 import { notify } from '../helpers/notify.mjs';
+import { resolveRerollDamage } from '../helpers/luck-reroll-damage.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -298,13 +299,18 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                     mosEffectText = `${strong(t('SLA.Chat.Outcome.Critical'), 'success')} ${t('SLA.Chat.Outcome.CriticalRegain', { resource: esc(resource) })}`;
                 }
             }
-        } else {
+        } else if (flags.isWeapon) {
             const mos = getMOS(result);
             mosEffectText = mos.effect;
             mosDamageBonus = mos.damageBonus;
             mosHasChoice = mos.hasChoice;
             mosChoiceType = mos.choiceType;
             mosChoiceDmg = mos.choiceDmg;
+        } else {
+            // Plain skill check: report the margin only, never damage.
+            mosEffectText = result.isSuccess
+                ? t('SLA.Chat.Outcome.Margin', { n: result.skillHits })
+                : t('SLA.Chat.Outcome.Failed');
         }
 
         if (result.successThroughExperience) {
@@ -312,15 +318,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             else flavorUpdate = t('SLA.Chat.Outcome.SuccessThroughExperience');
         }
 
-        const baseDmg = flags.damageBase || '0';
-        const damageMod = flags.damageMod || 0;
-        const totalMod = damageMod + mosDamageBonus;
-
-        let finalDmgFormula = baseDmg;
-        if (totalMod !== 0) {
-            if (baseDmg === '0' || baseDmg === '') finalDmgFormula = String(totalMod);
-            else finalDmgFormula = `${baseDmg} ${totalMod > 0 ? '+' : ''} ${totalMod}`;
-        }
+        const { formula: finalDmgFormula } = resolveRerollDamage(flags, mosDamageBonus);
 
         const showButton = result.isSuccess && finalDmgFormula && finalDmgFormula !== '0';
 

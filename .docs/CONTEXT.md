@@ -6,7 +6,7 @@ area docs for detail. Read it first, then open only the area file your change ne
 ## What this is
 
 SLA Industries: a Foundry VTT game system (`system.json`) for the SLA Industries tabletop RPG. It targets
-Foundry **v14** (minimum 14, verified against 14.367). Run as a system, not a module.
+Foundry **v14** (minimum 14, verified against 14.371). Run as a system, not a module.
 
 ## Architecture and key files
 
