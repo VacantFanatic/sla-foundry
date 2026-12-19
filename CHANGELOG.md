@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Added
+
+- **Damage and heal cards show the dice breakdown.** The damage total is now a toggle, like the attack card's success die. Expanding it shows the formula, each die, the roll total before the weapon minimum, and a "raised to minimum damage" line when the minimum applied. Collapsed by default. ([#548](https://github.com/VacantFanatic/sla-foundry/issues/548))
+
 ## [2.27.2] - 2026-12-14
 
 ### Fixed

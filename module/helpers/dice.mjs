@@ -1,4 +1,4 @@
-import { strong, t } from './chat/text.mjs';
+import { esc, strong, t } from './chat/text.mjs';
 /**
  * Helper functions for SLA Industries dice rolling logic.
  */
@@ -148,6 +148,28 @@ export function generateDiceTooltip(roll, baseModifier, luckBonus = 0, successDi
         }
 
         html += `</div>`;
+    }
+    html += `</div>`;
+    return html;
+}
+
+/**
+ * Breakdown behind a damage or heal card's total, collapsed until the total is clicked.
+ * @param {Roll} roll - The evaluated damage roll.
+ * @param {{ rawTotal: number, minDamage: number }} opts - `rawTotal` is the roll before the weapon minimum;
+ *   `minDamage` is the minimum the card applied.
+ * @returns {string} HTML string.
+ */
+export function buildDamageTooltip(roll, { rawTotal, minDamage = 0 }) {
+    const dice = (roll.terms ?? []).flatMap((term) => (Array.isArray(term.results) ? term.results : []));
+    const diceText = dice.map((r) => r.result).join(', ');
+
+    let html = `<div class="dice-tooltip is-collapsed">`;
+    html += `<div>${t('SLA.Chat.Tooltip.Formula', { formula: esc(roll.formula) })}</div>`;
+    if (diceText) html += `<div>${t('SLA.Chat.Tooltip.Dice', { dice: esc(diceText) })}</div>`;
+    html += `<div>${t('SLA.Chat.Tooltip.RollTotal', { total: rawTotal })}</div>`;
+    if (minDamage > 0 && rawTotal < minDamage) {
+        html += `<div>${t('SLA.Chat.Tooltip.RaisedToMin', { min: minDamage, final: minDamage })}</div>`;
     }
     html += `</div>`;
     return html;
