@@ -12,6 +12,7 @@ import { getEbbMosDamageBonus } from '../helpers/ebb-mos.mjs';
 import { normalizeEbbEffect } from '../helpers/items.mjs';
 import { ebbMos3ReuseText } from '../sheets/actor/roll-math.mjs';
 import { esc, strong, t } from '../helpers/chat/text.mjs';
+import { buildWeaponCardContext } from '../helpers/chat/pure.mjs';
 import { notify } from '../helpers/notify.mjs';
 import { resolveRerollDamage } from '../helpers/luck-reroll-damage.mjs';
 
@@ -332,7 +333,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             showDamageButton: showButton,
             dmgFormula: finalDmgFormula,
             dmgDisplay: this._resolveDamageDisplay(finalDmgFormula),
-            adValue: flags.adValue || 0,
+            ...buildWeaponCardContext(flags),
             mos: {
                 isSuccess: result.isSuccess,
                 hits: result.skillHits,
