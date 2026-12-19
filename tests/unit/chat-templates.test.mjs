@@ -56,3 +56,14 @@ for (const file of templates) {
         }
     });
 }
+
+test('every damage button on the weapon card carries data-min', () => {
+    const src = readFileSync(join(chatDir, 'chat-weapon-rolls.hbs'), 'utf8');
+    const buttons = [
+        ...src.matchAll(/<button\b[^>]*class="(?:damage-roll|chat-btn-damage|chat-btn-wound)[^"]*"[\s\S]*?>/g)
+    ].map((m) => m[0]);
+    assert.equal(buttons.length, 3);
+    for (const tag of buttons) {
+        assert.match(tag, /data-min="\{\{minDamage\}\}"/, tag.slice(0, 80));
+    }
+});

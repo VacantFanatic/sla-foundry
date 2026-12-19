@@ -6,6 +6,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     applyPvModifierToArmor,
+    buildWeaponCardContext,
     buildDifficultyNotes,
     buildUndoDamageUpdates,
     buildWoundClearUpdates,
@@ -210,5 +211,28 @@ describe('normalizeDrugHeal', () => {
 
     test('caps wounds at 6', () => {
         assert.equal(normalizeDrugHeal({ healWounds: 9 }).wounds, 6);
+    });
+});
+
+describe('buildWeaponCardContext', () => {
+    test('restores every weapon re-render field from the stored card flags', () => {
+        const ctx = buildWeaponCardContext({
+            minDamage: 8,
+            adValue: 2,
+            pvMod: -1,
+            ammoName: 'AP',
+            attackType: 'ranged'
+        });
+        assert.deepEqual(ctx, { minDamage: 8, adValue: 2, pvMod: -1, ammoName: 'AP', attackType: 'ranged' });
+    });
+
+    test('falls back to safe defaults for cards created before the flags existed', () => {
+        const ctx = buildWeaponCardContext({});
+        assert.deepEqual(ctx, { minDamage: 0, adValue: 0, pvMod: 0, ammoName: null, attackType: 'melee' });
+    });
+
+    test('never returns a negative or non-numeric minimum', () => {
+        assert.equal(buildWeaponCardContext({ minDamage: -3 }).minDamage, 0);
+        assert.equal(buildWeaponCardContext({ minDamage: 'abc' }).minDamage, 0);
     });
 });
