@@ -52,14 +52,14 @@
             {{#if mos.showWoundChoice}}
             <button type="button" class="chat-btn-wound sla-chat-btn sla-chat-btn--danger" data-action="wound" data-location="{{mos.choiceType}}"
                 data-damage-bonus="{{mos.choiceDmg}}" data-base-formula="{{dmgFormula}}" data-ad="{{adValue}}"
-                data-pv-mod="{{pvMod}}" data-ammo-name="{{ammoName}}" data-attack-type="{{attackType}}">
+                data-pv-mod="{{pvMod}}" data-ammo-name="{{ammoName}}" data-attack-type="{{attackType}}" data-min="{{minDamage}}">
                 {{#if (eq mos.choiceType "arm")}}{{localize "SLA.Chat.InflictWound" location=(localize "SLA.Chat.WoundLocation.arm")}}{{else}}{{localize "SLA.Chat.InflictWound" location=(localize "SLA.Chat.WoundLocation.leg")}}{{/if}}
             </button>
             {{/if}}
 
             <button type="button" class="chat-btn-damage sla-chat-btn sla-chat-btn--success" data-action="damage" data-damage-bonus="{{mos.choiceDmg}}"
                 data-base-formula="{{dmgFormula}}" data-ad="{{adValue}}" data-pv-mod="{{pvMod}}"
-                data-ammo-name="{{ammoName}}" data-attack-type="{{attackType}}">
+                data-ammo-name="{{ammoName}}" data-attack-type="{{attackType}}" data-min="{{minDamage}}">
                 {{localize "SLA.Chat.ExtraDamage" bonus=mos.choiceDmg}}
             </button>
         </div>

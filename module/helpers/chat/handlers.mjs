@@ -14,7 +14,12 @@ import {
     undoDamageApplication
 } from './damage.mjs';
 import { getChatMessageId, readDataNumber, readDataString, setButtonDisabled, toggleTooltip } from './dom.mjs';
-import { buildDifficultyNotes, rebuildDifficultyDamageFormula, resolveTacticalWoundOutcome } from './pure.mjs';
+import {
+    buildDifficultyNotes,
+    buildWeaponCardContext,
+    rebuildDifficultyDamageFormula,
+    resolveTacticalWoundOutcome
+} from './pure.mjs';
 import { decideWoundWrite, relayWoundUpdates } from './wound-relay.mjs';
 import { notify } from '../notify.mjs';
 import { t, tone } from './text.mjs';
@@ -128,8 +133,12 @@ export async function onRollDamage(ev) {
             flavorText = game.i18n.localize('SLA.EbbStandardHealRoll');
         }
 
-        const minDmgRaw = btn.getAttribute('data-min') || readDataString(btn, 'min') || '0';
-        const minDmg = Math.max(0, Number(minDmgRaw) || 0);
+        // The card's flags are the source of truth. Cards made before flags stored the minimum keep the button attribute.
+        const parentFlags = parentMessage?.flags?.sla ?? {};
+        const minDmg =
+            'minDamage' in parentFlags
+                ? buildWeaponCardContext(parentFlags).minDamage
+                : Math.max(0, Number(btn.getAttribute('data-min') || readDataString(btn, 'min') || '0') || 0);
 
         let woundBtnPrelocked = false;
         if (guardFlags.ebbHealWoundMutualExclude && action === 'standard' && isHealRoll) {
@@ -531,7 +540,8 @@ export async function onChangeDifficulty(ev) {
         if (!roll) return;
 
         const damageRollBtn = card.querySelector('.damage-roll');
-        const minDamage = readDataNumber(damageRollBtn, 'min', 0);
+        const minDamage =
+            'minDamage' in flags ? buildWeaponCardContext(flags).minDamage : readDataNumber(damageRollBtn, 'min', 0);
         const result = calculateRollResult(roll, flags.baseModifier, newTN, {
             autoSkillSuccesses: flags.autoSkillSuccesses || 0
         });

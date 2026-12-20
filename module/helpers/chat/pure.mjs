@@ -177,3 +177,22 @@ export function resolveTacticalWoundOutcome({ location, wounds, targetName, base
 
     return { woundSuccess, flavorText, rollFormula, woundUpdates };
 }
+
+/**
+ * Rebuilds the weapon card's render inputs from its stored `flags.sla`, so every re-render
+ * (attack, Luck spend, difficulty change) passes the same values. Cards made before a field
+ * was stored fall back to the same defaults the attack path uses.
+ *
+ * @param {Record<string, any>} flags
+ * @returns {{ minDamage: number, adValue: number, pvMod: number, ammoName: string|null, attackType: string }}
+ */
+export function buildWeaponCardContext(flags = {}) {
+    const minDamage = Math.max(0, Number(flags.minDamage) || 0);
+    return {
+        minDamage,
+        adValue: flags.adValue || 0,
+        pvMod: flags.pvMod || 0,
+        ammoName: flags.ammoName || null,
+        attackType: flags.attackType || 'melee'
+    };
+}

@@ -12,6 +12,10 @@ New entries go under `## [Unreleased]`.
 
 - **Damage and heal cards show the dice breakdown.** The damage total is now a toggle, like the attack card's success die. Expanding it shows the formula, each die, the roll total before the weapon minimum, and a "raised to minimum damage" line when the minimum applied. Collapsed by default. ([#548](https://github.com/VacantFanatic/sla-foundry/issues/548))
 
+### Fixed
+
+- **Weapon minimum damage now applies to Extra Damage, Inflict Wound and Luck-rebuilt damage buttons.** The minimum was only read from the damage button's attribute, which those buttons did not carry, and a Luck spend dropped it. Weapon attacks now store `minDamage` on the card, and every re-render rebuilds from those flags. Cards created before this fix keep their previous behaviour. ([#547](https://github.com/VacantFanatic/sla-foundry/issues/547))
+
 ## [2.27.2] - 2026-12-14
 
 ### Fixed

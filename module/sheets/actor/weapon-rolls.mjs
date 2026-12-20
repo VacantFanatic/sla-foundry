@@ -479,6 +479,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
                         pvMod: pvMod,
                         ammoName: ammoName,
                         attackType: attackType,
+                        minDamage: Number(item.system.minDamage) || 0,
                         autoSkillSuccesses: mods.autoSkillSuccesses,
                         successDieModifier: mods.successDie,
                         isWeapon: true
