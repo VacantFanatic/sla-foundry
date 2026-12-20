@@ -318,6 +318,42 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
         await page.evaluate((id) => game.messages.get(id)?.delete(), result);
     });
 
+    test('damage card total toggles a collapsed breakdown in a real stored chat message (#548)', async ({ page }) => {
+        const result = await page.evaluate(async () => {
+            const roll = await new Roll('2d10 - 4').evaluate();
+            const rawTotal = roll.total;
+            const minDamage = 9;
+            const { buildDamageTooltip } = await import('/systems/sla-industries/module/helpers/dice.mjs');
+            const content = await foundry.applications.handlebars.renderTemplate(
+                'systems/sla-industries/templates/chat/chat-damage.hbs',
+                {
+                    damageTotal: Math.max(rawTotal, minDamage),
+                    adValue: 0,
+                    tooltip: buildDamageTooltip(roll, { rawTotal, minDamage }),
+                    flavor: ''
+                }
+            );
+            const msg = await ChatMessage.create({ content, rolls: [roll] });
+            ui.sidebar?.expand?.();
+            ui.sidebar?.changeTab?.('chat', 'primary');
+            return msg.id;
+        });
+        const card = page.locator(`#chat .chat-message[data-message-id="${result}"] .sla-chat-card--damage`);
+        const tooltip = card.locator('.dice-tooltip');
+        await expect(tooltip).toBeHidden({ timeout: 15_000 });
+        const toggle = card.locator('.roll-toggle');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await toggle.click();
+        await expect(tooltip).toBeVisible();
+        await expect(tooltip).toContainText('2d10 - 4');
+        await expect(tooltip).toContainText('Raised to minimum damage 9 (final 9)');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        // A Foundry tour overlay can sit over the chat after the first click; dispatch the second click directly.
+        await toggle.evaluate((el) => el.click());
+        await expect(tooltip).toBeHidden();
+        await page.evaluate((id) => game.messages.get(id)?.delete(), result);
+    });
+
     test('chat-weapon-rolls.hbs renders token-styled, keyboard-reachable controls with no inline styles', async ({
         page
     }) => {

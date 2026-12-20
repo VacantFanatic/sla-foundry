@@ -5,7 +5,13 @@
     <div class="sla-chat-tiles">
         <div class="sla-chat-tile sla-chat-tile--main">
             <div class="sla-chat-label">{{#if isHeal}}{{localize "SLA.HealAmountLabel"}}{{else}}{{localize "SLA.DamageAmountLabel"}}{{/if}}</div>
-            <div class="sla-chat-tile__value">{{damageTotal}}</div>
+            {{!-- The total is a button that expands the dice breakdown --}}
+            <button type="button" class="roll-toggle" aria-expanded="false"
+                aria-label="{{localize 'SLA.Chat.DiceBreakdown'}}: {{damageTotal}}"
+                title="{{localize 'SLA.Chat.DiceBreakdown'}}">
+                <span class="sla-chat-tile__value">{{damageTotal}}</span>
+                <i class="fas fa-chevron-down sla-chat-chevron" aria-hidden="true"></i>
+            </button>
         </div>
 
         {{#unless isHeal}}
@@ -21,6 +27,9 @@
         {{/if}}
         {{/unless}}
     </div>
+
+    {{!-- Dice breakdown (hidden until the total is clicked) --}}
+    {{{tooltip}}}
 
     {{#if ammoName}}
     <div class="sla-chat-meta">{{localize "SLA.Chat.Ammo" name=ammoName}}</div>

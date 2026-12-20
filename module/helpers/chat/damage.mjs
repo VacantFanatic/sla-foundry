@@ -8,6 +8,7 @@ import {
 } from './pure.mjs';
 import { applyResistanceToPv, computeShieldPieceBonus } from '../../documents/derived/encumbrance.mjs';
 import { notify } from '../notify.mjs';
+import { buildDamageTooltip } from '../dice.mjs';
 import { t, tone } from './text.mjs';
 
 export function resolveDamageDisplay(formula, actor = null) {
@@ -66,6 +67,7 @@ export async function executeStandardDamageRoll({
     await evaluateRoll(roll, resolvedMode);
 
     const minDmg = Math.max(0, Number(minDamage) || 0);
+    const rawTotal = roll.total;
     let finalTotal = Math.max(0, roll.total);
     let flavor = flavorText;
 
@@ -104,6 +106,7 @@ export async function executeStandardDamageRoll({
 
     const templateData = {
         damageTotal: finalTotal,
+        tooltip: buildDamageTooltip(roll, { rawTotal, minDamage: minDmg }),
         adValue,
         pvMod,
         ammoName,

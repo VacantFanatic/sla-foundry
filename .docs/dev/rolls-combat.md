@@ -77,6 +77,7 @@ Clicking the roll icon on a weapon in the Combat tab (or via `game.sla.rollOwned
 `SLAChat.executeStandardDamageRoll()` posts a damage card with:
 
 - **Standard damage button** (`.damage-roll`) — rolls `weapon.damage + damage_bonus + ad_bonus`.
+  The damage total is a `.roll-toggle` that expands a collapsed breakdown (formula, dice, roll total before the minimum, and any raise to the minimum), built by `buildDamageTooltip()` in `module/helpers/dice.mjs`. Heal cards use the same breakdown.
 - **Tactical choice buttons** (MOS 2/3) — separate Damage and Wound buttons.
 - **Apply Damage button** — applies final total minus target PV; posts a wound check prompt.
 - **Luck button** — opens `LuckDialog` to reroll the Success Die.
