@@ -15,6 +15,7 @@ import { esc, strong, t } from '../helpers/chat/text.mjs';
 import { buildWeaponCardContext } from '../helpers/chat/pure.mjs';
 import { notify } from '../helpers/notify.mjs';
 import { resolveRerollDamage } from '../helpers/luck-reroll-damage.mjs';
+import { resolveSheetDamageDisplay } from '../sheets/actor/sheet-helpers.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -164,17 +165,8 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         return dlg;
     }
 
-    _resolveDamageDisplay(formula) {
-        const formulaStr = String(formula ?? '0').trim();
-        if (!formulaStr || formulaStr === '0') return '0';
-        if (formulaStr.includes('d')) return formulaStr;
-        try {
-            const replaced = Roll.replaceFormulaData(formulaStr, this.actor.getRollData());
-            const resolved = Math.round(Number(Function('"use strict";return (' + replaced + ')')()));
-            return Number.isFinite(resolved) ? String(Math.max(0, resolved)) : formulaStr;
-        } catch (_err) {
-            return formulaStr;
-        }
+    _resolveDamageDisplay(formula, minDamage = 0) {
+        return resolveSheetDamageDisplay(formula, this.actor, minDamage);
     }
 
     async _deductLuck(cost) {
@@ -332,7 +324,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             notes: flavorUpdate,
             showDamageButton: showButton,
             dmgFormula: finalDmgFormula,
-            dmgDisplay: this._resolveDamageDisplay(finalDmgFormula),
+            dmgDisplay: this._resolveDamageDisplay(finalDmgFormula, buildWeaponCardContext(flags).minDamage),
             ...buildWeaponCardContext(flags),
             mos: {
                 isSuccess: result.isSuccess,

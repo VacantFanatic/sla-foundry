@@ -569,7 +569,7 @@ export async function onChangeDifficulty(ev) {
             notes: finalNotes,
             showDamageButton: showButton,
             dmgFormula: finalDmgFormula,
-            dmgDisplay: resolveDamageDisplay(finalDmgFormula, actor ?? null),
+            dmgDisplay: resolveDamageDisplay(finalDmgFormula, actor ?? null, minDamage),
             minDamage: minDamage,
             adValue: flags.adValue || 0,
             pvMod: flags.pvMod || 0,
