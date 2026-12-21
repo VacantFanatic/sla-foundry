@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Chat Apply buttons no longer parse token names as HTML.** The Apply labels are built from an icon and a text node, so a token or actor name with markup is shown as text.
+
 ## [2.28.0] - 2026-12-21
 
 ### Added
