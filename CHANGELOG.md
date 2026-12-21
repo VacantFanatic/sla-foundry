@@ -13,6 +13,10 @@ New entries go under `## [Unreleased]`.
 - **Damage formulas are no longer evaluated as code.** Static damage formulas are now read by a small arithmetic parser instead of JavaScript evaluation, in every damage label and roll path. Formulas that are not plain arithmetic keep their text as written. Versions since 0.23.0 contain the earlier evaluation.
 - **Dice detection checks for dice notation.** A variable containing the letter `d` (such as `@dmgMod`) now resolves to its value instead of showing raw.
 - **Weapon minimum damage no longer writes Roll's internal total.** The raised total is passed to the damage card, and the posted roll keeps its die result.
+- **An Ebb cast with no discipline no longer spends flux.** The discipline is checked before flux is deducted.
+- **Explosive cards keep their damage button after a Luck reroll.** The card is flagged as an attack roll, as its template already was.
+- **An explosive item is used up only once its card is posted.** A roll that throws no longer consumes the item.
+- **Discipline and skill ranks keep their type when capped.** A rank above the maximum is capped as a string, as the schema stores it.
 
 ## [2.28.0] - 2026-12-21
 

@@ -147,12 +147,12 @@ export async function executeEbbRoll(sheet, item, overrides = {}) {
         notify.warn('SLA.Notify.Ebb.InsufficientResource', { resource: resourceLabel });
         return;
     }
-    await sheet.actor.update({ 'system.stats.flux.value': Math.max(0, currentFlux - fluxCost) });
-
+    // Validate the cast before any flux is spent: a missing discipline must not cost flux.
     if (!disciplineItem) {
         notify.warn('SLA.Notify.Ebb.MissingDiscipline', { discipline: resolvedDisciplineName });
         return;
     }
+    await sheet.actor.update({ 'system.stats.flux.value': Math.max(0, currentFlux - fluxCost) });
 
     const rank = Number(disciplineItem.system.rank) || 0;
     const rollModifierTotal = sheet.actor.system.rollModifier?.total ?? 0;
