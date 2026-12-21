@@ -52,6 +52,12 @@ test.describe('Player vs unowned NPC: wound side effects (two clients)', () => {
             for (const u of game.users.filter((x) => x.name === playerName)) await u.delete();
             const user = await User.create({ name: playerName, role: CONST.USER_ROLES.PLAYER });
             const npc = await Actor.create({ name: 'E2E Actor Wound NPC', type: 'npc', ownership: { default: 2 } });
+            // The attacker is the player's own character: the head-wound relay only accepts a sender who owns it.
+            const pc = await Actor.create({
+                name: 'E2E Actor Wound PC',
+                type: 'character',
+                ownership: { [user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER }
+            });
             const scene = await Scene.create({
                 name: 'E2E Wound Scene',
                 width: 2000,
@@ -62,7 +68,7 @@ test.describe('Player vs unowned NPC: wound side effects (two clients)', () => {
                 (await npc.getTokenDocument({ x: 500, y: 500 })).toObject()
             ]);
             await scene.activate();
-            return { userId: user.id, npcId: npc.id, sceneId: scene.id, tokenId: token.id };
+            return { userId: user.id, npcId: npc.id, pcId: pc.id, sceneId: scene.id, tokenId: token.id };
         }, PLAYER_NAME);
 
         player = await joinAs(browser, PLAYER_NAME, baseURL);
@@ -78,6 +84,7 @@ test.describe('Player vs unowned NPC: wound side effects (two clients)', () => {
                 .evaluate(async (s) => {
                     await game.scenes.get(s.sceneId)?.delete();
                     await game.actors.get(s.npcId)?.delete();
+                    await game.actors.get(s.pcId)?.delete();
                     await game.users.get(s.userId)?.delete();
                 })
                 .catch(() => {});
@@ -139,15 +146,15 @@ test.describe('Player vs unowned NPC: wound side effects (two clients)', () => {
         player.errors.length = 0;
 
         const result = await player.page.evaluate(
-            async ({ tokenId, npcId }) => {
+            async ({ tokenId, npcId, pcId }) => {
                 canvas.tokens.get(tokenId).setTarget(true, { releaseOthers: true });
                 const { applyHeadshotSideEffect } =
                     await import('/systems/sla-industries/module/sheets/actor/sheet-helpers.mjs');
                 const notes = [];
-                await applyHeadshotSideEffect(notes);
+                await applyHeadshotSideEffect(notes, game.actors.get(pcId));
                 return { notes };
             },
-            { tokenId: setup.tokenId, npcId: setup.npcId }
+            { tokenId: setup.tokenId, npcId: setup.npcId, pcId: setup.pcId }
         );
         expect(result.notes.join('')).toContain('Head wound applied.');
 
