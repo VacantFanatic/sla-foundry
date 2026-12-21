@@ -57,11 +57,17 @@ async function applyHeadWoundToActor(actor) {
  * Active-GM side of the head-wound relay. Accepts only "set the head wound on this actor",
  * never arbitrary data.
  */
-export async function handleHeadshotSocketMessage(data) {
+export async function handleHeadshotSocketMessage(data, senderId) {
     if (data?.action !== HEADSHOT_SOCKET_ACTION) return;
     if (!game.user.isActiveGM) return;
-    if (typeof data.actorUuid !== 'string') return;
+    if (typeof data.actorUuid !== 'string' || typeof data.attackerUuid !== 'string') return;
+    // Fail closed: the relay only runs for a sender who owns the attacking actor.
+    const sender = senderId ? game.users.get(senderId) : null;
+    if (!sender) return;
     try {
+        const attackerDoc = await fromUuid(data.attackerUuid);
+        const attacker = attackerDoc?.documentName === 'Token' ? attackerDoc.actor : attackerDoc;
+        if (attacker?.documentName !== 'Actor' || !attacker.testUserPermission(sender, 'OWNER')) return;
         const doc = await fromUuid(data.actorUuid);
         // A token UUID resolves to a TokenDocument; unwrap it to its actor.
         const actor = doc?.documentName === 'Token' ? doc.actor : doc;
@@ -81,7 +87,7 @@ function registerHeadshotSocket() {
 if (typeof game !== 'undefined' && game?.ready) registerHeadshotSocket();
 else if (typeof Hooks !== 'undefined') Hooks.once('ready', registerHeadshotSocket);
 
-export async function applyHeadshotSideEffect(notes) {
+export async function applyHeadshotSideEffect(notes, attackerActor = null) {
     if (game.user.targets.size === 0) return;
 
     const target = game.user.targets.first();
@@ -101,7 +107,8 @@ export async function applyHeadshotSideEffect(notes) {
     }
     game.socket.emit(HEADSHOT_SOCKET_EVENT, {
         action: HEADSHOT_SOCKET_ACTION,
-        actorUuid: targetActor.uuid
+        actorUuid: targetActor.uuid,
+        attackerUuid: attackerActor?.uuid
     });
     notes.push(tone(t('SLA.Chat.Note.HeadWoundApplied'), 'danger'));
 }

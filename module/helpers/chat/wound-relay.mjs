@@ -2,8 +2,10 @@
  * Issue #516: tactical wound updates on a target the rolling user does not own.
  *
  * A player cannot update an actor they do not own, so the wound flags are relayed to the active GM over the same
- * system socket event the other cross-owner relays use (money ledger, head wound). The decision and the message
- * shape are pure so unit tests can import them without Foundry; only the relay helpers touch `game`.
+ * system socket event the other cross-owner relays use (money ledger, head wound). The GM never trusts a target id
+ * in the payload: it looks up the chat card, requires the card's author to be the sender, requires the sender to own
+ * the card's attacker, and takes the target from the card's own targets. The decision functions are pure so unit
+ * tests can import them without Foundry; only the relay helpers touch `game`.
  */
 
 export const WOUND_RELAY_SOCKET_EVENT = 'system.sla-industries';
@@ -40,32 +42,64 @@ export function sanitizeWoundUpdates(updates) {
     return out;
 }
 
-/** The relay payload, or null when no valid wound flag is left to relay. */
-export function buildWoundRelayMessage({ actorUuid, updates }) {
+/**
+ * The relay payload, or null when no valid wound flag is left to relay. It names the chat card, not the target.
+ * @param {{ messageId: string, updates: object }} args
+ */
+export function buildWoundRelayMessage({ messageId, updates }) {
     const sanitized = sanitizeWoundUpdates(updates);
     if (Object.keys(sanitized).length === 0) return null;
-    return { action: WOUND_RELAY_SOCKET_ACTION, actorUuid, updates: sanitized };
+    return { action: WOUND_RELAY_SOCKET_ACTION, messageId, updates: sanitized };
 }
 
-/** Player side: emit the wound flags to the active GM. Returns false when nothing valid was sent. */
-export function relayWoundUpdates(actorUuid, updates) {
-    const message = buildWoundRelayMessage({ actorUuid, updates });
+/**
+ * Active-GM check: the target UUID the card authorises, or null. Only the card's author may relay for it, the author
+ * must own the attacker, and the target is the card's first target (never a payload value).
+ *
+ * @param {{ cardAuthorId: string, senderId: string, attackerOwnedBySender: boolean, targets: unknown }} args
+ * @returns {string|null}
+ */
+export function resolveWoundRelayTarget({ cardAuthorId, senderId, attackerOwnedBySender, targets }) {
+    if (!senderId || cardAuthorId !== senderId) return null;
+    if (attackerOwnedBySender !== true) return null;
+    const first = Array.isArray(targets) ? targets[0] : null;
+    return typeof first === 'string' && first.length > 0 ? first : null;
+}
+
+/** Player side: emit the wound flags for a chat card to the active GM. Returns false when nothing valid was sent. */
+export function relayWoundUpdates(messageId, updates) {
+    const message = buildWoundRelayMessage({ messageId, updates });
     if (!message) return false;
     game.socket.emit(WOUND_RELAY_SOCKET_EVENT, message);
     return true;
 }
 
 /**
- * Active-GM side. Accepts only "set these wound flags on this actor"; anything else is ignored.
+ * Active-GM side. Accepts only "set these wound flags on the target of this card", sent by the card's author.
+ * Fails closed when the socket does not say who sent the message.
  */
-export async function handleWoundRelaySocketMessage(data) {
+export async function handleWoundRelaySocketMessage(data, senderId) {
     if (data?.action !== WOUND_RELAY_SOCKET_ACTION) return;
     if (!game.user.isActiveGM) return;
-    if (typeof data.actorUuid !== 'string') return;
+    if (typeof data.messageId !== 'string') return;
     const updates = sanitizeWoundUpdates(data.updates);
     if (Object.keys(updates).length === 0) return;
+
+    const card = game.messages.get(data.messageId);
+    const sender = senderId ? game.users.get(senderId) : null;
+    if (!card || !sender) return;
+
+    const attacker = ChatMessage.getSpeakerActor(card.speaker);
+    const targetUuid = resolveWoundRelayTarget({
+        cardAuthorId: card.author?.id ?? card.user?.id,
+        senderId,
+        attackerOwnedBySender: Boolean(attacker?.testUserPermission(sender, 'OWNER')),
+        targets: card.flags?.sla?.targets
+    });
+    if (!targetUuid) return;
+
     try {
-        const doc = await fromUuid(data.actorUuid);
+        const doc = await fromUuid(targetUuid);
         // A token UUID resolves to a TokenDocument; unwrap it to its actor.
         const actor = doc?.documentName === 'Token' ? doc.actor : doc;
         if (actor?.documentName !== 'Actor') return;

@@ -818,7 +818,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
 
     async _applyHeadshotSideEffect(notes) {
-        return applyHeadshotSideEffect(notes);
+        return applyHeadshotSideEffect(notes, this.actor);
     }
 
     _resolveDamageDisplay(formula, minDamage = 0) {

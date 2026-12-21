@@ -1,5 +1,6 @@
 /**
  * Issue #418: head-wound side effects must respect document permissions.
+ * Relayed head wounds are accepted only from a sender who owns the attacking actor.
  */
 import { englishI18n } from './support/i18n.mjs';
 import { describe, test, beforeEach, afterEach } from 'node:test';
@@ -70,25 +71,30 @@ describe('applyHeadshotSideEffect', () => {
     test('writes directly when the user can modify the target', async () => {
         const actor = setGame({ canModify: true });
         const notes = [];
-        await applyHeadshotSideEffect(notes);
+        await applyHeadshotSideEffect(notes, { uuid: 'Actor.attacker' });
         assert.deepEqual(actor.updates, [{ 'system.wounds.head': true }]);
         assert.equal(emitted.length, 0);
         assert.equal(notes.length, 1);
     });
 
-    test('relays only the action and actor uuid to the GM when the user cannot modify the target', async () => {
+    test('relays the action, target and attacker uuids to the GM when the user cannot modify the target', async () => {
         const actor = setGame({ canModify: false });
         const notes = [];
-        await applyHeadshotSideEffect(notes);
+        await applyHeadshotSideEffect(notes, { uuid: 'Actor.attacker' });
         assert.equal(actor.updates.length, 0);
-        assert.deepEqual(emitted, [['system.sla-industries', { action: 'applyHeadWound', actorUuid: 'Actor.target' }]]);
+        assert.deepEqual(emitted, [
+            [
+                'system.sla-industries',
+                { action: 'applyHeadWound', actorUuid: 'Actor.target', attackerUuid: 'Actor.attacker' }
+            ]
+        ]);
         assert.equal(notes.length, 1);
     });
 
     test('reports and does not write or emit when no GM is online', async () => {
         const actor = setGame({ canModify: false, activeGM: null });
         const notes = [];
-        await applyHeadshotSideEffect(notes);
+        await applyHeadshotSideEffect(notes, { uuid: 'Actor.attacker' });
         assert.equal(actor.updates.length, 0);
         assert.equal(emitted.length, 0);
         assert.match(notes[0], /no GM is online/);
@@ -98,19 +104,28 @@ describe('applyHeadshotSideEffect', () => {
 describe('handleHeadshotSocketMessage (active-GM side of the relay)', () => {
     let handleHeadshotSocketMessage;
 
-    const makeActor = (head = false) => ({
+    const makeActor = (head = false, { ownedBy = [] } = {}) => ({
         documentName: 'Actor',
         system: { wounds: { head } },
         updates: [],
+        testUserPermission: (user) => ownedBy.includes(user.id),
         async update(data) {
             this.updates.push(data);
         }
     });
 
+    const PLAYER = { id: 'player' };
+    const OTHER = { id: 'other' };
+
     const setup = ({ isActiveGM = true, docs = {} } = {}) => {
-        globalThis.game = { user: { isActiveGM } };
+        globalThis.game = {
+            user: { isActiveGM },
+            users: { get: (id) => ({ player: PLAYER, other: OTHER })[id] }
+        };
         globalThis.fromUuid = async (uuid) => docs[uuid] ?? null;
     };
+
+    const attackerOwnedByPlayer = makeActor(false, { ownedBy: ['player'] });
 
     beforeEach(async () => {
         globalThis.Hooks = { once: () => {} };
@@ -123,44 +138,89 @@ describe('handleHeadshotSocketMessage (active-GM side of the relay)', () => {
         delete globalThis.Hooks;
     });
 
-    test('applies the head wound for a valid message on the active GM client', async () => {
+    test('applies the head wound when the sender owns the attacker', async () => {
         const actor = makeActor();
-        setup({ docs: { 'Actor.a': actor } });
-        await handleHeadshotSocketMessage({ action: 'applyHeadWound', actorUuid: 'Actor.a' });
+        setup({ docs: { 'Actor.a': actor, 'Actor.att': attackerOwnedByPlayer } });
+        await handleHeadshotSocketMessage(
+            { action: 'applyHeadWound', actorUuid: 'Actor.a', attackerUuid: 'Actor.att' },
+            'player'
+        );
         assert.deepEqual(actor.updates, [{ 'system.wounds.head': true }]);
     });
 
     test('unwraps a token uuid to its actor', async () => {
         const actor = makeActor();
-        setup({ docs: { 'Scene.s.Token.t': { documentName: 'Token', actor } } });
-        await handleHeadshotSocketMessage({ action: 'applyHeadWound', actorUuid: 'Scene.s.Token.t' });
+        setup({ docs: { 'Scene.s.Token.t': { documentName: 'Token', actor }, 'Actor.att': attackerOwnedByPlayer } });
+        await handleHeadshotSocketMessage(
+            { action: 'applyHeadWound', actorUuid: 'Scene.s.Token.t', attackerUuid: 'Actor.att' },
+            'player'
+        );
         assert.equal(actor.updates.length, 1);
+    });
+
+    test('refuses when the sender does not own the attacker', async () => {
+        const actor = makeActor();
+        setup({ docs: { 'Actor.a': actor, 'Actor.att': attackerOwnedByPlayer } });
+        await handleHeadshotSocketMessage(
+            { action: 'applyHeadWound', actorUuid: 'Actor.a', attackerUuid: 'Actor.att' },
+            'other'
+        );
+        assert.equal(actor.updates.length, 0);
+    });
+
+    test('fails closed when the socket does not name the sender', async () => {
+        const actor = makeActor();
+        setup({ docs: { 'Actor.a': actor, 'Actor.att': attackerOwnedByPlayer } });
+        await handleHeadshotSocketMessage({
+            action: 'applyHeadWound',
+            actorUuid: 'Actor.a',
+            attackerUuid: 'Actor.att'
+        });
+        assert.equal(actor.updates.length, 0);
     });
 
     test('does nothing when the actor already has the head wound', async () => {
         const actor = makeActor(true);
-        setup({ docs: { 'Actor.a': actor } });
-        await handleHeadshotSocketMessage({ action: 'applyHeadWound', actorUuid: 'Actor.a' });
+        setup({ docs: { 'Actor.a': actor, 'Actor.att': attackerOwnedByPlayer } });
+        await handleHeadshotSocketMessage(
+            { action: 'applyHeadWound', actorUuid: 'Actor.a', attackerUuid: 'Actor.att' },
+            'player'
+        );
         assert.equal(actor.updates.length, 0);
     });
 
     test('ignores clients that are not the active GM', async () => {
         const actor = makeActor();
-        setup({ isActiveGM: false, docs: { 'Actor.a': actor } });
-        await handleHeadshotSocketMessage({ action: 'applyHeadWound', actorUuid: 'Actor.a' });
+        setup({ isActiveGM: false, docs: { 'Actor.a': actor, 'Actor.att': attackerOwnedByPlayer } });
+        await handleHeadshotSocketMessage(
+            { action: 'applyHeadWound', actorUuid: 'Actor.a', attackerUuid: 'Actor.att' },
+            'player'
+        );
         assert.equal(actor.updates.length, 0);
     });
 
     test('ignores unknown actions, missing/invalid uuids and non-actor documents', async () => {
         const actor = makeActor();
         const item = { ...makeActor(), documentName: 'Item' };
-        setup({ docs: { 'Actor.a': actor, 'Item.i': item } });
-        await handleHeadshotSocketMessage({ action: 'deleteEverything', actorUuid: 'Actor.a' });
-        await handleHeadshotSocketMessage({ action: 'applyHeadWound' });
-        await handleHeadshotSocketMessage({ action: 'applyHeadWound', actorUuid: 42 });
-        await handleHeadshotSocketMessage({ action: 'applyHeadWound', actorUuid: 'Item.i' });
-        await handleHeadshotSocketMessage({ action: 'applyHeadWound', actorUuid: 'Actor.missing' });
-        await handleHeadshotSocketMessage(undefined);
+        setup({ docs: { 'Actor.a': actor, 'Item.i': item, 'Actor.att': attackerOwnedByPlayer } });
+        await handleHeadshotSocketMessage(
+            { action: 'deleteEverything', actorUuid: 'Actor.a', attackerUuid: 'Actor.att' },
+            'player'
+        );
+        await handleHeadshotSocketMessage({ action: 'applyHeadWound', actorUuid: 'Actor.a' }, 'player');
+        await handleHeadshotSocketMessage(
+            { action: 'applyHeadWound', actorUuid: 42, attackerUuid: 'Actor.att' },
+            'player'
+        );
+        await handleHeadshotSocketMessage(
+            { action: 'applyHeadWound', actorUuid: 'Item.i', attackerUuid: 'Actor.att' },
+            'player'
+        );
+        await handleHeadshotSocketMessage(
+            { action: 'applyHeadWound', actorUuid: 'Actor.missing', attackerUuid: 'Actor.att' },
+            'player'
+        );
+        await handleHeadshotSocketMessage(undefined, 'player');
         assert.equal(actor.updates.length, 0);
         assert.equal(item.updates.length, 0);
     });
