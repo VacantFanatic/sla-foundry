@@ -194,11 +194,14 @@ test.describe('GM: weapon minimum damage on attack card buttons (#547)', () => {
             });
             const total = rollMsg?.rolls?.[0]?.total ?? null;
             await actor.delete();
-            return { minAttr, total };
+            const label = dmgBtn.textContent.trim();
+            return { minAttr, label, total };
         });
 
         expect(result.error).toBeUndefined();
         expect(result.minAttr).toBe('8');
+        // The attack card's label applies the minimum too, so it agrees with the damage roll.
+        expect(result.label).toMatch(/\b8$/);
         expect(result.total).toBe(8);
     });
 });

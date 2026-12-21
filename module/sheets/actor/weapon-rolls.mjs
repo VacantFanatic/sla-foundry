@@ -141,7 +141,7 @@ function buildWeaponRollTemplateData(
         notes: notesText,
         showDamageButton: showDamageButton,
         dmgFormula: finalDamageFormula,
-        dmgDisplay: sheet._resolveDamageDisplay(finalDamageFormula),
+        dmgDisplay: sheet._resolveDamageDisplay(finalDamageFormula, Number(item.system.minDamage) || 0),
         minDamage: Number(item.system.minDamage) || 0,
         adValue: adValue,
         pvMod: pvMod,

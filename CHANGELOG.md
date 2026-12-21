@@ -14,6 +14,7 @@ New entries go under `## [Unreleased]`.
 
 ### Fixed
 
+- **Attack card damage button shows the weapon minimum.** A static damage formula below the weapon's minimum showed `0` on the attack card while the damage roll was raised to the minimum. The label now applies the same minimum, including after a Luck reroll. ([#547](https://github.com/VacantFanatic/sla-foundry/issues/547))
 - **Weapon minimum damage now applies to Extra Damage, Inflict Wound and Luck-rebuilt damage buttons.** The minimum was only read from the damage button's attribute, which those buttons did not carry, and a Luck spend dropped it. Weapon attacks now store `minDamage` on the card, and every re-render rebuilds from those flags. Cards created before this fix keep their previous behaviour. ([#547](https://github.com/VacantFanatic/sla-foundry/issues/547))
 
 ## [2.27.2] - 2026-12-14

@@ -104,7 +104,7 @@ function buildEbbTemplateData(
         showDamageButton: showDamageButton,
         showRemoveWoundsOnly: showRemoveWoundsOnly,
         dmgFormula: finalDmgFormula,
-        dmgDisplay: sheet._resolveDamageDisplay(finalDmgFormula),
+        dmgDisplay: sheet._resolveDamageDisplay(finalDmgFormula, Number(minDamage) || 0),
         minDamage,
         adValue: item.system.ad || 0,
         attackType: 'ranged',

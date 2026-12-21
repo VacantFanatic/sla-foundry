@@ -821,8 +821,8 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         return applyHeadshotSideEffect(notes);
     }
 
-    _resolveDamageDisplay(formula) {
-        return resolveSheetDamageDisplay(formula, this.actor);
+    _resolveDamageDisplay(formula, minDamage = 0) {
+        return resolveSheetDamageDisplay(formula, this.actor, minDamage);
     }
 
     _buildSkillDiceResults(params) {

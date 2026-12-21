@@ -16,7 +16,7 @@ export function buildSlaRollFlags({ baseModifier, itemName, notes = '', tn = 10,
     };
 }
 
-export function resolveSheetDamageDisplay(formula, actor) {
+export function resolveSheetDamageDisplay(formula, actor, minDamage = 0) {
     const formulaStr = String(formula ?? '0').trim();
     if (!formulaStr || formulaStr === '0') return '0';
     if (formulaStr.includes('d')) return formulaStr;
@@ -24,8 +24,9 @@ export function resolveSheetDamageDisplay(formula, actor) {
     try {
         const replaced = Roll.replaceFormulaData(formulaStr, actor?.getRollData?.() ?? {});
         const resolved = Math.round(Number(Function('"use strict";return (' + replaced + ')')()));
-        const clamped = Number.isFinite(resolved) ? Math.max(0, resolved) : null;
-        return clamped !== null ? String(clamped) : formulaStr;
+        if (!Number.isFinite(resolved)) return formulaStr;
+        const min = Math.max(0, Number(minDamage) || 0);
+        return String(Math.max(min, Math.max(0, resolved)));
     } catch (_err) {
         return formulaStr;
     }

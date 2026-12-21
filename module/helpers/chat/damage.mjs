@@ -11,7 +11,16 @@ import { notify } from '../notify.mjs';
 import { buildDamageTooltip } from '../dice.mjs';
 import { t, tone } from './text.mjs';
 
-export function resolveDamageDisplay(formula, actor = null) {
+/**
+ * Label for a card's damage button. A static formula is resolved and raised to the weapon minimum,
+ * matching the damage roll; a dice formula is shown as written, since the minimum applies when it rolls.
+ *
+ * @param {string|number} formula
+ * @param {object|null} [actor]
+ * @param {number} [minDamage=0]
+ * @returns {string}
+ */
+export function resolveDamageDisplay(formula, actor = null, minDamage = 0) {
     const formulaStr = String(formula ?? '0').trim();
     if (!formulaStr || formulaStr === '0') return '0';
     if (formulaStr.includes('d')) return formulaStr;
@@ -20,7 +29,9 @@ export function resolveDamageDisplay(formula, actor = null) {
         const rollData = actor?.getRollData?.() ?? {};
         const replaced = Roll.replaceFormulaData(formulaStr, rollData);
         const resolved = Math.round(Number(Function('"use strict";return (' + replaced + ')')()));
-        return Number.isFinite(resolved) ? String(Math.max(0, resolved)) : formulaStr;
+        if (!Number.isFinite(resolved)) return formulaStr;
+        const min = Math.max(0, Number(minDamage) || 0);
+        return String(Math.max(min, Math.max(0, resolved)));
     } catch (_err) {
         return formulaStr;
     }
