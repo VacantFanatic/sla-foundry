@@ -8,6 +8,10 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Wound and head-wound relays check the sender.** The GM's client applies a relayed wound only to the target of a chat card the sender authored for an actor they own, and a relayed head wound only when the sender owns the attacker. The target is taken from the card, not from the message.
+
 ## [2.28.0] - 2026-12-21
 
 ### Added
