@@ -8,6 +8,11 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Luck keeps a card's success-die modifier.** Spending Luck or changing difficulty on a card with a success-die modifier (cover, aiming, prone) now reports the same success total as the original card.
+- **Luck amounts must be whole numbers you can pay.** A negative, fractional or non-numeric amount is refused, and an amount above your Luck is capped at your Luck.
+
 ## [2.28.0] - 2026-12-21
 
 ### Added
