@@ -8,6 +8,12 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Damage formulas are no longer evaluated as code.** Static damage formulas are now read by a small arithmetic parser instead of JavaScript evaluation, in every damage label and roll path. Formulas that are not plain arithmetic keep their text as written. Versions since 0.23.0 contain the earlier evaluation.
+- **Dice detection checks for dice notation.** A variable containing the letter `d` (such as `@dmgMod`) now resolves to its value instead of showing raw.
+- **Weapon minimum damage no longer writes Roll's internal total.** The raised total is passed to the damage card, and the posted roll keeps its die result.
+
 ## [2.28.0] - 2026-12-21
 
 ### Added
