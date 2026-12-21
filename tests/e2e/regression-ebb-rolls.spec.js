@@ -52,6 +52,44 @@ test.describe('GM: executeEbbRoll (document API)', () => {
         expect(result).toBe(0);
     });
 
+    test('leaves flux unchanged when the caster has no matching discipline', async ({ page }) => {
+        const result = await page.evaluate(async () => {
+            const stamp = Date.now();
+            const [actor] = await Actor.createDocuments([
+                {
+                    name: `E2E Ebb NoDiscipline ${stamp}`,
+                    type: 'character',
+                    system: { stats: { flux: { value: 5, max: 6 } } }
+                }
+            ]);
+            const [formula] = await actor.createEmbeddedDocuments('Item', [
+                {
+                    name: `E2E Formula NoDiscipline ${stamp}`,
+                    type: 'ebbFormula',
+                    system: { cost: 2, discipline: 'Blast' }
+                }
+            ]);
+
+            const { generateSheetTooltip, resolveSheetDamageDisplay, buildSlaRollFlags } =
+                await import('/systems/sla-industries/module/sheets/actor/sheet-helpers.mjs');
+            const sheet = {
+                actor,
+                _generateTooltip: (roll, mod, sdMod) => generateSheetTooltip(roll, mod, sdMod),
+                _resolveDamageDisplay: (formula) => resolveSheetDamageDisplay(formula, actor),
+                _buildSlaRollFlags: (params) => buildSlaRollFlags(params)
+            };
+
+            const { executeEbbRoll } = await import('/systems/sla-industries/module/sheets/actor/ebb-rolls.mjs');
+            await executeEbbRoll(sheet, formula);
+
+            const persistedFlux = game.actors.get(actor.id).system.stats.flux.value;
+            await actor.delete();
+            return persistedFlux;
+        });
+
+        expect(result).toBe(5);
+    });
+
     test('deducts flux and casts against a matching discipline item', async ({ page }) => {
         const result = await page.evaluate(async () => {
             const stamp = Date.now();
