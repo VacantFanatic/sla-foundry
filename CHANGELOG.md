@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 New entries go under `## [Unreleased]`.
 
+### Changed
+
+- **Chat card handlers bind the actor as a constant.** No behaviour change; the two handlers never reassigned it.
+
 ## [Unreleased]
 
 ### Fixed
