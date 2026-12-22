@@ -16,6 +16,10 @@ New entries go under `## [Unreleased]`.
 - **Chat Apply buttons no longer parse token names as HTML.** The Apply labels are built from an icon and a text node, so a token or actor name with markup is shown as text.
 - **Luck keeps a card's success-die modifier.** Spending Luck or changing difficulty on a card with a success-die modifier (cover, aiming, prone) now reports the same success total as the original card.
 - **Luck amounts must be whole numbers you can pay.** A negative, fractional or non-numeric amount is refused, and an amount above your Luck is capped at your Luck.
+- **An Ebb cast with no discipline no longer spends flux.** The discipline is checked before flux is deducted.
+- **Explosive cards keep their damage button after a Luck reroll.** The card is flagged as an attack roll, as its template already was.
+- **An explosive item is used up only once its card is posted.** A roll that throws no longer consumes the item.
+- **Discipline and skill ranks keep their type when capped.** A rank above the maximum is capped as a string, as the schema stores it.
 
 ## [2.28.0] - 2026-12-21
 

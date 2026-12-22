@@ -97,7 +97,7 @@ test.describe('GM: executeEbbRoll (document API)', () => {
         expect(result.messagePosted).toBe(true);
     });
 
-    test('deducts flux even when no matching discipline item exists (current behavior)', async ({ page }) => {
+    test('leaves flux untouched when no matching discipline item exists', async ({ page }) => {
         const result = await page.evaluate(async () => {
             const stamp = Date.now();
             const [actor] = await Actor.createDocuments([
@@ -132,9 +132,8 @@ test.describe('GM: executeEbbRoll (document API)', () => {
             return persistedFlux;
         });
 
-        // Flux is spent before the discipline lookup in the current implementation, so this
-        // documents the real (if perhaps surprising) order of operations rather than an ideal one.
-        expect(result).toBe(3);
+        // The discipline is checked before any flux is spent, so a refused cast costs nothing.
+        expect(result).toBe(5);
     });
 
     test('applies a positive situational modifier (e.g. MOS-3 reuse) to the roll and chat notes', async ({ page }) => {

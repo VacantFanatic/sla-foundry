@@ -362,13 +362,6 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
         return notify.warn('SLA.Notify.Explosive.OutOf', { item: item.name });
     }
 
-    const newQty = currentQty - 1;
-    if (newQty === 0) {
-        await item.delete();
-    } else {
-        await item.update({ 'system.quantity': newQty });
-    }
-
     const { rank, statValue, strValue } = resolveExplosiveSkillContext(sheet, item);
     const mods = buildExplosiveMods(rollData);
     let notes = [];
@@ -483,13 +476,22 @@ async function resolveExplosiveRoll(sheet, item, rollData, target, blastRadius, 
                         targets: Array.from(game.user.targets).map((t) => t.document.uuid),
                         damageBase: baseDmg,
                         adValue: adValue,
-                        attackType: 'ranged'
+                        attackType: 'ranged',
+                        isEbb: true
                     }
                 })
             }
         },
         { messageMode }
     );
+
+    // Consume the item only once its card is posted, so a roll that throws costs nothing.
+    const newQty = currentQty - 1;
+    if (newQty === 0) {
+        await item.delete();
+    } else {
+        await item.update({ 'system.quantity': newQty });
+    }
 }
 
 /**
