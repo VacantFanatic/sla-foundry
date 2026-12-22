@@ -42,6 +42,13 @@ decision or bug has shown it's worth stating, with the evidence named.
    write of the same field (issue #369's second regression: `actor-drops.mjs` wrote
    `system.equipped` directly and skipped the sync entirely).
 
+6. **Text from items or actors is data, never code.** Damage formulas are typed by players, stored in chat flags
+   and re-rendered on other users' clients (a GM's difficulty change). `eval`, `new Function()` and string-built
+   `Function('return (' + x + ')')` were copied into three resolvers, so one player's formula could run script in a
+   GM's browser. Static formulas go through `resolveStaticFormula()` in `module/helpers/static-formula.mjs`, a
+   whitelist arithmetic parser; dice go through `new Roll()`. `tests/unit/no-formula-eval.test.mjs` fails on any
+   `eval`/`Function` in `module/`. When a second copy of a resolver is needed, import the first one instead.
+
 ## UI/UX conventions
 
 6. **Shared dialog/sheet chrome, not one-off styling.** New dialogs reuse
