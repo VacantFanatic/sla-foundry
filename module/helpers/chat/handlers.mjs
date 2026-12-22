@@ -101,7 +101,7 @@ export async function onRollDamage(ev) {
                             if (writeMode === 'direct') {
                                 await targetActor.update(outcome.woundUpdates);
                             } else if (writeMode === 'relay') {
-                                relayWoundUpdates(targetActor.uuid, outcome.woundUpdates);
+                                relayWoundUpdates(getChatMessageId(card), outcome.woundUpdates);
                             } else {
                                 // Nothing can be written, so the roll is not made. Re-enable the button for a retry.
                                 notify.warn('SLA.Notify.Chat.WoundNoGm');

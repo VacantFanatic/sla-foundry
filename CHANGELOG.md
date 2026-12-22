@@ -20,6 +20,7 @@ New entries go under `## [Unreleased]`.
 - **Explosive cards keep their damage button after a Luck reroll.** The card is flagged as an attack roll, as its template already was.
 - **An explosive item is used up only once its card is posted.** A roll that throws no longer consumes the item.
 - **Discipline and skill ranks keep their type when capped.** A rank above the maximum is capped as a string, as the schema stores it.
+- **Wound and head-wound relays check the sender.** The GM's client applies a relayed wound only to the target of a chat card the sender authored for an actor they own, and a relayed head wound only when the sender owns the attacker. The target is taken from the card, not from the message.
 
 ## [2.28.0] - 2026-12-21
 
