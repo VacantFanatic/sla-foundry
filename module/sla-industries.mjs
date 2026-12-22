@@ -57,6 +57,7 @@ import {
 } from './documents/actor/effect-expiry.mjs';
 import { SLAChat } from './helpers/chat.mjs';
 import { registerWoundRelaySocket } from './helpers/chat/wound-relay.mjs';
+import { registerAttackTargetLedger } from './helpers/chat/attack-target-ledger.mjs';
 import { SLA } from './config.mjs';
 
 import { registerSclGuard } from './apps/scl.mjs';
@@ -451,6 +452,7 @@ Handlebars.registerHelper('and', function (a, b) {
 /* Global Listeners (Rolling & Applying Damage) */
 /* -------------------------------------------- */
 Hooks.once('ready', registerWoundRelaySocket);
+Hooks.once('init', registerAttackTargetLedger);
 Hooks.once('ready', async function () {
     // 1. Check current schema version
     const currentSchemaVersion = game.settings.get('sla-industries', 'schemaVersion');
