@@ -199,8 +199,8 @@ export async function resolveEbbFormulaVictim(rollingActor, ebbTarget, { type, t
 
     if (ebbTarget === 'ally') {
         if (type === 'target') {
-            const t = game.user.targets.first();
-            return t?.actor ?? null;
+            const target = game.user.targets.first();
+            return target?.actor ?? null;
         }
         const selectedActor = canvas.tokens.controlled[0]?.actor;
         if (!selectedActor) {

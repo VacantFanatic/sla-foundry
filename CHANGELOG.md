@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 New entries go under `## [Unreleased]`.
 
+### Changed
+
+- **Local variables no longer shadow the `t` translation helper.** Three call sites named a local `t`; they are renamed. No behaviour change.
+
 ## [Unreleased]
 
 ### Fixed

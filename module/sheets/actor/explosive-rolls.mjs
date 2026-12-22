@@ -96,10 +96,10 @@ function resolveDeviationWallCollision(start, end, epsilon = 2, source = null) {
         const impactDistance = distanceFromStart(impact);
         if (impactDistance <= epsilon) return { x: start.x, y: start.y, blocked: true };
         const safeDistance = Math.max(0, impactDistance - epsilon);
-        const t = safeDistance / (impactDistance || 1);
+        const ratio = safeDistance / (impactDistance || 1);
         return {
-            x: start.x + (impact.x - start.x) * t,
-            y: start.y + (impact.y - start.y) * t,
+            x: start.x + (impact.x - start.x) * ratio,
+            y: start.y + (impact.y - start.y) * ratio,
             blocked: true
         };
     };
