@@ -3,6 +3,7 @@
  */
 
 import { t } from './chat/text.mjs';
+import { isDiceFormula, resolveStaticFormula } from './static-formula.mjs';
 import { resolveClipCapacity } from '../sheets/actor/reload-pure.mjs';
 import { isInCombatLoadout } from '../documents/derived/carry-state.mjs';
 
@@ -204,27 +205,25 @@ function resolveDamage(dmg, minDamage, rollData) {
         const minDmg = Math.max(0, Number(minDamage) || 0);
 
         // Check if it contains dice (e.g., "1d6", "2d4+1")
-        if (dmgStr.includes('d')) {
+        if (isDiceFormula(dmgStr)) {
             // Keep formula if dice present (minDamage will be enforced during roll)
             return dmgStr;
         }
 
         // Check if it contains a variable (e.g. @stats) or math operators
         if (typeof dmg === 'string' && (dmgStr.includes('@') || dmgStr.match(/[+\-*\/]/))) {
-            // Resolve formula with variables
-            const resolvedFormula = Roll.replaceFormulaData(dmgStr, rollData);
-            // Evaluate math string
-            let total = Math.round(Number(Function('"use strict";return (' + resolvedFormula + ')')()));
+            // Resolve variables and evaluate the arithmetic (null if the text is not plain arithmetic)
+            let total = resolveStaticFormula(dmgStr, rollData);
 
             // CHECK MIN DAMAGE
-            if (!isNaN(total)) {
+            if (total !== null) {
                 total = Math.max(0, total); // Never allow negative damage
                 if (total < minDmg) {
                     total = minDmg;
                 }
             }
 
-            return isNaN(total) ? dmgStr : total;
+            return total === null ? dmgStr : total;
         } else {
             // Static damage value (no formula, no dice)
             // Convert to number and apply minDamage

@@ -10,32 +10,9 @@ import { applyResistanceToPv, computeShieldPieceBonus } from '../../documents/de
 import { notify } from '../notify.mjs';
 import { buildDamageTooltip } from '../dice.mjs';
 import { t, tone } from './text.mjs';
+import { resolveDamageDisplay } from '../static-formula.mjs';
 
-/**
- * Label for a card's damage button. A static formula is resolved and raised to the weapon minimum,
- * matching the damage roll; a dice formula is shown as written, since the minimum applies when it rolls.
- *
- * @param {string|number} formula
- * @param {object|null} [actor]
- * @param {number} [minDamage=0]
- * @returns {string}
- */
-export function resolveDamageDisplay(formula, actor = null, minDamage = 0) {
-    const formulaStr = String(formula ?? '0').trim();
-    if (!formulaStr || formulaStr === '0') return '0';
-    if (formulaStr.includes('d')) return formulaStr;
-
-    try {
-        const rollData = actor?.getRollData?.() ?? {};
-        const replaced = Roll.replaceFormulaData(formulaStr, rollData);
-        const resolved = Math.round(Number(Function('"use strict";return (' + replaced + ')')()));
-        if (!Number.isFinite(resolved)) return formulaStr;
-        const min = Math.max(0, Number(minDamage) || 0);
-        return String(Math.max(min, Math.max(0, resolved)));
-    } catch (_err) {
-        return formulaStr;
-    }
-}
+export { resolveDamageDisplay };
 
 /**
  * @param {object} options
@@ -87,7 +64,6 @@ export async function executeStandardDamageRoll({
         if (minDmg > 0) {
             flavor += `<br/>${tone(t('SLA.Chat.Flavor.RaisedToMin', { min: minDmg }), 'warning')}`;
         }
-        if (roll._total !== undefined) roll._total = minDmg;
     }
 
     const hideApplyButtons = ebbTarget === 'self';

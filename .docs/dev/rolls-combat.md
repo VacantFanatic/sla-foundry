@@ -45,6 +45,17 @@ Converts `calculateRollResult` output into tactical choices:
 
 ---
 
+## Damage formula resolution
+
+- `module/helpers/static-formula.mjs` is the only resolver for damage formulas.
+    - `isDiceFormula(text)` detects dice notation (`1d6`, `2d4+1`, `d6`). A letter `d` inside a variable (`@dmgMod`) is not dice.
+    - `resolveStaticFormula(text, rollData)` substitutes `@` variables with `Roll.replaceFormulaData` and evaluates the result with a small `+ - * /`, unary-sign and parentheses parser. It returns a rounded number, or `null` for anything else.
+    - `resolveDamageDisplay(formula, actor, minDamage)` is the damage-button label (dice shown as written; static values resolved and raised to the weapon minimum). `resolveSheetDamageDisplay` and `chat/damage.mjs` re-export it.
+- Never evaluate formula text with `eval` or `Function`. Item text is editable by players and is re-rendered on other clients.
+- Damage cards keep the raw die total in `roll.total`. The weapon minimum is applied to `damageTotal` in the card's template data, not by writing `roll._total`.
+
+---
+
 ## Combat Flow (Weapon Attack → Damage → Wounds)
 
 Source: `module/sheets/actor-sheet.mjs`, `module/helpers/chat.mjs`, `module/helpers/dice.mjs`
