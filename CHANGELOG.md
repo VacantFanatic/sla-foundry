@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 New entries go under `## [Unreleased]`.
 
+### Changed
+
+- **Margin of success has one table.** The weapon roll and the Luck recalculation read the same MOS table, so their damage and effect text cannot drift apart. No change to results.
+
 ## [Unreleased]
 
 ### Fixed

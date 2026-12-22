@@ -1,4 +1,5 @@
 import { esc, strong, t } from './chat/text.mjs';
+import { resolveMosOutcome } from './mos.mjs';
 /**
  * Helper functions for SLA Industries dice rolling logic.
  */
@@ -72,30 +73,13 @@ export function calculateRollResult(roll, baseModifier, tn = 10, options = {}) {
  * @returns {object} { effect, damageBonus, hasChoice, choiceType, choiceDmg }
  */
 export function getMOS(result) {
-    const { isSuccess, skillHits, successThroughExperience } = result;
+    const { mosDamageBonus, mosEffectText, mosChoiceData } = resolveMosOutcome({
+        isSuccess: result.isSuccess,
+        successThroughExperience: result.successThroughExperience,
+        skillHits: result.skillHits
+    });
 
-    let mosDamageBonus = 0;
-    let mosEffectText = isSuccess ? t('SLA.Chat.Outcome.StandardHit') : t('SLA.Chat.Outcome.Failed');
-    let mosChoiceData = { hasChoice: false, choiceType: '', choiceDmg: 0 };
-
-    if (isSuccess && !successThroughExperience) {
-        if (skillHits === 1) {
-            mosDamageBonus = 1;
-            mosEffectText = t('SLA.Chat.Outcome.PlusOneDamage');
-        } else if (skillHits === 2) {
-            mosEffectText = t('SLA.Chat.Outcome.Mos2');
-            mosChoiceData = { hasChoice: true, choiceType: 'arm', choiceDmg: 2 };
-        } else if (skillHits === 3) {
-            mosEffectText = t('SLA.Chat.Outcome.Mos3');
-            mosChoiceData = { hasChoice: true, choiceType: 'leg', choiceDmg: 4 };
-        } else if (skillHits >= 4) {
-            mosDamageBonus = 6;
-            mosEffectText = `${strong(t('SLA.Chat.Outcome.HeadShot'), 'danger')} ${t('SLA.Chat.Outcome.HeadShotBonus')}`;
-        }
-    } else if (successThroughExperience) {
-        mosEffectText = t('SLA.Chat.Outcome.SuccessThroughExperience');
-    }
-
+    // The head wound is not applied on a Luck recalculation; see the rules question in the PR description.
     return {
         effect: mosEffectText,
         damageBonus: mosDamageBonus,
