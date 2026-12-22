@@ -52,44 +52,6 @@ test.describe('GM: executeEbbRoll (document API)', () => {
         expect(result).toBe(0);
     });
 
-    test('leaves flux unchanged when the caster has no matching discipline', async ({ page }) => {
-        const result = await page.evaluate(async () => {
-            const stamp = Date.now();
-            const [actor] = await Actor.createDocuments([
-                {
-                    name: `E2E Ebb NoDiscipline ${stamp}`,
-                    type: 'character',
-                    system: { stats: { flux: { value: 5, max: 6 } } }
-                }
-            ]);
-            const [formula] = await actor.createEmbeddedDocuments('Item', [
-                {
-                    name: `E2E Formula NoDiscipline ${stamp}`,
-                    type: 'ebbFormula',
-                    system: { cost: 2, discipline: 'Blast' }
-                }
-            ]);
-
-            const { generateSheetTooltip, resolveSheetDamageDisplay, buildSlaRollFlags } =
-                await import('/systems/sla-industries/module/sheets/actor/sheet-helpers.mjs');
-            const sheet = {
-                actor,
-                _generateTooltip: (roll, mod, sdMod) => generateSheetTooltip(roll, mod, sdMod),
-                _resolveDamageDisplay: (formula) => resolveSheetDamageDisplay(formula, actor),
-                _buildSlaRollFlags: (params) => buildSlaRollFlags(params)
-            };
-
-            const { executeEbbRoll } = await import('/systems/sla-industries/module/sheets/actor/ebb-rolls.mjs');
-            await executeEbbRoll(sheet, formula);
-
-            const persistedFlux = game.actors.get(actor.id).system.stats.flux.value;
-            await actor.delete();
-            return persistedFlux;
-        });
-
-        expect(result).toBe(5);
-    });
-
     test('deducts flux and casts against a matching discipline item', async ({ page }) => {
         const result = await page.evaluate(async () => {
             const stamp = Date.now();
@@ -135,7 +97,7 @@ test.describe('GM: executeEbbRoll (document API)', () => {
         expect(result.messagePosted).toBe(true);
     });
 
-    test('deducts flux even when no matching discipline item exists (current behavior)', async ({ page }) => {
+    test('leaves flux untouched when no matching discipline item exists', async ({ page }) => {
         const result = await page.evaluate(async () => {
             const stamp = Date.now();
             const [actor] = await Actor.createDocuments([
@@ -170,9 +132,8 @@ test.describe('GM: executeEbbRoll (document API)', () => {
             return persistedFlux;
         });
 
-        // Flux is spent before the discipline lookup in the current implementation, so this
-        // documents the real (if perhaps surprising) order of operations rather than an ideal one.
-        expect(result).toBe(3);
+        // The discipline is checked before any flux is spent, so a refused cast costs nothing.
+        expect(result).toBe(5);
     });
 
     test('applies a positive situational modifier (e.g. MOS-3 reuse) to the roll and chat notes', async ({ page }) => {
