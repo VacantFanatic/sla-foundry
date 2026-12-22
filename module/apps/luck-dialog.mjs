@@ -10,6 +10,7 @@ import { syncEbbCriticalFlux } from '../helpers/ebb-flux.mjs';
 import { resolveEbbResourceLabel } from '../helpers/ebb-resource-label.mjs';
 import { getEbbMosDamageBonus } from '../helpers/ebb-mos.mjs';
 import { normalizeEbbEffect } from '../helpers/items.mjs';
+import { buildRecalcOptions, clampLuckModifier } from '../helpers/luck-recalc.mjs';
 import { ebbMos3ReuseText } from '../sheets/actor/roll-math.mjs';
 import { esc, strong, t } from '../helpers/chat/text.mjs';
 import { buildWeaponCardContext } from '../helpers/chat/pure.mjs';
@@ -37,7 +38,11 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
     static async addMod() {
         const input = this.element.querySelector("input[name='modAmount']");
-        const amount = Number(input?.value);
+        const amount = clampLuckModifier(input?.value, this.actor.system.stats.luck.value);
+        if (amount === null) {
+            notify.warn('SLA.Notify.Luck.InvalidModifier');
+            return;
+        }
         await this._applyModifier(amount);
         this.close();
     }
@@ -249,7 +254,6 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
         const flags = message.flags.sla || {};
         const baseModifier = flags.baseModifier || 0;
-        const autoSkillSuccesses = flags.autoSkillSuccesses || 0;
 
         let luckBonus = 0;
         if (roll.terms.length > 3) {
@@ -264,10 +268,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         }
 
         const tn = flags.tn != null ? Number(flags.tn) : 10;
-        const result = calculateRollResult(roll, baseModifier, tn, {
-            luckBonus: luckBonus,
-            autoSkillSuccesses: autoSkillSuccesses
-        });
+        const result = calculateRollResult(roll, baseModifier, tn, buildRecalcOptions(flags, luckBonus));
 
         let mosEffectText;
         let mosDamageBonus = 0;
