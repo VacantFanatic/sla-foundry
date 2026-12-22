@@ -108,6 +108,22 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
   Why review missed it: review read the migration's own logic and never asked which user runs the hook, nor what an
   awaited failure skips later in the same hook.
 
+## Formula input and evaluation
+
+- **Item text is not trusted code.** A damage formula is a `StringField` a player can edit. It is stored raw in chat
+  flags and re-rendered on the GM's client, so an `eval` or `Function()` evaluator is a cross-user code path, not a
+  local one. Three copies of `Function('"use strict";return (' + x + ')')()` existed in `chat/damage.mjs`,
+  `sheet-helpers.mjs` and `items.mjs`, each with different guards. Root cause: the first resolver treated formula
+  text as math, and each later copy was made by copy-paste, so a review finding fixed in one copy would not reach the
+  others. Fix: one parser (`static-formula.mjs`) and a source-scan test that fails on any `eval`/`Function` in
+  `module/`. Use a scan, not review, to keep this closed.
+- **`includes('d')` is not dice detection.** `@dmgMod` and `@adValue` contain a `d`, so the label showed the raw
+  formula. Detect dice with `/(?:^|[^@\w.])\d*d\d+/i`.
+- **Do not write Roll's private `_total`.** Writing the weapon minimum into `roll._total` made the posted roll report
+  the raised total and relied on Foundry internals. Pass the adjusted total in the template data. Two reroll paths
+  (`luck-dialog.mjs`, `weapon-rolls.mjs`) still reassign `_total` from `_evaluateTotal()`; they are allowlisted in
+  `no-formula-eval.test.mjs` until they are reworked.
+
 ## Chat, settings, i18n
 
 - **Stored chat messages keep their old markup.** Restyling a template only changes new cards. Keep old class names

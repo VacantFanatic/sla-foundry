@@ -1,6 +1,7 @@
 import { generateDiceTooltip } from '../../helpers/dice.mjs';
 import { applySuccessThroughExperience, buildSkillDiceResults, computeSuccessDieOutcome } from './roll-math.mjs';
 import { t, tone } from '../../helpers/chat/text.mjs';
+import { resolveDamageDisplay } from '../../helpers/static-formula.mjs';
 
 export function generateSheetTooltip(roll, baseModifier, successDieMod, breakdown = []) {
     return generateDiceTooltip(roll, baseModifier, 0, successDieMod, breakdown);
@@ -17,19 +18,7 @@ export function buildSlaRollFlags({ baseModifier, itemName, notes = '', tn = 10,
 }
 
 export function resolveSheetDamageDisplay(formula, actor, minDamage = 0) {
-    const formulaStr = String(formula ?? '0').trim();
-    if (!formulaStr || formulaStr === '0') return '0';
-    if (formulaStr.includes('d')) return formulaStr;
-
-    try {
-        const replaced = Roll.replaceFormulaData(formulaStr, actor?.getRollData?.() ?? {});
-        const resolved = Math.round(Number(Function('"use strict";return (' + replaced + ')')()));
-        if (!Number.isFinite(resolved)) return formulaStr;
-        const min = Math.max(0, Number(minDamage) || 0);
-        return String(Math.max(min, Math.max(0, resolved)));
-    } catch (_err) {
-        return formulaStr;
-    }
+    return resolveDamageDisplay(formula, actor, minDamage);
 }
 
 export function resolveCombatSkillRank(actor, skillInput) {

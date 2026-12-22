@@ -1,5 +1,18 @@
 import { executeStandardDamageRoll, resolveDamageDisplay } from './chat/damage.mjs';
 import { handlerEvent, setButtonDisabled } from './chat/dom.mjs';
+
+/**
+ * Set a chat button's label to a crosshairs icon followed by plain text. Names come from world documents
+ * (token and actor names), so the text is never parsed as HTML.
+ *
+ * @param {HTMLElement} button
+ * @param {string} text
+ */
+function setTargetButtonLabel(button, text) {
+    const icon = document.createElement('i');
+    icon.className = 'fas fa-crosshairs';
+    button.replaceChildren(icon, document.createTextNode(` ${text}`));
+}
 import { getVisibilityBadge, shouldShowBlindPlaceholder } from './message-mode.mjs';
 import {
     onApplyDamage,
@@ -169,7 +182,7 @@ export class SLAChat {
                                 '.sla-ebb-apply-effect-btn[data-target="target"]'
                             );
                             if (ebbTargetBtn) {
-                                ebbTargetBtn.innerHTML = `<i class="fas fa-crosshairs"></i> Apply effects to ${tokenDocument.name}`;
+                                setTargetButtonLabel(ebbTargetBtn, `Apply effects to ${tokenDocument.name}`);
                                 ebbTargetBtn.setAttribute('data-target-uuid', targetUuid);
                             }
                         }
@@ -202,7 +215,7 @@ export class SLAChat {
                 if (tokenDocument) {
                     const targetBtn = htmlElement.querySelector('.apply-damage-btn[data-target="target"]');
                     if (targetBtn) {
-                        targetBtn.innerHTML = `<i class="fas fa-crosshairs"></i> Apply to ${tokenDocument.name}`;
+                        setTargetButtonLabel(targetBtn, `Apply to ${tokenDocument.name}`);
                         targetBtn.setAttribute('data-target-uuid', targetUuid);
                     }
                 }

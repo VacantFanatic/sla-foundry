@@ -763,6 +763,7 @@
     "SLA.Notify.Luck.NotEnough": "You do not have enough Luck.",
     "SLA.Notify.Chat.LuckAlreadySpent": "Luck was already spent on this roll. Only one Luck option can be used per roll.",
     "SLA.Notify.Luck.SelectDie": "Select at least one die to reroll.",
+    "SLA.Notify.Luck.InvalidModifier": "Enter a whole number of Luck to spend, up to what you have.",
     "SLA.Notify.Actor.StatCapped": "{stat} capped at {max}.",
     "SLA.Notify.Species.Removed": "Species removed. Stats reset.",
     "SLA.Notify.Species.WeaponRemoved": "Removed the natural weapon {weapon}.",

@@ -22,6 +22,7 @@ import {
 } from './pure.mjs';
 import { decideWoundWrite, relayWoundUpdates } from './wound-relay.mjs';
 import { notify } from '../notify.mjs';
+import { buildRecalcOptions } from '../luck-recalc.mjs';
 import { t, tone } from './text.mjs';
 
 export async function onRollDamage(ev) {
@@ -542,9 +543,7 @@ export async function onChangeDifficulty(ev) {
         const damageRollBtn = card.querySelector('.damage-roll');
         const minDamage =
             'minDamage' in flags ? buildWeaponCardContext(flags).minDamage : readDataNumber(damageRollBtn, 'min', 0);
-        const result = calculateRollResult(roll, flags.baseModifier, newTN, {
-            autoSkillSuccesses: flags.autoSkillSuccesses || 0
-        });
+        const result = calculateRollResult(roll, flags.baseModifier, newTN, buildRecalcOptions(flags));
         const isSuccess = result.isSuccess;
         const skillSuccessCount = result.skillHits + (flags.autoSkillSuccesses || 0);
         const { mosDamageBonus, mosEffectText, mosChoiceData } = await resolveDifficultyRecalcMos(

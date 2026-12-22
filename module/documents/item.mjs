@@ -9,6 +9,7 @@ import {
     setToxicantImmunityThisEncounter
 } from '../helpers/toxicant-scope.mjs';
 import { notify } from '../helpers/notify.mjs';
+import { capDisciplineRank } from '../helpers/rank-cap.mjs';
 import { checkEquipHands, normalizeCarryState, reconcileCarryChanges } from './derived/carry-state.mjs';
 
 /** Serializes each item's effect syncs (delete stale copies, then create) so overlapping triggers can't double-create. */
@@ -267,10 +268,10 @@ export class SlaItem extends Item {
 
         if ((this.type === 'skill' || this.type === 'discipline') && changed.system) {
             if (changed.system.rank !== undefined) {
-                const newRank = changed.system.rank;
                 const maxRank = 4;
-                if (newRank > maxRank) {
-                    changed.system.rank = maxRank;
+                const { rank, capped } = capDisciplineRank(changed.system.rank, maxRank);
+                if (capped) {
+                    changed.system.rank = rank;
                     if (typeof ui !== 'undefined') {
                         notify.warn('SLA.Notify.Item.RankCapped', { item: this.name, max: maxRank });
                     }
