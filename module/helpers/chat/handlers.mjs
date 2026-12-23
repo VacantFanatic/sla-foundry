@@ -24,6 +24,9 @@ import { decideWoundWrite, relayWoundUpdates } from './wound-relay.mjs';
 import { notify } from '../notify.mjs';
 import { buildRecalcOptions } from '../luck-recalc.mjs';
 import { t, tone } from './text.mjs';
+import { applyHeadWoundToTarget, isHeadWoundRecorded } from '../../sheets/actor/sheet-helpers.mjs';
+import { ATTACK_TARGET_LEDGER_SETTING, recordedTargetsFor } from './attack-target-ledger.mjs';
+import { headWoundDueAfterRecalc } from '../mos.mjs';
 
 export async function onRollDamage(ev) {
     ev.preventDefault();
@@ -463,18 +466,21 @@ export async function onLuck(ev) {
     LuckDialog.create(actor, roll, messageId);
 }
 
-async function applyHeadshotForDifficultyRecalc(flags) {
-    const targets = flags.targets || [];
-    if (targets.length === 0) return;
-
-    const targetToken = await fromUuid(targets[0]);
-    const targetActor = targetToken?.actor;
-    if (targetActor && !targetActor.system.wounds.head) {
-        await targetActor.update({ 'system.wounds.head': true });
-    }
+/**
+ * The difficulty change applies the head wound the way the original roll does: to the first target the card recorded
+ * in the GM-written ledger (not the card's editable flags), through the shared wound path, and only once per card.
+ * @returns {Promise<string | null>} the wound outcome, or null when no wound is due.
+ */
+async function applyHeadshotForDifficultyRecalc({ messageId, flags, attackerActor }) {
+    const ledger = game.settings.get('sla-industries', ATTACK_TARGET_LEDGER_SETTING) ?? {};
+    const [targetUuid] = recordedTargetsFor(ledger, messageId) ?? [];
+    if (!targetUuid) return null;
+    const targetDoc = await fromUuid(targetUuid);
+    const targetActor = targetDoc?.documentName === 'Token' ? targetDoc.actor : targetDoc;
+    return applyHeadWoundToTarget(targetActor, attackerActor);
 }
 
-async function resolveDifficultyRecalcMos(flags, result, isSuccess, skillSuccessCount) {
+async function resolveDifficultyRecalcMos(flags, result, isSuccess, skillSuccessCount, { messageId, attackerActor }) {
     if (flags.isEbb) {
         const ebb = resolveEbbOutcomeText(isSuccess, skillSuccessCount, flags.ebbEffect);
         let mosDamageBonus = 0;
@@ -496,20 +502,30 @@ async function resolveDifficultyRecalcMos(flags, result, isSuccess, skillSuccess
             successThroughExperience: result.successThroughExperience,
             skillSuccessCount
         });
-        if (mos.shouldApplyHeadWound) {
-            await applyHeadshotForDifficultyRecalc(flags);
+        let headWoundOutcome = null;
+        if (
+            headWoundDueAfterRecalc({
+                isSuccess,
+                successThroughExperience: result.successThroughExperience,
+                skillHits: skillSuccessCount,
+                headWoundApplied: flags.headWoundApplied === true
+            })
+        ) {
+            headWoundOutcome = await applyHeadshotForDifficultyRecalc({ messageId, flags, attackerActor });
         }
         if (result.successThroughExperience) {
             return {
                 mosDamageBonus: mos.mosDamageBonus,
                 mosEffectText: t('SLA.Chat.Outcome.SuccessThroughExperience'),
-                mosChoiceData: mos.mosChoiceData
+                mosChoiceData: mos.mosChoiceData,
+                headWoundOutcome
             };
         }
         return {
             mosDamageBonus: mos.mosDamageBonus,
             mosEffectText: mos.mosEffectText,
-            mosChoiceData: mos.mosChoiceData
+            mosChoiceData: mos.mosChoiceData,
+            headWoundOutcome
         };
     }
 
@@ -546,18 +562,19 @@ export async function onChangeDifficulty(ev) {
         const result = calculateRollResult(roll, flags.baseModifier, newTN, buildRecalcOptions(flags));
         const isSuccess = result.isSuccess;
         const skillSuccessCount = result.skillHits + (flags.autoSkillSuccesses || 0);
-        const { mosDamageBonus, mosEffectText, mosChoiceData } = await resolveDifficultyRecalcMos(
+        const actor = await fromUuid(readDataString(card, 'actor-uuid'));
+        const { mosDamageBonus, mosEffectText, mosChoiceData, headWoundOutcome } = await resolveDifficultyRecalcMos(
             flags,
             result,
             isSuccess,
-            skillSuccessCount
+            skillSuccessCount,
+            { messageId, attackerActor: actor }
         );
         const finalDmgFormula = rebuildDifficultyDamageFormula(flags.damageBase, flags.damageMod, mosDamageBonus);
 
         const showButton = isSuccess && finalDmgFormula && finalDmgFormula !== '0';
         const finalNotes = buildDifficultyNotes(flags.notes, flags.tn || 10, newTN);
 
-        const actor = await fromUuid(readDataString(card, 'actor-uuid'));
         const templateData = {
             actorUuid: readDataString(card, 'actor-uuid'),
             outcome: isSuccess ? 'success' : 'fail',
@@ -596,11 +613,13 @@ export async function onChangeDifficulty(ev) {
             templateData
         );
 
-        await message.update({
+        const messageUpdate = {
             content: chatContent,
             'flags.sla.tn': newTN,
             'flags.sla.notes': finalNotes
-        });
+        };
+        if (isHeadWoundRecorded(headWoundOutcome)) messageUpdate['flags.sla.headWoundApplied'] = true;
+        await message.update(messageUpdate);
 
         await syncEbbCriticalFlux(message, actor, message.flags?.sla ?? flags, isSuccess, skillSuccessCount);
     } catch (err) {
