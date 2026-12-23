@@ -123,7 +123,7 @@ export async function migrateWorld() {
 
     // 1. Migrate World Items
     for (const item of game.items.contents) {
-        await runMigrationStep(failures, `world item "${item.name}"`, async () => {
+        await runMigrationStep(failures, item.name, async () => {
             // Vehicles are Actors in SLA; Item type "vehicle" breaks validation (e.g. after bad import/drag)
             if (item.type === 'vehicle') {
                 console.log(`SLA | Migrating world Item "${item.name}" from type vehicle → item`);
@@ -156,7 +156,7 @@ export async function migrateWorld() {
 
     // 2. Migrate Actor Items & Data
     for (const actor of game.actors) {
-        await runMigrationStep(failures, `actor "${actor.name}"`, async () => {
+        await runMigrationStep(failures, actor.name, async () => {
             // A. Actor-level data (vehicles, characters and NPCs). Vehicles must not be gated behind the
             // character/NPC check (#517); getActorMigrationUpdate branches on type itself.
             const actorUpdate = getActorMigrationUpdate(actor);
@@ -211,7 +211,9 @@ export async function migrateWorld() {
 
     // 3. SPECIAL MIGRATIONS (External Scripts)
     // Run Natural Weapons Migration (Silent Mode)
-    await migrateNaturalWeapons(true);
+    await runMigrationStep(failures, game.i18n.localize('SLA.Migration.StepNaturalWeapons'), () =>
+        migrateNaturalWeapons(true)
+    );
 
     if (failures.length) {
         // Leave the schema version behind so the next load tries the failed documents again.
@@ -275,7 +277,7 @@ export async function migrateTo200(failures = []) {
     console.log('SLA Industries | Migration 2.0.0: HTML field normalization for V2 sheets');
 
     for (const actor of game.actors) {
-        await runMigrationStep(failures, `actor "${actor.name}"`, async () => {
+        await runMigrationStep(failures, actor.name, async () => {
             const paths = MIGRATION_200_ACTOR_HTML_FIELDS[actor.type];
             if (!paths?.length) return;
 
@@ -292,7 +294,7 @@ export async function migrateTo200(failures = []) {
     }
 
     for (const item of game.items.contents) {
-        await runMigrationStep(failures, `world item "${item.name}"`, async () => {
+        await runMigrationStep(failures, item.name, async () => {
             const desc = foundry.utils.getProperty(item, 'system.description');
             if (desc === undefined || desc === null) {
                 await item.update({ 'system.description': '' });
@@ -302,7 +304,7 @@ export async function migrateTo200(failures = []) {
     }
 
     for (const actor of game.actors) {
-        await runMigrationStep(failures, `items on "${actor.name}"`, async () => {
+        await runMigrationStep(failures, actor.name, async () => {
             const embedded = [];
             for (const item of actor.items.contents) {
                 const desc = foundry.utils.getProperty(item, 'system.description');
@@ -347,7 +349,7 @@ export async function migrateTo210(failures = []) {
     };
 
     for (const item of game.items.contents) {
-        await runMigrationStep(failures, `world item "${item.name}"`, async () => {
+        await runMigrationStep(failures, item.name, async () => {
             const d = drugLegacyDelta(item);
             if (d) {
                 await item.update(d);
@@ -357,7 +359,7 @@ export async function migrateTo210(failures = []) {
     }
 
     for (const actor of game.actors) {
-        await runMigrationStep(failures, `items on "${actor.name}"`, async () => {
+        await runMigrationStep(failures, actor.name, async () => {
             const embedded = [];
             for (const item of actor.items.contents) {
                 const d = drugLegacyDelta(item);

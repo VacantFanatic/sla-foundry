@@ -1089,5 +1089,6 @@
     "SLA.LuckDialog.Flavor.RerolledSd": "Rerolled Success Die (Luck)",
     "SLA.LuckDialog.Flavor.AddedModifier": "Added +{amount} to Success Die (Luck)",
     "SLA.LuckDialog.Flavor.RerolledSkillDice": "Rerolled {n} Skill Dice (Luck)",
-    "SLA.XPDialog.IncreaseToRank": "Increase to Rank {rank}"
+    "SLA.XPDialog.IncreaseToRank": "Increase to Rank {rank}",
+    "SLA.Migration.StepNaturalWeapons": "Natural weapons"
 }

@@ -12,7 +12,7 @@ describe('runMigrationStep', () => {
 
         await runMigrationStep(
             failures,
-            'world item "Bad"',
+            'Bad',
             async () => {
                 throw new Error('boom');
             },
@@ -20,24 +20,24 @@ describe('runMigrationStep', () => {
         );
         await runMigrationStep(
             failures,
-            'actor "Good"',
+            'Good',
             async () => {
                 ran.push('Good');
             },
             log
         );
 
-        assert.deepEqual(failures, ['world item "Bad"']);
+        assert.deepEqual(failures, ['Bad']);
         assert.deepEqual(ran, ['Good'], 'the document after the failure still migrated');
         assert.equal(logged.length, 1);
-        assert.match(String(logged[0][0]), /Migration failed for world item "Bad"/);
+        assert.match(String(logged[0][0]), /Migration failed for "Bad"/);
     });
 
     it('leaves the list alone when the step succeeds', async () => {
         const failures = [];
         const result = await runMigrationStep(
             failures,
-            'actor "Fine"',
+            'Fine',
             async () => {},
             () => {}
         );
