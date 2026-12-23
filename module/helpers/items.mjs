@@ -124,9 +124,9 @@ function classifyItems(items, rollData, buckets) {
                 buckets.traits.push(item);
                 break;
             case 'ebbFormula': {
-                const t = item.system.ebbTarget || 'enemy';
+                const ebbTargetKey = item.system.ebbTarget || 'enemy';
                 const e = normalizeEbbEffect(item.system.ebbEffect);
-                item.ebbTargetLabel = game.i18n?.localize(`SLA.EbbTarget.${t}`) ?? t;
+                item.ebbTargetLabel = game.i18n?.localize(`SLA.EbbTarget.${ebbTargetKey}`) ?? ebbTargetKey;
                 item.ebbEffectLabel = game.i18n?.localize(`SLA.EbbEffect.${e}`) ?? e;
                 buckets.ebbFormulas.push(item);
                 break;

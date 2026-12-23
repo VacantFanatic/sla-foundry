@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`.
 
 ### Changed
 
+- **Local variables no longer shadow the `t` translation helper.** Three call sites named a local `t`; they are renamed. No behaviour change.
 - **Chat card handlers bind the actor as a constant.** No behaviour change; the two handlers never reassigned it.
 
 ### Fixed
