@@ -15,6 +15,7 @@ New entries go under `## [Unreleased]`.
 
 ### Fixed
 
+- **Weapon ROF rerolls rebuild the roll with Foundry's public API.** The posted total follows the rerolled die, as before, without writing Roll's private total. Players see the same result.
 - **Wound relays use the targets the GM recorded when the card was posted.** A player who edits the targets on their own card can no longer point a relayed wound at another actor. A card the GM never recorded applies no wound.
 - **Actor notes and item descriptions are cleaned before they are shown.** Event-handler attributes, script elements and `javascript:` links written into a notes or description field no longer reach the sheet, for any viewer.
 - **Toast text escapes the names it is given.** A toast built from an actor, item or token name shows any markup in that name as text.

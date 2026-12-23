@@ -120,9 +120,10 @@ Data model/schema, documents and hooks, derived data, chat, settings, i18n, rule
 - **`includes('d')` is not dice detection.** `@dmgMod` and `@adValue` contain a `d`, so the label showed the raw
   formula. Detect dice with `/(?:^|[^@\w.])\d*d\d+/i`.
 - **Do not write Roll's private `_total`.** Writing the weapon minimum into `roll._total` made the posted roll report
-  the raised total and relied on Foundry internals. Pass the adjusted total in the template data. Two reroll paths
-  (`luck-dialog.mjs`, `weapon-rolls.mjs`) still reassign `_total` from `_evaluateTotal()`; they are allowlisted in
-  `no-formula-eval.test.mjs` until they are reworked.
+  the raised total and relied on Foundry internals. Pass the adjusted total in the template data. The weapon ROF reroll
+  rebuilds its roll with the public `Roll.fromTerms` (`rollWithRecomputedTotal` in `dice.mjs`) and uses the new object.
+  The Luck reroll still reassigns `_total` (`luck-dialog.mjs`): `fromTerms` rejects the mixed evaluated and unevaluated
+  terms its "+ amount" term creates. It is allowlisted in `no-formula-eval.test.mjs` until that is reworked.
 
 ## Chat, settings, i18n
 
