@@ -15,6 +15,17 @@
  * No "SLA |" prefix (the system name adds nothing to a toast).
  */
 
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+/** Escape every string value of a placeholder map; numbers and other values pass through unchanged. */
+export function escapeValues(data) {
+    const out = {};
+    for (const [key, value] of Object.entries(data)) {
+        out[key] = typeof value === 'string' ? value.replace(/[&<>"']/g, (c) => ESCAPES[c]) : value;
+    }
+    return out;
+}
+
 const send =
     (level) =>
     /**
@@ -26,7 +37,8 @@ const send =
         const ui = globalThis.ui;
         const i18n = globalThis.game?.i18n;
         if (!ui?.notifications || !i18n) return undefined; // no UI yet (e.g. a headless unit test)
-        const text = data === undefined ? i18n.localize(key) : i18n.format(key, data);
+        // Toasts render their text as HTML, so world-derived values (actor, item and token names) are escaped.
+        const text = data === undefined ? i18n.localize(key) : i18n.format(key, escapeValues(data));
         return options === undefined ? ui.notifications[level](text) : ui.notifications[level](text, options);
     };
 

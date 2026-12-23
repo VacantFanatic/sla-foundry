@@ -61,3 +61,4 @@ Sheet/dialog templates, ApplicationV2 parts, accessibility, partials, ids, liste
   open and `for`/`aria-controls` point at the first. `regression-accessibility.spec.js` fails on duplicates.
 - **A live region announces only changes inside it:** wrap the whole reading in one `role="status"` `aria-atomic="true"`.
   Mark the field behind an error `aria-invalid` and move focus to it.
+- **Clean rich text after enrichment, and escape toast values.** `TextEditor.enrichHTML` keeps the markup the author wrote, so a notes field with an `on*` attribute, a `<script>` or a `javascript:` link rendered for every viewer (checked live). The sheet now runs `foundry.utils.cleanHTML` on the result (`module/helpers/enrich-html.mjs`). Toasts render their text as HTML, so `notify` escapes its string values. Check a render path with a probe on the real sheet, not just the enrichment output: a clean enrichment result can still reach the DOM through another route.
