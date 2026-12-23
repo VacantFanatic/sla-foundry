@@ -38,7 +38,7 @@ import {
     hasAmbidextrous,
     validateDualWield
 } from '../../documents/derived/carry-state.mjs';
-import { strong, t } from '../../helpers/chat/text.mjs';
+import { sanitizeChatHtml, strong, t } from '../../helpers/chat/text.mjs';
 
 async function rerollDieKeepHighest(currentResult) {
     const newRoll = createSLARoll('1d10');
@@ -438,7 +438,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
     }
     adValue = Math.max(0, adValue + ammoAdMod);
 
-    const notesText = notes.join(' ');
+    const notesText = sanitizeChatHtml(notes.join(' '));
     const templateData = buildWeaponRollTemplateData(sheet, {
         item,
         roll,
