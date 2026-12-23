@@ -34,5 +34,6 @@ Foundry VTT game system (SLA Industries). Open only the doc the task needs.
 - Reply to every review comment on a PR you drive, even briefly.
 - Open every PR with auto-merge enabled (`gh api repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge -X PUT -f merge_method=squash`) unless the user says otherwise.
 - New non-obvious lesson → add to the matching `.docs/lessons/` area file before ending the turn.
+- Chat message flags (`flags.sla.*`) are editable by the card's owner. Any of that text that goes into markup must pass through `sanitizeChatHtml` (`module/helpers/chat/text.mjs`) or `esc`. Every `{{{ }}}` in a template is listed with its source in `tests/unit/triple-brace-allowlist.test.mjs`, and a new one fails until it is.
 - Never evaluate item or actor text as code: no `eval`, `new Function()` or string-built `Function(...)`. Use `resolveStaticFormula()` in `module/helpers/static-formula.mjs` for static formulas, and `new Roll()` for dice. `tests/unit/no-formula-eval.test.mjs` enforces this (DESIGN_PRINCIPLES #6).
 - Cost reminder: when a task is routine (renames, formatting, boilerplate) suggest `/model` to a smaller model; when switching to an unrelated task or the session is long, suggest `/clear` (or `/compact` with a focus hint).

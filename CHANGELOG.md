@@ -16,6 +16,7 @@ New entries go under `## [Unreleased]`.
 
 ### Fixed
 
+- **Chat card notes only print their own emphasis.** Notes are printed as markup, and a card's stored notes can be edited by its owner, so a tag other than the helpers' own (for example an image with an error handler) is now shown as text, both when the card is made and when the GM changes the difficulty.
 - **One bad document no longer stops a world data update.** Each document is migrated on its own. If one fails, the rest still update, the GM gets a notice naming the failed documents, and the update is tried again on the next load.
 - **Item lists no longer write to Item documents.** Weapon, armour, discipline and Ebb formula rows gained display fields (damage, clip size, labels) directly on the Item documents while the sheet and combat HUD rendered. Those values now live on the rows the templates read.
 - **Opening or re-rendering an actor sheet no longer writes to the actor.** The sheet and combat HUD filled in missing sections and synced Active Effect conditions onto the document during render. They now work on a copy, so the document is no longer changed by viewing it.

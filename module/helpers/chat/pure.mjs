@@ -1,5 +1,5 @@
 import { buildWeaponDamageFormula } from '../../sheets/actor/roll-math.mjs';
-import { esc, t, tone } from './text.mjs';
+import { esc, sanitizeChatHtml, t, tone } from './text.mjs';
 
 /**
  * Pure chat helpers extracted from SLAChat (unit tested).
@@ -123,7 +123,7 @@ export function normalizeDrugHeal(system) {
  * @param {number} newTN
  */
 export function buildDifficultyNotes(baseNotes, originalTN, newTN) {
-    let notes = String(baseNotes ?? '');
+    let notes = sanitizeChatHtml(baseNotes);
     notes = notes.replace(/\s*\(TN\s+\d+(?:\s*→\s*\d+)?\)/g, '').trim();
     const tnNote = newTN !== originalTN ? ` (TN ${originalTN} → ${newTN})` : ` (TN ${newTN})`;
     return notes + tnNote;

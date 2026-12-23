@@ -43,3 +43,31 @@ export function strong(html, tone) {
 export function tone(html, name) {
     return `<span class="sla-text-${name}">${html}</span>`;
 }
+
+/**
+ * Markup the chat helpers themselves write into notes: emphasis, coloured spans and line breaks. Anything else in a
+ * note is text, not markup.
+ */
+const CHAT_NOTE_TAG =
+    /<\/?(?:strong(?: class="sla-text-(?:success|warning|danger|info)")?|span(?: class="sla-text-[a-z]+")?|br\/?)>/gi;
+
+/**
+ * Keep the markup the chat helpers write and escape every other tag. The notes of a weapon card are printed unescaped
+ * (`{{{notes}}}`), and their stored flags can be edited by the player who owns the card, so a note must not carry an
+ * arbitrary tag, such as an image tag with an event handler.
+ * @param {unknown} html
+ * @returns {string}
+ */
+export function sanitizeChatHtml(html) {
+    const text = String(html ?? '');
+    let out = '';
+    let last = 0;
+    for (const match of text.matchAll(/<[^>]*>/g)) {
+        const tag = match[0];
+        out += text.slice(last, match.index);
+        out += CHAT_NOTE_TAG.test(tag) ? tag : tag.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        CHAT_NOTE_TAG.lastIndex = 0;
+        last = match.index + tag.length;
+    }
+    return out + text.slice(last);
+}
