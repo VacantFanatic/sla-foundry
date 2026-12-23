@@ -15,6 +15,7 @@ New entries go under `## [Unreleased]`.
 
 ### Fixed
 
+- **A difficulty change applies the head wound from the GM's recorded target.** The head wound on a weapon card at 4+ hits is taken from the target the card recorded when it was posted, not from the card's editable flags, and a card records it once. The wound goes through the same path as the original roll.
 - **A Luck reroll to 4+ hits applies the head wound.** It uses the same wound path as the original roll, including the GM relay for targets the attacker does not own, and a card records the wound once, so a later reroll does not apply it again.
 - **Weapon ROF rerolls rebuild the roll with Foundry's public API.** The posted total follows the rerolled die, as before, without writing Roll's private total. Players see the same result.
 - **Wound relays use the targets the GM recorded when the card was posted.** A player who edits the targets on their own card can no longer point a relayed wound at another actor. A card the GM never recorded applies no wound.
