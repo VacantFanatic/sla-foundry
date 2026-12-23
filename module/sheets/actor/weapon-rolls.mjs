@@ -6,7 +6,12 @@ import {
     resolveRollMode
 } from '../../helpers/message-mode.mjs';
 import { SlaSimpleContentDialog } from '../../apps/sla-simple-dialog.mjs';
-import { calculateRollResult, createSLARoll, generateDiceTooltip } from '../../helpers/dice.mjs';
+import {
+    calculateRollResult,
+    createSLARoll,
+    generateDiceTooltip,
+    rollWithRecomputedTotal
+} from '../../helpers/dice.mjs';
 import { shouldShowMosWoundChoice } from '../../helpers/wound-visibility.mjs';
 import { isHeadWoundRecorded } from './sheet-helpers.mjs';
 import {
@@ -50,6 +55,7 @@ async function rerollDieKeepHighest(currentResult) {
  */
 async function applyWeaponRofRerolls({ roll, flags, notes }) {
     let rofRerollSD = false;
+    let currentRoll = roll;
     const rofRerollSkills = [];
 
     if (flags.rerollSD || flags.rerollAll) {
@@ -93,10 +99,10 @@ async function applyWeaponRofRerolls({ roll, flags, notes }) {
     }
 
     if (rofRerollSD || rofRerollSkills.length > 0) {
-        roll._total = roll._evaluateTotal();
+        currentRoll = rollWithRecomputedTotal(roll);
     }
 
-    return { rofRerollSD, rofRerollSkills };
+    return { roll: currentRoll, rofRerollSD, rofRerollSkills };
 }
 
 /**
@@ -369,7 +375,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
     const baseModifier = statValue + rank + mods.allDice;
     const skillDiceCount = computeWeaponSkillDiceCount(rank, mods);
     const rollFormula = `1d10 + ${skillDiceCount}d10`;
-    const roll = createSLARoll(rollFormula);
+    let roll = createSLARoll(rollFormula);
     await evaluateRoll(roll, messageMode);
 
     const TN = 10;
@@ -378,7 +384,9 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
         successDieModifier: mods.successDie
     });
 
-    const { rofRerollSD, rofRerollSkills } = await applyWeaponRofRerolls({ roll, flags, notes });
+    const rerolled = await applyWeaponRofRerolls({ roll, flags, notes });
+    roll = rerolled.roll;
+    const { rofRerollSD, rofRerollSkills } = rerolled;
 
     const sdRaw = roll.terms[0].results[0].result;
     const { sdTotal, isBaseSuccess } = computeSuccessDieOutcome({

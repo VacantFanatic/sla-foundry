@@ -13,8 +13,12 @@ import { fileURLToPath } from 'node:url';
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const moduleDir = join(root, 'module');
 
-/** Reassigning Roll's private total is allowed only at these reroll sites (see the follow-up note in CHANGELOG). */
-const ROLL_TOTAL_WRITE_ALLOWLIST = new Set(['module/apps/luck-dialog.mjs', 'module/sheets/actor/weapon-rolls.mjs']);
+/**
+ * Reassigning Roll's private total is allowed only at the Luck dialog's reroll sites. Core's public `Roll.fromTerms`
+ * rejects a roll that mixes evaluated and unevaluated terms, which the Luck "+ amount" term creates, so that path
+ * keeps the private write. The weapon ROF path uses `rollWithRecomputedTotal` (dice.mjs) instead.
+ */
+const ROLL_TOTAL_WRITE_ALLOWLIST = new Set(['module/apps/luck-dialog.mjs']);
 
 function listModuleFiles(dir) {
     return readdirSync(dir, { recursive: true })
