@@ -18,6 +18,7 @@ New entries go under `## [Unreleased]`.
 - **Actor notes and item descriptions are cleaned before they are shown.** Event-handler attributes, script elements and `javascript:` links written into a notes or description field no longer reach the sheet, for any viewer.
 - **Toast text escapes the names it is given.** A toast built from an actor, item or token name shows any markup in that name as text.
 - **Leftover comments in the encumbrance code are removed.** No behaviour change.
+- **The once-per-turn movement lock applies on every client.** A move is recorded on the combatant, so a reload or a second client no longer lets the combatant move again in the same turn.
 
 ## [Unreleased]
 

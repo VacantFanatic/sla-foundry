@@ -16,7 +16,7 @@ Settings are grouped by topic below, in the order Foundry lists them. Each headi
 
 When enabled, the active combatant can move **once per turn**. A second movement attempt is blocked with a warning. Undoing movement (Ctrl+Z) clears the lock so the combatant can move again. Disable this setting to allow multiple movement updates per turn (e.g. for fast narrative play or vehicles).
 
-**How it works:** The system tracks movement state in memory per `combatId:combatantId`. State resets at the start of each new turn via the `updateCombat` hook.
+**How it works:** A move sets a `movementUsed` flag and a `movementTurn` (round and turn) flag on the combatant, so every client sees it and a reload does not lift the lock. A flag from an earlier turn does not lock the current one. The active GM clears the flags when the turn changes (`updateCombat`), and undoing the move clears them too.
 
 ---
 
