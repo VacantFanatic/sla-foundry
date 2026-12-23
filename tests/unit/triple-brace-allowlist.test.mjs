@@ -25,7 +25,7 @@ const ALLOWED = {
     'chat/chat-weapon-rolls.hbs : mos.effect': 'localized keys and strong() only (mos.mjs)',
     'chat/chat-weapon-rolls.hbs : notes': 'sanitizeChatHtml at creation and on difficulty change (text.mjs)',
     'dialogs/simple-content-dialog.hbs : html':
-        'built in code from actor and item names; NOT escaped at entry yet (open follow-up)'
+        'every caller passes Handlebars output (double braces escape it) or names run through escapeHTML (checked: ebb, explosive, situational, reload, sheet-actions)'
 };
 
 function listTemplates(dir, base = dir) {
