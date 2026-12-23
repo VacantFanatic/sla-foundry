@@ -826,6 +826,7 @@
     "SLA.Notify.Migration.Complete": "World data update complete.",
     "SLA.Notify.Migration.Applying": "Updating world data for the new system version (schema v{version}). Please wait…",
     "SLA.Notify.Migration.Failed": "The world data update failed. It will be tried again on the next load.",
+    "SLA.Notify.Migration.PartialFailure": "The world data update could not finish these documents: {names}. The rest were updated. The update will be tried again on the next load.",
     "SLA.Notify.Migration.BackupFailed": "The migration backup download failed. The migration will continue without it.",
     "SLA.Notify.Migration.BackupDownloaded": "Migration backup downloaded ({file}).",
     "SLA.Notify.Migration.BackupPreparing": "Preparing the migration backup download…",
@@ -1088,5 +1089,6 @@
     "SLA.LuckDialog.Flavor.RerolledSd": "Rerolled Success Die (Luck)",
     "SLA.LuckDialog.Flavor.AddedModifier": "Added +{amount} to Success Die (Luck)",
     "SLA.LuckDialog.Flavor.RerolledSkillDice": "Rerolled {n} Skill Dice (Luck)",
-    "SLA.XPDialog.IncreaseToRank": "Increase to Rank {rank}"
+    "SLA.XPDialog.IncreaseToRank": "Increase to Rank {rank}",
+    "SLA.Migration.StepNaturalWeapons": "Natural weapons"
 }
