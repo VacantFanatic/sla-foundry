@@ -451,3 +451,23 @@ function getSpeciesLuckFluxDefaults(speciesName) {
     if (speciesName.includes('stormer')) return { ...none, luckMax: 2 };
     return none;
 }
+
+/**
+ * Run one document's migration step. A throw is recorded and the migration carries on, so one bad document
+ * cannot stop every document after it. The label is what the GM sees in the report.
+ *
+ * @param {string[]} failures - labels of the documents that failed so far (appended to)
+ * @param {string} label - the document, for the log and the report
+ * @param {() => Promise<unknown>} step - the work for this document
+ * @param {(...args: unknown[]) => void} [logError]
+ * @returns {Promise<string[]>} the same failures array
+ */
+export async function runMigrationStep(failures, label, step, logError = console.error) {
+    try {
+        await step();
+    } catch (err) {
+        logError(`SLA | Migration failed for ${label}:`, err);
+        failures.push(label);
+    }
+    return failures;
+}

@@ -8,7 +8,8 @@ import {
     getBlueprintNewsRewardMigrationUpdate,
     getBlueprintNewsSclMigrationUpdate,
     getInvalidCharacterScl,
-    getTraitMigrationUpdate
+    getTraitMigrationUpdate,
+    runMigrationStep
 } from './migration/pure.mjs';
 import { notify } from './helpers/notify.mjs';
 
@@ -111,104 +112,116 @@ export async function migrateWorld() {
 
     /** Characters whose stored SCL is not a valid SCL. Left untouched; reported once at the end. */
     const invalidScl = [];
+    /** Documents whose migration threw. The rest still run; the schema version stays behind so the next load retries. */
+    const failures = [];
 
     // Run version-specific migrations (before per-document loops below)
-    await migrateTo200();
-    await migrateTo210();
+    await migrateTo200(failures);
+    await migrateTo210(failures);
 
     const meleeSkills = ['melee', 'unarmed', 'thrown'];
 
     // 1. Migrate World Items
-    const worldItems = game.items.contents;
-    for (const item of worldItems) {
-        // Vehicles are Actors in SLA; Item type "vehicle" breaks validation (e.g. after bad import/drag)
-        if (item.type === 'vehicle') {
-            console.log(`SLA | Migrating world Item "${item.name}" from type vehicle → item`);
-            await item.update({ type: 'item' });
-            continue;
-        }
-        if (item.type === 'weapon') await migrateWeaponItem(item, meleeSkills);
-        if (item.type === 'armor') await migrateArmorItem(item);
-        if (item.type === 'species') await migrateSpeciesItem(item);
-        if (item.type === 'blueprintNews') {
-            const u = {
-                ...getBlueprintNewsRewardMigrationUpdate(item),
-                ...getBlueprintNewsSclMigrationUpdate(item)
-            };
-            if (!foundry.utils.isEmpty(u)) await item.update(u);
-        }
-        if (item.type === 'trait') {
-            const u = getTraitMigrationUpdate(item);
-            if (u) await item.update(u);
-        }
-        if (item.type === 'ebbFormula') {
-            const u = getEbbFormulaMigrationUpdate(item);
-            if (u) {
-                console.log(`SLA | ebbFormula migration on world item "${item.name}"`);
-                await item.update(u);
-            }
-        }
-    }
-
-    // 2. Migrate Actor Items & Data
-    for (const actor of game.actors) {
-        // A. Actor-level data (vehicles, characters and NPCs). Vehicles must not be gated behind the
-        // character/NPC check (#517); getActorMigrationUpdate branches on type itself.
-        const actorUpdate = getActorMigrationUpdate(actor);
-        const badScl = getInvalidCharacterScl(actor);
-        if (badScl !== null) {
-            console.warn(`SLA | ${actor.name} has an invalid SCL "${badScl}"; left unchanged.`);
-            invalidScl.push(actor.name);
-        }
-
-        // B. Migrate Embedded Items (all actor types, including vehicles)
-        const updates = [];
-        const actorItems = actor.items.contents;
-        for (const item of actorItems) {
+    for (const item of game.items.contents) {
+        await runMigrationStep(failures, `world item "${item.name}"`, async () => {
+            // Vehicles are Actors in SLA; Item type "vehicle" breaks validation (e.g. after bad import/drag)
             if (item.type === 'vehicle') {
-                console.log(`SLA | Migrating embedded Item "${item.name}" on ${actor.name} from type vehicle → item`);
-                updates.push({ _id: item.id, type: 'item' });
-                continue;
+                console.log(`SLA | Migrating world Item "${item.name}" from type vehicle → item`);
+                await item.update({ type: 'item' });
+                return;
             }
-            let updateData = null;
-            if (item.type === 'weapon') updateData = getWeaponMigrationData(item, meleeSkills);
-            if (item.type === 'armor') updateData = getArmorMigrationData(item);
-            if (item.type === 'species') updateData = getSpeciesMigrationData(item);
-            if (item.type === 'ebbFormula') updateData = getEbbFormulaMigrationEmbedded(item);
+            if (item.type === 'weapon') await migrateWeaponItem(item, meleeSkills);
+            if (item.type === 'armor') await migrateArmorItem(item);
+            if (item.type === 'species') await migrateSpeciesItem(item);
             if (item.type === 'blueprintNews') {
                 const u = {
                     ...getBlueprintNewsRewardMigrationUpdate(item),
                     ...getBlueprintNewsSclMigrationUpdate(item)
                 };
-                if (!foundry.utils.isEmpty(u)) updateData = { _id: item.id, ...u };
+                if (!foundry.utils.isEmpty(u)) await item.update(u);
             }
             if (item.type === 'trait') {
                 const u = getTraitMigrationUpdate(item);
-                if (u) updateData = { _id: item.id, ...u };
+                if (u) await item.update(u);
             }
-            if (updateData) updates.push(updateData);
-        }
+            if (item.type === 'ebbFormula') {
+                const u = getEbbFormulaMigrationUpdate(item);
+                if (u) {
+                    console.log(`SLA | ebbFormula migration on world item "${item.name}"`);
+                    await item.update(u);
+                }
+            }
+        });
+    }
 
-        // C. Apply Updates
-        if (!foundry.utils.isEmpty(actorUpdate)) {
-            console.log(`Migrating Actor Data for ${actor.name}: ${Object.keys(actorUpdate).join(', ')}`);
-            await actor.update(actorUpdate);
-        }
+    // 2. Migrate Actor Items & Data
+    for (const actor of game.actors) {
+        await runMigrationStep(failures, `actor "${actor.name}"`, async () => {
+            // A. Actor-level data (vehicles, characters and NPCs). Vehicles must not be gated behind the
+            // character/NPC check (#517); getActorMigrationUpdate branches on type itself.
+            const actorUpdate = getActorMigrationUpdate(actor);
+            const badScl = getInvalidCharacterScl(actor);
+            if (badScl !== null) {
+                console.warn(`SLA | ${actor.name} has an invalid SCL "${badScl}"; left unchanged.`);
+                invalidScl.push(actor.name);
+            }
 
-        if (updates.length > 0) {
-            console.log(`Migrating Items for ${actor.name}...`);
-            await actor.updateEmbeddedDocuments('Item', updates);
-        }
+            // B. Migrate Embedded Items (all actor types, including vehicles)
+            const updates = [];
+            const actorItems = actor.items.contents;
+            for (const item of actorItems) {
+                if (item.type === 'vehicle') {
+                    console.log(
+                        `SLA | Migrating embedded Item "${item.name}" on ${actor.name} from type vehicle → item`
+                    );
+                    updates.push({ _id: item.id, type: 'item' });
+                    continue;
+                }
+                let updateData = null;
+                if (item.type === 'weapon') updateData = getWeaponMigrationData(item, meleeSkills);
+                if (item.type === 'armor') updateData = getArmorMigrationData(item);
+                if (item.type === 'species') updateData = getSpeciesMigrationData(item);
+                if (item.type === 'ebbFormula') updateData = getEbbFormulaMigrationEmbedded(item);
+                if (item.type === 'blueprintNews') {
+                    const u = {
+                        ...getBlueprintNewsRewardMigrationUpdate(item),
+                        ...getBlueprintNewsSclMigrationUpdate(item)
+                    };
+                    if (!foundry.utils.isEmpty(u)) updateData = { _id: item.id, ...u };
+                }
+                if (item.type === 'trait') {
+                    const u = getTraitMigrationUpdate(item);
+                    if (u) updateData = { _id: item.id, ...u };
+                }
+                if (updateData) updates.push(updateData);
+            }
+
+            // C. Apply Updates
+            if (!foundry.utils.isEmpty(actorUpdate)) {
+                console.log(`Migrating Actor Data for ${actor.name}: ${Object.keys(actorUpdate).join(', ')}`);
+                await actor.update(actorUpdate);
+            }
+
+            if (updates.length > 0) {
+                console.log(`Migrating Items for ${actor.name}...`);
+                await actor.updateEmbeddedDocuments('Item', updates);
+            }
+        });
     }
 
     // 3. SPECIAL MIGRATIONS (External Scripts)
     // Run Natural Weapons Migration (Silent Mode)
     await migrateNaturalWeapons(true);
 
-    // 4. Update the Setting so it doesn't run again
-    await game.settings.set('sla-industries', 'schemaVersion', DATA_MODEL_VERSION);
-
-    notify.info('SLA.Notify.Migration.Complete', undefined, { permanent: false });
+    if (failures.length) {
+        // Leave the schema version behind so the next load tries the failed documents again.
+        console.error(`SLA | Migration finished with ${failures.length} failed document(s):`, failures);
+        notify.warn('SLA.Notify.Migration.PartialFailure', { names: failures.join(', ') }, { permanent: true });
+    } else {
+        // 4. Update the Setting so it doesn't run again
+        await game.settings.set('sla-industries', 'schemaVersion', DATA_MODEL_VERSION);
+        notify.info('SLA.Notify.Migration.Complete', undefined, { permanent: false });
+    }
     if (invalidScl.length) {
         notify.warn('SLA.Notify.Scl.MigrationInvalid', { names: invalidScl.join(', ') }, { permanent: true });
     }
@@ -258,42 +271,50 @@ const MIGRATION_200_ACTOR_HTML_FIELDS = {
  * 2.0.0: Application V2 sheets use `<prose-mirror>` for these fields; undefined/null in the database
  * can prevent clean binding. Normalize once so migrated worlds have explicit empty HTML strings.
  */
-export async function migrateTo200() {
+export async function migrateTo200(failures = []) {
     console.log('SLA Industries | Migration 2.0.0: HTML field normalization for V2 sheets');
 
     for (const actor of game.actors) {
-        const paths = MIGRATION_200_ACTOR_HTML_FIELDS[actor.type];
-        if (!paths?.length) continue;
+        await runMigrationStep(failures, `actor "${actor.name}"`, async () => {
+            const paths = MIGRATION_200_ACTOR_HTML_FIELDS[actor.type];
+            if (!paths?.length) return;
 
-        const updates = {};
-        for (const path of paths) {
-            const v = foundry.utils.getProperty(actor, path);
-            if (v === undefined || v === null) updates[path] = '';
-        }
-        if (!foundry.utils.isEmpty(updates)) {
-            await actor.update(updates);
-            console.log(`SLA | 2.0.0: Default HTML fields on actor "${actor.name}" (${actor.type})`);
-        }
+            const updates = {};
+            for (const path of paths) {
+                const v = foundry.utils.getProperty(actor, path);
+                if (v === undefined || v === null) updates[path] = '';
+            }
+            if (!foundry.utils.isEmpty(updates)) {
+                await actor.update(updates);
+                console.log(`SLA | 2.0.0: Default HTML fields on actor "${actor.name}" (${actor.type})`);
+            }
+        });
     }
 
     for (const item of game.items.contents) {
-        const desc = foundry.utils.getProperty(item, 'system.description');
-        if (desc === undefined || desc === null) {
-            await item.update({ 'system.description': '' });
-            console.log(`SLA | 2.0.0: Initialized system.description on world item "${item.name}"`);
-        }
+        await runMigrationStep(failures, `world item "${item.name}"`, async () => {
+            const desc = foundry.utils.getProperty(item, 'system.description');
+            if (desc === undefined || desc === null) {
+                await item.update({ 'system.description': '' });
+                console.log(`SLA | 2.0.0: Initialized system.description on world item "${item.name}"`);
+            }
+        });
     }
 
     for (const actor of game.actors) {
-        const embedded = [];
-        for (const item of actor.items.contents) {
-            const desc = foundry.utils.getProperty(item, 'system.description');
-            if (desc === undefined || desc === null) embedded.push({ _id: item.id, 'system.description': '' });
-        }
-        if (embedded.length) {
-            await actor.updateEmbeddedDocuments('Item', embedded);
-            console.log(`SLA | 2.0.0: Initialized system.description on ${embedded.length} item(s) on "${actor.name}"`);
-        }
+        await runMigrationStep(failures, `items on "${actor.name}"`, async () => {
+            const embedded = [];
+            for (const item of actor.items.contents) {
+                const desc = foundry.utils.getProperty(item, 'system.description');
+                if (desc === undefined || desc === null) embedded.push({ _id: item.id, 'system.description': '' });
+            }
+            if (embedded.length) {
+                await actor.updateEmbeddedDocuments('Item', embedded);
+                console.log(
+                    `SLA | 2.0.0: Initialized system.description on ${embedded.length} item(s) on "${actor.name}"`
+                );
+            }
+        });
     }
 }
 
@@ -301,7 +322,7 @@ export async function migrateTo200() {
  * 2.1.0: Drug items no longer use `system.mods` or `system.damageReduction` (use embedded Active Effects).
  * Drop those keys from persisted data so it matches the current drug item schema.
  */
-export async function migrateTo210() {
+export async function migrateTo210(failures = []) {
     console.log('SLA Industries | Migration 2.1.0: Remove legacy drug mod/damageReduction fields');
 
     /**
@@ -326,23 +347,29 @@ export async function migrateTo210() {
     };
 
     for (const item of game.items.contents) {
-        const d = drugLegacyDelta(item);
-        if (d) {
-            await item.update(d);
-            console.log(`SLA | 2.1.0: Stripped legacy drug fields from world item "${item.name}"`);
-        }
+        await runMigrationStep(failures, `world item "${item.name}"`, async () => {
+            const d = drugLegacyDelta(item);
+            if (d) {
+                await item.update(d);
+                console.log(`SLA | 2.1.0: Stripped legacy drug fields from world item "${item.name}"`);
+            }
+        });
     }
 
     for (const actor of game.actors) {
-        const embedded = [];
-        for (const item of actor.items.contents) {
-            const d = drugLegacyDelta(item);
-            if (d) embedded.push({ _id: item.id, ...d });
-        }
-        if (embedded.length) {
-            await actor.updateEmbeddedDocuments('Item', embedded);
-            console.log(`SLA | 2.1.0: Stripped legacy drug fields on ${embedded.length} item(s) on "${actor.name}"`);
-        }
+        await runMigrationStep(failures, `items on "${actor.name}"`, async () => {
+            const embedded = [];
+            for (const item of actor.items.contents) {
+                const d = drugLegacyDelta(item);
+                if (d) embedded.push({ _id: item.id, ...d });
+            }
+            if (embedded.length) {
+                await actor.updateEmbeddedDocuments('Item', embedded);
+                console.log(
+                    `SLA | 2.1.0: Stripped legacy drug fields on ${embedded.length} item(s) on "${actor.name}"`
+                );
+            }
+        });
     }
 }
 
