@@ -100,11 +100,23 @@ describe('relay emit and GM-side handler', () => {
         flags: { sla: { targets } }
     });
 
+    let ledgerOverride = null;
+
     const setGame = ({ isActiveGM = true, hasGM = true } = {}) => {
         globalThis.game = {
             user: { isActiveGM },
             users: { activeGM: hasGM ? { id: 'gm' } : null, get: (id) => usersById[id] },
             messages: { get: (id) => messagesById[id] },
+            // Default ledger: what each card was posted with. A test can set ledgerOverride to model an edit.
+            settings: {
+                get: (_ns, key) => {
+                    if (key !== 'attackTargetLedger') return undefined;
+                    if (ledgerOverride) return ledgerOverride;
+                    return Object.fromEntries(
+                        Object.entries(messagesById).map(([id, m]) => [id, m.flags?.sla?.targets ?? []])
+                    );
+                }
+            },
             socket: {
                 emit: (event, data) => emitted.push([event, data]),
                 on: (event, fn) => handlers.set(event, fn)
@@ -116,6 +128,7 @@ describe('relay emit and GM-side handler', () => {
     };
 
     beforeEach(() => {
+        ledgerOverride = null;
         emitted = [];
         handlers = new Map();
         actorsByUuid = {};
@@ -156,6 +169,41 @@ describe('relay emit and GM-side handler', () => {
             'player'
         );
         assert.deepEqual(target.updates, [{ 'system.wounds.lLeg': true }]);
+    });
+
+    test('an author who edits the targets on their own card cannot redirect the wound', async () => {
+        setGame();
+        const { handleWoundRelaySocketMessage } = await import('../../module/helpers/chat/wound-relay.mjs');
+        globalThis.attackerForSpeaker = makeActor('Actor', { ownedBy: ['player'] });
+        const recordedTarget = makeActor();
+        const redirected = makeActor();
+        actorsByUuid['Actor.target'] = recordedTarget;
+        actorsByUuid['Actor.redirected'] = redirected;
+        // The GM recorded the original target when the card was created.
+        ledgerOverride = { msg1: ['Actor.target'] };
+        // The author then rewrites the card's own flags to point at a different actor.
+        messagesById.msg1 = card({ attacker: { id: 'a1' }, targets: ['Actor.redirected'] });
+        await handleWoundRelaySocketMessage(
+            { action: 'applyWoundUpdates', messageId: 'msg1', updates: { 'system.wounds.torso': true } },
+            'player'
+        );
+        assert.deepEqual(redirected.updates, []);
+        assert.deepEqual(recordedTarget.updates, [{ 'system.wounds.torso': true }]);
+    });
+
+    test('a card the GM never recorded fails closed', async () => {
+        setGame();
+        const { handleWoundRelaySocketMessage } = await import('../../module/helpers/chat/wound-relay.mjs');
+        globalThis.attackerForSpeaker = makeActor('Actor', { ownedBy: ['player'] });
+        const target = makeActor();
+        actorsByUuid['Actor.target'] = target;
+        ledgerOverride = {};
+        messagesById.msg1 = card({ attacker: { id: 'a1' } });
+        await handleWoundRelaySocketMessage(
+            { action: 'applyWoundUpdates', messageId: 'msg1', updates: { 'system.wounds.lArm': true } },
+            'player'
+        );
+        assert.deepEqual(target.updates, []);
     });
 
     test('ignores a target uuid sent in the payload and uses the card target instead', async () => {

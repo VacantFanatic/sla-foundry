@@ -58,6 +58,7 @@ test.describe('Player vs unowned NPC: wound side effects (two clients)', () => {
                 type: 'character',
                 ownership: { [user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER }
             });
+            const npc2 = await Actor.create({ name: 'E2E Actor Wound NPC 2', type: 'npc', ownership: { default: 2 } });
             const scene = await Scene.create({
                 name: 'E2E Wound Scene',
                 width: 2000,
@@ -67,8 +68,19 @@ test.describe('Player vs unowned NPC: wound side effects (two clients)', () => {
             const [token] = await scene.createEmbeddedDocuments('Token', [
                 (await npc.getTokenDocument({ x: 500, y: 500 })).toObject()
             ]);
+            const [token2] = await scene.createEmbeddedDocuments('Token', [
+                (await npc2.getTokenDocument({ x: 1000, y: 1000 })).toObject()
+            ]);
             await scene.activate();
-            return { userId: user.id, npcId: npc.id, pcId: pc.id, sceneId: scene.id, tokenId: token.id };
+            return {
+                userId: user.id,
+                npcId: npc.id,
+                npc2Id: npc2.id,
+                pcId: pc.id,
+                sceneId: scene.id,
+                tokenId: token.id,
+                token2Uuid: token2.uuid
+            };
         }, PLAYER_NAME);
 
         player = await joinAs(browser, PLAYER_NAME, baseURL);
@@ -84,6 +96,7 @@ test.describe('Player vs unowned NPC: wound side effects (two clients)', () => {
                 .evaluate(async (s) => {
                     await game.scenes.get(s.sceneId)?.delete();
                     await game.actors.get(s.npcId)?.delete();
+                    await game.actors.get(s.npc2Id)?.delete();
                     await game.actors.get(s.pcId)?.delete();
                     await game.users.get(s.userId)?.delete();
                 })
@@ -167,6 +180,66 @@ test.describe('Player vs unowned NPC: wound side effects (two clients)', () => {
         await player.page.waitForTimeout(1500);
 
         expect(await statuses(gm, setup.npcId)).toEqual(['bleeding', 'stunned']);
+        expect(player.errors).toEqual([]);
+    });
+
+    test('a player who edits the targets on their own card cannot redirect a relayed wound', async () => {
+        test.setTimeout(120_000);
+        await resetWounds();
+        const npc2Id = setup.npc2Id;
+        await gm.evaluate(async (id) => {
+            await game.actors.get(id).update({
+                'system.wounds': { head: false, torso: false, lArm: false, rArm: false, lLeg: false, rLeg: false }
+            });
+        }, npc2Id);
+        player.errors.length = 0;
+
+        // The player posts a card for their own character, aimed at the NPC they cannot modify.
+        const npcTokenUuid = `Scene.${setup.sceneId}.Token.${setup.tokenId}`;
+        const messageId = await player.page.evaluate(
+            async ({ pcId, targetUuid }) => {
+                const msg = await ChatMessage.create({
+                    content: '<p>E2E wound card</p>',
+                    speaker: { actor: pcId },
+                    flags: { sla: { targets: [targetUuid] } }
+                });
+                return msg.id;
+            },
+            { pcId: setup.pcId, targetUuid: npcTokenUuid }
+        );
+
+        // The GM's client records the targets at creation, before anything else happens.
+        await gm.waitForFunction(
+            (id) => Boolean(game.settings.get('sla-industries', 'attackTargetLedger')?.[id]),
+            messageId,
+            { timeout: 15_000 }
+        );
+
+        // The player rewrites the targets on their own card to the second NPC.
+        await player.page.evaluate(
+            async ({ id, targetUuid }) => {
+                await game.messages.get(id).update({ 'flags.sla.targets': [targetUuid] });
+            },
+            { id: messageId, targetUuid: setup.token2Uuid }
+        );
+
+        // The player relays a torso wound for that card, as the wound roll does.
+        await player.page.evaluate(
+            (id) =>
+                game.socket.emit('system.sla-industries', {
+                    action: 'applyWoundUpdates',
+                    messageId: id,
+                    updates: { 'system.wounds.torso': true }
+                }),
+            messageId
+        );
+        // Non-vacuous: the relay must reach the GM and wound the recorded target. Only then is the other NPC's
+        // unchanged state meaningful.
+        await gm.waitForFunction((id) => game.actors.get(id).system.wounds.torso === true, setup.npcId, {
+            timeout: 15_000
+        });
+        await player.page.waitForTimeout(1500);
+        expect(await gm.evaluate((id) => game.actors.get(id).system.wounds.torso, npc2Id)).toBe(false);
         expect(player.errors).toEqual([]);
     });
 
