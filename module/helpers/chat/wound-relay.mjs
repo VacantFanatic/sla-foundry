@@ -8,6 +8,8 @@
  * tests can import them without Foundry; only the relay helpers touch `game`.
  */
 
+import { ATTACK_TARGET_LEDGER_SETTING, recordedTargetsFor } from './attack-target-ledger.mjs';
+
 export const WOUND_RELAY_SOCKET_EVENT = 'system.sla-industries';
 export const WOUND_RELAY_SOCKET_ACTION = 'applyWoundUpdates';
 
@@ -54,7 +56,8 @@ export function buildWoundRelayMessage({ messageId, updates }) {
 
 /**
  * Active-GM check: the target UUID the card authorises, or null. Only the card's author may relay for it, the author
- * must own the attacker, and the target is the card's first target (never a payload value).
+ * must own the attacker, and the target is the first target the GM recorded when the card was created (never a
+ * payload value, and never the card's own flags, which the author can edit).
  *
  * @param {{ cardAuthorId: string, senderId: string, attackerOwnedBySender: boolean, targets: unknown }} args
  * @returns {string|null}
@@ -89,12 +92,14 @@ export async function handleWoundRelaySocketMessage(data, senderId) {
     const sender = senderId ? game.users.get(senderId) : null;
     if (!card || !sender) return;
 
+    // The targets come from the GM's record taken when the card was created, not from the card's own flags.
+    const ledger = game.settings.get('sla-industries', ATTACK_TARGET_LEDGER_SETTING);
     const attacker = ChatMessage.getSpeakerActor(card.speaker);
     const targetUuid = resolveWoundRelayTarget({
         cardAuthorId: card.author?.id ?? card.user?.id,
         senderId,
         attackerOwnedBySender: Boolean(attacker?.testUserPermission(sender, 'OWNER')),
-        targets: card.flags?.sla?.targets
+        targets: recordedTargetsFor(ledger, data.messageId)
     });
     if (!targetUuid) return;
 

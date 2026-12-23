@@ -322,7 +322,8 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
         const result = await page.evaluate(async () => {
             const roll = await new Roll('2d10 - 4').evaluate();
             const rawTotal = roll.total;
-            const minDamage = 9;
+            // 2d10 - 4 ranges from 2 to 16, so a minimum of 17 is always raised: the test never depends on the dice.
+            const minDamage = 17;
             const { buildDamageTooltip } = await import('/systems/sla-industries/module/helpers/dice.mjs');
             const content = await foundry.applications.handlebars.renderTemplate(
                 'systems/sla-industries/templates/chat/chat-damage.hbs',
@@ -346,7 +347,7 @@ test.describe('GM: SLAChat card render helpers (document API)', () => {
         await toggle.click();
         await expect(tooltip).toBeVisible();
         await expect(tooltip).toContainText('2d10 - 4');
-        await expect(tooltip).toContainText('Raised to minimum damage 9 (final 9)');
+        await expect(tooltip).toContainText('Raised to minimum damage 17 (final 17)');
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
         // A Foundry tour overlay can sit over the chat after the first click; dispatch the second click directly.
         await toggle.evaluate((el) => el.click());

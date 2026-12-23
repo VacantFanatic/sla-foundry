@@ -9,6 +9,11 @@ New entries go under `## [Unreleased]`.
 ### Changed
 
 - **Local variables no longer shadow the `t` translation helper.** Three call sites named a local `t`; they are renamed. No behaviour change.
+- **Chat card handlers bind the actor as a constant.** No behaviour change; the two handlers never reassigned it.
+
+### Fixed
+
+- **Wound relays use the targets the GM recorded when the card was posted.** A player who edits the targets on their own card can no longer point a relayed wound at another actor. A card the GM never recorded applies no wound.
 
 ## [Unreleased]
 
