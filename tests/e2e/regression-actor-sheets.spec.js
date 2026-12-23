@@ -77,29 +77,25 @@ test.describe('SLA actor sheet UI — regression', () => {
         await expect(sheet.locator('nav.sheet-tabs a[data-tab="notes"]')).toBeVisible();
     });
 
-    test('character sheet — tab navigation shows combat, inventory, traits, and notes panels', async ({ page }) => {
-        const actorId = await createTestActor(page);
-        const sheet = await openActorSheet(page, actorId);
+    // One test per tab. The single test that walked all five tabs took 48 to 54 seconds against a 60 second budget,
+    // so a slow run timed out. Each tab now gets its own actor and sheet and a short run.
+    const CHARACTER_TABS = [
+        { tab: 'combat', panel: '.sla-combat-loadout' },
+        { tab: 'inventory' },
+        { tab: 'effects', panel: '.sla-effect-search' },
+        { tab: 'traits', panel: '.sla-traits-panel' },
+        { tab: 'notes', panel: '.sla-notes-panel' }
+    ];
+    for (const { tab, panel } of CHARACTER_TABS) {
+        test(`character sheet — the ${tab} tab opens and shows its panel`, async ({ page }) => {
+            const actorId = await createTestActor(page);
+            const sheet = await openActorSheet(page, actorId);
 
-        await clickActorSheetTab(sheet, 'combat');
-        await expect(sheet.locator('.tab[data-tab="combat"]')).toHaveClass(/active/);
-        await expect(sheet.locator('.sla-combat-loadout')).toBeVisible();
-
-        await clickActorSheetTab(sheet, 'inventory');
-        await expect(sheet.locator('.tab[data-tab="inventory"]')).toHaveClass(/active/);
-
-        await clickActorSheetTab(sheet, 'effects');
-        await expect(sheet.locator('.tab[data-tab="effects"]')).toHaveClass(/active/);
-        await expect(sheet.locator('.sla-effect-search')).toBeVisible();
-
-        await clickActorSheetTab(sheet, 'traits');
-        await expect(sheet.locator('.tab[data-tab="traits"]')).toHaveClass(/active/);
-        await expect(sheet.locator('.sla-traits-panel')).toBeVisible();
-
-        await clickActorSheetTab(sheet, 'notes');
-        await expect(sheet.locator('.tab[data-tab="notes"]')).toHaveClass(/active/);
-        await expect(sheet.locator('.sla-notes-panel')).toBeVisible();
-    });
+            await clickActorSheetTab(sheet, tab);
+            await expect(sheet.locator(`.tab[data-tab="${tab}"]`)).toHaveClass(/active/);
+            if (panel) await expect(sheet.locator(panel)).toBeVisible();
+        });
+    }
 
     test('character sheet — stat roll posts to chat', async ({ page }) => {
         const actorId = await createTestActor(page, {
