@@ -327,5 +327,7 @@
     "SLA.LuckDialog.Flavor.RerolledSd": "Dé de réussite relancé (Chance)",
     "SLA.LuckDialog.Flavor.AddedModifier": "+{amount} ajouté au dé de réussite (Chance)",
     "SLA.LuckDialog.Flavor.RerolledSkillDice": "{n} dés de compétence relancés (Chance)",
-    "SLA.XPDialog.IncreaseToRank": "Passer au rang {rank}"
+    "SLA.XPDialog.IncreaseToRank": "Passer au rang {rank}",
+    "SLA.Notify.Migration.PartialFailure": "La mise à jour des données du monde n'a pas pu terminer ces documents : {names}. Les autres ont été mis à jour. La mise à jour sera retentée au prochain chargement.",
+    "SLA.Migration.StepNaturalWeapons": "Armes naturelles"
 }
