@@ -17,6 +17,7 @@ New entries go under `## [Unreleased]`.
 - **Wound relays use the targets the GM recorded when the card was posted.** A player who edits the targets on their own card can no longer point a relayed wound at another actor. A card the GM never recorded applies no wound.
 - **Actor notes and item descriptions are cleaned before they are shown.** Event-handler attributes, script elements and `javascript:` links written into a notes or description field no longer reach the sheet, for any viewer.
 - **Toast text escapes the names it is given.** A toast built from an actor, item or token name shows any markup in that name as text.
+- **Leftover comments in the encumbrance code are removed.** No behaviour change.
 
 ## [Unreleased]
 

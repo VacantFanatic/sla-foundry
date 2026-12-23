@@ -254,7 +254,7 @@ export class SlaActor extends Actor {
         // object must exist first (a missing system.armor used to throw here).
         if (!system.armor) system.armor = { pv: 0, resist: 0 };
 
-        // FIX: Iterate values(), otherwise Collection yields [id, item] entries
+        // Iterate values(): a Collection's iterator yields [id, item] entries.
         for (const item of this.items.values()) {
             const d = item.system;
 
@@ -283,9 +283,6 @@ export class SlaActor extends Actor {
 
         // Trait point balance (Disadvantage gains minus Advantage costs; target 0)
         system.traitBalance = computeTraitBalance(this.items.filter((i) => i.type === 'trait'));
-
-        // Create encumbrance object if missing (for safety, though we check below)
-        // Or better: Only write to it if it exists.
 
         // ------------------------------------------
         // ENCUMBRANCE LOGIC (Characters Only)
