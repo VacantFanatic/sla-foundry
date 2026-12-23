@@ -181,3 +181,17 @@ export function createSLARoll(formula) {
     }
     return roll;
 }
+
+/**
+ * Rebuild a roll after its evaluated terms have been changed (a rerolled die), so its total follows the new results.
+ * Uses Foundry's public `Roll.fromTerms`, which recomputes the total itself, and keeps the original roll's options.
+ * The caller must use the returned roll, because it is a new object.
+ * @param {Roll} roll  An evaluated roll whose terms were edited in place.
+ * @param {typeof Roll} [RollClass]  Injected for unit tests; defaults to the global Roll.
+ * @returns {Roll}
+ */
+export function rollWithRecomputedTotal(roll, RollClass = globalThis.Roll) {
+    const fresh = RollClass.fromTerms(roll.terms);
+    fresh.options = roll.options;
+    return fresh;
+}
