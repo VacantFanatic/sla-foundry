@@ -41,6 +41,8 @@ export function getLinkedDisciplineImage(item) {
     return disciplineItem ? disciplineItem.img : 'icons/svg/item-bag.svg';
 }
 
+import { enrichCleanHtml } from './enrich-html.mjs';
+
 /**
  * Enriches item description HTML.
  * @param {Item} item - The item to enrich description for.
@@ -48,8 +50,5 @@ export function getLinkedDisciplineImage(item) {
  */
 export async function enrichItemDescription(item) {
     const raw = item.system?.description ?? '';
-    return await foundry.applications.ux.TextEditor.enrichHTML(raw, {
-        async: true,
-        relativeTo: item
-    });
+    return await enrichCleanHtml(raw, { relativeTo: item });
 }

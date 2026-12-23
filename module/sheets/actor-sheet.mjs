@@ -41,6 +41,7 @@ import { processWeaponRoll, renderAttackDialog } from './actor/weapon-rolls.mjs'
 import { computeActiveEffectKeyValue } from '../documents/derived/active-effects.mjs';
 import { isTimeDurationOverdue } from '../documents/derived/effect-duration.mjs';
 import { SOURCE_NAME_FLAG, isOrphanedItemCopy } from '../documents/actor/effect-expiry.mjs';
+import { enrichCleanHtml } from '../helpers/enrich-html.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -483,10 +484,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // --- CHECK IF EBONITE ---
         context.isEbonite = isEbonite(this.actor);
 
-        context.enrichedNotes = await foundry.applications.ux.TextEditor.enrichHTML(this.actor.system.notes, {
-            async: true,
-            relativeTo: this.actor
-        });
+        context.enrichedNotes = await enrichCleanHtml(this.actor.system.notes, { relativeTo: this.actor });
 
         return context;
     }
