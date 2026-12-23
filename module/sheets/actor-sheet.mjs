@@ -27,6 +27,7 @@ import {
 } from './actor/sheet-helpers.mjs';
 import { canProceedWithWeaponAttack, resolveRangedAttackContext } from './actor/weapon-gates.mjs';
 import { buildVitalsContext } from './actor/combat-context.mjs';
+import { renderSystemView } from './actor/render-system-view.mjs';
 import {
     isEncumbranceOverloaded,
     isEncumbranceWarning,
@@ -336,7 +337,7 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         context.editable = this.isEditable;
         // CRITICAL FIX: Use 'this.actor.system' to access runtime derived data (like .total)
         // context.data (from super.getData) only contains the database properties in some versions.
-        context.system = this.actor.system;
+        context.system = renderSystemView(this.actor.system);
         context.flags = this.actor.flags;
 
         // Base stat scores from document source (ignore active-effect overlays on .value so inputs stay true base)
@@ -371,14 +372,9 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             }
         }
 
-        // ... (Keep your existing stats/ratings/wounds initialization) ...
-        context.system.stats = context.system.stats || {};
-        context.system.ratings = context.system.ratings || {};
-        context.system.wounds = context.system.wounds || {};
-        context.system.move = context.system.move || {};
-        context.system.conditions = context.system.conditions || {};
-
         Object.assign(context, buildVitalsContext(this.actor));
+        // The sheet's own copy of the conditions, synced from Active Effects above (see buildVitalsContext).
+        context.system.conditions = context.syncedConditions;
 
         if (isEncumbranceOverloaded(context.system.encumbrance?.value, context.system.encumbrance?.max)) {
             context.encumbranceClass = 'sla-encumbrance-over';
