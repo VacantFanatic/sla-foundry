@@ -222,85 +222,6 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
 
     /**
-     * Core window-header CSS forces square icon buttons and can flatten children to inline; inline layout wins.
-     * @param {HTMLElement} track
-     * @param {HTMLElement} thumb
-     * @param {HTMLElement} labL
-     * @param {HTMLElement} labR
-     * @param {boolean} isPlay
-     */
-    #applyHeaderStatSwitchInlineLayout(track, thumb, labL, labR, isPlay) {
-        track.style.setProperty('display', 'grid');
-        track.style.setProperty('grid-template-columns', '1fr 1fr');
-        track.style.setProperty('align-items', 'stretch');
-        track.style.setProperty('position', 'relative');
-        track.style.setProperty('box-sizing', 'border-box');
-        track.style.setProperty('width', '3.75rem');
-        track.style.setProperty('min-width', '3.75rem');
-        track.style.setProperty('height', '1.5rem');
-        track.style.setProperty('min-height', '1.5rem');
-        track.style.setProperty('background', 'var(--sla-switch-track)');
-        track.style.setProperty('border', '1px solid rgba(var(--sla-accent-rgb), 0.55)');
-        track.style.setProperty('border-radius', '999px');
-        track.style.setProperty('overflow', 'hidden');
-        track.style.setProperty('box-shadow', 'inset 0 1px 3px rgba(0, 0, 0, 0.45)');
-
-        for (const lab of [labL, labR]) {
-            lab.style.setProperty('display', 'flex');
-            lab.style.setProperty('align-items', 'center');
-            lab.style.setProperty('justify-content', 'center');
-            lab.style.setProperty('position', 'relative');
-            lab.style.setProperty('z-index', '2');
-            lab.style.setProperty('min-width', '0');
-            lab.style.setProperty('font-family', 'var(--sla-switch-font)');
-            lab.style.setProperty('font-size', 'var(--sla-text-label-min)');
-            lab.style.setProperty('font-weight', '800');
-            lab.style.setProperty('pointer-events', 'none');
-            lab.style.setProperty('user-select', 'none');
-        }
-        if (isPlay) {
-            labL.style.setProperty('color', 'var(--sla-switch-ink-dim)');
-            labR.style.setProperty('color', 'var(--sla-switch-ink)');
-        } else {
-            labL.style.setProperty('color', 'var(--sla-switch-ink)');
-            labR.style.setProperty('color', 'var(--sla-switch-ink-dim)');
-        }
-
-        thumb.style.setProperty('position', 'absolute');
-        thumb.style.setProperty('top', '2px');
-        thumb.style.setProperty('bottom', '2px');
-        thumb.style.setProperty('left', isPlay ? 'calc(50% + 1px)' : '2px');
-        thumb.style.setProperty('width', 'calc(50% - 3px)');
-        thumb.style.setProperty('border-radius', '999px');
-        thumb.style.setProperty('background', 'var(--sla-accent)');
-        thumb.style.setProperty('box-shadow', '0 1px 4px rgba(0, 0, 0, 0.55)');
-        thumb.style.setProperty('z-index', '1');
-        thumb.style.setProperty('transition', 'left 0.22s ease');
-        thumb.style.setProperty('pointer-events', 'none');
-    }
-
-    /** @param {HTMLElement} el */
-    #applyHeaderStatSwitchHostInlineLayout(el) {
-        el.style.setProperty('display', 'inline-flex');
-        el.style.setProperty('align-items', 'center');
-        el.style.setProperty('justify-content', 'center');
-        el.style.setProperty('width', 'auto');
-        el.style.setProperty('min-width', '3.75rem');
-        el.style.setProperty('max-width', 'none');
-        el.style.setProperty('height', 'auto');
-        el.style.setProperty('min-height', '1.5rem');
-        el.style.setProperty('max-height', 'none');
-        el.style.setProperty('padding', '0');
-        el.style.setProperty('margin', '0');
-        el.style.setProperty('border', 'none');
-        el.style.setProperty('background', 'transparent');
-        el.style.setProperty('overflow', 'visible');
-        el.style.setProperty('line-height', '1');
-        el.style.setProperty('flex', '0 0 auto');
-        el.style.setProperty('box-shadow', 'none');
-    }
-
-    /**
      * Sliding E | P switch for the window header (left = Edit, right = Play).
      * @param {boolean} isPlay
      * @param {boolean} interactive
@@ -323,7 +244,6 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         thumb.setAttribute('aria-hidden', 'true');
 
         track.append(labL, labR, thumb);
-        this.#applyHeaderStatSwitchInlineLayout(track, thumb, labL, labR, isPlay);
 
         const cls = `sla-header-stat-switch ${isPlay ? 'is-play' : 'is-edit'}${interactive ? '' : ' sla-header-stat-switch--static'}`;
         if (interactive) {
@@ -333,14 +253,12 @@ export class SlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             b.setAttribute('role', 'switch');
             b.setAttribute('aria-checked', isPlay ? 'true' : 'false');
             b.title = game.i18n.localize('SLA.StatSheetMode.SwitchTitle');
-            this.#applyHeaderStatSwitchHostInlineLayout(b);
             b.appendChild(track);
             return b;
         }
         const d = document.createElement('div');
         d.className = cls;
         d.title = game.i18n.localize(isPlay ? 'SLA.StatSheetMode.PlayTitle' : 'SLA.StatSheetMode.EditTitle');
-        this.#applyHeaderStatSwitchHostInlineLayout(d);
         d.appendChild(track);
         return d;
     }
