@@ -36,7 +36,7 @@ export async function onRollDamage(ev) {
 
         const uuid = readDataString(card, 'actor-uuid');
         const actorId = readDataString(card, 'actor-id');
-        let actor = uuid ? await fromUuid(uuid) : game.actors.get(actorId);
+        const actor = uuid ? await fromUuid(uuid) : game.actors.get(actorId);
 
         if (!actor) return notify.error('SLA.Notify.Common.ActorNotFound');
         if (!actor.isOwner) return notify.warn('SLA.Notify.Common.NotOwner');
@@ -443,7 +443,7 @@ export async function onLuck(ev) {
 
     const uuid = readDataString(card, 'actor-uuid');
     const actorId = readDataString(card, 'actor-id');
-    let actor = uuid ? await fromUuid(uuid) : game.actors.get(actorId);
+    const actor = uuid ? await fromUuid(uuid) : game.actors.get(actorId);
 
     if (!actor) return notify.error('SLA.Notify.Common.ActorNotFound');
     if (!actor.isOwner) return notify.warn('SLA.Notify.Common.NotOwner');
