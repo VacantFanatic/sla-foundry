@@ -1,6 +1,7 @@
 import { normalizeEbbEffect, normalizeEbbHealWoundMode } from '../../helpers/items.mjs';
 import { getEbbMosDamageBonus } from '../../helpers/ebb-mos.mjs';
 import { esc, strong, t } from '../../helpers/chat/text.mjs';
+import { resolveMosOutcome } from '../../helpers/mos.mjs';
 
 /**
  * Pure roll math helpers extracted from SlaActorSheet.
@@ -150,32 +151,11 @@ export function buildWeaponRollMods(formState) {
 }
 
 /**
+ * Weapon MOS outcome. The table lives in helpers/mos.mjs, shared with the Luck recalculation.
  * @param {{ isSuccess: boolean, successThroughExperience: boolean, skillSuccessCount: number }}
  */
 export function resolveWeaponMosOutcome({ isSuccess, successThroughExperience, skillSuccessCount }) {
-    let mosDamageBonus = 0;
-    let mosEffectText = isSuccess ? t('SLA.Chat.Outcome.StandardHit') : t('SLA.Chat.Outcome.Failed');
-    let mosChoiceData = { hasChoice: false, choiceType: '', choiceDmg: 0 };
-    let shouldApplyHeadWound = false;
-
-    if (isSuccess && !successThroughExperience) {
-        if (skillSuccessCount === 1) {
-            mosDamageBonus = 1;
-            mosEffectText = t('SLA.Chat.Outcome.PlusOneDamage');
-        } else if (skillSuccessCount === 2) {
-            mosEffectText = t('SLA.Chat.Outcome.Mos2');
-            mosChoiceData = { hasChoice: true, choiceType: 'arm', choiceDmg: 2 };
-        } else if (skillSuccessCount === 3) {
-            mosEffectText = t('SLA.Chat.Outcome.Mos3');
-            mosChoiceData = { hasChoice: true, choiceType: 'leg', choiceDmg: 4 };
-        } else if (skillSuccessCount >= 4) {
-            mosDamageBonus = 6;
-            mosEffectText = `${strong(t('SLA.Chat.Outcome.HeadShot'), 'danger')} ${t('SLA.Chat.Outcome.HeadShotBonus')}`;
-            shouldApplyHeadWound = true;
-        }
-    }
-
-    return { mosDamageBonus, mosEffectText, mosChoiceData, shouldApplyHeadWound };
+    return resolveMosOutcome({ isSuccess, successThroughExperience, skillHits: skillSuccessCount });
 }
 
 /**
