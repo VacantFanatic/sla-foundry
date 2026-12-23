@@ -16,6 +16,7 @@ New entries go under `## [Unreleased]`.
 
 ### Fixed
 
+- **Opening or re-rendering an actor sheet no longer writes to the actor.** The sheet and combat HUD filled in missing sections and synced Active Effect conditions onto the document during render. They now work on a copy, so the document is no longer changed by viewing it.
 - **A difficulty change applies the head wound from the GM's recorded target.** The head wound on a weapon card at 4+ hits is taken from the target the card recorded when it was posted, not from the card's editable flags, and a card records it once. The wound goes through the same path as the original roll.
 - **A Luck reroll to 4+ hits applies the head wound.** It uses the same wound path as the original roll, including the GM relay for targets the attacker does not own, and a card records the wound once, so a later reroll does not apply it again.
 - **Weapon ROF rerolls rebuild the roll with Foundry's public API.** The posted total follows the rerolled die, as before, without writing Roll's private total. Players see the same result.
