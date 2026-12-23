@@ -94,8 +94,29 @@ function initPrepareItemBuckets() {
     };
 }
 
+/**
+ * A plain row for the sheet and HUD templates. The derived fields set in classifyItems go on this row, never on
+ * the Item document: documents are shared by every render, the combat HUD and the rolls. The list is the fields
+ * the templates read.
+ *
+ * @param {object} item - an Item document (or a plain object with the same fields)
+ * @returns {object}
+ */
+function itemRow(item) {
+    return {
+        _id: item._id,
+        id: item.id,
+        uuid: item.uuid,
+        name: item.name,
+        type: item.type,
+        img: item.img,
+        system: item.system
+    };
+}
+
 function classifyItems(items, rollData, buckets) {
-    for (const item of items) {
+    for (const source of items) {
+        const item = itemRow(source);
         item.img = item.img || 'icons/svg/item-bag.svg';
 
         if (item.type === 'toxicant') {
