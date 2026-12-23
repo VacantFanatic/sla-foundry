@@ -1084,5 +1084,9 @@
     "SLA.Ledger.Bpn.Payout": "Payout",
     "SLA.Ledger.Bpn.RewardFallback": "Not set: pays the {amount} printed on the card.",
     "SLA.ActorSheet.DebtPercent": "Debt %",
-    "SLA.ActorSheet.DebtPercentHint": "Percentage of credit income deducted for the Debt trait (rank x 10%). Set by the trait's rank."
+    "SLA.ActorSheet.DebtPercentHint": "Percentage of credit income deducted for the Debt trait (rank x 10%). Set by the trait's rank.",
+    "SLA.LuckDialog.Flavor.RerolledSd": "Rerolled Success Die (Luck)",
+    "SLA.LuckDialog.Flavor.AddedModifier": "Added +{amount} to Success Die (Luck)",
+    "SLA.LuckDialog.Flavor.RerolledSkillDice": "Rerolled {n} Skill Dice (Luck)",
+    "SLA.XPDialog.IncreaseToRank": "Increase to Rank {rank}"
 }

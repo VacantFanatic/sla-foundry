@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`.
 
 ### Changed
 
+- **Luck and XP dialog text is translated.** The Luck reroll and modifier notes on chat cards, and the XP rank labels, now come from the language files. French gets the Luck dialog strings; they were in English before.
 - **The Edit/Play header switch is styled from the stylesheet.** Its layout was set inline in the sheet script. The computed layout and colours are unchanged.
 - **Margin of success has one table.** The weapon roll and the Luck recalculation read the same MOS table, so their damage and effect text cannot drift apart. No change to results.
 - **Local variables no longer shadow the `t` translation helper.** Three call sites named a local `t`; they are renamed. No behaviour change.

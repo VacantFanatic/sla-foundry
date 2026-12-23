@@ -170,7 +170,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 const currentRank = parseInt(skill.system.rank) || 0;
                 const upgradeOptions = [];
                 for (let rank = currentRank + 1; rank <= 4; rank++) {
-                    upgradeOptions.push({ rank, label: `Increase to Rank ${rank}` });
+                    upgradeOptions.push({ rank, label: game.i18n.format('SLA.XPDialog.IncreaseToRank', { rank }) });
                 }
                 return { ...skill, upgradeOptions, currentRank };
             });
@@ -182,7 +182,7 @@ export class XPDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 const currentRank = parseInt(discipline.system.rank) || 0;
                 const upgradeOptions = [];
                 for (let rank = currentRank + 1; rank <= 4; rank++) {
-                    upgradeOptions.push({ rank, label: `Increase to Rank ${rank}` });
+                    upgradeOptions.push({ rank, label: game.i18n.format('SLA.XPDialog.IncreaseToRank', { rank }) });
                 }
                 return { ...discipline, upgradeOptions, currentRank };
             });

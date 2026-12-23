@@ -213,7 +213,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
 
         this._updateRollTotal(roll);
 
-        await this._updateMessage(roll, 'Rerolled Success Die (Luck)');
+        await this._updateMessage(roll, t('SLA.LuckDialog.Flavor.RerolledSd'));
     }
 
     async _applyModifier(amount) {
@@ -225,7 +225,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         roll.terms.push(new foundry.dice.terms.NumericTerm({ number: amount, options: { flavor: 'Luck' } }));
 
         this._updateRollTotal(roll);
-        await this._updateMessage(roll, `Added +${amount} to Success Die (Luck)`);
+        await this._updateMessage(roll, t('SLA.LuckDialog.Flavor.AddedModifier', { amount }));
     }
 
     async _applyRerollSkill(indices) {
@@ -248,7 +248,7 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         }
 
         this._updateRollTotal(roll);
-        await this._updateMessage(roll, `Rerolled ${indices.length} Skill Dice (Luck)`);
+        await this._updateMessage(roll, t('SLA.LuckDialog.Flavor.RerolledSkillDice', { n: indices.length }));
     }
 
     /**
