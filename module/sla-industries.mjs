@@ -73,7 +73,10 @@ import { notify } from './helpers/notify.mjs';
 import { shouldRunMigration } from './helpers/migration-gate.mjs';
 import {
     MOVED_FLAG,
+    MOVED_TURN_FLAG,
     SYSTEM_ID as MOVED_SYSTEM_ID,
+    isMovedThisTurn,
+    movementTurnKey,
     buildMovedResetUpdates,
     decorateTracker
 } from './helpers/combat-movement.mjs';
@@ -148,6 +151,8 @@ function resetMovementActionUsed(tokenLike) {
 function isMovementActionUsed(tokenLike) {
     const { combat, combatant } = getCombatAndCombatantForToken(tokenLike);
     if (!combat || !combat.started || !combatant) return false;
+    // The shared flag, set by whichever client moved this combatant this turn, locks it everywhere.
+    if (isMovedThisTurn(combatant, combat)) return true;
     const key = getMovementStateKey(combat.id, combatant.id);
     if (!key) return false;
 
@@ -162,10 +167,16 @@ function isMovementActionUsed(tokenLike) {
 }
 
 /** Mirror the movement state onto the combatant so every client's tracker can show it. */
-async function mirrorMovedFlag(combatant, used) {
+async function mirrorMovedFlag(combatant, used, combat) {
     if (!combatant?.canUserModify?.(game.user, 'update')) return;
-    if ((combatant.getFlag(MOVED_SYSTEM_ID, MOVED_FLAG) === true) === used) return;
-    await combatant.setFlag(MOVED_SYSTEM_ID, MOVED_FLAG, used);
+    const turnKey = used && combat ? movementTurnKey(combat) : null;
+    const flagUsed = combatant.getFlag(MOVED_SYSTEM_ID, MOVED_FLAG) === true;
+    const flagTurn = combatant.getFlag(MOVED_SYSTEM_ID, MOVED_TURN_FLAG) ?? null;
+    if (flagUsed === used && flagTurn === turnKey) return;
+    await combatant.update({
+        [`flags.${MOVED_SYSTEM_ID}.${MOVED_FLAG}`]: used,
+        [`flags.${MOVED_SYSTEM_ID}.${MOVED_TURN_FLAG}`]: turnKey
+    });
 }
 
 function canTokenMoveThisTurn(tokenLike) {
@@ -539,12 +550,14 @@ Hooks.once('ready', async function () {
         if (!isMoveUpdate) return;
         if (isUndoMovement(options)) {
             resetMovementActionUsed(tokenDocument);
-            mirrorMovedFlag(getCombatAndCombatantForToken(tokenDocument).combatant, false);
+            const undone = getCombatAndCombatantForToken(tokenDocument);
+            mirrorMovedFlag(undone.combatant, false, undone.combat);
             notify.info('SLA.Notify.Movement.Undone');
             return;
         }
         markMovementActionUsed(tokenDocument);
-        mirrorMovedFlag(getCombatAndCombatantForToken(tokenDocument).combatant, true);
+        const moved = getCombatAndCombatantForToken(tokenDocument);
+        mirrorMovedFlag(moved.combatant, true, moved.combat);
     });
 
     // Stunned: act at the lowest initiative in the encounter — clamp to current minimum when initiative updates
