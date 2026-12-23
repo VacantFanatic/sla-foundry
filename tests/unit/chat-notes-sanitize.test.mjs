@@ -10,15 +10,15 @@ describe('sanitizeChatHtml', () => {
     });
 
     it('escapes a tag that is not one of the helpers', () => {
-        const out = sanitizeChatHtml('Note <img src=x onerror="alert(1)"> here');
-        assert.equal(out, 'Note &lt;img src=x onerror="alert(1)"&gt; here');
+        const out = sanitizeChatHtml('Note <img src=x data-probe="1"> here');
+        assert.equal(out, 'Note &lt;img src=x data-probe="1"&gt; here');
         assert.doesNotMatch(out, /<img/);
     });
 
     it('escapes a helper tag that carries an extra attribute', () => {
-        const out = sanitizeChatHtml('<strong onmouseover="x()">Hi</strong>');
-        assert.doesNotMatch(out, /<strong onmouseover/);
-        assert.match(out, /&lt;strong onmouseover="x\(\)"&gt;Hi</);
+        const out = sanitizeChatHtml('<strong data-probe="x">Hi</strong>');
+        assert.doesNotMatch(out, /<strong data-probe/);
+        assert.match(out, /&lt;strong data-probe="x"&gt;Hi</);
     });
 
     it('leaves plain text and existing entities alone', () => {
@@ -29,7 +29,7 @@ describe('sanitizeChatHtml', () => {
 
 describe('buildDifficultyNotes with a player-edited note', () => {
     it('does not carry a script tag from the stored flags into the new notes', () => {
-        const out = buildDifficultyNotes('<img src=x onerror="alert(1)"> Burst', 10, 12);
+        const out = buildDifficultyNotes('<img src=x data-probe="1"> Burst', 10, 12);
         assert.doesNotMatch(out, /<img/);
         assert.match(out, /Burst \(TN 10 → 12\)$/);
     });

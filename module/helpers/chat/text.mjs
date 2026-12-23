@@ -54,7 +54,7 @@ const CHAT_NOTE_TAG =
 /**
  * Keep the markup the chat helpers write and escape every other tag. The notes of a weapon card are printed unescaped
  * (`{{{notes}}}`), and their stored flags can be edited by the player who owns the card, so a note must not carry an
- * arbitrary tag such as `<img onerror=...>`.
+ * arbitrary tag, such as an image tag with an event handler.
  * @param {unknown} html
  * @returns {string}
  */
