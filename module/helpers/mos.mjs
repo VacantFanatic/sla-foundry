@@ -38,3 +38,14 @@ export function resolveMosOutcome({ isSuccess, successThroughExperience, skillHi
 
     return { mosDamageBonus, mosEffectText, mosChoiceData, shouldApplyHeadWound };
 }
+
+/**
+ * Whether a Luck recalculation brings a weapon attack to the head wound (4+ hits, not Success Through Experience)
+ * and the card has not recorded the wound yet. A card records it once, so a later reroll does not apply it again.
+ * @param {{ isSuccess: boolean, successThroughExperience: boolean, skillHits: number, headWoundApplied?: boolean }} args
+ * @returns {boolean}
+ */
+export function headWoundDueAfterRecalc({ isSuccess, successThroughExperience, skillHits, headWoundApplied }) {
+    if (headWoundApplied) return false;
+    return resolveMosOutcome({ isSuccess, successThroughExperience, skillHits }).shouldApplyHeadWound;
+}

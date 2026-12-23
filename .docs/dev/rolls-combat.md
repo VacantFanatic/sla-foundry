@@ -83,6 +83,8 @@ Clicking the roll icon on a weapon in the Combat tab (or via `game.sla.rollOwned
 
 "Success Through Experience" fires when the Success Die fails but 4+ skill dice hit; no MOS bonus, just a standard hit.
 
+**Luck and the head wound:** a Luck reroll that brings a weapon attack to 4+ hits applies the same automatic head wound as the original roll, through the same path (`applyHeadWoundToTarget` in `sheets/actor/sheet-helpers.mjs`: the attacker writes the target when it can, otherwise the active GM applies it). The target is the first one the card recorded in the GM-written attack target ledger, not the card's editable flags. The wound is recorded once per card (`flags.sla.headWoundApplied`, set by the original roll or the first Luck recalculation that applies it), so a later reroll does not apply it again. Success Through Experience does not apply it (`headWoundDueAfterRecalc` in `helpers/mos.mjs`).
+
 ### Step 3 — Chat card
 
 `SLAChat.executeStandardDamageRoll()` posts a damage card with:

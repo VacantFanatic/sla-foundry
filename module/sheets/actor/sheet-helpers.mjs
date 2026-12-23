@@ -76,30 +76,53 @@ function registerHeadshotSocket() {
 if (typeof game !== 'undefined' && game?.ready) registerHeadshotSocket();
 else if (typeof Hooks !== 'undefined') Hooks.once('ready', registerHeadshotSocket);
 
-export async function applyHeadshotSideEffect(notes, attackerActor = null) {
-    if (game.user.targets.size === 0) return;
-
-    const target = game.user.targets.first();
-    const targetActor = target?.actor;
-    if (!targetActor || targetActor.system.wounds.head) return;
+/**
+ * Apply a head wound to one target through the attack's wound path: write directly when the attacker can update the
+ * target, otherwise relay to the active GM's client.
+ * @param {Actor | null | undefined} targetActor
+ * @param {Actor | null} [attackerActor]
+ * @returns {Promise<'applied' | 'relayed' | 'already' | 'no-gm' | 'no-target'>}
+ */
+export async function applyHeadWoundToTarget(targetActor, attackerActor = null) {
+    if (!targetActor) return 'no-target';
+    if (targetActor.system.wounds.head) return 'already';
 
     if (targetActor.canUserModify(game.user, 'update')) {
         await applyHeadWoundToActor(targetActor);
-        notes.push(tone(t('SLA.Chat.Note.HeadWoundApplied'), 'danger'));
-        return;
+        return 'applied';
     }
 
     // The attacker cannot modify the target: ask the active GM's client to apply it.
-    if (!game.users.activeGM) {
-        notes.push(tone(t('SLA.Chat.Note.HeadWoundNoGm'), 'danger'));
-        return;
-    }
+    if (!game.users.activeGM) return 'no-gm';
     game.socket.emit(HEADSHOT_SOCKET_EVENT, {
         action: HEADSHOT_SOCKET_ACTION,
         actorUuid: targetActor.uuid,
         attackerUuid: attackerActor?.uuid
     });
-    notes.push(tone(t('SLA.Chat.Note.HeadWoundApplied'), 'danger'));
+    return 'relayed';
+}
+
+/** Whether a head wound outcome means the card has recorded the wound (so a Luck reroll must not apply it again). */
+export function isHeadWoundRecorded(outcome) {
+    return outcome === 'applied' || outcome === 'relayed' || outcome === 'already';
+}
+
+/**
+ * The automatic head wound on the first target the user selected. Returns the outcome, or undefined when no target
+ * was selected.
+ * @param {string[]} notes
+ * @param {Actor | null} [attackerActor]
+ */
+export async function applyHeadshotSideEffect(notes, attackerActor = null) {
+    if (game.user.targets.size === 0) return undefined;
+
+    const outcome = await applyHeadWoundToTarget(game.user.targets.first()?.actor, attackerActor);
+    if (outcome === 'applied' || outcome === 'relayed') {
+        notes.push(tone(t('SLA.Chat.Note.HeadWoundApplied'), 'danger'));
+    } else if (outcome === 'no-gm') {
+        notes.push(tone(t('SLA.Chat.Note.HeadWoundNoGm'), 'danger'));
+    }
+    return outcome;
 }
 
 export function buildSkillDiceResultsForSheet(params) {

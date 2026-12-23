@@ -14,6 +14,7 @@ New entries go under `## [Unreleased]`.
 
 ### Fixed
 
+- **A Luck reroll to 4+ hits applies the head wound.** It uses the same wound path as the original roll, including the GM relay for targets the attacker does not own, and a card records the wound once, so a later reroll does not apply it again.
 - **Wound relays use the targets the GM recorded when the card was posted.** A player who edits the targets on their own card can no longer point a relayed wound at another actor. A card the GM never recorded applies no wound.
 - **Actor notes and item descriptions are cleaned before they are shown.** Event-handler attributes, script elements and `javascript:` links written into a notes or description field no longer reach the sheet, for any viewer.
 - **Toast text escapes the names it is given.** A toast built from an actor, item or token name shows any markup in that name as text.
