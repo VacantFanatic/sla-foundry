@@ -12,11 +12,17 @@ import { getEbbMosDamageBonus } from '../helpers/ebb-mos.mjs';
 import { normalizeEbbEffect } from '../helpers/items.mjs';
 import { buildRecalcOptions, clampLuckModifier } from '../helpers/luck-recalc.mjs';
 import { ebbMos3ReuseText } from '../sheets/actor/roll-math.mjs';
-import { esc, strong, t } from '../helpers/chat/text.mjs';
+import { esc, strong, t, tone } from '../helpers/chat/text.mjs';
 import { buildWeaponCardContext } from '../helpers/chat/pure.mjs';
 import { notify } from '../helpers/notify.mjs';
 import { resolveRerollDamage } from '../helpers/luck-reroll-damage.mjs';
-import { resolveSheetDamageDisplay } from '../sheets/actor/sheet-helpers.mjs';
+import {
+    applyHeadWoundToTarget,
+    isHeadWoundRecorded,
+    resolveSheetDamageDisplay
+} from '../sheets/actor/sheet-helpers.mjs';
+import { ATTACK_TARGET_LEDGER_SETTING, recordedTargetsFor } from '../helpers/chat/attack-target-ledger.mjs';
+import { headWoundDueAfterRecalc } from '../helpers/mos.mjs';
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -245,6 +251,32 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
         await this._updateMessage(roll, `Rerolled ${indices.length} Skill Dice (Luck)`);
     }
 
+    /**
+     * A Luck reroll that brings a weapon attack to 4+ hits applies the head wound, as the original roll does, through
+     * the same path (the attacker writes it, or the active GM does). The card records the wound once
+     * (`flags.sla.headWoundApplied`), so a later reroll does not apply it again.
+     * @returns {Promise<{ outcome: string, recorded: boolean } | null>} null when the wound is not due.
+     */
+    async _applyLuckHeadWound(result, flags) {
+        if (!flags.isWeapon) return null;
+        const due = headWoundDueAfterRecalc({
+            isSuccess: result.isSuccess,
+            successThroughExperience: result.successThroughExperience,
+            skillHits: result.skillHits,
+            headWoundApplied: flags.headWoundApplied === true
+        });
+        if (!due) return null;
+
+        // The targets the card recorded when it was posted (GM-written), never the flags a player can edit.
+        const ledger = game.settings.get('sla-industries', ATTACK_TARGET_LEDGER_SETTING) ?? {};
+        const [targetUuid] = recordedTargetsFor(ledger, this.messageId) ?? [];
+        const targetDoc = targetUuid ? await fromUuid(targetUuid) : null;
+        const targetActor = targetDoc?.documentName === 'Token' ? targetDoc.actor : targetDoc;
+
+        const outcome = await applyHeadWoundToTarget(targetActor, this.actor);
+        return { outcome, recorded: isHeadWoundRecorded(outcome) };
+    }
+
     _updateRollTotal(roll) {
         roll._total = roll._evaluateTotal();
     }
@@ -307,6 +339,11 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
                 : t('SLA.Chat.Outcome.Failed');
         }
 
+        const headWound = await this._applyLuckHeadWound(result, flags);
+        if (headWound?.outcome === 'no-gm') {
+            flavorUpdate = [flavorUpdate, tone(t('SLA.Chat.Note.HeadWoundNoGm'), 'danger')].filter(Boolean).join(' ');
+        }
+
         if (result.successThroughExperience) {
             if (flavorUpdate) flavorUpdate += ` | ${t('SLA.Chat.Outcome.SuccessThroughExperience')}`;
             else flavorUpdate = t('SLA.Chat.Outcome.SuccessThroughExperience');
@@ -346,11 +383,13 @@ export class LuckDialog extends HandlebarsApplicationMixin(ApplicationV2) {
             templateData
         );
 
-        await message.update({
+        const messageUpdate = {
             content: chatContent,
             rolls: [JSON.stringify(roll)],
             'flags.sla.luckSpent': true
-        });
+        };
+        if (headWound?.recorded) messageUpdate['flags.sla.headWoundApplied'] = true;
+        await message.update(messageUpdate);
 
         if (flags.isEbb) {
             await syncEbbCriticalFlux(

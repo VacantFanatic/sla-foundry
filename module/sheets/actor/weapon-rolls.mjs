@@ -13,6 +13,7 @@ import {
     rollWithRecomputedTotal
 } from '../../helpers/dice.mjs';
 import { shouldShowMosWoundChoice } from '../../helpers/wound-visibility.mjs';
+import { isHeadWoundRecorded } from './sheet-helpers.mjs';
 import {
     getAmmoAdModifierForWeapon,
     getAmmoDamageModifierForWeapon,
@@ -415,9 +416,7 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
         successThroughExperience,
         skillSuccessCount
     });
-    if (shouldApplyHeadWound) {
-        await sheet._applyHeadshotSideEffect(notes);
-    }
+    const headWoundOutcome = shouldApplyHeadWound ? await sheet._applyHeadshotSideEffect(notes) : undefined;
 
     const ammoDamageMod = getAmmoDamageModifierForWeapon(item);
     const ammoAdMod = getAmmoAdModifierForWeapon(item);
@@ -490,7 +489,8 @@ export async function processWeaponRoll(sheet, item, html, isMelee, options = {}
                         minDamage: Number(item.system.minDamage) || 0,
                         autoSkillSuccesses: mods.autoSkillSuccesses,
                         successDieModifier: mods.successDie,
-                        isWeapon: true
+                        isWeapon: true,
+                        headWoundApplied: isHeadWoundRecorded(headWoundOutcome)
                     }
                 })
             }
