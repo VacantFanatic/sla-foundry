@@ -67,7 +67,7 @@ The lock itself is per-client memory, so it is also mirrored onto the combatant 
 `flags.sla-industries.movementUsed` (`helpers/combat-movement.mjs`). The user who moved writes it, the
 active GM clears it on turn/round change, and the `renderCombatTracker` hook draws a
 `.sla-moved-marker` icon (tooltip and `aria-label` from `SLA.Combat.HasMoved`) so every client sees
-who has moved. The flag is display only; the block still uses the in-memory state.
+who has moved. The lock also checks the flag: `isMovedThisTurn` compares `flags.sla-industries.movementTurn` (`MOVED_TURN_FLAG`) with the current turn, so a reload or a second client cannot move the combatant again in the same turn. The ruler still reads the in-memory state.
 
 Status effect names (`SLA.statusEffects` in `config.mjs`) are language keys (`SLA.Status.*`), and each
 status has its own icon (a test enforces unique icons).

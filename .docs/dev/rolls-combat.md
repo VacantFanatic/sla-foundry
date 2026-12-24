@@ -98,15 +98,15 @@ Clicking the roll icon on a weapon in the Combat tab (or via `game.sla.rollOwned
 
 Chat state is persisted on `ChatMessage.flags.sla`:
 
-| Flag                        | Type               | Purpose                                                                                                    |
-| --------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `targets`                   | `string[]`         | Token UUIDs for apply-damage buttons                                                                       |
-| `autoApply`                 | `boolean`          | Auto-apply wound on head-shot                                                                              |
-| `isEbb`                     | `boolean`          | Identifies Ebb roll cards                                                                                  |
-| `ebbRollSuccess`            | `boolean`          | Guards damage/heal buttons on failed Ebb rolls                                                             |
-| `ebbHealWoundMutualExclude` | `boolean`          | Heal and wound buttons are mutually exclusive                                                              |
-| `ebbHealWoundPathUsed`      | `"heal"\|"wounds"` | Which Ebb path was already used                                                                            |
-| `minDamage`                 | `number`           | Weapon minimum damage, set at attack time; all weapon card re-renders read it via `buildWeaponCardContext` |
+| Flag                        | Type               | Purpose                                                                                                                                                                                                            |
+| --------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `targets`                   | `string[]`         | Token UUIDs for apply-damage buttons. The author can edit it, so wound relays do not trust it: the GM checks the attack target ledger (`helpers/chat/attack-target-ledger.mjs`), recorded when the card was posted |
+| `autoApply`                 | `boolean`          | Auto-apply wound on head-shot                                                                                                                                                                                      |
+| `isEbb`                     | `boolean`          | Identifies Ebb roll cards                                                                                                                                                                                          |
+| `ebbRollSuccess`            | `boolean`          | Guards damage/heal buttons on failed Ebb rolls                                                                                                                                                                     |
+| `ebbHealWoundMutualExclude` | `boolean`          | Heal and wound buttons are mutually exclusive                                                                                                                                                                      |
+| `ebbHealWoundPathUsed`      | `"heal"\|"wounds"` | Which Ebb path was already used                                                                                                                                                                                    |
+| `minDamage`                 | `number`           | Weapon minimum damage, set at attack time; all weapon card re-renders read it via `buildWeaponCardContext`                                                                                                         |
 
 ### Roll visibility (chat message mode)
 

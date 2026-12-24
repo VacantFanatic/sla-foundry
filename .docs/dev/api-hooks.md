@@ -26,19 +26,19 @@ Macro deduplication: the system stores `flags["sla-industries"].itemMacroUuid` o
 
 ## Hooks Used
 
-| Hook                     | Where                | Purpose                                                            |
-| ------------------------ | -------------------- | ------------------------------------------------------------------ |
-| `init`                   | `sla-industries.mjs` | Register data models, sheets, settings, Handlebars helpers         |
-| `ready`                  | `sla-industries.mjs` | Run migration, init chat listeners, register hotbar hook           |
-| `getSceneControlButtons` | `sla-industries.mjs` | Add the GM-only game-clock button to the token controls            |
-| `updateWorldTime`        | `game-clock.mjs`     | Re-render the open game-clock window when world time changes       |
-| `updateActiveEffect`     | `sla-industries.mjs` | Switch a drug off once all its timed effects have expired          |
-| `updateCombat`           | `sla-industries.mjs` | Reset per-turn movement state on turn/round change                 |
-| `deleteCombat`           | `sla-industries.mjs` | Prune movement state map for the deleted combat                    |
-| `preUpdateToken`         | `sla-industries.mjs` | Block movement if lock is active and action is used                |
-| `updateToken`            | `sla-industries.mjs` | Mark movement used, or undo if options flag is set                 |
-| `renderCombatTracker`    | `sla-industries.mjs` | Draw the "has moved" icon on rows whose combatant carries the flag |
-| `updateCombatant`        | `sla-industries.mjs` | Clamp stunned combatant initiative to current minimum              |
-| `hotbarDrop`             | `sla-hotbar.mjs`     | Create macros from embedded actor item drops                       |
-| `renderChatMessageHTML`  | `chat.mjs`           | Apply heal/wound mutual-exclusion lock state to re-rendered cards  |
-| `renderChatMessageHTML`  | `sla-industries.mjs` | Delegate to `SLAChat.onRenderChatMessage`                          |
+| Hook                     | Where                | Purpose                                                                                      |
+| ------------------------ | -------------------- | -------------------------------------------------------------------------------------------- |
+| `init`                   | `sla-industries.mjs` | Register data models, sheets, settings, Handlebars helpers, the attack target ledger setting |
+| `ready`                  | `sla-industries.mjs` | Run migration, init chat listeners, register hotbar hook                                     |
+| `getSceneControlButtons` | `sla-industries.mjs` | Add the GM-only game-clock button to the token controls                                      |
+| `updateWorldTime`        | `game-clock.mjs`     | Re-render the open game-clock window when world time changes                                 |
+| `updateActiveEffect`     | `sla-industries.mjs` | Switch a drug off once all its timed effects have expired                                    |
+| `updateCombat`           | `sla-industries.mjs` | Reset per-turn movement state on turn/round change                                           |
+| `deleteCombat`           | `sla-industries.mjs` | Prune movement state map for the deleted combat                                              |
+| `preUpdateToken`         | `sla-industries.mjs` | Block movement if lock is active and action is used                                          |
+| `updateToken`            | `sla-industries.mjs` | Mark movement used, or undo if options flag is set                                           |
+| `renderCombatTracker`    | `sla-industries.mjs` | Draw the "has moved" icon on rows whose combatant carries the flag                           |
+| `updateCombatant`        | `sla-industries.mjs` | Clamp stunned combatant initiative to current minimum                                        |
+| `hotbarDrop`             | `sla-hotbar.mjs`     | Create macros from embedded actor item drops                                                 |
+| `renderChatMessageHTML`  | `chat.mjs`           | Apply heal/wound mutual-exclusion lock state to re-rendered cards                            |
+| `renderChatMessageHTML`  | `sla-industries.mjs` | Delegate to `SLAChat.onRenderChatMessage`                                                    |
