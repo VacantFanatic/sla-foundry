@@ -54,6 +54,7 @@ The effect-trigger `applyOn: 'owned'` means "while the actor has the item at all
   own glyph (`fa-warehouse` / `fa-suitcase` / `fa-check-circle`), row text colour (`sla-carry-row--<state>`), tooltip
   and `data-carry-state`. The loadout toggle remains only for NPCs (`hideEquipToggle`, read as `@root.` inside the
   `{{#each}}`).
+- **Item rows are display data.** `prepareItems` adds the display fields the templates read (damage, clip size, labels) to the rows it returns. Rendering a sheet or the Combat HUD never writes to Item documents.
 - **Combat loadout** (character sheet and Combat HUD) is built by `prepareItems(items, rollData, { loadoutOnly })`:
   equipped weapons and armor, plus thrown explosives that are Carried or Equipped (`isInCombatLoadout`). NPCs and
   vehicles keep every weapon and armor piece.
@@ -111,7 +112,7 @@ Skill/stat/Ebb rolls fold `rollModifier.total` straight into their modifier math
 
 Source: `module/migration.mjs`
 
-`CURRENT_MIGRATION_VERSION` is the target version. On the `ready` hook, the system compares it to the `systemMigrationVersion` world setting. If the world is older, `migrateWorld()` runs.
+`DATA_MODEL_VERSION` (in `module/migration.mjs`) is the target version. On the `ready` hook, the system compares it to the `schemaVersion` world setting (`game.settings` `sla-industries`). If the world is older, `migrateWorld()` runs.
 
 ### Migration steps (in order)
 
@@ -122,7 +123,9 @@ Source: `module/migration.mjs`
     - Actor embedded items: same per type.
     - Actor data: armor resist schema, xpLedger init, NPC wound/condition fields, vehicle fields, luck/flux max init.
 4. External script: `migrateNaturalWeapons` (deduplicates Punch/Kick embedded items).
-5. Updates `systemMigrationVersion` setting so the migration does not run again.
+5. Stores `schemaVersion` so the migration does not run again. If any step failed, the version is left behind, so the next load runs the migration again.
+
+Each document in the per-document loop is migrated on its own. A failure is recorded and the rest still update. The GM gets a partial-failure notice naming the failed documents.
 
 ### Adding a new migration step
 

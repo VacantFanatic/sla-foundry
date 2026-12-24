@@ -46,7 +46,7 @@ Foundry.
   copied on explicit triggers (`SlaItem#syncEffects`), not through Foundry's `transfer` flag. Details:
   [dev/data-models.md](dev/data-models.md) and [EFFECT_TRIGGERS_DESIGN.md](EFFECT_TRIGGERS_DESIGN.md).
 - World migrations: `CURRENT_MIGRATION_VERSION` in `module/migration.mjs` is the target. On `ready`, if the world's
-  `systemMigrationVersion` setting is older, `migrateWorld()` runs its steps in order. To add a step, bump the version,
+  `schemaVersion` world setting is older, `migrateWorld()` runs its steps in order. To add a step, bump the version,
   add a named `migrateTo<Version>()`, call it from `migrateWorld()`, and update the header comment in `migration.mjs`.
 - Pure data-model changes that affect `prepareBaseData` or `migrateData` need tests that cover partial updates too.
 
