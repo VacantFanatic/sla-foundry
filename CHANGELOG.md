@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 New entries go under `## [Unreleased]`.
 
+## [Unreleased]
+
 ### Changed
 
 - **Luck and XP dialog text is translated.** The Luck reroll and modifier notes on chat cards, and the XP rank labels, now come from the language files. French gets the Luck dialog strings; they were in English before.
@@ -28,11 +30,6 @@ New entries go under `## [Unreleased]`.
 - **Toast text escapes the names it is given.** A toast built from an actor, item or token name shows any markup in that name as text.
 - **Leftover comments in the encumbrance code are removed.** No behaviour change.
 - **The once-per-turn movement lock applies on every client.** A move is recorded on the combatant, so a reload or a second client no longer lets the combatant move again in the same turn.
-
-## [Unreleased]
-
-### Fixed
-
 - **Damage formulas are no longer evaluated as code.** Static damage formulas are now read by a small arithmetic parser instead of JavaScript evaluation, in every damage label and roll path. Formulas that are not plain arithmetic keep their text as written. Versions since 0.23.0 contain the earlier evaluation.
 - **Dice detection checks for dice notation.** A variable containing the letter `d` (such as `@dmgMod`) now resolves to its value instead of showing raw.
 - **Weapon minimum damage no longer writes Roll's internal total.** The raised total is passed to the damage card, and the posted roll keeps its die result.
