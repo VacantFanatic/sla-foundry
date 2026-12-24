@@ -8,6 +8,8 @@ New entries go under `## [Unreleased]`.
 
 ## [Unreleased]
 
+## [2.29.0] - 2026-12-24
+
 ### Changed
 
 - **Luck and XP dialog text is translated.** The Luck reroll and modifier notes on chat cards, and the XP rank labels, now come from the language files. French gets the Luck dialog strings; they were in English before.
