@@ -31,7 +31,7 @@ jobs:
                   # the release PR has no checks until someone pushes to its branch.
                   token: ${{ secrets.RELEASE_PR_TOKEN || secrets.GITHUB_TOKEN }}
 
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@v7
               with:
                   node-version: '22'
                   cache: npm
